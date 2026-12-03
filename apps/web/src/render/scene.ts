@@ -25,6 +25,7 @@ export class GameScene {
   private readonly spawnMarkers = new Graphics();
   private readonly spawnLabel = new Text({ text: '', style: { fontFamily: 'Microsoft YaHei, Arial, sans-serif', fontSize: 14, fill: 0xb7deef, fontWeight: '600' } });
   private readonly hitEffects = new Graphics();
+  private readonly lowHpOverlay = new Graphics();
   private readonly aimHighlight = new Graphics();
   private currentPreview: AimPreview | null = null;
   private readonly attackLabel = new Text({ text: '', style: { fontFamily: 'Microsoft YaHei, Arial, sans-serif', fontSize: 12, fill: 0xc2d4e4, fontWeight: '500' } });
@@ -57,7 +58,7 @@ export class GameScene {
     const studentBullet = this.makeBulletTexture(0xff7698, 4);
     this.projectiles = new ProjectileLayer(bulletTextures, studentBullet);
     this.makeBackground();
-        app.stage.addChild(this.aimPreview, this.warnings, this.spawnMarkers, this.projectiles, this.actorLayer, this.targets, this.aimHighlight, this.hitEffects);
+        app.stage.addChild(this.aimPreview, this.warnings, this.spawnMarkers, this.projectiles, this.actorLayer, this.targets, this.aimHighlight, this.hitEffects, this.lowHpOverlay);
     this.attackLabel.anchor.set(0.5, 0);
     this.attackLabel.position.set(480, 34);
     this.targetLabel.anchor.set(0.5, 0);
@@ -181,6 +182,14 @@ export class GameScene {
     const text = snapshot.attackState === 0 ? '' : `${snapshot.attackState === 1 ? '预警' : '攻击'}  ·  ${names[snapshot.pattern] ?? '招式'}  ·  ${snapshot.attackState === 1 ? '位置已锁定' : '躲开红色反击弹'}`;
     if (this.attackLabel.text !== text) this.attackLabel.text = text;
     this.attackLabel.style.fill = PATTERN_COLORS[snapshot.pattern] ?? 0xc2d4e4;
+    const boss = snapshot.actors.find((a) => a.faction === 1);
+    const lowHp = boss ? boss.alive && boss.hpMax > 0 && boss.hp / boss.hpMax <= 0.3 : false;
+    if (lowHp) {
+      const pulse = 0.5 + 0.3 * Math.abs(Math.sin(snapshot.tick * 0.06));
+      this.lowHpOverlay.clear().rect(0, 0, snapshot.fieldW, snapshot.fieldH).fill({ color: 0xff2222, alpha: 0.10 * pulse });
+    } else {
+      this.lowHpOverlay.clear();
+    }
   }
 
 
