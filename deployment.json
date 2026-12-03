@@ -1,7 +1,7 @@
 {
   "repository": "Cheng-xiu/ustc-danmaku",
   "publisher": "scripts/publish-pages.mjs",
-  "source_commit": "dee76818373ae553f72c53db5882086a093b6d7f",
-  "html_sha256": "cd8953d807a61cfc4b481998d96be2c6555a4960b9da90e0324c6948c4163998",
-  "html_bytes": 1199959
+  "source_commit": "2312b8e61ffaa83101148b084ba3f18c20ab619a",
+  "html_sha256": "75c658c55e3c4a24283e09ba3c819f57a893a263df46ea362ae1c4e906f030ed",
+  "html_bytes": 1200048
 }
