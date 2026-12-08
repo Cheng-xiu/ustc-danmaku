@@ -31,12 +31,37 @@ C 声明在 `packages/wasm/demo_bridge.h`；Emscripten 的 `_` 前缀导出由 `
 | `void demo_ext_model_clear(uint32 slot)` | 重放需要“当时槽为空”（核心回退脚本）：契约没有清槽的办法，而模型槽是全局的，上一局残留的模型会改变结果 |
 | `const uint8_t *demo_ext_last_input(void)` / `uint32 demo_ext_last_input_size(void)`（=20） | 最近一次**被接受**的 step 的规范化输入记录（回放体的 20 字节记录格式）。Boss AI 驱动的对局（`demo_ext_step_ai`）靠它录回放；JS 驱动的对局也可以读它做交叉核对 |
 
+### Boss AI 强度/人格导出（任务 H2，2026-12-09 附加，已实现）
+
+只影响 `demo_ext_step_ai` 驱动的对局（脚本决策，以及 kind 1 回退脚本时）；JS 驱动的对局、回放与服务器复算不受影响
+（AI 对局的回放记录的是 AI 产生的输入，重放不需要知道 Boss 调参）。
+
+| 导出 | 说明 |
+|---|---|
+| `int demo_ext_setup_boss_tuning(uint32 preset_kind, uint32 id)` | 待用 Boss 调参取一个预设：`preset_kind` 0 = 强度预设（0 script / 1 skilled / 2 casual / 3 novice），1 = 人格预设（0..7，见 `docs/final-sprint/ai-features.md` §7.2）。成功 1；种类或 id 未知返回 0，待用调参不变 |
+| `int demo_ext_setup_boss_tuning_field(uint32 field, float value)` | 逐字段覆盖待用调参（在已选预设之上；从未选过预设时以默认值为底）。field：0 dodge_prob，1 reaction_decisions，2 aim_noise_deg，3 move_noise，4 attack_rate，5..8 skill_bias（桃李苑/课表/金矿/淋浴），9 perk_pref，10 energy_gate，11 pref_distance_px。field 越界或值非有限返回 0。整数字段（1、9）先在浮点上夹紧再取整；其余字段原样保存，核心使用时按 `boss_ai.h` 的区间夹紧 |
+| `float demo_ext_boss_tuning_get(uint32 which, uint32 field)` | which 0 = 待用，1 = 当前对局实际使用（原脚本路径时返回默认值）。返回写入值（未夹紧）；参数非法返回 NaN |
+| `uint32 demo_ext_boss_tuned(void)` | 当前对局是否使用非默认调参（1 = `boss_ai_choose_ex`，0 = 原 `boss_ai_choose`） |
+| `uint32 demo_ext_boss_preset_count(uint32 preset_kind)` / `const char *demo_ext_boss_preset_name(uint32 preset_kind, uint32 id)` | 预设数（4 / 8，未知种类 0）与 ASCII 名；越界为 NULL |
+
+生效规则：待用调参在**下一次成功的** `demo_reset` / `demo_reset_sized` 时复制为当前对局的调参，并一直保持到 `demo_ext_setup_clear`
+（它同时把待用调参恢复为默认）。**`applySetup` 会先 clear**，所以要在 `applySetup` 之后再选 Boss 预设。
+从未调用、clear 之后、或选的是默认调参（强度预设 script）时，`demo_ext_step_ai` 仍调用原 `boss_ai_choose`，与改动前逐字节相同
+（`web_bridge_probe` 与 `tests/web/ext-boss-persona.mjs` 对 2400–3000 tick 的快照逐字节核对）。
+
 ## 2. 待用设置与 reset
 
 - 设置只在下一次 `demo_reset` / `demo_reset_sized` 生效，并一直保持到 `demo_ext_setup_clear`。
-- reset 的构造顺序：`demo_config_init` → 学生数 → 场地尺寸 → flags（强化/增援/学生策略）→ 补丁号 → 参数日志按调用顺序逐个写入。
-  参数在默认 960×720 场地下通过校验，但在某个非默认场地尺寸下可能不合法，此时 **reset 返回 0，且当前对局保持可用**。
-- 没有 `demo_ext_setup_*` 调用（`used` 标志为 0）时，reset 走的是与改动前完全相同的三步，不碰扩展字段。
+- reset 的构造顺序（契约 §3.2，任务 H2 于 2026-12-09 修正）：`demo_config_init` → 学生数 → flags（强化/增援/学生策略）→ 补丁号 →
+  参数日志按调用顺序逐个写入（值一律是 960×720 参考场地上的数值）→ **最后** `demo_config_set_field_size` 缩放到实际场地。
+  缩放失败（例如极端比例）时 **reset 返回 0，且当前对局保持可用**。
+- 第 1 波实现是“先缩放、后写参数”，与契约不一致：在 650×1063 这类窄场地上 `course.lane_spread_px=148` 会被拒绝，
+  而 1280×540 等宽场地上补丁值没有按场宽缩放。修正后：两组补丁（只有 lane_spread_px=148；62 键全部取调参上界）在
+  650×1063、1280×540、960×720（以及 1120×617）都能开局，Wasm 与原生桥接的配置哈希、扩展状态与初始快照逐字节一致
+  （`tests/web/ext-patch-order.mjs`、`web_bridge_probe`，后者还核对哈希等于手工按契约顺序构造的配置）。
+  **非 960×720 场地且带补丁参数的配置哈希因此变化**（例：lane_spread_px=148 在 1280×540 上的哈希为 1290581787，lane 生效值 197.333）；
+  960×720 与无补丁路径不变。此前按旧顺序录下的、非 960×720 带补丁的回放需要重录或按新哈希复算。
+- 没有 `demo_ext_setup_*` 调用（`used` 标志为 0）时，reset 走的是与改动前完全相同的三步（init → 学生数 → 场地尺寸），不碰扩展字段。
 - 学生 NN 开关（bit2）只设置 `student_policy`；混合比例是参数 `student.nn_mix_permille`，**默认 0**（即默认仍全部走脚本），
   要让 NN 真正参与必须同时写这个参数。
 
@@ -121,7 +146,7 @@ const bytes = encodeReplay(replay);
 
 ## 6. 构建
 
-- `scripts/build-wasm.ps1`：导出列表追加全部 `demo_ext_*`，编译选项加 `-ffp-contract=off`。
+- `scripts/build-wasm.ps1`：导出列表追加全部 `demo_ext_*`（任务 H2 再追加 6 个 Boss 调参导出），编译选项加 `-ffp-contract=off`。
 - `packages/wasm/CMakeLists.txt`：Emscripten 目标同步导出列表与 `-ffp-contract=off`（该 CMake 路径本轮**没有**用 emcc 实际构建，实际构建走 `build-wasm.ps1`）；原生分支追加 `ext_native_replay`。
 - 根 `CMakeLists.txt`：新增原生可执行 `ext_native_replay`（`packages/wasm/ext_native_replay.c` + 同一份桥接），并给直接编进桥接源码的目标 `web_native_replay`、`web_bridge_probe`、`ext_native_replay` 加 `-ffp-contract=off`。
 
@@ -150,11 +175,41 @@ JS 驱动 + 强化 + 增援、JS 驱动 + 学生 NN。每个场景录制 → 编
 
 追加 `tests/web/ext-edges.mjs`（42 项）：attacks==0 但 aim 非零的编码、JS 规范化与桥接记录对 9 组边界输入逐字节一致、过期锁存不泄漏、逐字节篡改（moveX 符号、attacks、游程次数、头部种子/学生数/场地）均被检出、服务器期望哈希拒绝自洽作弊头部。
 
+### 任务 H2 复核（2026-12-09，本机）
+
+| 命令 | 结果 |
+|---|---|
+| `npm.cmd run build:native`（含 CTest） | 23/23 通过（`test_ai_boss` 33,090 checks, 0 failures） |
+| `bash .sprint-logs/check-golden.sh` | PASS=46 FAIL=0 |
+| `build/native/web_bridge_probe.exe` | 退出码 0（补丁顺序：2 组补丁 × 4 种场地；Boss 调参导出） |
+| `npm.cmd run test:core` | 退出码 0（36,010 份快照，maxFloatDelta 0） |
+| `node tests/web/ext-patch-order.mjs` | 47 checks, 0 failures |
+| `node tests/web/ext-boss-persona.mjs` | 28 checks, 0 failures |
+| `node tests/web/ext-default-path.mjs` / `ext-edges.mjs` / `ext-native-compare.mjs` / `ext-smoke.mjs` | 12 / 42 / 28 / 123 checks，全部 0 failures |
+
+实现代理首次 `npm.cmd run build` 在 build:standalone 报“Standalone still references external resources”（当时 `apps/web` 正被其他任务并行修改），重跑通过。
+
+H2 验证代理（2026-12-09，本机）独立重跑：
+
+| 命令 / 探针 | 结果 |
+|---|---|
+| `npm.cmd run build:native` → `bash .sprint-logs/check-golden.sh` | CTest 23/23；PASS=46 FAIL=0 |
+| `build/native/web_bridge_probe.exe` | 退出码 0（输出的 8 个补丁哈希与上文一致） |
+| `npm.cmd run build` | 一次通过（单文件 1,454,064 字节，内嵌 Wasm 101,056 字节） |
+| `npm.cmd run test:core` | 36,010 份快照，maxFloatDelta 0 |
+| `node tests/web/ext-*.mjs` 逐个 | boss-persona 28 / default-path 12 / edges 42 / native-compare 28 / patch-order 47 / smoke 123，全部 0 failures；人格统计表与 `ai-features.md` §7.2 逐项相同 |
+| `npm.cmd run test:browser` / `npm.cmd run test:endless` | passed（282 checks）/ passed |
+| 独立探针 A：只链接核心（不含 `demo_bridge.c`）按 §3.2 顺序构造配置，对照 Wasm `applySetup` + `demo_reset_sized` 的配置哈希 | 45 组补丁（无补丁、lane=148、lane 下界、62 键全上界、62 键全下界、40 组随机子集）× 3 种场地 × flags 1/3 = 270 例，0 处不同，全部开局 |
+| 独立探针 B：HEAD 版与当前版 `boss_ai.c` 分别编译，原 `boss_ai_choose` 与强度预设 0..3 × 4 种子 × kind 0/1 × 7200 tick 的逐 tick 输入/世界/状态哈希 | 40 行完全相同（训练用的强度预设行为未变） |
+| `apps/server`：`node --test test/e2e-wasm.test.mjs test/verifier.test.mjs` | 12 pass / 0 fail |
+
 ## 8. 尚未做 / 注意
 
 - 解码器不拒绝“非规范”记录（如 attacks==0 但 aim 非零）：这类篡改不改变结果，只让同一局有多种字节表示；若服务器需要按字节去重，应自行比对规范化后的编码。
 
 - Emscripten CMake 目标（`packages/wasm/CMakeLists.txt` 的 `if(EMSCRIPTEN)` 分支）只改了文本，没有实际构建过。
 - 浏览器端没有接入这些导出（网页基础任务 W1 的范围）；`apps/web/src/wasm/client.ts` 的导出检查列表没有改。
+  Boss 调参导出（任务 H2）同样只有 `packages/shared/coreSetup.mjs` 的包装（`setBossPreset`、`setBossTuning`、`readBossTuning`、
+  `bossPresetList`、`isBossTuned`、`hasBossTuning`），网页尚未接入。
 - 服务器工作线程尚未使用 `runReplay`（任务 S）。
 - 原生/Wasm 对照只覆盖 4 个场景；跨编译器（MSVC、Linux GCC/Clang）的一致性没有验证。

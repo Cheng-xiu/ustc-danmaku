@@ -121,3 +121,85 @@ export function readLastInputRecord(core) {
   if (!ptr || core._demo_ext_last_input_size() !== 20) throw new Error('核心没有输入记录');
   return core.HEAPU8.slice(ptr, ptr + 20);
 }
+
+// ---------------------------------------------------------------- Boss AI 强度/人格（任务 H2，附加）
+// 只影响 demo_ext_step_ai（Boss AI 驱动的对局）；在下一次 reset 生效，保持到 applySetup/demo_ext_setup_clear。
+// 注意 applySetup 会先 clear，因此要在 applySetup 之后再调用 setBossPreset / setBossTuning。
+
+export const BOSS_PRESET_KIND_STRENGTH = 0;
+export const BOSS_PRESET_KIND_PERSONA = 1;
+
+/** 逐字段写入/读取的字段顺序（与 demo_ext_setup_boss_tuning_field 的 field 下标一致）。 */
+export const BOSS_TUNING_FIELDS = Object.freeze([
+  'dodgeProb', 'reactionDecisions', 'aimNoiseDeg', 'moveNoise', 'attackRate',
+  'skillBiasRing', 'skillBiasCourse', 'skillBiasMine', 'skillBiasShower',
+  'perkPref', 'energyGate', 'prefDistancePx',
+]);
+
+/** 中文显示名（与核心的 boss_ai_tuning_preset_name / boss_ai_persona_name 同序）。 */
+export const BOSS_STRENGTH_LABELS = Object.freeze(['原脚本', '熟练', '普通', '新手']);
+export const BOSS_PERSONA_LABELS = Object.freeze(['莽夫', '控场', '精算', '养生', '桃李控', '金矿控', '乱按', '均衡']);
+
+/** 核心是否带有 Boss 强度/人格导出（任务 H2 之后的构建）。 */
+export function hasBossTuning(core) {
+  return hasExtensions(core) && typeof core._demo_ext_setup_boss_tuning === 'function';
+}
+
+function requireBossTuning(core) {
+  if (!hasBossTuning(core)) throw new Error('这份 Wasm 核心没有 Boss 强度/人格导出（需要任务 H2 之后的构建）');
+}
+
+/** 预设列表：[{id, name, label}]；kind 0 = 强度预设，1 = 人格预设。 */
+export function bossPresetList(core, kind) {
+  requireBossTuning(core);
+  const labels = kind === BOSS_PRESET_KIND_PERSONA ? BOSS_PERSONA_LABELS : BOSS_STRENGTH_LABELS;
+  const count = core._demo_ext_boss_preset_count(kind);
+  const list = [];
+  for (let id = 0; id < count; id++) {
+    list.push({ id, name: readCString(core, core._demo_ext_boss_preset_name(kind, id)), label: labels[id] ?? null });
+  }
+  return list;
+}
+
+/**
+ * 选一个 Boss 预设作为待用设置。idOrName 可为下标或 ASCII 名（如 'ring_fan'、'novice'）。
+ * 核心拒绝（未知 id）时抛错。
+ */
+export function setBossPreset(core, kind, idOrName) {
+  requireBossTuning(core);
+  let id = idOrName;
+  if (typeof idOrName === 'string') {
+    const found = bossPresetList(core, kind).find((entry) => entry.name === idOrName);
+    if (!found) throw new RangeError(`未知 Boss 预设：${idOrName}`);
+    id = found.id;
+  }
+  if (!Number.isInteger(id) || id < 0 || core._demo_ext_setup_boss_tuning(kind, id) !== 1) {
+    throw new RangeError(`Boss 预设不被接受：kind=${kind} id=${String(idOrName)}`);
+  }
+}
+
+/**
+ * 逐字段覆盖待用的 Boss 调参（在已选预设之上；从未选预设时以默认值为底）。
+ * @param {Partial<Record<string, number>>} fields 键见 BOSS_TUNING_FIELDS
+ */
+export function setBossTuning(core, fields) {
+  requireBossTuning(core);
+  for (const [key, value] of Object.entries(fields ?? {})) {
+    const field = BOSS_TUNING_FIELDS.indexOf(key);
+    if (field < 0) throw new RangeError(`未知 Boss 调参字段：${key}`);
+    if (core._demo_ext_setup_boss_tuning_field(field, value) !== 1) throw new RangeError(`核心拒绝 Boss 调参 ${key}=${value}`);
+  }
+}
+
+/** 读 Boss 调参（which：'pending' 待用设置，'active' 当前对局实际生效值）。值是写入值，核心在使用时再夹紧。 */
+export function readBossTuning(core, which = 'active') {
+  requireBossTuning(core);
+  const w = which === 'pending' ? 0 : 1;
+  return Object.fromEntries(BOSS_TUNING_FIELDS.map((key, field) => [key, core._demo_ext_boss_tuning_get(w, field)]));
+}
+
+/** 当前对局的 Boss AI 是否使用了非默认调参（false = 原脚本 boss_ai_choose 路径）。 */
+export function isBossTuned(core) {
+  requireBossTuning(core);
+  return core._demo_ext_boss_tuned() === 1;
+}

@@ -213,7 +213,7 @@ export class Recommender {
       ? `同画像玩家在该配方下的综合反馈约 ${Math.round(posteriorMean(post) * 100)}%（${post.pulls} 局样本）。`
       : '该配方的样本较少，本次带探索性质。');
     if (insight.source === 'default') parts.push('画像参照为内置默认，尚未经实验室校准。');
-    parts.push('可在设置中手动更改；排行榜类模式不受个性化影响。');
+    parts.push('可在主菜单的学生档位里手动更改；排行榜类模式不受个性化影响。');
     return { tier: tierId, mix, reason: parts.join(''), arm: rec.arm };
   }
 

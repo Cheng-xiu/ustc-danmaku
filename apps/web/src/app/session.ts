@@ -36,6 +36,9 @@ export type PerkOfferView = { open: boolean; options: Array<{ slot: number; id: 
 
 export type RunEnd = { replay: Replay; bytes: Uint8Array; summary: { tick: number; status: number; kills: number; gpaHundredths: number }; mode: GameMode };
 
+/** 弃局至少要这么多 tick（1 秒）才产出回放；更短的弃局（含 0 tick）既不留存也不上传。死亡局不受此限。 */
+export const MIN_ABANDON_TICKS = 60;
+
 export type SessionConfig = {
   mode: GameMode; definition: ModeDefinition; seed: { lo: number; hi: number }; students: number;
   field: { width: number; height: number }; flags: number; patchVersion: number; patchName: string;
@@ -132,7 +135,7 @@ export class GameSession {
       restoreStudentSlot();
       throw error;
     }
-    if (previous && this.recorder) this.emitEnd(this.recorder, previous, 'abandon');
+    if (previous && this.recorder && this.recorder.ticks >= MIN_ABANDON_TICKS) this.emitEnd(this.recorder, previous, 'abandon');
 
     const state = ext.state();
     // 额外参数（extraParams）不在补丁里，与档位参数一样写进回放头部，服务器才能复算。
@@ -224,10 +227,14 @@ export class GameSession {
     this.pendingReinforce = Math.min(8, this.pendingReinforce + count);
   }
 
-  /** 结束本局并产出回放（同一局只产出一次）。死亡时由主循环调用；弃局在换局/回菜单时调用。 */
+  /**
+   * 结束本局并产出回放（同一局只产出一次）。死亡时由主循环调用；弃局在换局/回菜单/关页时调用。
+   * 短于 MIN_ABANDON_TICKS（含 0 tick）的弃局不产出回放、不通知监听器（刚开局就退出不算一局）。
+   */
   finish(outcome: 'dead' | 'abandon'): RunEnd | null {
     if (this.finished) return this.finished;
     if (!this.recorder) return null;
+    if (outcome === 'abandon' && this.recorder.ticks < MIN_ABANDON_TICKS) { this.recorder = null; return null; }
     return this.emitEnd(this.recorder, this.instance.ext.summary(), outcome);
   }
 

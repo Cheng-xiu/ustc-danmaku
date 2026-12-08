@@ -1,6 +1,6 @@
 // 学生 AI 档位的“系统推荐”数据源（契约 §6.1、HANDOFF §9 第三环的透明要求）。
 // 离线：按本机最近几局（标准模式、Boss 倒下）的存活时间用规则推荐升/降/保持一档，界面写明“本地估计”。
-// 联网：以服务器 /api/recommend 的推荐为准（W2 经 setRecommendationSource 注入取数函数，或由 net 模块写入应用层）；
+// 联网：以服务器 /api/recommend 的推荐为准（net 模块经 AppShell 的联网接线写入应用层；也可经 setRecommendationSource 注入取数函数）；
 //       联网时本地估计不写入，避免覆盖服务器推荐。
 // 推荐只影响“系统推荐”这一选项；玩家随时可手动改选；每日一考、对决的档位固定，不受推荐影响。
 import type { ScreenAppApi } from './registry';
@@ -76,15 +76,13 @@ export function recommendationSource(): (() => Promise<RecommendationPayload | n
 
 // ---- 写入应用层的“系统推荐” ----
 
-type RecommendationSink = { setRecommendation?: (value: RecommendationPayload | null) => void };
-/** 应用层是否开放了“写入系统推荐”的接口（W1 GameApp.setRecommendation 尚未进入 ScreenAppApi 时为 false）。 */
+/** 应用层是否开放了“写入系统推荐”的接口（ScreenAppApi.setRecommendation 已是正式接口，恒为 true；保留以兼容调用方）。 */
 export function canInjectRecommendation(app: ScreenAppApi): boolean {
-  return typeof (app as ScreenAppApi & RecommendationSink).setRecommendation === 'function';
+  return typeof app.setRecommendation === 'function';
 }
-/** 把推荐写进应用层（“系统推荐”选项因此生效）；不支持时返回 false，界面改为提供“采用此建议”按钮。 */
-export function injectRecommendation(app: ScreenAppApi, value: RecommendationPayload | null): boolean {
-  const sink = (app as ScreenAppApi & RecommendationSink).setRecommendation;
-  if (typeof sink !== 'function') return false;
-  sink.call(app, value);
+/** 把推荐写进应用层（“系统推荐”选项因此生效）；source 标明服务器推荐或本地估计。不支持时返回 false。 */
+export function injectRecommendation(app: ScreenAppApi, value: RecommendationPayload | null, source: 'server' | 'local' = 'server'): boolean {
+  if (!canInjectRecommendation(app)) return false;
+  app.setRecommendation(value ? { ...value, source } : null);
   return true;
 }

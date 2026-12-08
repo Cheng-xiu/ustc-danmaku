@@ -35,4 +35,6 @@ test-results/
 .sprint-logs/
 .venv/
 tools/train/runs/
+tools/balance/runs/
+tools/insight/runs/
 apps/server/data/

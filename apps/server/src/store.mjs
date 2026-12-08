@@ -3,22 +3,46 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+/**
+ * runs 表的完整定义（新库直接建；旧库迁移时按它重建）。
+ * fingerprint 不再全局唯一：去重口径是“同一玩家”，由唯一索引 runs_player_fp(player_id, fingerprint) 保证。
+ * 后补的列：rules_key（规则键）、bot_meta_json（虚拟玩家附带的 botMeta）、recipe_json（配方：档位/mix）、
+ * persona_json（上传时服务器算出的最近画像）、session_json（本局入库后的会话状态快照）。
+ */
+const RUNS_COLUMNS = [
+  ['id', 'INTEGER PRIMARY KEY AUTOINCREMENT'], ['player_id', 'TEXT NOT NULL REFERENCES players(id)'],
+  ['mode', 'TEXT NOT NULL'], ['daily_date', 'TEXT'], ['seed_lo', 'INTEGER'], ['seed_hi', 'INTEGER'],
+  ['patch_version', 'INTEGER'], ['flags', 'INTEGER'], ['config_hash', 'INTEGER'], ['student_model_hash', 'INTEGER'],
+  ['boss_model_hash', 'INTEGER'], ['outcome', 'TEXT NOT NULL'], ['end_status', 'INTEGER'], ['kills', 'INTEGER NOT NULL'],
+  ['client_kills', 'INTEGER'], ['ticks', 'INTEGER NOT NULL'], ['gpa_hundredths', 'INTEGER NOT NULL'],
+  ['counted', 'INTEGER NOT NULL DEFAULT 0'], ['is_bot', 'INTEGER NOT NULL DEFAULT 0'], ['fingerprint', 'TEXT NOT NULL'],
+  ['header_json', 'TEXT NOT NULL'], ['replay', 'BLOB NOT NULL'], ['ext_stats_json', 'TEXT'], ['features_json', 'TEXT'],
+  ['created_at', 'INTEGER NOT NULL'], ['rules_key', 'TEXT'], ['bot_meta_json', 'TEXT'], ['recipe_json', 'TEXT'],
+  ['persona_json', 'TEXT'], ['session_json', 'TEXT'],
+];
+/** 旧库可能缺、可以用 ALTER TABLE ADD COLUMN 补上的列（都可为空）。 */
+const RUNS_LATE_COLUMNS = ['rules_key', 'bot_meta_json', 'recipe_json', 'persona_json', 'session_json'];
+const runsTableSql = (name) => `CREATE TABLE IF NOT EXISTS ${name}(\n  ${RUNS_COLUMNS.map(([c, t]) => `${c} ${t}`).join(', ')});`;
+const RUNS_INDEXES = `
+CREATE INDEX IF NOT EXISTS runs_board ON runs(mode, counted, is_bot, daily_date, kills DESC, ticks);
+CREATE INDEX IF NOT EXISTS runs_player ON runs(player_id, mode, counted, kills DESC, ticks);
+CREATE INDEX IF NOT EXISTS runs_created ON runs(created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS runs_player_fp ON runs(player_id, fingerprint);
+CREATE INDEX IF NOT EXISTS runs_fp ON runs(fingerprint);
+`;
+
+/**
+ * 排序口径（契约 §6 第 H3 次修订）：击倒数降序；击倒数相同时，击倒数 > 0 按 tick 升序（越快越好），
+ * 击倒数为 0 按 tick 降序（存活越久越靠前）；最后 runId 升序。p 为表别名前缀（如 'r.'）。
+ */
+export const rankOrderSql = (p = '') => `${p}kills DESC, CASE WHEN ${p}kills > 0 THEN ${p}ticks ELSE -${p}ticks END ASC, ${p}id ASC`;
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS players(
   id TEXT PRIMARY KEY, nickname TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
   is_bot INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, last_seen INTEGER NOT NULL,
   profile_json TEXT, session_json TEXT);
-CREATE TABLE IF NOT EXISTS runs(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, player_id TEXT NOT NULL REFERENCES players(id),
-  mode TEXT NOT NULL, daily_date TEXT, seed_lo INTEGER, seed_hi INTEGER, patch_version INTEGER, flags INTEGER,
-  config_hash INTEGER, student_model_hash INTEGER, boss_model_hash INTEGER, outcome TEXT NOT NULL,
-  end_status INTEGER, kills INTEGER NOT NULL, client_kills INTEGER, ticks INTEGER NOT NULL,
-  gpa_hundredths INTEGER NOT NULL, counted INTEGER NOT NULL DEFAULT 0, is_bot INTEGER NOT NULL DEFAULT 0,
-  fingerprint TEXT NOT NULL UNIQUE, header_json TEXT NOT NULL, replay BLOB NOT NULL,
-  ext_stats_json TEXT, features_json TEXT, created_at INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS runs_board ON runs(mode, counted, is_bot, daily_date, kills DESC, ticks);
-CREATE INDEX IF NOT EXISTS runs_player ON runs(player_id, mode, counted, kills DESC, ticks);
-CREATE INDEX IF NOT EXISTS runs_created ON runs(created_at);
+${runsTableSql('runs')}
 CREATE TABLE IF NOT EXISTS patches(
   version INTEGER PRIMARY KEY, name TEXT NOT NULL, notes TEXT, params_json TEXT NOT NULL,
   evidence_json TEXT, source TEXT, created_at INTEGER NOT NULL);
@@ -32,6 +56,7 @@ CREATE TABLE IF NOT EXISTS recs(
   issued_at INTEGER NOT NULL, run_id INTEGER, base_reward REAL, run_end_at INTEGER, abandoned INTEGER NOT NULL DEFAULT 0,
   resolved INTEGER NOT NULL DEFAULT 0, reward REAL);
 CREATE INDEX IF NOT EXISTS recs_player ON recs(player_id, resolved, run_id);
+CREATE INDEX IF NOT EXISTS recs_run ON recs(run_id);
 CREATE TABLE IF NOT EXISTS bandit(
   persona TEXT NOT NULL, arm TEXT NOT NULL, obs_a REAL NOT NULL DEFAULT 0, obs_b REAL NOT NULL DEFAULT 0,
   pulls INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(persona, arm));
@@ -62,11 +87,53 @@ export class Store {
     this._stmts = new Map();
   }
 
-  /** 附加式迁移：旧库补列，不改已有数据。 */
+  /**
+   * 迁移（幂等，不丢数据）：
+   * 1. 旧库补列（rules_key 等，都可为空）；
+   * 2. 旧库的 fingerprint 是列级 UNIQUE（全局唯一，SQLite 无法单独删掉这个约束），按新定义重建 runs 表，
+   *    保留全部行、id 与自增序列，改由 (player_id, fingerprint) 唯一索引去重；
+   * 3. 建齐索引。
+   */
   _migrate() {
     const cols = new Set(this.db.prepare('PRAGMA table_info(runs)').all().map((c) => c.name));
-    // rules_key：入榜局的“规则键”（rules.mjs 的 dailyRulesKey）；排行榜只显示与当前规则键相同的局
-    if (!cols.has('rules_key')) this.db.exec('ALTER TABLE runs ADD COLUMN rules_key TEXT');
+    for (const c of RUNS_LATE_COLUMNS) {
+      if (!cols.has(c)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${c} TEXT`);
+    }
+    if (this._fingerprintGloballyUnique()) this._rebuildRunsTable();
+    this.db.exec(RUNS_INDEXES);
+  }
+
+  /** runs 上是否还有“只含 fingerprint 一列”的唯一索引（旧库的列级 UNIQUE 生成的 sqlite_autoindex）。 */
+  _fingerprintGloballyUnique() {
+    for (const ix of this.db.prepare('PRAGMA index_list(runs)').all()) {
+      if (!ix.unique) continue;
+      const cols = this.db.prepare(`PRAGMA index_info("${String(ix.name).replace(/"/g, '""')}")`).all().map((c) => c.name);
+      if (cols.length === 1 && cols[0] === 'fingerprint') return true;
+    }
+    return false;
+  }
+
+  /** 按 SQLite 官方“改表结构”步骤重建 runs：新表 → 复制 → 删旧表 → 改名 → 恢复自增序列 → 外键检查。 */
+  _rebuildRunsTable() {
+    const names = RUNS_COLUMNS.map(([c]) => c).join(', ');
+    this.db.exec('PRAGMA foreign_keys=OFF'); // 只能在事务外切换
+    try {
+      this.tx(() => {
+        const seq = this.db.prepare("SELECT seq FROM sqlite_sequence WHERE name='runs'").get()?.seq ?? 0;
+        this.db.exec('DROP TABLE IF EXISTS runs_rebuild');
+        this.db.exec(runsTableSql('runs_rebuild'));
+        this.db.exec(`INSERT INTO runs_rebuild(${names}) SELECT ${names} FROM runs`);
+        this.db.exec('DROP TABLE runs');
+        this.db.exec('ALTER TABLE runs_rebuild RENAME TO runs');
+        const maxId = this.db.prepare('SELECT COALESCE(MAX(id), 0) AS m FROM runs').get().m;
+        this.db.exec("DELETE FROM sqlite_sequence WHERE name IN ('runs', 'runs_rebuild')");
+        this.db.prepare("INSERT INTO sqlite_sequence(name, seq) VALUES('runs', ?)").run(Math.max(seq, maxId));
+        const bad = this.db.prepare('PRAGMA foreign_key_check(runs)').all();
+        if (bad.length > 0) throw new Error(`runs 表重建后外键检查失败（${bad.length} 行）`);
+      });
+    } finally {
+      this.db.exec('PRAGMA foreign_keys=ON');
+    }
   }
 
   _s(sql) {
@@ -149,24 +216,32 @@ export class Store {
     try {
       const info = this._s(`INSERT INTO runs(player_id,mode,daily_date,seed_lo,seed_hi,patch_version,flags,config_hash,
         student_model_hash,boss_model_hash,outcome,end_status,kills,client_kills,ticks,gpa_hundredths,counted,is_bot,
-        fingerprint,header_json,replay,ext_stats_json,features_json,created_at,rules_key)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        fingerprint,header_json,replay,ext_stats_json,features_json,created_at,rules_key,
+        bot_meta_json,recipe_json,persona_json,session_json)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
         r.playerId, r.mode, r.dailyDate ?? null, r.seedLo, r.seedHi, r.patchVersion, r.flags, r.configHash,
         r.studentModelHash, r.bossModelHash, r.outcome, r.endStatus, r.kills, r.clientKills, r.ticks, r.gpaHundredths,
         r.counted ? 1 : 0, r.isBot ? 1 : 0, r.fingerprint, JSON.stringify(r.header), r.replay,
-        JSON.stringify(r.extStats ?? null), JSON.stringify(r.features ?? null), r.createdAt, r.rulesKey ?? null);
+        JSON.stringify(r.extStats ?? null), JSON.stringify(r.features ?? null), r.createdAt, r.rulesKey ?? null,
+        r.botMeta ? JSON.stringify(r.botMeta) : null, r.recipe ? JSON.stringify(r.recipe) : null,
+        r.persona ? JSON.stringify(r.persona) : null, r.session ? JSON.stringify(r.session) : null);
       return Number(info.lastInsertRowid);
     } catch (e) {
-      if (/UNIQUE constraint failed: runs\.fingerprint/.test(String(e.message))) {
-        const row = this._s('SELECT id FROM runs WHERE fingerprint=?').get(r.fingerprint);
-        throw new DuplicateRunError(row?.id);
+      if (/UNIQUE constraint failed: runs\.player_id, runs\.fingerprint/.test(String(e.message))) {
+        throw new DuplicateRunError(this.runByFingerprint(r.fingerprint, r.playerId));
       }
       throw e;
     }
   }
 
-  runByFingerprint(fp) {
-    return this._s('SELECT id FROM runs WHERE fingerprint=?').get(fp)?.id ?? null;
+  /** 同一玩家已上传过的同指纹局 id（去重口径为“同一玩家”）；没有返回 null。 */
+  runByFingerprint(fp, playerId) {
+    return this._s('SELECT id FROM runs WHERE player_id=? AND fingerprint=? ORDER BY id LIMIT 1').get(playerId, fp)?.id ?? null;
+  }
+
+  /** 是否已有“别的玩家”上传过同指纹的局（用于判定搬运的回放不入榜）。 */
+  fingerprintUsedByOther(fp, playerId) {
+    return this._s('SELECT 1 AS x FROM runs WHERE fingerprint=? AND player_id<>? LIMIT 1').get(fp, playerId) !== undefined;
   }
 
   getRun(id) {
@@ -174,25 +249,25 @@ export class Store {
     return row ? { header: JSON.parse(row.header_json), replay: row.replay } : null;
   }
 
-  /** 玩家在某模式下的个人最佳（已复算且死亡结算的局）。 */
+  /** 玩家在某模式下的个人最佳（已复算且死亡结算的局；排序口径同排行榜）。 */
   bestRun(playerId, mode) {
     return this._s(`SELECT id,kills,ticks,gpa_hundredths FROM runs WHERE player_id=? AND mode=? AND outcome='dead'
-      ORDER BY kills DESC, ticks ASC, id ASC LIMIT 1`).get(playerId, mode) ?? null;
+      ORDER BY ${rankOrderSql()} LIMIT 1`).get(playerId, mode) ?? null;
   }
 
   /**
-   * 排行榜：每名玩家取最佳一局；击倒数降序、tick 升序、runId 升序。
+   * 排行榜：每名玩家取最佳一局；排序见 rankOrderSql（击倒数降序；同击倒数时 >0 按 tick 升序、0 击倒按 tick 降序；runId 升序）。
    * rulesKey 非空时只收该规则键下的局（契约：排行榜类模式对所有人使用同一版规则）。
    * @param {{mode:string, date:string|null, isBot:boolean, limit?:number, playerId?:string, rulesKey?:string|null}} q
    */
   leaderboard({ mode, date, isBot, limit = 50, playerId = null, rulesKey = null }) {
     const sql = `WITH best AS (
         SELECT r.id, r.player_id, r.kills, r.ticks, r.gpa_hundredths, r.patch_version, r.is_bot,
-          ROW_NUMBER() OVER (PARTITION BY r.player_id ORDER BY r.kills DESC, r.ticks ASC, r.id ASC) AS rn
+          ROW_NUMBER() OVER (PARTITION BY r.player_id ORDER BY ${rankOrderSql('r.')}) AS rn
         FROM runs r WHERE r.counted=1 AND r.mode=:mode AND r.is_bot=:bot AND (:date IS NULL OR r.daily_date=:date)
           AND (:rk IS NULL OR r.rules_key=:rk)),
       ranked AS (
-        SELECT b.*, ROW_NUMBER() OVER (ORDER BY b.kills DESC, b.ticks ASC, b.id ASC) AS rank FROM best b WHERE rn=1)
+        SELECT b.*, ROW_NUMBER() OVER (ORDER BY ${rankOrderSql('b.')}) AS rank FROM best b WHERE rn=1)
       SELECT ranked.rank AS rank, p.nickname AS nickname, ranked.kills AS kills, ranked.gpa_hundredths AS gpaHundredths,
         ranked.ticks AS ticks, ranked.patch_version AS patchVersion, ranked.id AS runId, ranked.is_bot AS isBot
       FROM ranked JOIN players p ON p.id=ranked.player_id
@@ -343,18 +418,28 @@ export class Store {
     }
   }
 
-  /** 导出用：按 id 流式遍历，不含回放字节。 */
+  /**
+   * 导出用：按 id 流式遍历，不含回放字节。返回库里的原始信息，形状整理（配方后备、会话特征）在 app.mjs 的 exportRow。
+   * runSession 是本局入库后的会话快照（本次修订前入库的局为 null）；playerSession 是玩家当前的会话状态。
+   */
   *iterateExport(sinceMs) {
     const stmt = this._s(`SELECT r.id, r.player_id, p.nickname, r.is_bot, r.created_at, r.mode, r.daily_date, r.outcome,
-        r.kills, r.ticks, r.gpa_hundredths, r.counted, r.rules_key, r.header_json, r.ext_stats_json, r.features_json, p.session_json
+        r.end_status, r.kills, r.client_kills, r.ticks, r.gpa_hundredths, r.counted, r.rules_key, r.patch_version,
+        r.header_json, r.ext_stats_json, r.features_json, r.bot_meta_json, r.recipe_json, r.persona_json,
+        r.session_json AS run_session_json, p.session_json AS player_session_json,
+        (SELECT c.arm FROM recs c WHERE c.run_id=r.id ORDER BY c.id DESC LIMIT 1) AS rec_arm,
+        (SELECT c.persona FROM recs c WHERE c.run_id=r.id ORDER BY c.id DESC LIMIT 1) AS rec_persona
       FROM runs r JOIN players p ON p.id=r.player_id WHERE r.created_at>=? ORDER BY r.id`);
     for (const r of stmt.iterate(sinceMs)) {
       yield {
         runId: r.id, playerId: r.player_id, nickname: r.nickname, isBot: r.is_bot === 1, createdAt: r.created_at,
-        mode: r.mode, dailyDate: r.daily_date, outcome: r.outcome, kills: r.kills, ticks: r.ticks,
-        gpaHundredths: r.gpa_hundredths, counted: r.counted === 1, rulesKey: r.rules_key,
+        mode: r.mode, dailyDate: r.daily_date, outcome: r.outcome, endStatus: r.end_status, kills: r.kills,
+        clientKills: r.client_kills, ticks: r.ticks, gpaHundredths: r.gpa_hundredths, counted: r.counted === 1,
+        rulesKey: r.rules_key, patchVersion: r.patch_version,
         header: JSON.parse(r.header_json), extStats: parse(r.ext_stats_json), features: parse(r.features_json),
-        session: parse(r.session_json),
+        botMeta: parse(r.bot_meta_json), recipe: parse(r.recipe_json), persona: parse(r.persona_json),
+        runSession: parse(r.run_session_json), playerSession: parse(r.player_session_json),
+        recommendation: r.rec_arm ? { arm: r.rec_arm, persona: r.rec_persona } : null,
       };
     }
   }

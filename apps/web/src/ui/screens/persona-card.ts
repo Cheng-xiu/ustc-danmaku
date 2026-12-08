@@ -1,29 +1,40 @@
-// 结算页“教授画像”卡片（小部件槽位 'persona-card'）。
-// Boss 倒下进入成绩单时：在独立核心实例上逐 tick 重放本局回放，取得扩展统计，再用本地规则估计画像（写明“本地估计”）；
-// 联网且 W2 注入了服务器画像来源时，显示服务器画像。卡片插在 HUD 成绩单的统计表之后（找不到时挂在小部件层）。
+// 结算页“教授画像”卡片（小部件槽位 'persona-card'）。成绩单里只有这一处画像（W2 上传结果条不再重复显示画像）。
+// 数据来源：服务器画像优先 —— 联网且本局上传复算成功后，显示服务器返回的画像；
+// 本地估计兜底 —— 离线、未登记、仍在复算或上传失败时，在独立核心实例上逐 tick 重放本局回放取得扩展统计，
+// 用本地规则估计画像，并明确标注“本地估计”。四招占比等统计条始终来自本机重放。
+// 卡片放在成绩单的具名插槽 'persona'（统计表与上传结果之后，位置固定，不再用选择器找挂载点）。
 // 同时把本局（模式、存活 tick、击倒、档位）记入本机对局记录，供“系统推荐”的本地规则使用。
 import { element, registerWidget, type WidgetFrame } from './registry';
 import type { RunEnd } from '../../app/session';
 import { createCoreInstance, type CoreInstance } from '../../wasm/ext';
 import { ReplayPlayer } from '../../gallery/replayPlayer';
-import { appRef } from '../../tutorial/appRef';
 import { localPersona, PERSONA_BLURBS, PERSONA_NAMES, type PersonaId, type PersonaResult } from './persona-rules';
 import { recordRun } from './tier-recommend';
 import { getLastUpload, netOnline } from '../../net';
 import './persona-card.css';
 
 export type ServerPersona = { id: string | number; name: string; scores?: Record<string, number>; provisional?: boolean };
-let personaProvider: ((end: RunEnd) => Promise<ServerPersona | null>) | null = null;
-/** W2 调用：按本局回放取服务器画像（上传复算后返回的 persona）；传 null 取消。未注入时读 net 模块的最近上传结果。 */
-export function setPersonaProvider(provider: ((end: RunEnd) => Promise<ServerPersona | null>) | null): void { personaProvider = provider; }
 
-/** 未注入取数函数时：取本局上传结果里的服务器画像（上传成功后才有；离线或上传失败时为 null）。 */
+/** 本局上传复算结果里的服务器画像（上传成功后才有；离线、未登记、复算中或上传失败时为 null）。 */
 function serverPersonaFor(run: RunEnd): ServerPersona | null {
-  if (personaProvider || !netOnline()) return null;
+  if (!netOnline()) return null;
   const upload = getLastUpload();
   if (!upload || upload.state !== 'done' || upload.run !== run) return null;
   const persona = upload.result.persona as ServerPersona | null | undefined;
   return persona?.name ? persona : null;
+}
+
+/** 本地估计兜底时说明为什么没有服务器画像。 */
+function fallbackReason(run: RunEnd): string {
+  if (!netOnline()) return '离线';
+  const upload = getLastUpload();
+  if (!upload || upload.run !== run) return '本局未上传';
+  switch (upload.state) {
+    case 'uploading': return '服务器正在复算本局';
+    case 'unregistered': return '未登记昵称，本局未上传';
+    case 'error': return '本局上传失败';
+    default: return '服务器未给出画像';
+  }
 }
 
 const PATTERN_SHORT = ['桃李苑', '课表', '金矿', '淋浴'] as const;
@@ -32,31 +43,27 @@ const SKIP_MODES = new Set(['tutorial', 'gallery']);
 registerWidget({
   slot: 'persona-card',
   priority: 0,
-  mount(host, _actions) {
+  mount(_host, widget) {
+    const app = widget.app;
     const card = element('section', { className: 'w4-persona', attrs: { 'data-ui': 'persona-card', 'aria-label': '教授画像', 'aria-live': 'polite' } });
     card.hidden = true;
-    host.append(card);
+    widget.reportSlot('persona').append(card);
     let handled: RunEnd | null = null;
     let instance: Promise<CoreInstance> | null = null;
     let generation = 0;
     let disposed = false;
     let localResult: PersonaResult | null = null;
     let renderedServer: ServerPersona | null = null;
-
-    const place = () => {
-      const report = document.querySelector('.demo-status-overlay [data-overlay="report"]');
-      // 只在还没挂进成绩单时移动一次：W2 的上传结果也挂在统计表之后，逐帧争“紧挨统计表”会互相来回挪。
-      if (report && card.parentElement !== report.parentElement) report.after(card);
-      else if (!report && card.parentElement !== host) host.append(card);
-    };
+    let renderedFallback = '';
 
     const renderLoading = () => {
       card.dataset.state = 'loading';
+      delete card.dataset.source;
       card.replaceChildren(element('header', {}, element('span', { className: 'w4-persona-eyebrow', text: '教授画像' })),
         element('p', { className: 'w4-persona-blurb', text: '正在根据本局统计估计画像…' }));
     };
 
-    const renderResult = (result: PersonaResult, server: ServerPersona | null) => {
+    const renderResult = (result: PersonaResult, server: ServerPersona | null, run: RunEnd) => {
       card.dataset.state = 'ready';
       card.dataset.source = server ? 'server' : 'local';
       card.dataset.persona = server ? String(server.id) : result.id ?? 'none';
@@ -71,6 +78,12 @@ registerWidget({
           element('i', {}, element('b', { attrs: { style: `width:${Math.round(s.energyShare[i] * 100)}%` } })),
           element('em', { text: `${Math.round(s.energyShare[i] * 100)}%` }))));
       const stat = (label: string, value: string) => element('div', {}, element('dt', { text: label }), element('dd', { text: value }));
+      renderedFallback = server ? '' : fallbackReason(run);
+      const note = server
+        ? `服务器画像：由服务器复算统计与近期多局行为特征归类${server.provisional ? '（暂定：对局少于 3 局）' : ''}。下方统计来自本机重放本局。`
+        : netOnline()
+          ? `本地估计（${renderedFallback}，暂用兜底）：只根据本局统计按固定规则计算，不是服务器聚类结果；上传复算成功后换成服务器画像。`
+          : '本地估计：只根据本局统计按固定规则计算，不是服务器聚类结果；联网后显示服务器画像。';
       card.replaceChildren(
         element('header', {}, element('span', { className: 'w4-persona-eyebrow', text: '教授画像' }),
           element('em', { className: `w4-persona-source ${server ? 'server' : 'local'}`, text: server ? '服务器画像' : '本地估计' })),
@@ -82,9 +95,7 @@ registerWidget({
           stat('平均距最近学生', s.avgNearestPx > 0 ? `${Math.round(s.avgNearestPx)} px` : '—'),
           stat('满能量空转', `${Math.round(s.idleRatio * 100)}%`),
           stat('出招被拒率', `${Math.round(s.rejectRate * 100)}%`)),
-        element('p', { className: 'w4-persona-note', text: server
-          ? '服务器画像：由服务器复算统计与近期多局行为特征归类。'
-          : '本地估计：只根据本局统计按固定规则计算，不是服务器聚类结果；联网后显示服务器画像。' }));
+        element('p', { className: 'w4-persona-note', text: note }));
     };
 
     const renderError = (message: string) => {
@@ -104,12 +115,9 @@ registerWidget({
         if (disposed || token !== generation) return;
         const summary = inst.ext.summary();
         localResult = localPersona(inst.ext.state(), summary.tick, summary.kills);
-        renderResult(localResult, null);
-        if (personaProvider && netOnline()) {
-          const result = localResult;
-          const server = await personaProvider(run).catch(() => null);
-          if (server?.name && !disposed && token === generation) { renderedServer = server; renderResult(result, server); }
-        }
+        // 本机统计算完时服务器画像可能已经到了：直接以服务器画像为准。
+        renderedServer = serverPersonaFor(run);
+        renderResult(localResult, renderedServer, run);
       } catch (error) {
         if (!disposed && token === generation) renderError(error instanceof Error ? error.message : String(error));
       }
@@ -117,20 +125,23 @@ registerWidget({
 
     const update = (frame: WidgetFrame) => {
       if (frame.phase !== 'over') { card.hidden = true; return; }
-      const app = appRef();
-      const run = app?.lastRun() ?? null;
-      if (!app || !run || SKIP_MODES.has(run.mode)) { card.hidden = true; return; }
-      place();
+      const run = app.lastRun();
+      if (!run || SKIP_MODES.has(run.mode)) { card.hidden = true; return; }
       card.hidden = false;
       if (run === handled) {
-        // 联网上传完成后换成服务器画像（本地统计条仍来自本机重放）。
-        const server = localResult ? serverPersonaFor(run) : null;
-        if (server && server !== renderedServer) { renderedServer = server; renderResult(localResult!, server); }
+        // 上传复算完成后换成服务器画像；兜底原因变化（例如复算中 → 上传失败）时更新标注。
+        if (!localResult) return;
+        const server = serverPersonaFor(run) ?? renderedServer;
+        if (server !== renderedServer || (!server && fallbackReason(run) !== renderedFallback)) {
+          renderedServer = server;
+          renderResult(localResult, server, run);
+        }
         return;
       }
       handled = run;
       localResult = null;
       renderedServer = null;
+      renderedFallback = '';
       generation++;
       const header = run.replay.header;
       recordRun({ at: Date.now(), mode: run.mode, ticks: header.ticks, kills: header.clientKills,

@@ -80,6 +80,38 @@ export function validateHeader(h, limits) {
 
 export const MAX_HEADER_PARAMS = 64;
 
+/** botMeta.simulatedAt 的允许范围：2000-01-01 .. 2100-01-01（毫秒）。 */
+export const SIMULATED_AT_RANGE = Object.freeze([946684800000, 4102444800000]);
+
+/**
+ * 上传时可选的 botMeta { persona?, simulatedAt? }：只接受 isBot 玩家（AI 虚拟玩家灌数）。
+ * persona：虚拟玩家自称的人格名（1..32 字符，无控制字符）；simulatedAt：虚拟时钟下“本局结束时刻”（毫秒整数），
+ * 只用于会话特征（60 秒内再开局等），不影响复算、入榜、排序与真人统计。
+ * @returns {{persona:string|null, simulatedAt:number|null} | null}
+ */
+export function validateBotMeta(raw, isBot) {
+  if (raw === undefined || raw === null) return null;
+  if (!isBot) throw new HttpError(400, 'bot_meta_not_allowed', 'botMeta 只接受注册时声明 isBot 的虚拟玩家');
+  const bad = (m) => new HttpError(400, 'bad_bot_meta', `botMeta 无效：${m}`);
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw bad('必须是对象');
+  for (const k of Object.keys(raw)) if (k !== 'persona' && k !== 'simulatedAt') throw bad(`未知字段 ${k}`);
+  let persona = null;
+  if (raw.persona !== undefined && raw.persona !== null) {
+    const len = typeof raw.persona === 'string' ? [...raw.persona].length : 0;
+    if (len < 1 || len > 32 || /\p{Cc}/u.test(raw.persona)) throw bad('persona 必须是 1..32 字符、无控制字符的字符串');
+    persona = raw.persona;
+  }
+  let simulatedAt = null;
+  if (raw.simulatedAt !== undefined && raw.simulatedAt !== null) {
+    const v = raw.simulatedAt;
+    if (!Number.isSafeInteger(v) || v < SIMULATED_AT_RANGE[0] || v > SIMULATED_AT_RANGE[1]) {
+      throw bad('simulatedAt 必须是 2000..2100 年之间的毫秒时间戳整数');
+    }
+    simulatedAt = v;
+  }
+  return { persona, simulatedAt };
+}
+
 /** 严格 base64 解码（不接受空白和 URL 安全字符），并限制解码后的字节数。 */
 export function decodeBase64Strict(s, maxBytes) {
   if (typeof s !== 'string' || s.length === 0) throw new HttpError(400, 'bad_replay', 'replay 必须是非空 base64 字符串');

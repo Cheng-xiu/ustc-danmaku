@@ -1,7 +1,7 @@
 // 新主菜单（W1）：开始游戏（标准）、每日一考、内卷对决、新手引导、AI 图鉴、设置。
 // 菜单按钮来自 registerMenuEntry；联网入口（requiresOnline）在没有服务器时隐藏。
 import { SKILL_GUIDES } from '../hud';
-import { AUTO_TIER } from '../../app/tiers';
+import { AUTO_TIER, recommendationWhy } from '../../app/tiers';
 import { MAIN_MENU } from './host';
 import { element, menuEntriesFor, registerMenuEntry, registerScreen, type ScreenAppApi } from './registry';
 
@@ -27,7 +27,8 @@ function tierPanel(app: ScreenAppApi): HTMLElement {
   const paint = () => {
     const resolved = app.resolvedTier('standard');
     note.textContent = app.getTierChoice() === AUTO_TIER
-      ? `推荐原因：${rec.reason}`
+      // 服务器理由常以“系统推荐：某某班。”开头，去掉以免出现“推荐原因：系统推荐：…”。
+      ? `推荐原因：${recommendationWhy(rec.reason)}`
       : `已手动选择「${resolved.tier.name}」，可随时改回系统推荐。`;
     warn.textContent = resolved.note;
     warn.hidden = resolved.nn;

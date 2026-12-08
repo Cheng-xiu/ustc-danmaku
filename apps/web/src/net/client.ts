@@ -16,6 +16,8 @@ export class NetError extends Error {
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; token?: string | null; timeoutMs?: number; signal?: AbortSignal };
 
 const DEFAULT_TIMEOUT_MS = 8000;
+/** keepalive 请求体上限（浏览器约 64 KiB，按 UTF-16 码元保守估计；请求体是 ASCII 的 JSON + base64）。 */
+const KEEPALIVE_BODY_LIMIT = 60 * 1024;
 
 export class NetClient {
   constructor(readonly base: string) {}
@@ -77,6 +79,23 @@ export class NetClient {
   uploadRun(token: string, header: ReplayHeader, replayBase64: string) {
     // 复算长局最多数百毫秒，排队时更久：给足时间。
     return this.json<RunResponse>('/api/runs', { method: 'POST', token, body: { header, replay: replayBase64 }, timeoutMs: 45000 });
+  }
+  /**
+   * 关页时的尽力上传：keepalive 请求在页面卸载后仍会发出，不等待、不读结果。
+   * 请求体超过浏览器 keepalive 上限（约 64 KiB）时不发；返回是否已交给浏览器。
+   */
+  uploadRunKeepalive(token: string, header: ReplayHeader, replayBase64: string): boolean {
+    const body = JSON.stringify({ header, replay: replayBase64 });
+    if (body.length > KEEPALIVE_BODY_LIMIT) return false;
+    try {
+      void fetch(this.url('/api/runs'), {
+        method: 'POST', keepalive: true, cache: 'no-store', body,
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      }).catch(() => undefined);
+      return true;
+    } catch {
+      return false;
+    }
   }
   leaderboard(query: { scope: 'all' | 'daily'; date?: string; isBot?: boolean; limit?: number }, token?: string | null, signal?: AbortSignal) {
     const params = new URLSearchParams({ mode: 'daily', scope: query.scope, limit: String(query.limit ?? 50) });

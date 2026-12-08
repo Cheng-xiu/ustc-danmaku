@@ -1,0 +1,35 @@
+{
+ "_note": "正式 v7 模板（规划，未运行）：Boss 训练完成后由母代理补全 bosses（加入 NN Boss 模型与人格模型）、学生档位模型与目标后运行。全部为 AI 虚拟玩家对局；人类项读第三环导出的真人占比。",
+ "eval": {
+  "bosses": [
+   {"name": "skilled", "kind": "script", "preset": "skilled", "weight": 0.25},
+   {"name": "casual", "kind": "script", "preset": "casual", "weight": 0.25},
+   {"name": "nn_boss", "kind": "model", "model": "tools/train/runs/boss-b1/models/boss_last.udnn", "weight": 0.5}
+  ],
+  "tiers": [
+   {"name": "t0", "model": null, "weight": 1.0, "target": {"survival_median_sec": [150, 180]}},
+   {"name": "t2", "model": "tools/train/runs/student-s2/models/student_last.udnn", "mix": 500, "weight": 1.0,
+    "target": {"survival_median_sec": [90, 180]}},
+   {"name": "t4", "model": "tools/train/runs/student-s2/models/student_last.udnn", "mix": 1000, "weight": 1.0,
+    "target": {"survival_median_sec": [60, 150]}}
+  ],
+  "max_ticks": 10800,
+  "perks": true,
+  "students": 3,
+  "field": [960, 720],
+  "threads": 4
+ },
+ "seeds": {
+  "search": {"first": 3100001, "count": 32},
+  "holdout": {"first": 3900001, "count": 128}
+ },
+ "space": {"keys": null, "deadzone": 0.08},
+ "objective": {
+  "share_metric": "energy_share",
+  "share_band": [0.15, 0.40],
+  "weights": {"share": 1.0, "efficiency_cv": 0.5, "difficulty": 1.0, "reg_l1": 0.5, "human": 1.0},
+  "human_n_full": 200
+ },
+ "search": {"popsize": 14, "generations": 30, "sigma0": 0.2, "seed": 7},
+ "holdout": {"top": 3, "bootstrap": 2000, "workers": 4, "bootstrap_seed": 7}
+}

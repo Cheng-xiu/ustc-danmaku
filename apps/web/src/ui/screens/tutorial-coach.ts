@@ -2,7 +2,6 @@
 // 只读快照事件与 HUD 的预瞄显示状态来判定每一步，不拦截任何输入、不改核心状态。
 import { element, registerWidget, type WidgetFrame } from './registry';
 import { TutorialCoach, type CoachStepId } from '../../tutorial/coach';
-import { appRef } from '../../tutorial/appRef';
 import { markTutorialSeen } from '../../tutorial/config';
 import { startTutorial } from './tutorial-screen';
 import './tutorial-screens.css';
@@ -23,7 +22,9 @@ function hudAiming(): boolean {
 registerWidget({
   slot: 'tutorial-coach',
   priority: 0,
-  mount(host, _actions) {
+  mount(host, widget) {
+    // 小部件经 WidgetActions.app 取得应用接口（开局、操作方式）。
+    const app = widget.app;
     const coach = new TutorialCoach();
     const card = element('section', { className: 'w4-coach', attrs: { 'data-ui': 'tutorial-coach', 'aria-live': 'polite', 'aria-label': '新手引导' } });
     const progress = element('div', { className: 'w4-coach-dots', attrs: { 'aria-hidden': 'true' } });
@@ -40,9 +41,9 @@ registerWidget({
     const again = element('button', { className: 'w4-ghost', text: '再练一次', attrs: { type: 'button', 'data-ui': 'tutorial-again' } });
     const close = element('button', { className: 'w4-ghost', text: '自由练习', attrs: { type: 'button', 'data-ui': 'tutorial-free' } });
     for (const button of [skip, play, again, close]) button.addEventListener('pointerdown', (event) => event.stopPropagation());
-    skip.addEventListener('click', () => { markTutorialSeen(); appRef()?.startMode('standard'); });
-    play.addEventListener('click', () => { markTutorialSeen(); appRef()?.startMode('standard'); });
-    again.addEventListener('click', () => { const app = appRef(); if (app) startTutorial(app); });
+    skip.addEventListener('click', () => { markTutorialSeen(); app.startMode('standard'); });
+    play.addEventListener('click', () => { markTutorialSeen(); app.startMode('standard'); });
+    again.addEventListener('click', () => startTutorial(app));
     let freePlay = false;
     close.addEventListener('click', () => { freePlay = true; card.hidden = true; });
     card.append(element('header', {}, progress, counter), title, text, bar, hint, actions);
@@ -53,7 +54,7 @@ registerWidget({
     let active = false;
     const paint = () => {
       const step = coach.step;
-      const touch = appRef()?.controlMode() === 'touch';
+      const touch = app.controlMode() === 'touch';
       const key = `${step}|${touch}|${coach.hint}|${Math.round(coach.moveProgress * 20)}`;
       if (key === paintedKey) return;
       paintedKey = key;

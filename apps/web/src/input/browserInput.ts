@@ -26,7 +26,7 @@ export class BrowserInput {
   constructor(private readonly canvas: HTMLCanvasElement, private readonly callbacks: InputCallbacks,
     private readonly project?: (clientX: number, clientY: number) => { x: number; y: number }) {
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-label', '弹幕战场，鼠标移动 Boss，按住数字 1 到 4 预瞄，松开发射，空格取消');
+    this.updateAriaLabel();
     this.listen(window, 'pointermove', (event) => this.updatePointer(event as PointerEvent));
     // Leaving the playfield or page retains the last known pointer direction.
     // The browser cannot observe positions outside its window; blur still clears input.
@@ -105,6 +105,14 @@ export class BrowserInput {
     if (this.touchMode === enabled) return;
     this.clear();
     this.touchMode = enabled;
+    this.updateAriaLabel();
+  }
+
+  /** 画布的无障碍说明随操作方式切换（与主菜单操作说明一致：键盘走位、鼠标只负责瞄准）。 */
+  private updateAriaLabel(): void {
+    this.canvas.setAttribute('aria-label', this.touchMode
+      ? '弹幕战场：左侧摇杆走位并改变朝向，右侧转盘按住滑向一招预瞄、松手释放，上滑到取消区取消'
+      : '弹幕战场：WASD 或方向键走位，鼠标瞄准；按住数字 1 到 4 预瞄，松开发射，空格取消');
   }
 
   /** UI applies the radial dead zone/response curve; this guards the axis packet. */

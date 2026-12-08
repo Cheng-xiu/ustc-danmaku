@@ -8,7 +8,6 @@ import type { Snapshot } from '../../types';
 import { FieldRenderer } from '../../gallery/fieldRenderer';
 import { AiMatch, bossChoices } from '../../gallery/aiMatch';
 import { ReplayPlayer } from '../../gallery/replayPlayer';
-import { rememberApp } from '../../tutorial/appRef';
 import { netClient } from '../../net';
 import { base64ToBytes, canonicalHeader, type Replay } from '../../../../../packages/shared/replay.mjs';
 import './gallery-screen.css';
@@ -38,7 +37,6 @@ registerScreen({
   id: 'gallery',
   title: 'AI 图鉴',
   render(host, { app }) {
-    rememberApp(app);
     let instance: CoreInstance | null = null;
     let instancePromise: Promise<CoreInstance> | null = null;
     let renderer: FieldRenderer | null = null;

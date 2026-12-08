@@ -32,3 +32,21 @@ export declare function applySetup(
 ): void;
 export declare function readExtStateBytes(core: CoreModule): Uint8Array;
 export declare function readLastInputRecord(core: CoreModule): Uint8Array;
+
+// ---------------------------------------------------------------- Boss AI 强度/人格（任务 H2，附加）
+export declare const BOSS_PRESET_KIND_STRENGTH: 0;
+export declare const BOSS_PRESET_KIND_PERSONA: 1;
+export type BossTuningField =
+  | 'dodgeProb' | 'reactionDecisions' | 'aimNoiseDeg' | 'moveNoise' | 'attackRate'
+  | 'skillBiasRing' | 'skillBiasCourse' | 'skillBiasMine' | 'skillBiasShower'
+  | 'perkPref' | 'energyGate' | 'prefDistancePx';
+export declare const BOSS_TUNING_FIELDS: readonly BossTuningField[];
+export declare const BOSS_STRENGTH_LABELS: readonly string[];
+export declare const BOSS_PERSONA_LABELS: readonly string[];
+export interface BossPresetEntry { id: number; name: string | null; label: string | null }
+export declare function hasBossTuning(core: CoreModule): boolean;
+export declare function bossPresetList(core: CoreModule, kind: 0 | 1): BossPresetEntry[];
+export declare function setBossPreset(core: CoreModule, kind: 0 | 1, idOrName: number | string): void;
+export declare function setBossTuning(core: CoreModule, fields: Partial<Record<BossTuningField, number>>): void;
+export declare function readBossTuning(core: CoreModule, which?: 'pending' | 'active'): Record<BossTuningField, number>;
+export declare function isBossTuned(core: CoreModule): boolean;

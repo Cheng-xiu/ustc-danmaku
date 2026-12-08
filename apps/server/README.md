@@ -3,6 +3,7 @@
 Node ≥ 22.13，纯 ESM，唯一依赖 `ws`，数据库用内置 `node:sqlite`。契约见 `docs/final-sprint/CONTRACT.md` §5、§6.1、§7（第 1 次修订）。
 状态（2026-12-09，任务 S2）：**成绩复算已接入真实 Wasm**（工作线程加载与网页同一份 `demo-core.wasm`，用 `packages/shared` 的 `runReplay` 复算并以复算结果入榜）。
 `npm.cmd test` 在本机通过（含端到端：真实 Wasm 打一局 → 上传 → 复算 → 入榜，以及篡改拒绝）。**没有在 VPS 上部署或运行过。**
+任务 H3（2026-12-09）：favicon 204、按玩家去重（含旧库迁移）、推荐原因文案、0 击倒排序、导出字段表、虚拟玩家 `botMeta`；`npm.cmd test` 本机 77 项全部通过（含 3 项真实 Wasm 端到端）。
 
 ```
 npm.cmd start --prefix apps/server        # 或：node apps/server/src/index.mjs
@@ -63,9 +64,16 @@ cd apps/server && npm.cmd run bench:verify  # 内存与复算耗时实测（20 �
 
 **去重（409 `duplicate_run`）**：指纹 = SHA-256(种子、学生数、场地、`flags`、补丁号、配置哈希、模型哈希 + **规范化后的逐 tick 输入**)。
 规范化按契约 §5（`attacks` 取低 4 位，`attacks==0` 或瞄准长度 < 1e-6 时去掉瞄准，`perkChoice`/`reinforceAdd` 限界，−0 记为 +0）并合并相邻相同记录。
-不含 `mode`、`outcome`、`clientKills`、`params` 和回放体原始字节：这些可以改写而不改变复算结果。否则任何人都能把 `GET /api/runs/:id` 公开的回放
-重新切分游程、或在头部 `params` 里多写一项，以自己的身份再次入榜（第 2 波验证时实测过：旧指纹下这样的“搬运”局返回 200 并入库）。
-代价：两名玩家逐 tick 输入完全相同的局（例如同一每日种子下全程不操作）只有先传的那局入库。指纹算法变更前已入库的局用的是旧指纹，可被再上传一次。
+不含 `mode`、`outcome`、`clientKills`、`params` 和回放体原始字节：这些可以改写而不改变复算结果（重新切分游程、头部多写一项都得到同一指纹）。
+
+- **去重口径是“同一玩家”**（任务 H3）：库里按 `(player_id, fingerprint)` 唯一（索引 `runs_player_fp`）。同一玩家重复上传同一局（含换编码）→ 409；
+  不同玩家的同指纹局都能入库——例如同一每日考题全程不操作的局对所有人天然相同，不再互相 409。
+- **搬运局不入榜**：别的玩家已传过同指纹、且整局**有实际操作**（规范化后存在移动、出招、强化选择或增援）的每日一考局，照常入库（200），
+  但 `counted:false`、`countedReason:'copied_replay'`。这样 `GET /api/runs/:id` 公开的回放不能被“搬运”上榜（第 2 波实测过的攻击仍被挡住，见 e2e 测试），
+  而全程不操作的局人人都能入榜。搬运局仍计入搬运者的行为数据（画像、会话特征）。
+- **旧库迁移**（`Store._migrate`，启动时自动、幂等）：旧库 `runs.fingerprint` 是列级 `UNIQUE`，SQLite 无法单独删除，
+  因此按官方步骤重建 `runs` 表（关外键 → 事务内建新表、复制全部行、删旧表、改名、恢复自增序列、外键检查 → 开外键），再建齐索引；
+  同时补 `rules_key`、`bot_meta_json`、`recipe_json`、`persona_json`、`session_json` 列。测试 `H3-2 迁移` 用第 2 波的旧表定义覆盖。**没有在 VPS 的真实库上跑过。**
 
 **超时**：主线程计时，到时 `worker.terminate()`；同步死循环（不让出事件循环）也能终止，测试 `复算池：同步死循环…` 覆盖。
 
@@ -77,6 +85,7 @@ cd apps/server && npm.cmd run bench:verify  # 内存与复算耗时实测（20 �
 ## 与契约相比新增或具体化的约定（请网页/实验室任务按此对接）
 
 - **畸形请求路径**（如 `//`、坏的百分号编码）返回 400 `bad_url` 或 404，不再是 500。
+- **`/favicon.ico`**：静态目录里有图标就照常返回；没有时回 204（空体，`cache-control: public, max-age=86400`），浏览器控制台不再出现 404。
 - **统一错误格式**：`{ "error": { "code": "snake_case", "message": "中文说明", ...附加字段 } }`。
 - **`replay` 字段是回放 body 的 base64**（游程编码字节，§5），头部单独放在 `header`。
 - **回放头校验**：`outcome:'abandon'` 要求 `endStatus===0`；`dead` 要求 `endStatus!==0`；`flags` 含 bit2 时 `studentModelHash≠0`；
@@ -91,10 +100,13 @@ cd apps/server && npm.cmd run bench:verify  # 内存与复算耗时实测（20 �
 - **入榜规则**（契约“排行榜类模式对所有人使用同一版规则”）：仅 `mode==='daily'`、`outcome==='dead'`、在**当前规则**下（当前补丁 + 当日声明的 flags/学生数/档位/混合比例 + 960×720）的已复算局入榜。
   规则写成规则键（如 `daily|p7|f1|s3|m0|x0|960x720`）存在每局的 `rules_key` 列；`all` 与 `daily` 两种 scope 的查询都只显示与当前规则键相同的局，
   规则一变（发新补丁、换每日档位）旧局自动下榜但仍在库里。旧补丁的局照常入库、计入行为数据，响应 `counted:false`、`countedReason:'patch_outdated'`
-  （其他取值 `abandoned`、`no_leaderboard`）。每名玩家每个榜取最佳一局（击倒数降序、tick 升序、runId 升序）。
+  （其他取值 `abandoned`、`no_leaderboard`、`copied_replay`）。每名玩家每个榜取最佳一局。
+  **排序口径**（任务 H3 修订契约 §6）：击倒数降序；击倒数相同时，击倒数 > 0 按 tick 升序（越快越好），**击倒数为 0 按 tick 降序（存活越久越靠前）**；最后 runId 升序。
+  个人最佳（`personalBest`）同一口径（`store.mjs` 的 `rankOrderSql`）。
   `/api/leaderboard` 响应多一个 `rulesKey`。`?isBot=1` 查看机器人榜，默认只含真人。`mode=duel` 返回对决胜负榜（`wins/losses/games`）。其他模式无榜（400 `no_leaderboard`）。
 - **`/api/runs` 响应**在契约字段之外多了 `counted`、`countedReason`、`outcome`、`session`（60 秒内再开局比例、弃局率、连续局数），`recommendation` 多一个 `arm`；
   `persona.scores` 为 `{画像名: 相似度}`，和为 1，`persona.provisional` 表示对局少于 3 局。
+- **推荐原因**结尾固定为“可在主菜单的学生档位里手动更改；排行榜类模式不受个性化影响。”（网页没有“设置”页，档位在主菜单里选）。
 - **推荐**：`recommendation.tier` 是档位 id（`'t0'..'t4'`），`mix` 是该档的 `mixPermille`。臂 = 可用档位：`t0` 恒可用，`t1..t4` 只有挂了库里模型（已训练）时才可用，
   所以服务器没有已挂档的学生模型时只推荐 `t0`。臂 id 为 `"档位id:混合比例"`，如 `"t2:500"`（第 1 波是 `"1:500"`，实验室的 `banditPriors` 需按新 id 写）。
   `/api/recommend` 另带 `persona`；同一玩家 30 分钟内未使用的推荐保持不变。推荐只挂接到 `standard` 局；每日/对决等排行榜类模式不受个性化影响。
@@ -104,7 +116,41 @@ cd apps/server && npm.cmd run bench:verify  # 内存与复算耗时实测（20 �
   `rejectRate` = 四类拒绝（能量不足、忙、几何、没有存活学生）/（接受 + 拒绝）。第 1 波假定的 `skills` 键仍作为别名被接受。
 - **管理接口**：`POST /api/admin/models` 新建 201、同哈希重复 200 `duplicate:true`；补丁版本号不可重用（409 `patch_exists`）。
   新增 **`POST /api/admin/tiers`**，请求体 `{ "tiers": [{ "id": "t2", "studentModelHash": 123456, "mixPermille": 500 }, …] }`（1..5 项，按 id 覆盖默认；名称固定，传了必须一致；
-  `t0` 必须无模型且 mix 为 0；引用的模型必须已经上传，否则 400 `unknown_model`），返回生效的档位表。`GET /api/admin/export` 每行多 `rulesKey`。
+  `t0` 必须无模型且 mix 为 0；引用的模型必须已经上传，否则 400 `unknown_model`），返回生效的档位表。`GET /api/admin/export` 的字段见下节。
+
+### 虚拟玩家上传的 `botMeta`（任务 H3，为 AI 虚拟玩家灌数）
+
+`POST /api/runs` 请求体可多一个可选字段 `botMeta: { persona?, simulatedAt? }`：
+
+- **只接受 `isBot` 玩家**；真人带了返回 400 `bot_meta_not_allowed`。格式错误 400 `bad_bot_meta`（只允许这两个键）。
+- `persona`：虚拟玩家自称的人格名，1..32 字符、无控制字符。只记录进库与导出（`botMeta.persona`），不参与服务器的画像计算。
+- `simulatedAt`：虚拟时钟下**本局结束时刻**（毫秒整数，2000..2100 年之间）。**只用于会话特征**（60 秒内再开局、连续局数等，按“结束时刻 − 局长”估计开始时刻）；
+  不得早于该虚拟玩家上一局的结束时刻（否则 400 `bad_bot_meta`，附 `lastEndAt`）。不带时用服务器时间。**真人玩家永远用服务器时间。**
+- 不影响复算、入榜、排序、个人最佳与真人统计：导出的 `createdAt` 与 `?since=` 过滤仍是服务器收到上传的时间；推荐回报（`banditLearnFromBots` 打开时）也按服务器时间结算。
+
+### `GET /api/admin/export` 字段（NDJSON，每行一局，按 runId 升序；不含回放字节；任务 I 按此读取）
+
+`?since=` 为毫秒时间戳或 ISO 时间，按 `createdAt`（服务器时间）过滤。真人与机器人数据都在同一流里，**用 `isBot` 分开**，不得混算。
+
+| 字段 | 类型 | 含义 |
+|---|---|---|
+| `runId` | int | 局 id（`GET /api/runs/:id` 可取回放） |
+| `playerId` / `nickname` | string | 玩家 id 与当前昵称 |
+| `isBot` | bool | 注册时自报的虚拟玩家标记（真人 = 未声明为机器人，未经实名或人机验证） |
+| `createdAt` | int ms | **上传时间**（服务器时间，始终不受 `botMeta.simulatedAt` 影响） |
+| `mode` / `dailyDate` | string / string\|null | 模式；每日一考的日期（UTC+8） |
+| `outcome` / `endStatus` | `'dead'\|'abandon'` / int | 结局（客户端声明，复算核对过 `endStatus`） |
+| `kills` / `ticks` / `gpaHundredths` | int | **复算值**（击倒数、局长、GPA×100） |
+| `clientKills` | int | 客户端自报击倒数（入库前已与复算值核对相等） |
+| `counted` / `rulesKey` / `patchVersion` | bool / string\|null / int | 是否入榜、规则键、补丁号 |
+| `header` | object | 规范化后的回放头（契约 §5，含 `flags`、种子、模型哈希、可选 `params`） |
+| `extStats` | object\|null | **复算统计**，`decodeExtState` 的字段：`version, tick, flags, configHash(终局), studentModelHash, bossModelHash, perkOffer{open,ids,remainingTicks}, perkPicks, perkLevels[12], reinforce{queue,previewActive,spawnTick,pointX,pointY}, patterns[4]{accepted,rejectedNoEnergy,rejectedBusy,rejectedGeometry,rejectedNoTarget,bullets,hits,kills,energySpent}, global{moveTicks,energyFullIdleTicks,bossHitsTaken,bossDistance,nearestDistSum,nearestSamples,firstBossHitTick,lastKnockdownTick}`（顺序：桃李苑、课表、金矿、淋浴；无值的 tick 为 −1）。本次修订前入库的局没有 `version/perkOffer/reinforce`（为 null） |
+| `features` | object | **行为特征向量**：`PERSONA_FEATURES` 13 维（`ringShare, courseShare, mineShare, showerShare, rejectRate, meanNearestDist, moveShare, idleFullShare, killsPerMin, deathSec, perkAttack, perkSurvive, perkEconomy`，缺失为 null）+ `accepted, rejected, bossHitsTaken, perkPicks, attackRequestTicks, ticks, kills, abandoned` |
+| `recipe` | object | **配方**：`tier`（`t0..t4` 或 null）、`tierSource`（`daily_decl` 当日声明 / `matched` 按模型哈希与 mix 匹配档位表 / null）、`mix`（复算参数里的 `student.nn_mix_permille`，null = 核心默认）、`studentModelHash`、`studentNN`（flags bit2）、`source`（`upload` 上传时记录 / `derived` 旧局按头部与当前档位表补算，旧每日局的 `tier` 为 null） |
+| `recommendation` | object\|null | 挂到这局的系统推荐 `{arm, persona}`（只有 standard 局会挂；臂 id 如 `"t2:500"`） |
+| `persona` | object\|null | 上传时服务器算出的最近质心画像 `{id,key,name,provisional,n,scores}`（本局计入画像后；旧局为 null） |
+| `botMeta` | object\|null | 虚拟玩家上传时附带的 `{persona, simulatedAt}`；真人与未附带的局为 null |
+| `session` | object\|null | **会话特征**：本局入库后的快照 `lastEndAt, runs, abandons, restarts60, streak, maxStreak, lastGapMs`（本局开始距上一局结束的毫秒，首局 null）+ 比例 `restart60Rate, abandonRate` + `restartedWithin60s`（本局是否 60 秒内再开）+ `clock`（`server` / `simulated`）+ `source`（`run` 本局快照 / `player_latest` 旧局没有快照时退回玩家当前状态）。tutorial/gallery 局不更新会话，为玩家当前状态或 null |
 
 ### `POST /api/admin/insight` 画像包格式（本任务自定，实验室任务 I 按此生成）
 

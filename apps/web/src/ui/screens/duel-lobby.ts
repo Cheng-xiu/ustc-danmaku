@@ -31,7 +31,7 @@ function countdownSeconds(): number { return Math.max(0, Math.ceil((duel.countdo
 function leaveTo(app: ScreenAppApi, target: 'duel' | 'menu'): void {
   duel.leave();
   const phase = duel.currentPhase;
-  if (phase === 'paused' || phase === 'over' || phase === 'playing') bridge.toMenuPhase();
+  if (phase === 'paused' || phase === 'over' || phase === 'playing') app.leaveRound();
   if (target === 'duel') app.openScreen('duel');
   else app.closeScreen();
 }
@@ -118,7 +118,7 @@ registerScreen({
   id: 'duel',
   title: '内卷对决',
   render(host, { app }) {
-    bridge.rememberScreenApi(app);
+    bridge.bindApp(app);
     const root = element('div', { className: 'duel-screen' });
     host.append(root);
     let key = '';
@@ -197,7 +197,7 @@ registerScreen({
   id: 'duel-result',
   title: '对决结果',
   render(host, { app }) {
-    bridge.rememberScreenApi(app);
+    bridge.bindApp(app);
     const root = element('div', { className: 'duel-screen duel-result' });
     host.append(root);
     let key = '';

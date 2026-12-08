@@ -57,14 +57,37 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
  *   move_noise         每次决策改为随机方向（9 选 1，含停）的概率 [0,1]（随机游走）。
  *   attack_rate        出招积极度 [0,1]：可出招时每次决策以此概率才评估/出招；1 = 每次都评估。
  *
- * 越界值按上述区间夹紧；NaN 当作默认值。 */
+ * 越界值按上述区间夹紧；NaN 当作默认值。
+ *
+ * 2026-12-09 任务 H2 附加的“人格”旋钮（同样只作用于脚本决策；默认值下与原脚本逐位一致，不多抽随机数）：
+ *   skill_bias[4]      四招选择偏好乘子 [0,8]，默认 1（桃李苑/课表/金矿/淋浴，DemoPattern 顺序）：
+ *                      出招评估时该招的预期收益 S 乘以它，再减费用项（N = bias x S - MU x 费用）。
+ *                      0 = 永不选该招；>1 更愿意用（含“买不起时等能量攒它”）。
+ *   perk_pref          强化偏好：0 = 现行固定偏好表（默认），1 = 进攻，2 = 生存，3 = 经济；越界当作 0。
+ *                      例外：强化选择对 kind 0/1 都走偏好表（NN Boss 没有强化头），所以 perk_pref 对 NN Boss 的强化选择也生效。
+ *   energy_gate        出招能量门槛 [0,1]，默认 0：能量 < energy_gate x 当前能量上限时本次决策不评估出招。
+ *   pref_distance_px   与最近学生的期望距离（px）[120,600]，默认 300（原脚本常量）。
+ * 注意：结构体只能用 boss_ai_tuning_default / boss_ai_tuning_preset / boss_ai_persona_preset 初始化后再改字段，
+ * 不要用 {...} 聚合初始化或清零（清零的 skill_bias 表示“四招都不选”）。 */
 typedef struct BossAiTuning {
     float dodge_prob;
     int32_t reaction_decisions;
     float aim_noise_deg;
     float move_noise;
     float attack_rate;
+    /* ---- 以下为任务 H2 附加 ---- */
+    float skill_bias[DEMO_PATTERN_COUNT];
+    int32_t perk_pref;
+    float energy_gate;
+    float pref_distance_px;
 } BossAiTuning;
+
+#define BOSS_AI_SKILL_BIAS_MAX 8.0f
+#define BOSS_AI_PERK_PREF_DEFAULT 0
+#define BOSS_AI_PERK_PREF_OFFENSE 1
+#define BOSS_AI_PERK_PREF_SURVIVAL 2
+#define BOSS_AI_PERK_PREF_ECONOMY 3
+#define BOSS_AI_PERK_PREF_COUNT 4
 
 #define BOSS_AI_PRESET_SCRIPT 0   /* 原脚本（= 默认 tuning） */
 #define BOSS_AI_PRESET_SKILLED 1  /* 熟练玩家 */
@@ -83,6 +106,28 @@ bool boss_ai_tuning_is_default(const BossAiTuning *tuning);
 /* 同 boss_ai_choose，另带强度旋钮。tuning 为 NULL 等价于默认值。 */
 void boss_ai_choose_ex(const World *world, BossAiState *state, int32_t kind, const BossAiTuning *tuning,
                        BossInput *out, DemoExtInput *ext_out);
+
+/* ---------------------------------------------------------------- 人格预设（任务 H2，附加接口）
+ *
+ * 8 种行为风格明显不同的脚本 Boss，用于对局多样性（对手人格、训练对手混合）。只是 BossAiTuning 的取值组合，
+ * 不改核心规则。强度不做保证（有的人格明显更弱或更强），各人格的行为统计见 docs/final-sprint/ai-features.md。 */
+#define BOSS_AI_PERSONA_BRUTE 0      /* 莽夫 */
+#define BOSS_AI_PERSONA_CONTROL 1    /* 控场 */
+#define BOSS_AI_PERSONA_ACCOUNTANT 2 /* 精算 */
+#define BOSS_AI_PERSONA_WELLNESS 3   /* 养生 */
+#define BOSS_AI_PERSONA_RING_FAN 4   /* 桃李控 */
+#define BOSS_AI_PERSONA_MINE_FAN 5   /* 金矿控 */
+#define BOSS_AI_PERSONA_MASHER 6     /* 乱按 */
+#define BOSS_AI_PERSONA_BALANCED 7   /* 均衡 */
+#define BOSS_AI_PERSONA_COUNT 8
+
+/* 返回 1；id 未知时写默认值并返回 0。 */
+int32_t boss_ai_persona_preset(int32_t id, BossAiTuning *out);
+/* ASCII 名（"brute" / "control" / "accountant" / "wellness" / "ring_fan" / "mine_fan" / "masher" / "balanced"）；
+ * 未知 id 返回 NULL。 */
+const char *boss_ai_persona_name(int32_t id);
+/* UTF-8 中文名（"莽夫" 等）；未知 id 返回 NULL。 */
+const char *boss_ai_persona_label(int32_t id);
 
 #ifdef __cplusplus
 }

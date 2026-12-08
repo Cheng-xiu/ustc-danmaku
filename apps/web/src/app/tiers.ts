@@ -20,7 +20,21 @@ export type TierResolution = {
   note: string;
 };
 
-export type Recommendation = { tierId: string; mixPermille?: number; reason: string; source: 'offline' | 'server' };
+/** source：offline 离线默认；server 服务器 /api/recommend；local 本机近几局的本地估计（W4 规则）。 */
+export type Recommendation = { tierId: string; mixPermille?: number; reason: string; source: 'offline' | 'server' | 'local' };
+
+/**
+ * 推荐理由去掉开头重复的“系统推荐：档位名。”（服务器理由通常以它开头），用于“推荐原因：…”之类已带标题的位置。
+ * 只有这一句时返回其中的档位描述。
+ */
+export function recommendationWhy(reason: string): string {
+  const text = (reason ?? '').trim();
+  const match = /^系统推荐[:：]\s*([^。]*)。?\s*([\s\S]*)$/.exec(text);
+  if (!match) return text;
+  // 余下部分若以“依据：”开头（服务器理由的第二句），也去掉这个小标题，避免“推荐原因：依据：…”。
+  const rest = match[2].trim().replace(/^依据[:：]\s*/, '');
+  return rest || match[1].trim() || text;
+}
 
 export function findTier(tierId: string, tiers: Tier[] = getTiers()): Tier {
   return tiers.find((tier) => tier.id === tierId) ?? tiers[0];

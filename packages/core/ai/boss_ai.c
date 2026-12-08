@@ -45,6 +45,16 @@
 /* 强化偏好：越靠前越想要。覆盖 12 个 id。 */
 static const int32_t PERK_PREFERENCE[DEMO_PERK_COUNT] = {2, 10, 0, 11, 8, 1, 3, 9, 4, 7, 6, 5};
 
+/* 任务 H2：按 perk_pref 选用的偏好表（下标 = BOSS_AI_PERK_PREF_*；0 即上面的原表）。
+ * 进攻：快弹、深挖、加时、桃李满园、提前点名在前；生存：教学评估优秀（回血）、铁饭碗、教授步伐在前；
+ * 经济：加课、挂科返点、扩招、调课（降课表费用）在前。 */
+static const int32_t PERK_PREFERENCE_BY_PREF[BOSS_AI_PERK_PREF_COUNT][DEMO_PERK_COUNT] = {
+    {2, 10, 0, 11, 8, 1, 3, 9, 4, 7, 6, 5},
+    {8, 6, 7, 4, 3, 5, 0, 11, 1, 9, 10, 2},
+    {2, 10, 9, 1, 0, 11, 3, 5, 8, 4, 6, 7},
+    {0, 11, 1, 5, 3, 2, 10, 8, 9, 4, 6, 7},
+};
+
 /* 8 方向与 student_bot 的 BOT_DIRS 同序（ai_boss_action_decode 的移动编码）。 */
 static const float MOVE_DIRS[9][2] = {
     { 1.0f, 0.0f},
@@ -93,7 +103,13 @@ static float clampf(float v, float lo, float hi) {
 
 /* ---------------------------------------------------------------- 强化选择 */
 
+static uint8_t pick_perk_table(const World *world, const int32_t *preference);
+
 static uint8_t pick_perk(const World *world) {
+    return pick_perk_table(world, PERK_PREFERENCE);
+}
+
+static uint8_t pick_perk_table(const World *world, const int32_t *preference) {
     if (world->ext.perk_offer_open == 0) {
         return 0u;
     }
@@ -106,7 +122,7 @@ static uint8_t pick_perk(const World *world) {
         }
         int32_t rank = 999;
         for (int32_t r = 0; r < (int32_t)DEMO_PERK_COUNT; ++r) {
-            if (PERK_PREFERENCE[r] == id) {
+            if (preference[r] == id) {
                 rank = r;
                 break;
             }
@@ -121,10 +137,10 @@ static uint8_t pick_perk(const World *world) {
 
 /* ---------------------------------------------------------------- 移动 */
 
-static float move_position_cost(const World *world, int32_t cand, bool inertia, float cost);
+static float move_position_cost(const World *world, int32_t cand, bool inertia, float cost, float pref_px);
 
-/* 候选 cand（0..8）下的总代价，越小越好。 */
-static float move_cost(const World *world, int32_t cand, bool inertia) {
+/* 候选 cand（0..8）下的总代价，越小越好。pref_px 为与最近学生的期望距离（原脚本恒为 MOVE_PREF_DISTANCE_PX）。 */
+static float move_cost(const World *world, int32_t cand, bool inertia, float pref_px) {
     const DemoConfig *cfg = &world->cfg;
     const float vx = MOVE_DIRS[cand][0] * cfg->boss_speed;
     const float vy = MOVE_DIRS[cand][1] * cfg->boss_speed;
@@ -170,12 +186,12 @@ static float move_cost(const World *world, int32_t cand, bool inertia) {
         cost += worst;
     }
     cost *= 10.0f;
-    return move_position_cost(world, cand, inertia, cost);
+    return move_position_cost(world, cand, inertia, cost, pref_px);
 }
 
 /* move_cost 的后半段（任务 E2 拆出，运算顺序不变）：在已有的躲弹代价 cost 上依次累加
- * 终点贴墙惩罚、到最近学生的距离偏好与惯性奖励。 */
-static float move_position_cost(const World *world, int32_t cand, bool inertia, float cost) {
+ * 终点贴墙惩罚、到最近学生的距离偏好与惯性奖励。任务 H2 把期望距离改为参数 pref_px（原脚本传常量 300，结果不变）。 */
+static float move_position_cost(const World *world, int32_t cand, bool inertia, float cost, float pref_px) {
     const DemoConfig *cfg = &world->cfg;
     const float vx = MOVE_DIRS[cand][0] * cfg->boss_speed;
     const float vy = MOVE_DIRS[cand][1] * cfg->boss_speed;
@@ -213,11 +229,11 @@ static float move_position_cost(const World *world, int32_t cand, bool inertia, 
         }
         if (best_d2 >= 0.0f) {
             const float d = sqrtf(best_d2);
-            float dev = d - MOVE_PREF_DISTANCE_PX;
+            float dev = d - pref_px;
             if (dev < 0.0f) {
                 dev = -dev * 1.5f; /* 太近比太远更糟 */
             }
-            cost += 0.35f * clampf(dev / MOVE_PREF_DISTANCE_PX, 0.0f, 1.5f);
+            cost += 0.35f * clampf(dev / pref_px, 0.0f, 1.5f);
             if (d < MOVE_MIN_COMFORT_PX) {
                 cost += 0.5f;
             }
@@ -243,7 +259,7 @@ static int32_t choose_move(const World *world, BossAiState *state) {
     int32_t best = 8;
     float best_cost = 0.0f;
     for (int32_t c = 0; c < 9; ++c) {
-        float cost = move_cost(world, c, c == previous);
+        float cost = move_cost(world, c, c == previous, MOVE_PREF_DISTANCE_PX);
         cost += 0.002f * ai_rng_unit(state); /* 只用于打破并列 */
         if (c == 0 || cost < best_cost) {
             best = c;
@@ -345,8 +361,10 @@ static float score_plan(const World *world, const AttackPlan *plan) {
     return score;
 }
 
-/* 返回是否决定出招；*out_pattern 为 0..3，dir 为瞄准方向。 */
-static bool choose_attack(const World *world, int32_t *out_pattern, float *out_dx, float *out_dy) {
+/* 返回是否决定出招；*out_pattern 为 0..3，dir 为瞄准方向。
+ * bias 为 NULL = 原脚本；非 NULL 时第 p 招的净收益为 bias[p] x S - MU x 费用（任务 H2 人格旋钮）。 */
+static bool choose_attack_biased(const World *world, const float *bias, int32_t *out_pattern, float *out_dx,
+                                 float *out_dy) {
     const DemoConfig *cfg = &world->cfg;
     float cand_x[ATTACK_CAND_DIRS];
     float cand_y[ATTACK_CAND_DIRS];
@@ -416,7 +434,8 @@ static bool choose_attack(const World *world, int32_t *out_pattern, float *out_d
             if (!plan.active) {
                 continue; /* 几何不可行 */
             }
-            const float value = score_plan(world, &plan) - cost_term;
+            const float gain = score_plan(world, &plan);
+            const float value = (bias != NULL ? bias[p] * gain : gain) - cost_term;
             if (!has[p] || value > best_value[p]) {
                 has[p] = true;
                 best_value[p] = value;
@@ -453,6 +472,10 @@ static bool choose_attack(const World *world, int32_t *out_pattern, float *out_d
     *out_dx = best_dx[pick];
     *out_dy = best_dy[pick];
     return true;
+}
+
+static bool choose_attack(const World *world, int32_t *out_pattern, float *out_dx, float *out_dy) {
+    return choose_attack_biased(world, NULL, out_pattern, out_dx, out_dy);
 }
 
 /* ---------------------------------------------------------------- 决策 */
@@ -560,6 +583,12 @@ void boss_ai_tuning_default(BossAiTuning *out) {
     out->aim_noise_deg = 0.0f;
     out->move_noise = 0.0f;
     out->attack_rate = 1.0f;
+    for (int32_t p = 0; p < (int32_t)DEMO_PATTERN_COUNT; ++p) {
+        out->skill_bias[p] = 1.0f;
+    }
+    out->perk_pref = BOSS_AI_PERK_PREF_DEFAULT;
+    out->energy_gate = 0.0f;
+    out->pref_distance_px = MOVE_PREF_DISTANCE_PX;
 }
 
 /* 夹紧到合法区间；NaN/Inf 当作默认值。in 为 NULL 时得到默认值。 */
@@ -583,13 +612,39 @@ static void tuning_sanitize(const BossAiTuning *in, BossAiTuning *out) {
     if (isfinite(in->attack_rate)) {
         out->attack_rate = clampf(in->attack_rate, 0.0f, 1.0f);
     }
+    /* 任务 H2 附加字段 */
+    for (int32_t p = 0; p < (int32_t)DEMO_PATTERN_COUNT; ++p) {
+        if (isfinite(in->skill_bias[p])) {
+            out->skill_bias[p] = clampf(in->skill_bias[p], 0.0f, BOSS_AI_SKILL_BIAS_MAX);
+        }
+    }
+    out->perk_pref = (in->perk_pref >= 0 && in->perk_pref < BOSS_AI_PERK_PREF_COUNT) ? in->perk_pref
+                                                                                       : BOSS_AI_PERK_PREF_DEFAULT;
+    if (isfinite(in->energy_gate)) {
+        out->energy_gate = clampf(in->energy_gate, 0.0f, 1.0f);
+    }
+    if (isfinite(in->pref_distance_px)) {
+        out->pref_distance_px = clampf(in->pref_distance_px, 120.0f, 600.0f);
+    }
+}
+
+/* 四招偏好乘子是否全为 1（全为 1 时出招评估走原路径）。 */
+static bool skill_bias_is_default(const BossAiTuning *t) {
+    for (int32_t p = 0; p < (int32_t)DEMO_PATTERN_COUNT; ++p) {
+        if (t->skill_bias[p] != 1.0f) {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool boss_ai_tuning_is_default(const BossAiTuning *tuning) {
     BossAiTuning t;
     tuning_sanitize(tuning, &t);
     return t.dodge_prob >= 1.0f && t.reaction_decisions == 0 && t.aim_noise_deg <= 0.0f &&
-           t.move_noise <= 0.0f && t.attack_rate >= 1.0f;
+           t.move_noise <= 0.0f && t.attack_rate >= 1.0f && skill_bias_is_default(&t) &&
+           t.perk_pref == BOSS_AI_PERK_PREF_DEFAULT && t.energy_gate <= 0.0f &&
+           t.pref_distance_px == MOVE_PREF_DISTANCE_PX;
 }
 
 /* 预设表。意图：给学生训练一个“比原脚本更像真人”的 Boss 对手分布，覆盖从新手到原脚本的强度。
@@ -652,8 +707,8 @@ static int32_t choose_move_tuned(const World *world, BossAiState *state, const B
     int32_t best = 8;
     float best_cost = 0.0f;
     for (int32_t c = 0; c < 9; ++c) {
-        float cost = dodge ? move_cost(world, c, c == previous)
-                           : move_position_cost(world, c, c == previous, 0.0f); /* 不看学生弹 */
+        float cost = dodge ? move_cost(world, c, c == previous, t->pref_distance_px)
+                           : move_position_cost(world, c, c == previous, 0.0f, t->pref_distance_px); /* 不看学生弹 */
         cost += 0.002f * ai_rng_unit(state); /* 只用于打破并列 */
         if (c == 0 || cost < best_cost) {
             best = c;
@@ -711,7 +766,11 @@ static void decide_script_tuned(const World *world, BossAiState *state, const Bo
     out->move_x = MOVE_DIRS[move][0];
     out->move_y = MOVE_DIRS[move][1];
     bool consider = true;
-    if (t->attack_rate < 1.0f) {
+    /* 任务 H2：能量门槛（不抽随机数）。未达门槛时本次决策不评估出招，也不抽出手签。 */
+    if (t->energy_gate > 0.0f && (float)world->energy < t->energy_gate * (float)world->cfg.energy_max) {
+        consider = false;
+    }
+    if (consider && t->attack_rate < 1.0f) {
         bool any_available = false;
         for (int32_t p = 0; p < (int32_t)DEMO_PATTERN_COUNT; ++p) {
             if (world_pattern_available(world, (DemoPattern)p)) {
@@ -723,7 +782,8 @@ static void decide_script_tuned(const World *world, BossAiState *state, const Bo
     }
     int32_t pattern = 0;
     float dx = 0.0f, dy = 0.0f;
-    if (consider && choose_attack(world, &pattern, &dx, &dy)) {
+    const float *bias = skill_bias_is_default(t) ? NULL : t->skill_bias;
+    if (consider && choose_attack_biased(world, bias, &pattern, &dx, &dy)) {
         if (t->aim_noise_deg > 0.0f) {
             perturb_aim(state, t, &dx, &dy);
         }
@@ -746,8 +806,12 @@ void boss_ai_choose_ex(const World *world, BossAiState *state, int32_t kind, con
     if (world == NULL || state == NULL) {
         return;
     }
+    BossAiTuning t;
+    tuning_sanitize(tuning, &t); /* 无副作用；提前到强化选择之前（任务 H2：强化偏好） */
     if (ext_out != NULL) {
-        ext_out->perk_choice = pick_perk(world);
+        ext_out->perk_choice = t.perk_pref == BOSS_AI_PERK_PREF_DEFAULT
+                                   ? pick_perk(world)
+                                   : pick_perk_table(world, PERK_PREFERENCE_BY_PREF[t.perk_pref]);
     }
     if (world->status != DEMO_STATUS_RUNNING) {
         return;
@@ -758,8 +822,6 @@ void boss_ai_choose_ex(const World *world, BossAiState *state, int32_t kind, con
         out->move_y = state->held.move_y;
         return;
     }
-    BossAiTuning t;
-    tuning_sanitize(tuning, &t);
     BossInput decision;
     boss_input_clear(&decision);
     if (!(kind == BOSS_AI_KIND_NN && decide_nn(world, &decision))) {
@@ -771,4 +833,117 @@ void boss_ai_choose_ex(const World *world, BossAiState *state, int32_t kind, con
     state->held.move_x = decision.move_x;
     state->held.move_y = decision.move_y;
     state->cooldown = BOSS_AI_DECISION_TICKS - 1;
+}
+
+/* ================================================================ 人格预设（任务 H2，附加）
+ *
+ * 目的：让 AI Boss 对手在“风格”上可区分（出招组合、走位距离、强化取向），而不只是强弱不同。
+ * 数值是试验起点，用 AI 对局的行为统计粗调（不是真人数据拟合）；统计表见 docs/final-sprint/ai-features.md。
+ * skill_bias 顺序：桃李苑、课表、金矿、淋浴。 */
+int32_t boss_ai_persona_preset(int32_t id, BossAiTuning *out) {
+    if (out == NULL) {
+        return 0;
+    }
+    boss_ai_tuning_default(out);
+    switch (id) {
+        case BOSS_AI_PERSONA_BRUTE:
+            /* 莽夫：一有招就出、躲得少、贴近学生，偏便宜的桃李苑/金矿，强化选进攻。 */
+            out->dodge_prob = 0.92f;
+            out->aim_noise_deg = 10.0f;
+            out->move_noise = 0.05f;
+            out->attack_rate = 1.0f;
+            out->skill_bias[DEMO_PATTERN_RING] = 2.0f;
+            out->skill_bias[DEMO_PATTERN_COURSE] = 0.7f;
+            out->skill_bias[DEMO_PATTERN_MINE] = 1.4f;
+            out->skill_bias[DEMO_PATTERN_SHOWER] = 0.5f;
+            out->perk_pref = BOSS_AI_PERK_PREF_OFFENSE;
+            out->pref_distance_px = 190.0f;
+            return 1;
+        case BOSS_AI_PERSONA_CONTROL:
+            /* 控场：偏课表封路与淋浴压场，中等躲避，保持中远距离。 */
+            out->dodge_prob = 0.96f;
+            out->aim_noise_deg = 6.0f;
+            out->move_noise = 0.03f;
+            out->attack_rate = 0.6f;
+            out->skill_bias[DEMO_PATTERN_RING] = 0.5f;
+            out->skill_bias[DEMO_PATTERN_COURSE] = 2.2f;
+            out->skill_bias[DEMO_PATTERN_MINE] = 0.5f;
+            out->skill_bias[DEMO_PATTERN_SHOWER] = 2.0f;
+            out->pref_distance_px = 340.0f;
+            return 1;
+        case BOSS_AI_PERSONA_ACCOUNTANT:
+            /* 精算：能量满才考虑出招、出手少而准，偏高费用高收益的淋浴/课表，强化选经济。 */
+            out->dodge_prob = 0.97f;
+            out->aim_noise_deg = 3.0f;
+            out->move_noise = 0.02f;
+            out->attack_rate = 0.5f;
+            out->energy_gate = 1.0f;
+            out->skill_bias[DEMO_PATTERN_RING] = 0.8f;
+            out->skill_bias[DEMO_PATTERN_COURSE] = 1.3f;
+            out->skill_bias[DEMO_PATTERN_MINE] = 0.6f;
+            out->skill_bias[DEMO_PATTERN_SHOWER] = 1.6f;
+            out->perk_pref = BOSS_AI_PERK_PREF_ECONOMY;
+            return 1;
+        case BOSS_AI_PERSONA_WELLNESS:
+            /* 养生：每次都躲、远离学生、很少出手，强化选生存。 */
+            out->dodge_prob = 1.0f;
+            out->attack_rate = 0.2f;
+            out->aim_noise_deg = 8.0f;
+            out->perk_pref = BOSS_AI_PERK_PREF_SURVIVAL;
+            out->pref_distance_px = 460.0f;
+            return 1;
+        case BOSS_AI_PERSONA_RING_FAN:
+            /* 桃李控：几乎只放桃李苑，强化选进攻（含桃李满园）。 */
+            out->dodge_prob = 0.95f;
+            out->aim_noise_deg = 6.0f;
+            out->move_noise = 0.03f;
+            out->attack_rate = 0.7f;
+            out->skill_bias[DEMO_PATTERN_RING] = 4.0f;
+            out->skill_bias[DEMO_PATTERN_COURSE] = 0.3f;
+            out->skill_bias[DEMO_PATTERN_MINE] = 0.3f;
+            out->skill_bias[DEMO_PATTERN_SHOWER] = 0.3f;
+            out->perk_pref = BOSS_AI_PERK_PREF_OFFENSE;
+            out->pref_distance_px = 260.0f;
+            return 1;
+        case BOSS_AI_PERSONA_MINE_FAN:
+            /* 金矿控：几乎只放金矿（追击），保持金矿安全距离以外的中距离。 */
+            out->dodge_prob = 0.95f;
+            out->aim_noise_deg = 6.0f;
+            out->move_noise = 0.03f;
+            out->attack_rate = 0.7f;
+            out->skill_bias[DEMO_PATTERN_RING] = 0.3f;
+            out->skill_bias[DEMO_PATTERN_COURSE] = 0.3f;
+            out->skill_bias[DEMO_PATTERN_MINE] = 4.0f;
+            out->skill_bias[DEMO_PATTERN_SHOWER] = 0.3f;
+            out->pref_distance_px = 280.0f;
+            return 1;
+        case BOSS_AI_PERSONA_MASHER:
+            /* 乱按：走位与瞄准都很随意，出手频繁但不讲究招式。 */
+            out->dodge_prob = 0.95f;
+            out->aim_noise_deg = 35.0f;
+            out->move_noise = 0.3f;
+            out->attack_rate = 0.6f;
+            return 1;
+        case BOSS_AI_PERSONA_BALANCED:
+            /* 均衡：接近 skilled 强度预设，招式与强化都用原偏好。 */
+            out->dodge_prob = 0.97f;
+            out->aim_noise_deg = 6.0f;
+            out->move_noise = 0.03f;
+            out->attack_rate = 0.5f;
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+const char *boss_ai_persona_name(int32_t id) {
+    static const char *const names[BOSS_AI_PERSONA_COUNT] = {
+        "brute", "control", "accountant", "wellness", "ring_fan", "mine_fan", "masher", "balanced"};
+    return (id >= 0 && id < BOSS_AI_PERSONA_COUNT) ? names[id] : NULL;
+}
+
+const char *boss_ai_persona_label(int32_t id) {
+    static const char *const labels[BOSS_AI_PERSONA_COUNT] = {
+        "莽夫", "控场", "精算", "养生", "桃李控", "金矿控", "乱按", "均衡"};
+    return (id >= 0 && id < BOSS_AI_PERSONA_COUNT) ? labels[id] : NULL;
 }

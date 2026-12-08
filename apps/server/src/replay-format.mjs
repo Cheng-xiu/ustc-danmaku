@@ -92,6 +92,15 @@ export function canonicalBodyBytes(runs) {
   return out;
 }
 
+/**
+ * 整局是否“全程不操作”：按与 canonicalBodyBytes 相同的规范化，每个 tick 都没有移动、出招、强化选择与增援。
+ * 这样的局对不同玩家天然完全相同（同一每日考题挂机），因而不视为“搬运”。
+ */
+export function isIdleInput(runs) {
+  return runs.every((r) => r.moveX === 0 && r.moveY === 0 && (r.attacks & 15) === 0
+    && !(r.perkChoice >= 1 && r.perkChoice <= 3) && Math.min(8, r.reinforceAdd) === 0);
+}
+
 /** 输入序列统计：有移动输入的 tick 占比、出招请求次数、每个强化选择。 */
 export function inputStats(runs) {
   let ticks = 0;

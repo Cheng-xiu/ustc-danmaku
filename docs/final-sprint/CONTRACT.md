@@ -1,7 +1,7 @@
-# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1 次修订）
+# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1、2 次修订）
 
 本文件是最终冲刺期间所有代理与开发者的唯一接口依据。实现与本文不一致时，先改本文并通知母代理，不得各自发挥。
-状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分。原文写下时全部属于“规划”；修订中标注“第 1 波实测”的条目来自第 1 波已审查的实现与验证报告，其余新增内容（学生 AI 档位、网页内容嵌入、每日一考白名单、模型句柄接口等）仍属“规划”。
+状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分。原文写下时全部属于“规划”；修订中标注“第 1 波实测”的条目来自第 1 波已审查的实现与验证报告，其余新增内容（学生 AI 档位、网页内容嵌入、每日一考白名单等）在第 1 次修订时仍属“规划”。第 2 次修订中标注“第 2 次修订”的条目按当时工作区代码核对写入，均为**已实现**；是否已验证以各条注明的实测为准。
 
 ## 修订记录
 
@@ -22,6 +22,20 @@
 11. **§7 服务器**：补全 WS 消息格式、对决胜负判定（平局、掉线）、`POST /api/runs` 的 `replay` 编码、每日一考白名单与诚信说明。原因：第 1 波 S 实现中这些是自行选定的口径，现经审查纳入契约。
 12. **§8 训练环境**：VecEnv 协议以 `tools/train/vecenv.py` 为准；特征取于 `world_step_ex` 之后；环境应提供 `infos['final_alive']`；逐环境不同对手通过 `nn_policy` 的模型句柄附加接口（任务 E 新增，规划）实现，不用全局槽。
 13. **新增 §6.1 学生 AI 档位**、**§6.2 网页内容嵌入**（规划）。
+
+### 2026-12-09 第 2 次修订
+
+第 2 波（E/E2、W1、S2 等）、第 2.5 波（W2–W4）与第 3 波 A 组（H1/H2/H3、B、I）完成后，按代码与已审查的验证报告同步本文。只写已经落地的内容；逐条如下：
+
+1. **§3.7 Boss AI 可调强度与人格（已实现）**：`BossAiState` 末尾追加 `pending_count`、`pending_move[BOSS_AI_MAX_REACTION]`（任务 E2，反应延迟队列）；新增 `BossAiTuning`（E2 的 5 个强度旋钮 + H2 的 `skill_bias[4]`、`perk_pref`、`energy_gate`、`pref_distance_px`）、`boss_ai_choose_ex`、强度预设 4 个（`script/skilled/casual/novice`）与人格预设 8 个。默认调参与原 `boss_ai_choose` 逐 tick 一致（`test_ai_boss` 与 H2 验证代理的新旧 `boss_ai.c` 逐 tick 对照）。
+2. **§4.1 桥接（已实现并验证）**：`build_config` 已于任务 H2 改为 §3.2 的“先写参数、后缩放”，第 1 次修订记录的不一致已消除；非 960×720 场地且带补丁参数的配置哈希因此变化。新增 6 个 Boss 调参导出（`demo_ext_setup_boss_tuning` 等）。
+3. **§3.4 调课语义**：第 1 次修订已改为“课表费用 ×(1−m)，默认 0.20”，本次核对 §3.4 表格与正文均已同步，无需再改。
+4. **§5 `coreSetup.mjs`**：追加 Boss 调参包装函数（只新增，原 API 不变）。
+5. **§6 排行榜排序**：击倒数相同时，击倒数 > 0 按 tick 升序，**0 击倒按 tick 降序（存活越久越靠前）**；最后 runId 升序。个人最佳同一口径（任务 H3）。
+6. **新增 §6.3 网页应用接口**：`ScreenAppApi` 正式接口（任务 H1），取代第 2.5 波的过渡接线。
+7. **§7 服务器（任务 H3）**：去重口径改为“同一玩家”（`(player_id, fingerprint)` 唯一）；每日一考的“搬运局”入库但不入榜（`countedReason:'copied_replay'`）；`isBot` 玩家可附带 `botMeta`；`/favicon.ico` 无图标时回 204；`GET /api/admin/export` 字段表以 `apps/server/README.md` 为准。
+8. **§8 训练环境（任务 E/E2）**：模型句柄接口已实现；学生角色的脚本 Boss 对手可按权重混合强度预设；学生角色有势能型接近塑形。
+9. **新增 §8.1 第二环 / 第三环工具**：`tools/balance/`、`tools/insight/` 的位置与数据流；人类项只用真人数据。
 
 ## 0. 用户已批准的范围（2026-12-08）
 
@@ -137,7 +151,7 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 2. 写扩展开关、补丁版本号，再按顺序 `demo_param_set` 写入全部参数（任一被拒绝即整体失败）；
 3. 最后调用 `demo_config_set_field_size` 缩放到实际场地（它会把 `lane_spread_px`、淋浴弹数等按场宽缩放）。
 
-网页（经 Wasm 桥接）、服务器复算、自动平衡与训练环境都按此顺序。反过来先缩放再写，窄场地上 `course.lane_spread_px` 的调参上界会被拒绝。固定 960×720 的模式两种顺序结果相同，随窗口场地的模式不同。
+网页（经 Wasm 桥接）、服务器复算、自动平衡与训练环境都按此顺序。反过来先缩放再写，窄场地上 `course.lane_spread_px` 的调参上界会被拒绝。固定 960×720 的模式两种顺序结果相同，随窗口场地的模式不同。（第 2 次修订：Wasm 桥接已于任务 H2 改为此顺序，见 §4.1；训练环境 `danmaku_env.c` / `danmaku_eval.c` 本来就是先写后缩放。）
 
 ### 3.3 扩展步进（`world.h` / `world.c`，A1）
 
@@ -258,6 +272,34 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 
 **出生帧速度（F1 已实现并验证）**：`world_initialize_student` 把 `student_prev_x/y` 同步为出生位置，学生在开局、波次与增援三处出生都经过它，因此特征里的学生速度在出生帧为 0，不会出现跨越出生点的伪速度。`ai_features.c` 的 `step_velocity` 直接用 prev，不再有特征层兜底；训练环境若自行做了出生帧速度兜底，可以删除。
 
+**可调强度与人格（第 2 次修订，已实现）**：`boss_ai.h` 附加以下接口（具体区间与语义以头文件注释、`docs/final-sprint/ai-features.md` §7.1–§7.2 为准）：
+
+```c
+#define BOSS_AI_MAX_REACTION 8
+typedef struct BossAiState {
+    int32_t cooldown; BossInput held; uint64_t serial;   /* 原字段 */
+    int32_t pending_count;                               /* 任务 E2 追加：反应延迟队列长度 */
+    int8_t pending_move[BOSS_AI_MAX_REACTION];           /* 任务 E2 追加：已决定、尚未生效的移动 */
+} BossAiState;
+typedef struct BossAiTuning {
+    float dodge_prob; int32_t reaction_decisions; float aim_noise_deg; float move_noise; float attack_rate; /* E2 */
+    float skill_bias[DEMO_PATTERN_COUNT]; int32_t perk_pref; float energy_gate; float pref_distance_px;    /* H2 */
+} BossAiTuning;
+void boss_ai_tuning_default(BossAiTuning *out);
+int32_t boss_ai_tuning_preset(int32_t id, BossAiTuning *out);   /* 0 script（=默认）1 skilled 2 casual 3 novice */
+const char *boss_ai_tuning_preset_name(int32_t id);
+bool boss_ai_tuning_is_default(const BossAiTuning *tuning);
+void boss_ai_choose_ex(const World *world, BossAiState *state, int32_t kind, const BossAiTuning *tuning,
+                       BossInput *out, DemoExtInput *ext_out);   /* tuning 为 NULL 等价于默认 */
+int32_t boss_ai_persona_preset(int32_t id, BossAiTuning *out);  /* 0..7：莽夫、控场、精算、养生、桃李控、金矿控、乱按、均衡 */
+const char *boss_ai_persona_name(int32_t id);                   /* ASCII 名，如 "brute" */
+const char *boss_ai_persona_label(int32_t id);                  /* UTF-8 中文名 */
+```
+
+- 旋钮只作用于脚本决策（kind 0，或 kind 1 回退脚本时）；**例外**：强化选择对两种 kind 都走偏好表（NN Boss 没有强化头），所以 `perk_pref` 对 NN Boss 的强化选择也生效。
+- 默认调参下与原 `boss_ai_choose` 逐 tick 一致、不多抽随机数；非默认值只用 `BossAiState.serial` 的 SplitMix64 流，仍然确定。越界值夹紧，NaN 当默认值。`BossAiTuning` 只能经 `boss_ai_tuning_default` / `boss_ai_tuning_preset` / `boss_ai_persona_preset` 初始化后再改字段（清零的 `skill_bias` 表示“四招都不选”）。
+- 人格只保证行为风格不同，不保证强度；H2 统计（AI 虚拟玩家数据，对手为脚本学生）显示各人格强弱差别很大，用作对决或训练对手前需另行确认强度。
+
 **对手强度的实测事实（第 1 波，AI 虚拟玩家数据）**：在默认配置、20 个种子上，脚本 Boss 对脚本学生 20 局全部撑满 600 秒（36000 tick 触顶），0/20 死亡。原因是脚本学生不预判、只朝当前位置开火。**训练与评估不得把脚本学生当作唯一对手**（需要 NN 学生、联赛历史模型或其他对手），该结果也不代表真人强度。
 
 ## 4. Wasm 桥接扩展（`packages/wasm/demo_bridge.c`，A3）
@@ -281,10 +323,17 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 | `const uint8_t *demo_ext_state(void)` / `uint32_t demo_ext_state_size(void)` | 扩展状态缓冲 |
 | `void demo_ext_model_clear(uint32_t slot)` | **第 1 次修订追加**：清空模型槽（重放需要“当时槽为空”，上一局残留的全局模型会改变结果） |
 | `const uint8_t *demo_ext_last_input(void)` / `uint32_t demo_ext_last_input_size(void)` | **第 1 次修订追加**：最近一次被接受的 step 的规范化输入记录（20 字节，回放体记录格式；size 恒为 20）。Boss AI 驱动的对局靠它录回放 |
+| `int demo_ext_setup_boss_tuning(uint32_t preset_kind, uint32_t id)` | **第 2 次修订追加（任务 H2）**：待用 Boss 调参取一个预设。`preset_kind` 0 = 强度预设（0..3），1 = 人格预设（0..7）；未知返回 0 且不变 |
+| `int demo_ext_setup_boss_tuning_field(uint32_t field, float value)` | **第 2 次修订追加**：逐字段覆盖待用调参。field 0 dodge_prob、1 reaction_decisions、2 aim_noise_deg、3 move_noise、4 attack_rate、5..8 skill_bias（桃李苑/课表/金矿/淋浴）、9 perk_pref、10 energy_gate、11 pref_distance_px；越界或非有限返回 0 |
+| `float demo_ext_boss_tuning_get(uint32_t which, uint32_t field)` | **第 2 次修订追加**：which 0 待用、1 当前对局；参数非法返回 NaN |
+| `uint32_t demo_ext_boss_tuned(void)` | **第 2 次修订追加**：当前对局是否用非默认调参（1 = `boss_ai_choose_ex`，0 = 原 `boss_ai_choose`） |
+| `uint32_t demo_ext_boss_preset_count(uint32_t kind)` / `const char *demo_ext_boss_preset_name(uint32_t kind, uint32_t id)` | **第 2 次修订追加**：预设数（4 / 8，未知种类 0）与 ASCII 名 |
 
 待用设置在**下一次** `demo_reset` / `demo_reset_sized` 时生效并保持，直到 `demo_ext_setup_clear`。从未调用任何 `demo_ext_setup_*` 时，行为与今天完全一致。待用参数在新场地尺寸下不合法时，`demo_reset_sized` **返回 0，且原对局保持可用**（第 1 波实测）。
 
-待用设置构造配置时必须遵守 §3.2 的补丁应用顺序（先写参数、后缩放）。**已知不一致（待修，规划）**：第 1 波 `build_config` 是先 `demo_config_set_field_size` 再 `demo_param_set`，需由桥接所有者改为先写后缩放；修正后非 960×720 场地的配置哈希会变化，网页与服务器对照需重跑。完整导出说明见 `docs/final-sprint/ext-abi.md`。
+Boss 调参（第 2 次修订）只影响 `demo_ext_step_ai` 驱动的对局；JS 驱动的对局、回放与服务器复算不需要它（AI 对局的回放记录的是 AI 产生的输入）。它同样在下一次**成功的** reset 时生效、保持到 `demo_ext_setup_clear`，而 `demo_ext_setup_clear` 也会把待用 Boss 调参恢复默认——`packages/shared` 的 `applySetup` 会先 clear，所以必须在 `applySetup` **之后**再选 Boss 预设。从未设置、clear 之后或选默认调参时，`demo_ext_step_ai` 仍调用原 `boss_ai_choose`，与改动前逐字节相同。
+
+待用设置构造配置时遵守 §3.2 的补丁应用顺序。**第 2 次修订：已于任务 H2 修正并验证**——`build_config` 现为 init → 学生数 → flags → 补丁号 → 按顺序 `demo_param_set` → 最后 `demo_config_set_field_size`；不带补丁参数的路径仍是原来三步、逐字节不变（check-golden 46 项、test:core 36,010 份快照、默认哈希 759189668 不变）。`tests/web/ext-patch-order.mjs` 在 650×1063、1280×540、960×720 上核对 Wasm 与原生桥接逐字节一致，`web_bridge_probe` 另核对 1120×617 并证明哈希等于手工按契约顺序构造的配置。**非 960×720 场地且带补丁参数的配置哈希因此变化**（例：`course.lane_spread_px=148` 在 650×1063 为 920629990、1280×540 为 1290581787）；此前按旧顺序录下的这类回放需要重录或按新哈希复算（仓库内未发现写死此类哈希的夹具）。完整导出说明见 `docs/final-sprint/ext-abi.md`。
 
 ### 4.2 构建
 
@@ -322,7 +371,7 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 
 - `modes.mjs`：`FLAG_PERKS=1`、`FLAG_REINFORCE=2`、`FLAG_STUDENT_NN=4`；模式名常量 `classic | standard | daily | duel | gallery | tutorial`。
 - `extState.mjs`：`decodeExtState(bytes)`。
-- `coreSetup.mjs`（第 1 次修订登记）：参数表查询、`applySetup(core, {flags, patchVersion, params})`（依次 clear → flags → 补丁号 → 参数，下一次 reset 生效）、模型装入/清空、读取扩展状态与最后一条输入记录。
+- `coreSetup.mjs`（第 1 次修订登记）：参数表查询、`applySetup(core, {flags, patchVersion, params})`（依次 clear → flags → 补丁号 → 参数，下一次 reset 生效）、模型装入/清空、读取扩展状态与最后一条输入记录。**第 2 次修订追加（任务 H2）**：常量 `BOSS_PRESET_KIND_STRENGTH=0`、`BOSS_PRESET_KIND_PERSONA=1`、`BOSS_TUNING_FIELDS`、`BOSS_STRENGTH_LABELS`、`BOSS_PERSONA_LABELS`，函数 `hasBossTuning`、`bossPresetList`、`setBossPreset`、`setBossTuning`、`readBossTuning`、`isBossTuned`（必须在 `applySetup` 之后调用，见 §4.1）。
 - `replay.mjs`：
 
 ```
@@ -354,7 +403,7 @@ body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 | `gallery` AI 图鉴 | 观看各代 AI 对打 / 幽灵回放 | 固定 | — |
 | `tutorial` 新手引导 | 1 名慢速学生的引导局 | 随窗口 | — |
 
-排行榜排序：击倒数降序，其次用时（tick）升序。GPA 公式不变。
+排行榜排序：击倒数降序；击倒数相同时，击倒数 > 0 按用时（tick）升序，**击倒数为 0 按 tick 降序（存活越久越靠前）**；最后 runId 升序。个人最佳同一口径（第 2 次修订，任务 H3，`apps/server/src/store.mjs` 的 `rankOrderSql`）。GPA 公式不变。
 
 `standard`、`daily`、`duel` 的强化开关与补丁参数一律按 §3.2 的补丁应用顺序施加（先在默认配置上写参数，再缩放到场地）。
 
@@ -392,6 +441,16 @@ body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 
 联网时以服务器下发的补丁与档位为准（排行榜模式必须与服务器一致）；离线时使用内嵌内容。
 
+### 6.3 网页应用接口（第 2 次修订新增，任务 H1，已实现）
+
+功能屏与小部件只经 `apps/web/src/ui/screens/registry.ts` 的正式接口接触应用，不再包装 `GameApp.prototype`、模拟按键或用 DOM 选择器挂载（第 2.5 波的过渡接线 `net/app-bridge.ts`、`tutorial/appRef` 的 `rememberApp` 已删除）。以代码为准，要点：
+
+- `ScreenAppApi`：`startMode(mode, options?)`（`StartModeOptions = Pick<SessionOptions,'seed'|'students'|'tierId'|'mixPermille'>`；核心拒绝开局时原对局保持，原因显示在菜单顶部提示条）、`openScreen` / `closeScreen`、`isOnline`、`tiers` / `getTierChoice` / `setTierChoice`、`recommendation`、`resolvedTier`、`patchInfo`、`lastRun`、`onRunEnd(listener)`（返回取消函数）、`setRecommendation(value | null)`（`source` 标明服务器推荐或本地估计）、`currentSession()`（只读引用，规则仍全在 C 核心）、`pauseRound`、`leaveRound`、`toggleControls`、`controlMode`。
+- `WidgetActions`：`choosePerk(slot)`、只读的 `app`（与屏幕上下文同一个 `ScreenAppApi`）、`reportSlot(name)`。成绩单具名插槽 `ReportSlotName = 'net-result' | 'persona'`，顺序固定为统计表 → 上传结果 → 教授画像。
+- `AppShell` 自己调用 `attachNetApp`。成绩单只显示一个画像：本局上传已复算时用服务器画像，否则显示标明“本地估计”及原因的本地画像。
+- 弃局短于 60 tick（`MIN_ABANDON_TICKS`，`app/session.ts`）不产生回放、不更新 `lastRun`、不通知 `onRunEnd`；联网时页面关闭的弃局用 `fetch` `keepalive` 尽力上传（`/api/runs` 需要 Bearer 头，`sendBeacon` 不能带头），请求体上限 60 KiB；只在同源托管下验证过。
+- 行为变化（H1 验证报告记录，待母代理确认是否保留）：离线时本地估计经 `setRecommendation` 直接写入“系统推荐”（选择为自动时会改变 standard 模式的学生档位，对决 AI 跟随该档位）；`selectMode` 给定与推荐档位不同的 `tierId` 且未给 `mixPermille` 时不再继承推荐档位的混合比例。
+
 ## 7. 服务器（`apps/server/`，S）
 
 Node ≥ 22.13，纯 ESM JavaScript，依赖只允许 `ws`；数据库用内置 `node:sqlite`。单进程、单文件数据库，面向 2 核 2 GB 的 VPS（systemd 限制内存与 CPU）。同时负责托管构建好的网页（同源，避免混合内容问题）。
@@ -421,8 +480,13 @@ WS   /ws
 - **成绩复算**：服务器在工作线程里加载同一份 `demo-core.wasm`，按回放头部找到自己库里的补丁与模型，重放后以复算结果为准入榜；`configHash`、模型哈希或结果不符则拒绝。复算时必须传 `setup.expectedConfigHash`（§5），期望哈希由服务器自己的补丁与配方算出。所有上榜与统计数据都来自复算，不来自客户端自报。中途弃局也上传（`outcome:'abandon'`），不入榜但进入行为数据。
 - **每日一考白名单**（第 1 次修订新增，规划）：服务器在 `meta.daily` 里声明当日固定的 `flags`、`students` 与 `tier`（含学生模型哈希与 mix）；`mode==='daily'` 的上传若种子、场地（960×720）、`flags`、`students`、学生模型哈希或 `student.nn_mix_permille` 与声明不符则拒绝。
 - **对决房间**（WS，JSON 消息，**字段名 `type`**）：`create` → `room{code}`；`join{code}`；`ready`；服务器发 `start{seedLo,seedHi,startAt,patchVersion,flags,tier}`；客户端 ≤5 Hz 发 `progress{tick,hp,kills,wave,energy}`，服务器转发为 `peer{…}`；清波发 `waveClear{wave}`，服务器给对手发 `reinforce{count:1}`；`dead{kills,ticks}`；服务器发 `result{winner,you,peer}`，`winner` 取 `'you' | 'peer' | 'draw'`；`rematch`；掉线发 `peerLeft`。胜负：双方都倒下后击倒数多者胜，**击倒数相同判平局**；一方倒下且另一方击倒数已超过时立即结束；5 分钟封顶按击倒数判。**对局中一方掉线**：服务器先给留下者发 `peerLeft`，再发 `result`，留下者胜。
-- **在线推荐**（第三环的在线部分）：每名玩家维护行为特征滑动均值；按实验室下发的质心做最近质心画像；用汤普森采样在“学生档位 × NN 混合比例”的臂上选下一局配方，回报由隐式信号合成（是否 60 秒内再开一局、是否弃局、死亡时间是否落在目标区间）。
+- **在线推荐**（第三环的在线部分）：每名玩家维护行为特征滑动均值；按实验室下发的质心做最近质心画像；用汤普森采样在“学生档位 × NN 混合比例”的臂上选下一局配方，回报由隐式信号合成（是否 60 秒内再开一局、是否弃局、死亡时间是否落在目标区间）。推荐原因文案结尾固定为“可在主菜单的学生档位里手动更改；排行榜类模式不受个性化影响。”（第 2 次修订，任务 H3）。
 - 机器人数据：带 `isBot` 标记的玩家与对局在所有统计接口中单独计数，默认不进真人榜。
+- **去重口径（第 2 次修订，任务 H3，已实现）**：指纹按规范化后的逐 tick 输入计算（不含 `mode`、`outcome`、`clientKills`、`params` 与原始字节）；库里按 `(player_id, fingerprint)` 唯一。同一玩家重复上传同一局（含换编码）返回 409 `duplicate_run`；不同玩家的同指纹局都能入库（例如同一每日考题全程不操作的局）。旧库的列级 UNIQUE 由 `Store._migrate` 启动时重建 `runs` 表迁移（保留全部行、id 与自增计数，幂等）；已在第 2 波代码生成的本机旧库上验证，**未在 VPS 真实库上运行**，部署前须备份 `danmaku.db`。
+- **搬运局（第 2 次修订，任务 H3 实现代理追加，母代理待确认是否保留）**：当前规则下的每日一考局，若别的玩家已上传过同指纹、且本局规范化后有实际操作（移动、出招、强化选择或增援），照常入库（200）但 `counted:false`、`countedReason:'copied_replay'`；全程不操作的局不受影响。目的是防止把 `GET /api/runs/:id` 公开的回放搬到自己名下上榜。副作用：确定性的机器人在同一考题上产出相同的有操作回放时，只有第一个进机器人榜。`countedReason` 的全部取值：`patch_outdated`、`abandoned`、`no_leaderboard`、`copied_replay`。
+- **`botMeta`（第 2 次修订，任务 H3，已实现）**：`POST /api/runs` 请求体可选 `botMeta: { persona?, simulatedAt? }`，**只接受 `isBot` 玩家**（真人带了返回 400 `bot_meta_not_allowed`，格式错误或 `simulatedAt` 早于该机器人上一局结束时刻返回 400 `bad_bot_meta`）。`persona` 只记录与导出；`simulatedAt`（毫秒）只用于该机器人的会话特征，`createdAt`、`?since=` 过滤、复算、入榜、真人统计与推荐回报一律用服务器时间。真人玩家永远用服务器时间。
+- **`GET /api/admin/export`（第 2 次修订）**：每行字段以 `apps/server/README.md` 的字段表为准（含 `isBot`、`botMeta`、复算统计 `extStats`、13 维行为特征 `features`、配方 `recipe`、挂接的 `recommendation`、`persona`、本局会话快照 `session` 及其 `clock`/`source`）。真人与机器人在同一流中，下游必须按 `isBot` 分开。
+- **`/favicon.ico`**（第 2 次修订）：静态目录没有图标时回 204（空体，可缓存）。网页另在 `<head>` 用内联脚本插入空图标，不再请求它。
 - **诚信说明**（第 1 次修订新增，界面与报告必须照此表述）：`isBot` 是注册时自报；“真人”指未声明为机器人的玩家，未经实名或人机验证。对决胜负与进度中的击倒数是客户端自报、不复算，只作胜负记录，不入成绩榜。
 
 ## 8. 训练环境（`tools/train/env/`，E）
@@ -437,7 +501,34 @@ WS   /ws
 - 模型槽是**进程级全局**状态。训练环境需要逐环境不同的对手模型时，通过 `nn_policy` 的“模型句柄”附加接口（任务 E 新增，规划：加载到调用方持有的句柄、按句柄前向，不写全局槽）在环境内推理，再经 `DemoStudentOverride`（学生对手）或外部 `BossInput`（Boss 对手）注入；不得为此反复改写全局槽。
 - 不得只用脚本学生作为 Boss 的训练与评估对手（见 §3.7 实测事实）。
 
+第 2 次修订补充（以 `tools/train/env/danmaku_env.h` 与 `tools/train/env/README.md` 为准，已实现）：
+
+- **模型句柄**（任务 E）：`nn_policy.h` 的 `AiModel`、`ai_model_handle_clear`、`ai_model_parse`、`ai_model_forward_with`，由调用方持有、不触碰全局槽，可多线程对不同句柄并行调用；第 1 次修订中“规划”的接口已落地。
+- **对手混合**（任务 E2，学生角色的脚本 Boss）：`dmk_set_boss_mix(env, weights, count)` 按权重从 4 个强度预设（`script/skilled/casual/novice`）中每局抽一个，抽签用由对局种子派生的独立随机流，不动参数随机化与学生混合抽签流；默认关闭（每局原脚本），只给 `script` 权重时与关闭逐位相同。装了 Boss 对手模型的环境不受影响（指标 `boss_preset` 记 −1）。Python 侧 `boss_mix` / `boss_preset`；`danmaku_eval` 的 `boss.preset` / `boss.tuning` 只认 E2 的 5 个强度字段，H2 的人格预设尚未接入训练环境与评估器。
+- **势能型接近塑形**（任务 E2，学生角色）：`dmk_set_shaping(env, approach_w, gamma)`，Φ = −approach_w × 学生到 Boss 距离 / 场地对角线，每步对步前存活的槽加 γΦ(s′) − Φ(s)，学生倒下或 Boss 死亡时 Φ(s′)=0。默认 `approach_w` 0.25（Boss 角色只能为 0）、`gamma` 0.99；**gamma 必须等于训练器的折扣**，否则不再是势能型塑形。新库默认奖励与 E2 之前不同（`s_hit_boss` 2.0、`s_approach` 0.25），复现旧阶段需显式写旧权重或用运行目录里的 DLL 副本。`DmkEnvConfig` 布局与 `DMK_ABI_VERSION`（1）不变，E2 接口全部是新增函数。
+
 同目录提供评估器可执行文件 `danmaku_eval`：给定参数向量、模型文件、种子集，在 C 内多线程跑完整对局并输出 JSON 指标（每招使用占比、单位能量击倒、拒绝率、Boss 存活 tick 分布、击倒数、GPA），供第二、三环使用。
+
+### 8.1 第二环 / 第三环工具（第 2 次修订新增，已实现；正式运行尚未进行）
+
+```
+第二环 tools/balance/（任务 B，说明 docs/final-sprint/balance.md）
+  sim --dump-params → space.py（37 维搜索空间）→ evaluate.py（调 danmaku_eval：Boss 池 × 学生档位池 × 成对种子，只汇总原始计数）
+  → objective.py（份额惩罚、效率变异系数、难度偏差、L1 正则、人类项 ×min(1, n/200)）→ search.py（CMA-ES，可续跑）
+  → holdout.py（前 N 名在留出种子上复评，成对自助法区间）→ make_patch.py（补丁 JSON，版本 ≥7，按 §3.2 顺序施加）
+  → push.py（POST /api/admin/patches）/ embed.py（写 apps/web/src/content/patch.json）
+第三环 tools/insight/（任务 I，说明 docs/final-sprint/insight.md）
+  bots/（Node：isBot 机器人按 /api/recommend 配方、用同一份 Wasm 与 Boss 人格预设打完整局，经 POST /api/runs 带 botMeta 上传）
+  → GET /api/admin/export（NDJSON）→ features.py（按 isBot 分真人表与机器人表）→ cluster.py（k=3..5，轮廓系数选 k）
+  → als.py（带置信度隐式 ALS → banditPriors）→ push.py（POST /api/admin/insight）
+  → simulate_bandit.py（离线遗憾对照）/ report.py（出图）
+```
+
+- **人类项只用真人数据**：`tools/balance/objective.py` 的 `load_human` 只接受完整的 `/api/insight` 响应（只读顶层真人字段）或显式声明 `isBot:false` / `data_source` 以 “human” 或 “真人” 开头的文件；声明为机器人/AI/虚拟/脚本/模型或来源不明一律报错，不得静默填入人类项。第三环的输出若要给第二环用，必须带此标记。人类项目前只覆盖技能能量占比（服务器没有逐招的真人效率）。
+- 第三环真人与机器人严格按 `isBot` 分表、分开建模；真人不足 30 局时聚类质心先用机器人质心，来源只记在本地 `insight.json` 的 `_meta.centroidSource`（服务器画像包不保存来源字段）。
+- 演练（2026-12-09，本机临时服务器与数据目录）全部是 **AI 虚拟玩家或模拟用户数据，没有任何真人数据**；“ALS 先验降低遗憾”只在同一份模拟偏好设定内部成立，不能外推到真人。未向 VPS 或任何线上服务器灌数或推送：第二环 `push.py` 与 `embed.py` 都没有实际写出过，第三环 `push.py` 只推送到本机临时服务器。
+- 实验室服务器 `tools/insight/bots/local-server.mjs` 用同一份 `apps/server` 代码，只放宽限流并可选打开 `banditLearnFromBots`，只用于本机临时 `DATA_DIR`；线上默认 `banditLearnFromBots=false`，机器人局不消费推荐。
+- 演练产物目录 `tools/balance/runs/`、`tools/insight/runs/` 不入库（`.gitignore`）。
 
 ## 9. 验收口径
 

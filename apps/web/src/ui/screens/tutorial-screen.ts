@@ -3,7 +3,6 @@
 import { MAIN_MENU } from './host';
 import { element, getScreen, registerScreen, type ScreenAppApi } from './registry';
 import { installTutorialParams, markTutorialSeen, tutorialSeen } from '../../tutorial/config';
-import { rememberApp } from '../../tutorial/appRef';
 import './tutorial-screens.css';
 
 installTutorialParams();
@@ -37,7 +36,6 @@ registerScreen({
   id: 'tutorial',
   title: '新手引导',
   render(host, { app }) {
-    rememberApp(app);
     const start = element('button', { className: 'w4-primary', text: '开始引导（约 30 秒）', attrs: { type: 'button', 'data-ui': 'tutorial-start' } });
     start.addEventListener('click', () => startTutorial(app));
     const skip = element('button', { className: 'ustc-back', text: '跳过，返回主菜单', attrs: { type: 'button', 'data-ui': 'tutorial-skip' } });
@@ -61,7 +59,6 @@ if (baseMenu) {
   registerScreen({
     ...baseMenu,
     render(host, context) {
-      rememberApp(context.app);
       const cleanup = baseMenu.render(host, context);
       // 只在“首次进入”自动弹出：第一次看到提示即记为已提示，此后不再自动弹出（菜单里的“新手引导”随时可进）。
       if (!promptedThisPage && !tutorialSeen()) { promptedThisPage = true; markTutorialSeen(); }

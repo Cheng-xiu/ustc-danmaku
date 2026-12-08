@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#101c30" />
+  <!-- 空图标（rel=icon、地址 data:,）：避免浏览器请求 /favicon.ico 产生 404。
+       用脚本插入而不直接写图标标签：单文件构建与烟测禁止 HTML 里出现任何带地址属性的外链标签（防外部资源引用）。 -->
+  <script>(function () { var icon = document.createElement('link'); icon.rel = 'icon'; icon.href = 'data:,'; document.head.appendChild(icon); })();</script>
   <title>科大弹幕录 · 无尽 Boss</title>
   <meta name="description" content="操控 Boss，在逐渐增加的学生反击中生存，用四种校园弹幕击倒学生。GPA 只按累计击倒人数计算，增长渐缓并趋近 4.30。无尽可玩原型。" />
 </head>

@@ -10,9 +10,9 @@ import {
 import { createRateLimits } from './ratelimit.mjs';
 import { dailyDate, gpaHundredths, isValidDate } from './gpa.mjs';
 import {
-  MODES, decodeBase64Strict, queryInt, validateHeader, validateNickname,
+  MODES, decodeBase64Strict, queryInt, validateBotMeta, validateHeader, validateNickname,
 } from './validate.mjs';
-import { canonicalBodyBytes, decodeReplayBody } from './replay-format.mjs';
+import { canonicalBodyBytes, decodeReplayBody, isIdleInput } from './replay-format.mjs';
 import { VerifierPool } from './verifier.mjs';
 import {
   computeRunFeatures, normalizeExtStats, updateProfile, updateSession, sessionFeatures,
@@ -22,7 +22,9 @@ import { Recommender, nearestPersona } from './recommend.mjs';
 import { fnv1a32, loadParamTable, validatePatchParams, validateUdnn } from './models.mjs';
 import { StaticSite } from './static.mjs';
 import { DuelHub } from './duel.mjs';
-import { DEFAULT_TIERS, effectiveTiers, loadTiersFile, validateTiers } from './tiers.mjs';
+import {
+  DEFAULT_TIERS, effectiveTiers, loadTiersFile, runRecipe, validateTiers,
+} from './tiers.mjs';
 import { dailyDeclaration, dailyRulesKey, resolveRunRules } from './rules.mjs';
 
 const sha256hex = (s) => createHash('sha256').update(s).digest('hex');
@@ -70,8 +72,10 @@ export function crossCheck(header, result, ext) {
 /**
  * 去重指纹：只取决定“这是哪一局”的内容——种子、学生数、场地、flags、补丁号、配置哈希、模型哈希与规范化后的逐 tick 输入。
  * 不含 mode、outcome、clientKills、params 等客户端可自由改写而不影响复算结果的字段，也不含回放体的原始字节
- * （游程切分与无效字段可以有多种写法）。否则别人的回放（GET /api/runs/:id 公开）稍改头部或重新切分游程
- * 就能以另一名玩家的身份再次入榜。
+ * （游程切分与无效字段可以有多种写法）。
+ * 去重口径（H3 修订）：库里按 (playerId, 指纹) 唯一——同一玩家重复上传同一局 409；不同玩家的同指纹局都可入库
+ * （同一每日考题全程不操作的局对所有人天然相同）。为了不让别人的公开回放（GET /api/runs/:id）被“搬运”上榜，
+ * 别的玩家已传过同指纹、且有实际操作的局照常入库但不入榜（countedReason 'copied_replay'）。
  */
 export function runFingerprint(header, runs) {
   const identity = [
@@ -302,6 +306,12 @@ export function createApp(config, deps = {}) {
     const body = await readJson(ctx.req, runBodyLimit);
     const header = validateHeader(body.header, { maxTicks: config.maxTicks });
     const replayBytes = decodeBase64Strict(body.replay, config.replayMaxBytes);
+    // 虚拟玩家灌数用的可选元数据；真人带了 400。simulatedAt 不得早于该虚拟玩家上一局的结束时刻（会话时钟不能倒退）
+    const botMeta = validateBotMeta(body.botMeta, player.isBot);
+    if (botMeta?.simulatedAt != null && player.session?.lastEndAt != null && botMeta.simulatedAt < player.session.lastEndAt) {
+      throw new HttpError(400, 'bad_bot_meta', 'botMeta 无效：simulatedAt 不得早于该虚拟玩家上一局的结束时刻',
+        { lastEndAt: player.session.lastEndAt });
+    }
     const reject = (code, reason, status = 422) => {
       store.counterAdd(`rejected:${reason}`);
       return new HttpError(status, code, `回放被拒绝：${reason}`, { reason });
@@ -330,7 +340,7 @@ export function createApp(config, deps = {}) {
     }
 
     const fingerprint = runFingerprint(header, shape.runs);
-    const dup = store.runByFingerprint(fingerprint);
+    const dup = store.runByFingerprint(fingerprint, player.id);
     if (dup !== null) throw new HttpError(409, 'duplicate_run', '这局已经上传过', { runId: dup });
 
     const result = await verifier.verify({
@@ -370,13 +380,33 @@ export function createApp(config, deps = {}) {
     // 排行榜类模式对所有人使用同一版规则：只有在“当前规则”（当前补丁 + 当日声明的 flags/学生数/档位）下打的
     // 每日一考才入榜；旧补丁的局照常入库（行为数据仍有用）但不入榜。排行榜查询时再按当前规则键过滤一次。
     const eligible = header.mode === 'daily' && header.outcome === 'dead';
-    const counted = eligible && rules.rulesKey !== null && rules.rulesKey === currentDailyRulesKey();
-    const countedReason = counted ? null : eligible ? 'patch_outdated' : header.mode !== 'daily' ? 'no_leaderboard' : 'abandoned';
+    const currentRules = eligible && rules.rulesKey !== null && rules.rulesKey === currentDailyRulesKey();
+    // 搬运判定：别的玩家已经传过同指纹、且有实际操作的局，入库但不入榜（全程不操作的局人人相同，不算搬运）
+    const copied = currentRules && !isIdleInput(shape.runs) && store.fingerprintUsedByOther(fingerprint, player.id);
+    const counted = currentRules && !copied;
+    let countedReason = null;
+    if (!counted) {
+      if (!eligible) countedReason = header.mode !== 'daily' ? 'no_leaderboard' : 'abandoned';
+      else countedReason = currentRules ? 'copied_replay' : 'patch_outdated';
+    }
     const gpa = gpaHundredths(result.kills);
+    const recipe = runRecipe({
+      header, params: rules.serverParams, tiers: getTiers(), dailyTier: dDate ? dailyDecl(dDate).tier : null,
+    });
+    // 会话时钟：真人永远用服务器时间；isBot 玩家带了 botMeta.simulatedAt 时用虚拟时钟（只影响会话特征）
+    const sessionEndAt = player.isBot && botMeta?.simulatedAt != null ? botMeta.simulatedAt : t;
     let runId;
-    let newProfile = player.profile;
     try {
       store.tx(() => {
+        const cur = store.playerById(player.id) ?? player; // 事务内重读，避免同一玩家并发上传时覆盖彼此的会话状态
+        const tracked = header.mode !== 'tutorial' && header.mode !== 'gallery';
+        let newProfile = cur.profile;
+        let session = null;
+        if (tracked) {
+          if (header.outcome === 'dead') newProfile = updateProfile(cur.profile, features);
+          session = updateSession(cur.session, { endAtMs: sessionEndAt, ticks: result.ticks, outcome: header.outcome });
+        }
+        const p = nearestPersona(newProfile, recommender.getInsight());
         runId = store.insertRun({
           playerId: player.id, mode: header.mode, dailyDate: dDate, seedLo: header.seedLo, seedHi: header.seedHi,
           patchVersion: header.patchVersion, flags: header.flags, configHash: header.configHash,
@@ -385,12 +415,15 @@ export function createApp(config, deps = {}) {
           ticks: result.ticks, gpaHundredths: gpa, counted, isBot: player.isBot, fingerprint, header,
           rulesKey: rules.rulesKey,
           replay: replayBytes, extStats: ext, features, createdAt: t,
+          botMeta: player.isBot ? botMeta : null,
+          recipe,
+          persona: { id: p.id, key: p.key, name: p.name, provisional: p.provisional, n: p.n, scores: p.scores },
+          session,
         });
-        if (header.mode !== 'tutorial' && header.mode !== 'gallery') {
-          if (header.outcome === 'dead') newProfile = updateProfile(player.profile, features);
-          const session = updateSession(player.session, { endAtMs: t, ticks: result.ticks, outcome: header.outcome });
+        if (tracked) {
           store.setPlayerState(player.id, newProfile ?? { n: 0, mean: {} }, session);
-          // AI 虚拟玩家的局不进汤普森计数：否则机器人的“回报”会混进给真人的推荐（契约：isBot 数据单独计数）
+          // AI 虚拟玩家的局不进汤普森计数：否则机器人的“回报”会混进给真人的推荐（契约：isBot 数据单独计数）。
+          // 推荐的回报一律按服务器时间结算（simulatedAt 只用于会话特征）。
           if (!player.isBot || config.banditLearnFromBots) {
             recommender.onRun({
               playerId: player.id, runId, mode: header.mode, outcome: header.outcome, ticks: result.ticks, endAtMs: t,
@@ -558,11 +591,41 @@ export function createApp(config, deps = {}) {
     }
     const { res } = ctx;
     res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' });
+    const tiers = getTiers();
     for (const row of store.iterateExport(since)) {
-      if (!res.write(`${JSON.stringify(row)}\n`)) await once(res, 'drain');
+      if (!res.write(`${JSON.stringify(exportRow(row, tiers))}\n`)) await once(res, 'drain');
     }
     res.end();
   };
+
+  /**
+   * 导出行的最终形状（字段表见 README“管理接口导出”）。本次修订前入库的局没有配方/画像/会话快照：
+   * 配方按头部与当前档位表补算（recipe.source 'derived'），会话退回玩家当前状态（session.source 'player_latest'）。
+   */
+  function exportRow(row, tiers) {
+    const { runSession, playerSession, recipe, ...rest } = row;
+    const snap = runSession ?? playerSession;
+    const sessionSource = runSession ? 'run' : playerSession ? 'player_latest' : null;
+    let fallback = null;
+    if (!recipe) {
+      fallback = { ...runRecipe({ header: row.header, params: row.header?.params ?? null, tiers }), source: 'derived' };
+      // 旧的每日一考局不知道当日声明的档位，不猜
+      if (row.mode === 'daily') Object.assign(fallback, { tier: null, tierSource: null });
+    }
+    return {
+      ...rest,
+      recipe: recipe ? { ...recipe, source: 'upload' } : fallback,
+      session: snap
+        ? {
+          ...snap,
+          ...sessionFeatures(snap),
+          restartedWithin60s: typeof snap.lastGapMs === 'number' ? snap.lastGapMs <= 60000 : null,
+          clock: row.botMeta?.simulatedAt != null ? 'simulated' : 'server',
+          source: sessionSource,
+        }
+        : null,
+    };
+  }
 
   H.adminInsight = async (ctx) => {
     requireAdmin(ctx.req, ctx.ip);

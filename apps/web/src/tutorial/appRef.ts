@@ -1,13 +1,6 @@
-// W4 共用：记住屏幕上下文里的 ScreenAppApi。
-// 对局小部件（WidgetActions）只能选强化，拿不到开局、档位、最近一局等接口；W4 的引导教练、画像卡片需要它们。
-// 主菜单在启动时一定会渲染（非 baseline），W4 的主菜单装饰器在那时记下这份引用，小部件之后只读使用。
-// 正式方案应由 W1 把 ScreenAppApi 交给小部件（见 W4 报告的“注册机制缺口”）。
-import type { ScreenAppApi } from '../ui/screens/registry';
-
-let current: ScreenAppApi | null = null;
-
-export function rememberApp(api: ScreenAppApi): void { current = api; }
-export function appRef(): ScreenAppApi | null { return current; }
+// W4 共用的浏览器小工具：本机存储、减少动态效果、让出主线程。
+// （文件名沿用历史：早先这里还偷存过一份 ScreenAppApi 引用；现在小部件经 WidgetActions.app、屏幕经 ScreenContext.app
+//  取得应用接口，那份引用已删除。）
 
 /** 读写本机存储；隐私模式等不可用时静默降级为本页内存。 */
 const memory = new Map<string, string>();

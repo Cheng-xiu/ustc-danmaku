@@ -1,5 +1,7 @@
 /* Standalone native ABI/real-wave probe, no graphics or wall clock. */
 #include "demo_bridge.h"
+#include "field_config.h"
+#include "param_table.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -15,6 +17,121 @@ static uint32_t u32(const uint8_t *bytes, uint32_t word) {
 #define CHECK(condition) do { if (!(condition)) { \
     fprintf(stderr, "bridge probe failed, line %d: %s\n", __LINE__, #condition); \
     return EXIT_FAILURE; } } while (0)
+
+/* ---- Task H2: contract 3.2 patch order (write parameters on the 960x720 default, then scale). */
+static const float k_fields[4][2] = {{650.0f, 1063.38464f}, {1280.0f, 540.0f}, {960.0f, 720.0f}, {1120.0f, 617.1428833f}};
+
+/* Expected configuration built by hand in the contract order. */
+static int contract_config(DemoConfig *cfg, uint32_t students, uint32_t flags, uint32_t version,
+                           const uint32_t *index, const float *value, uint32_t n, float w, float h) {
+    if (!demo_config_init(cfg)) return 0;
+    cfg->student_count = students;
+    cfg->ext.perks_enabled = (flags & 1u) != 0u;
+    cfg->ext.reinforce_enabled = (flags & 2u) != 0u;
+    cfg->ext.student_policy = (flags & 4u) != 0u ? (int32_t)DEMO_STUDENT_POLICY_NN : (int32_t)DEMO_STUDENT_POLICY_SCRIPT;
+    if (version != 0u) cfg->version = version;
+    for (uint32_t i = 0u; i < n; ++i) if (!demo_param_set(cfg, index[i], value[i])) return 0;
+    return demo_config_set_field_size(cfg, w, h) ? 1 : 0;
+}
+
+static int probe_patch_order(void) {
+    const int32_t lane = demo_param_find("course.lane_spread_px");
+    CHECK(lane >= 0);
+    /* Case A: only lane_spread_px at its tune maximum 148. Case B: every key at its tune maximum
+     * that the pending setup accepts jointly (keys whose maximum clashes with earlier ones are skipped). */
+    uint32_t index_b[128]; float value_b[128]; uint32_t n_b = 0u, skipped = 0u;
+    demo_ext_setup_clear();
+    for (uint32_t i = 0u; i < demo_param_count() && n_b < 128u; ++i) {
+        const DemoParamInfo *info = demo_param_info(i);
+        CHECK(info != NULL);
+        if (demo_ext_setup_param(i, info->tune_max)) { index_b[n_b] = i; value_b[n_b] = info->tune_max; ++n_b; }
+        else ++skipped;
+    }
+    for (int scenario = 0; scenario < 2; ++scenario) {
+        const uint32_t index_a[1] = {(uint32_t)lane};
+        const float value_a[1] = {148.0f};
+        const uint32_t *index = scenario == 0 ? index_a : index_b;
+        const float *value = scenario == 0 ? value_a : value_b;
+        const uint32_t n = scenario == 0 ? 1u : n_b;
+        demo_ext_setup_clear();
+        demo_ext_setup_flags(1u);
+        demo_ext_setup_version(7u);
+        for (uint32_t i = 0u; i < n; ++i) CHECK(demo_ext_setup_param(index[i], value[i]) == 1);
+        for (int f = 0; f < 4; ++f) {
+            const float w = k_fields[f][0], h = k_fields[f][1];
+            DemoConfig expected;
+            const int buildable = contract_config(&expected, 3u, 1u, 7u, index, value, n, w, h);
+            const int reset = demo_reset_sized(77u, 0u, 3u, w, h);
+            CHECK(reset == buildable);
+            if (scenario == 0 || f < 3) CHECK(reset == 1); /* acceptance fields must start */
+            if (!reset) { printf("patch order: scenario %d field %gx%g not buildable in contract order either\n", scenario, w, h); continue; }
+            const uint8_t *ext = demo_ext_state();
+            CHECK(ext != NULL && u32(ext, 5u) == demo_config_hash(&expected));
+            /* The old "scale first, then write" order, for the record. */
+            DemoConfig old;
+            int old_ok = demo_config_init(&old);
+            old.student_count = 3u;
+            old_ok = old_ok && demo_config_set_field_size(&old, w, h);
+            for (uint32_t i = 0u; old_ok && i < n; ++i) old_ok = demo_param_set(&old, index[i], value[i]);
+            printf("patch order: scenario %d (%u params) field %gx%g reset=OK hash=%u old_order=%s\n",
+                   scenario, n, w, h, u32(ext, 5u), old_ok ? "accepted" : "REJECTED");
+            CHECK(demo_step(0, 0, 0, 0, 0, 0) == 1);
+        }
+    }
+    printf("patch order: %u keys jointly at tune max, %u skipped\n", n_b, skipped);
+    /* Default path untouched: a fresh clear gives the cfg6 default hash at 960x720. */
+    demo_ext_setup_clear();
+    CHECK(demo_reset_sized(1u, 0u, 3u, 960.0f, 720.0f) == 1);
+    DemoConfig def;
+    CHECK(contract_config(&def, 3u, 0u, 0u, NULL, NULL, 0u, 960.0f, 720.0f));
+    CHECK(u32(demo_ext_state(), 5u) == demo_config_hash(&def));
+    puts("patch order (contract 3.2) PASS");
+    return EXIT_SUCCESS;
+}
+
+/* ---- Task H2: Boss AI tuning exports. */
+static int run_ai(uint32_t ticks, uint8_t *out, uint32_t *size) {
+    CHECK(demo_reset_sized(4242u, 0u, 3u, 960.0f, 720.0f) == 1);
+    for (uint32_t t = 0u; t < ticks; ++t) if (!demo_ext_step_ai(0u)) break;
+    const uint8_t *snap = demo_snapshot();
+    CHECK(snap != NULL);
+    *size = demo_snapshot_size();
+    memcpy(out, snap, *size);
+    return EXIT_SUCCESS;
+}
+
+static uint8_t g_snap_a[1u << 20], g_snap_b[1u << 20];
+
+static int probe_boss_tuning(void) {
+    uint32_t size_a = 0u, size_b = 0u;
+    demo_ext_setup_clear();
+    CHECK(demo_ext_boss_preset_count(0u) == 4u && demo_ext_boss_preset_count(1u) == 8u && demo_ext_boss_preset_count(2u) == 0u);
+    CHECK(strcmp(demo_ext_boss_preset_name(1u, 4u), "ring_fan") == 0 && demo_ext_boss_preset_name(1u, 8u) == NULL);
+    CHECK(demo_ext_setup_boss_tuning(1u, 8u) == 0 && demo_ext_setup_boss_tuning(2u, 0u) == 0);
+    /* Never set (after clear) vs explicit "script" strength preset: identical matches, legacy path. */
+    if (run_ai(3000u, g_snap_a, &size_a) != EXIT_SUCCESS) return EXIT_FAILURE;
+    CHECK(demo_ext_boss_tuned() == 0u);
+    CHECK(demo_ext_setup_boss_tuning(0u, 0u) == 1);
+    if (run_ai(3000u, g_snap_b, &size_b) != EXIT_SUCCESS) return EXIT_FAILURE;
+    CHECK(demo_ext_boss_tuned() == 0u && size_a == size_b && memcmp(g_snap_a, g_snap_b, size_a) == 0);
+    /* A persona is pending until the next reset, then active. */
+    CHECK(demo_ext_setup_boss_tuning(1u, 4u) == 1);
+    CHECK(demo_ext_boss_tuned() == 0u && demo_ext_boss_tuning_get(0u, 5u) == 4.0f && demo_ext_boss_tuning_get(1u, 5u) == 1.0f);
+    if (run_ai(3000u, g_snap_b, &size_b) != EXIT_SUCCESS) return EXIT_FAILURE;
+    CHECK(demo_ext_boss_tuned() == 1u && demo_ext_boss_tuning_get(1u, 5u) == 4.0f);
+    CHECK(!(size_a == size_b && memcmp(g_snap_a, g_snap_b, size_a) == 0));
+    /* Field writes */
+    CHECK(demo_ext_setup_boss_tuning_field(12u, 1.0f) == 0 && demo_ext_setup_boss_tuning_field(0u, NAN) == 0);
+    CHECK(demo_ext_setup_boss_tuning_field(9u, 2.0f) == 1 && demo_ext_boss_tuning_get(0u, 9u) == 2.0f);
+    CHECK(demo_ext_setup_boss_tuning_field(1u, 99.0f) == 1 && demo_ext_boss_tuning_get(0u, 1u) == 8.0f);
+    CHECK(isnan(demo_ext_boss_tuning_get(2u, 0u)) && isnan(demo_ext_boss_tuning_get(0u, 12u)));
+    /* Clear returns to the legacy path. */
+    demo_ext_setup_clear();
+    if (run_ai(3000u, g_snap_b, &size_b) != EXIT_SUCCESS) return EXIT_FAILURE;
+    CHECK(demo_ext_boss_tuned() == 0u && size_a == size_b && memcmp(g_snap_a, g_snap_b, size_a) == 0);
+    puts("boss tuning exports PASS");
+    return EXIT_SUCCESS;
+}
 
 int main(void) {
     CHECK(demo_reset(0xffffffffu, 0x12345678u, 8u) == 1);
@@ -101,5 +218,6 @@ int main(void) {
     CHECK(bytes != NULL && u32(bytes, 3u) == old_tick && u32(bytes, 20u) == old_seed);
     CHECK(demo_step(0, 0, 0, 0, 0, 0) == 1);
     puts("native bridge lifecycle, seed64, 8 students, all warnings vs real waves PASS");
+    if (probe_patch_order() != EXIT_SUCCESS || probe_boss_tuning() != EXIT_SUCCESS) return EXIT_FAILURE;
     return EXIT_SUCCESS;
 }

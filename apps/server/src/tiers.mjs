@@ -70,3 +70,34 @@ export function effectiveTiers({ store, fileTiers }) {
 export function tierNnFlag(tier) {
   return tier && tier.studentModelHash !== null ? 4 : 0;
 }
+
+const MIX_PARAM = 'student.nn_mix_permille';
+
+/**
+ * 一局的配方（导出用）：学生档位 id、NN 混合比例、学生模型哈希、是否开学生 NN。
+ * - mix 取复算参数里最后一个 student.nn_mix_permille（没有则 null，即核心默认）；
+ * - 每日一考的档位取当日声明（tierSource 'daily_decl'）；
+ * - 其余模式：未开学生 NN 视为 t0（脚本学生），开 NN 时按（模型哈希, mix）在档位表里匹配（'matched'），匹配不到为 null。
+ * @param {{header:object, params:Array|null, tiers:Array, dailyTier?:{id:string}|null}} p
+ */
+export function runRecipe({ header, params, tiers, dailyTier = null }) {
+  let mix = null;
+  for (const [k, v] of params ?? []) if (k === MIX_PARAM) mix = v;
+  const studentNN = (header.flags & 4) !== 0;
+  let tier = null;
+  let tierSource = null;
+  if (dailyTier) {
+    tier = dailyTier.id;
+    tierSource = 'daily_decl';
+  } else if (!studentNN) {
+    tier = 't0';
+    tierSource = 'matched';
+  } else {
+    const t = tiers.find((x) => x.studentModelHash === header.studentModelHash && x.mixPermille === (mix ?? x.mixPermille));
+    if (t) {
+      tier = t.id;
+      tierSource = 'matched';
+    }
+  }
+  return { tier, tierSource, mix, studentModelHash: header.studentModelHash, studentNN };
+}

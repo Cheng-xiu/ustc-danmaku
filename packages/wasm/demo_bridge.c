@@ -158,27 +158,37 @@ typedef struct ExtSetup {
 
 static ExtSetup g_setup;
 static BossAiState g_boss_ai;
+/* Boss AI tuning (task H2). Pending until the next successful reset; g_boss_tuned = 0 keeps the
+ * legacy boss_ai_choose path in demo_ext_step_ai (never set, cleared, or set to a default tuning). */
+static int g_boss_tuning_set;
+static BossAiTuning g_boss_tuning_pending;
+static BossAiTuning g_boss_tuning_active;
+static int g_boss_tuned;
 static uint8_t g_model_stage[AI_MODEL_MAX_BYTES];
 static uint8_t g_latched_perk, g_latched_reinforce;
 static uint8_t g_last_record[EXT_RECORD_BYTES];
 static uint8_t g_ext_state[EXT_STATE_WORDS * 4u];
 
 /* Build the match configuration. With no pending setup this is exactly the pre-extension
- * sequence (init, student count, field size). Returns 0 on any rejection without side effects. */
+ * sequence (init, student count, field size). With a pending setup the contract 3.2 order is used:
+ * extension flags, patch version and parameters are written on the 960x720 default configuration
+ * first, and only then demo_config_set_field_size scales to the real field (task H2 fixed the
+ * earlier "scale first, then write" order, which rejected e.g. course.lane_spread_px=148 on narrow
+ * fields). Returns 0 on any rejection without side effects. */
 static int build_config(DemoConfig *config, uint32_t students, float field_width, float field_height) {
     if (students == 0u) students = 3u;
     if (students > DEMO_MAX_STUDENTS || !demo_config_init(config)) return 0;
     config->student_count = students;
-    if (!demo_config_set_field_size(config, field_width, field_height)) return 0;
-    if (!g_setup.used) return 1;
-    config->ext.perks_enabled = (g_setup.flags & EXT_FLAG_PERKS) != 0u;
-    config->ext.reinforce_enabled = (g_setup.flags & EXT_FLAG_REINFORCE) != 0u;
-    config->ext.student_policy = (g_setup.flags & EXT_FLAG_STUDENT_NN) != 0u
-        ? (int32_t)DEMO_STUDENT_POLICY_NN : (int32_t)DEMO_STUDENT_POLICY_SCRIPT;
-    if (g_setup.version != 0u) config->version = g_setup.version;
-    for (uint32_t i = 0u; i < g_setup.log_count; ++i)
-        if (!demo_param_set(config, g_setup.log[i].index, g_setup.log[i].value)) return 0;
-    return 1;
+    if (g_setup.used) {
+        config->ext.perks_enabled = (g_setup.flags & EXT_FLAG_PERKS) != 0u;
+        config->ext.reinforce_enabled = (g_setup.flags & EXT_FLAG_REINFORCE) != 0u;
+        config->ext.student_policy = (g_setup.flags & EXT_FLAG_STUDENT_NN) != 0u
+            ? (int32_t)DEMO_STUDENT_POLICY_NN : (int32_t)DEMO_STUDENT_POLICY_SCRIPT;
+        if (g_setup.version != 0u) config->version = g_setup.version;
+        for (uint32_t i = 0u; i < g_setup.log_count; ++i)
+            if (!demo_param_set(config, g_setup.log[i].index, g_setup.log[i].value)) return 0;
+    }
+    return demo_config_set_field_size(config, field_width, field_height) ? 1 : 0;
 }
 
 int demo_reset(uint32_t seed_lo, uint32_t seed_hi, uint32_t students) {
@@ -193,7 +203,12 @@ int demo_reset_sized(uint32_t seed_lo, uint32_t seed_hi, uint32_t students,
     /* A rejected window size must leave the current match usable. */
     demo_dispose();
     g_ready = world_reset(&g_world, &config, seed) ? 1 : 0;
-    if (g_ready) boss_ai_init(&g_boss_ai, seed);
+    if (g_ready) {
+        boss_ai_init(&g_boss_ai, seed);
+        /* Pending Boss AI tuning (task H2) takes effect here; never set = legacy boss_ai_choose. */
+        g_boss_tuning_active = g_boss_tuning_pending;
+        g_boss_tuned = g_boss_tuning_set && !boss_ai_tuning_is_default(&g_boss_tuning_pending);
+    }
     return g_ready;
 }
 
@@ -429,6 +444,9 @@ uint32_t demo_ext_version(void) { return 1u; }
 void demo_ext_setup_clear(void) {
     memset(&g_setup, 0, sizeof(g_setup));
     g_setup.used = 1; /* defaults, every extension off; same configuration as the untouched path */
+    /* Task H2: the pending Boss AI tuning is part of the pending setup and returns to the legacy script. */
+    g_boss_tuning_set = 0;
+    boss_ai_tuning_default(&g_boss_tuning_pending);
 }
 
 int demo_ext_setup_param(uint32_t index, float value) {
@@ -516,7 +534,8 @@ int demo_ext_step_ai(uint32_t kind) {
         kind > (uint32_t)BOSS_AI_KIND_NN) return 0;
     BossInput input;
     DemoExtInput ext;
-    boss_ai_choose(&g_world, &g_boss_ai, (int32_t)kind, &input, &ext);
+    if (g_boss_tuned) boss_ai_choose_ex(&g_world, &g_boss_ai, (int32_t)kind, &g_boss_tuning_active, &input, &ext);
+    else boss_ai_choose(&g_world, &g_boss_ai, (int32_t)kind, &input, &ext);
     /* Sanitise exactly like the JS recorder: attacks only the low four bits, aim only with an attack. */
     const float move_x = isfinite(input.move_x) ? input.move_x : 0.0f;
     const float move_y = isfinite(input.move_y) ? input.move_y : 0.0f;
@@ -530,6 +549,84 @@ int demo_ext_step_ai(uint32_t kind) {
     return step_input(move_x, move_y, 0, 0.0f, 0.0f, attacks, manual,
                       manual ? aim_x : 0.0f, manual ? aim_y : 0.0f,
                       manual ? raw_x : 0.0f, manual ? raw_y : 0.0f);
+}
+
+/* ------------------------------------------------------------------ Boss AI tuning (task H2)
+ * Field order of demo_ext_setup_boss_tuning_field / demo_ext_boss_tuning_get:
+ *   0 dodge_prob, 1 reaction_decisions, 2 aim_noise_deg, 3 move_noise, 4 attack_rate,
+ *   5..8 skill_bias[ring, course, mine, shower], 9 perk_pref, 10 energy_gate, 11 pref_distance_px. */
+#define BOSS_TUNING_FIELDS 12u
+#define BOSS_PRESET_KIND_STRENGTH 0u
+#define BOSS_PRESET_KIND_PERSONA 1u
+
+int demo_ext_setup_boss_tuning(uint32_t preset_kind, uint32_t id) {
+    BossAiTuning t;
+    int ok = 0;
+    if (preset_kind == BOSS_PRESET_KIND_STRENGTH && id < (uint32_t)BOSS_AI_PRESET_COUNT)
+        ok = boss_ai_tuning_preset((int32_t)id, &t);
+    else if (preset_kind == BOSS_PRESET_KIND_PERSONA && id < (uint32_t)BOSS_AI_PERSONA_COUNT)
+        ok = boss_ai_persona_preset((int32_t)id, &t);
+    if (!ok) return 0; /* unknown preset: pending tuning unchanged */
+    g_boss_tuning_pending = t;
+    g_boss_tuning_set = 1;
+    return 1;
+}
+
+static float *boss_tuning_float_field(BossAiTuning *t, uint32_t field) {
+    switch (field) {
+        case 0u: return &t->dodge_prob;
+        case 2u: return &t->aim_noise_deg;
+        case 3u: return &t->move_noise;
+        case 4u: return &t->attack_rate;
+        case 5u: case 6u: case 7u: case 8u: return &t->skill_bias[field - 5u];
+        case 10u: return &t->energy_gate;
+        case 11u: return &t->pref_distance_px;
+        default: return NULL;
+    }
+}
+
+int demo_ext_setup_boss_tuning_field(uint32_t field, float value) {
+    if (field >= BOSS_TUNING_FIELDS || !isfinite(value)) return 0;
+    if (!g_boss_tuning_set) boss_ai_tuning_default(&g_boss_tuning_pending);
+    float *slot = boss_tuning_float_field(&g_boss_tuning_pending, field);
+    if (slot != NULL) {
+        *slot = value; /* clamped by the core on use (boss_ai.h documents every range) */
+    } else {
+        /* integer fields: clamp in float first (out-of-range float->int is undefined) */
+        const float lo = 0.0f, hi = field == 1u ? (float)BOSS_AI_MAX_REACTION : (float)(BOSS_AI_PERK_PREF_COUNT - 1);
+        const int32_t v = (int32_t)(value < lo ? lo : value > hi ? hi : value);
+        if (field == 1u) g_boss_tuning_pending.reaction_decisions = v;
+        else g_boss_tuning_pending.perk_pref = v;
+    }
+    g_boss_tuning_set = 1;
+    return 1;
+}
+
+float demo_ext_boss_tuning_get(uint32_t which, uint32_t field) {
+    if (which > 1u || field >= BOSS_TUNING_FIELDS) return NAN;
+    BossAiTuning t;
+    if (which == 0u) {
+        if (g_boss_tuning_set) t = g_boss_tuning_pending; else boss_ai_tuning_default(&t);
+    } else {
+        if (g_ready && g_boss_tuned) t = g_boss_tuning_active; else boss_ai_tuning_default(&t);
+    }
+    if (field == 1u) return (float)t.reaction_decisions;
+    if (field == 9u) return (float)t.perk_pref;
+    return *boss_tuning_float_field(&t, field);
+}
+
+uint32_t demo_ext_boss_tuned(void) { return g_ready && g_boss_tuned ? 1u : 0u; }
+
+uint32_t demo_ext_boss_preset_count(uint32_t preset_kind) {
+    return preset_kind == BOSS_PRESET_KIND_STRENGTH ? (uint32_t)BOSS_AI_PRESET_COUNT
+         : preset_kind == BOSS_PRESET_KIND_PERSONA ? (uint32_t)BOSS_AI_PERSONA_COUNT : 0u;
+}
+
+const char *demo_ext_boss_preset_name(uint32_t preset_kind, uint32_t id) {
+    if (id > (uint32_t)INT32_MAX) return NULL;
+    if (preset_kind == BOSS_PRESET_KIND_STRENGTH) return boss_ai_tuning_preset_name((int32_t)id);
+    if (preset_kind == BOSS_PRESET_KIND_PERSONA) return boss_ai_persona_name((int32_t)id);
+    return NULL;
 }
 
 const uint8_t *demo_ext_last_input(void) { return g_last_record; }

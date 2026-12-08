@@ -240,6 +240,20 @@ try {
     report.personaCard = { source: await personaCard.getAttribute('data-source').catch(() => null), text: (await personaCard.innerText().catch(() => '')).slice(0, 200) };
     check('persona card (W4) shows the server persona from the upload result', report.personaCard.source === 'server'
       && /服务器画像/.test(report.personaCard.text), report.personaCard);
+    // H1：联网时成绩单只有一处画像（W4 卡片，位于 'persona' 插槽）；上传结果条不再重复显示画像卡。
+    const personaPlaces = await page.evaluate(() => {
+      const visible = (n) => !!n && !n.hidden && n.getClientRects().length > 0;
+      const cards = [...document.querySelectorAll('[data-ui="persona-card"]')];
+      const panel = document.querySelector('[data-ui="net-result"]');
+      return { cards: cards.length, visibleCards: cards.filter(visible).length,
+        inPersonaSlot: cards.length === 1 && cards[0].parentElement?.dataset.reportSlot === 'persona',
+        panelInNetSlot: panel?.parentElement?.dataset.reportSlot === 'net-result',
+        panelHasPersonaHeading: /教授画像/.test(panel?.innerText ?? '') };
+    });
+    report.personaPlaces = personaPlaces;
+    check('online result card shows exactly one persona (W4 card in the persona slot, none in the upload panel)',
+      personaPlaces.cards === 1 && personaPlaces.visibleCards === 1 && personaPlaces.inPersonaSlot
+      && personaPlaces.panelInNetSlot && !personaPlaces.panelHasPersonaHeading, personaPlaces);
     const overlayPlacement = await page.evaluate(() => {
       const report = document.querySelector('.demo-status-overlay [data-overlay="report"]');
       const panel = document.querySelector('[data-ui="net-result"]');
@@ -299,6 +313,13 @@ try {
     check('my record shows the latest verified run and “系统推荐：…（原因）”', /服务器复算通过/.test(hubText) && /系统推荐：.+（.+）/.test(hubText), hubText.slice(0, 600));
     await page.locator('[data-ui="back"]').click();
 
+    // H1：主菜单档位面板用的是服务器推荐，且“推荐原因：”后不再重复“系统推荐：…”。
+    await page.waitForSelector('.ustc-screens:not([hidden]) [data-ui="tier-note"]', { timeout: 15000 });
+    const tierNote = await page.locator('[data-ui="tier-note"]').innerText();
+    report.tierNote = tierNote;
+    check('main menu: “推荐原因：” shows the server reason without a repeated “系统推荐：” prefix',
+      /^推荐原因：/.test(tierNote) && !/推荐原因：\s*(系统推荐|依据)/.test(tierNote) && /局的操作更接近/.test(tierNote), tierNote);
+
     // 标准模式中途弃局：静默上传（不入榜，进入行为数据）
     await page.locator('[data-menu="standard"]').click();
     state = await inspect(page);
@@ -320,6 +341,26 @@ try {
       && exported.some(r => (r.header?.mode ?? r.mode) === 'standard' && (r.header?.outcome ?? r.outcome) === 'abandon'), report.exported);
     const rec = await api('GET', '/api/recommend', { token });
     check('server recommendation reachable with the stored token', rec.status === 200 && typeof rec.json.reason === 'string', rec.json);
+
+    // 关页弃局（H1）：进行中的标准局在页面真正关闭（pagehide，非往返缓存）时经 keepalive 请求尽力上传。
+    await page.locator('[data-menu="standard"]').click();
+    state = await inspect(page);
+    while (state.snapshot.tick < 120 && (state.phase === 'playing' || state.phase === 'paused')) {
+      budget(); state = await resumeIfPaused(page, state); await sleep(250); state = await inspect(page);
+    }
+    const unloadTick = state.snapshot.tick;
+    await page.close({ runBeforeUnload: false });
+    let afterClose = exported;
+    for (let i = 0; i < 40 && afterClose.length < 3; i++) {
+      await sleep(250);
+      const ndjson = await api('GET', '/api/admin/export', { token: ADMIN });
+      afterClose = ndjson.text.split('\n').filter(Boolean).map(line => JSON.parse(line));
+    }
+    const closedRuns = afterClose.filter(r => (r.header?.mode ?? r.mode) === 'standard' && (r.header?.outcome ?? r.outcome) === 'abandon');
+    report.unloadAbandon = { unloadTick, total: afterClose.length, standardAbandons: closedRuns.length,
+      ticks: closedRuns.map(r => r.header?.ticks ?? r.ticks ?? null) };
+    check('closing the page mid-run uploads the abandon replay (keepalive, best effort)', unloadTick >= 60 && afterClose.length === 3
+      && closedRuns.length === 2, report.unloadAbandon);
     const onlineErrors = [...report.errors, ...report.consoleErrors].filter(e => e.label === 'online');
     check('online flow: no page or console errors', onlineErrors.length === 0, onlineErrors);
     await context.close();
@@ -424,7 +465,7 @@ try {
   report.slowPauseResumes = slowResumes;
   writeFileSync(path.join(output, 'w2-online.json'), `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify({ passed: report.passed, checks: report.checks.length, failure: report.failure, dailyRun: report.dailyRun?.summary,
-    resultText: report.resultText, personaCard: report.personaCard, slowPauseResumes: slowResumes, exported: report.exported, errors: report.errors, consoleErrors: report.consoleErrors,
+    resultText: report.resultText, personaCard: report.personaCard, slowPauseResumes: slowResumes, exported: report.exported, unloadAbandon: report.unloadAbandon, errors: report.errors, consoleErrors: report.consoleErrors,
     elapsedSeconds: report.elapsedSeconds, report: path.join(output, 'w2-online.json') }, null, 2));
   await browser?.close();
   if (server) { server.child.kill(); await sleep(300); }

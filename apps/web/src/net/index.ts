@@ -5,10 +5,9 @@ import { setOnline } from '../app/online';
 import { embeddedModelBytes, fnv1a, getPatch, getTiers, setOnlineContent, type Patch, type Tier } from '../content';
 import type { GameMode } from '../app/modes';
 import type { GameApp } from '../app/app';
-import type { RunEnd, SessionOptions } from '../app/session';
+import { MIN_ABANDON_TICKS, type RunEnd, type SessionOptions } from '../app/session';
 import { bytesToBase64 } from '../../../../packages/shared/replay.mjs';
 import { NetClient, NetError } from './client';
-import { startModeVia, whenAppCaptured } from './app-bridge';
 import { resolveServerBase } from './config';
 import { loadIdentity, nicknameProblem, saveIdentity } from './identity';
 import { rejectText } from './format';
@@ -18,13 +17,13 @@ export * from './types';
 export * from './format';
 export { NetError } from './client';
 
-/** 需要应用层提供的接线（GameApp / AppShell 已有这些能力，但 ScreenAppApi 没有暴露）。 */
+/** 应用层接线（AppShell 构造时经 attachNetApp 提供）。 */
 export interface NetAppPort {
   /** 对局结束（死亡或弃局）时得到回放。 */
   onRunEnd(listener: (end: RunEnd) => void): () => void;
   /** 服务器推荐 { tier, mix, reason }；null 恢复离线默认。 */
   setRecommendation(value: { tier: string; mix?: number; reason: string } | null): void;
-  /** 选模式并开局，附服务器声明的种子/学生数/档位（每日一考）。缺省时经屏幕的 startMode 与 app-bridge 开局。 */
+  /** 选模式并开局，附服务器声明的种子/学生数/档位（每日一考）。缺省时经屏幕的 ScreenAppApi.startMode 开局。 */
   startModeWith?(mode: GameMode, extra: Partial<SessionOptions>): void;
   /** 推荐变化后刷新主菜单（只在主菜单可见时刷新，避免打断其他屏的输入）。 */
   refreshMenu?(): void;
@@ -40,8 +39,7 @@ export type UploadState =
 
 /** 不上传的模式：新手引导与 AI 图鉴（不是玩家行为数据）。 */
 const NO_UPLOAD_MODES: readonly GameMode[] = ['tutorial', 'gallery'];
-/** 弃局短于 1 秒（例如刚开局就回菜单）不上传。 */
-const MIN_ABANDON_TICKS = 60;
+// 弃局短于 MIN_ABANDON_TICKS（1 秒，例如刚开局就回菜单）不上传；会话层同样不会为它产出回放。
 
 let status: NetStatus = 'disabled';
 let base: string | null = null;
@@ -53,8 +51,8 @@ let recommendation: ServerRecommendation | null = null;
 let persona: Persona | null = null;
 let lastUpload: UploadState | null = null;
 let port: NetAppPort | null = null;
-/** 过渡接线（app-bridge）挂上的端口；正式接线 attachNetApp 时撤下。 */
-let autoDetach: (() => void) | null = null;
+/** 页面正在关闭：此后的上传改用 keepalive 请求、不等结果。 */
+let unloading = false;
 let initialized = false;
 let syncing: Promise<boolean> | null = null;
 let changeVersion = 0;
@@ -282,6 +280,11 @@ async function uploadRunOnce(end: RunEnd): Promise<RunResponse | null> {
   }
   if (uploaded.has(end)) return null;
   uploaded.add(end);
+  if (unloading) {
+    // 关页/刷新时的尽力上传：keepalive 请求在页面卸载后仍会发出，但拿不到结果（也不更新界面）。
+    client.uploadRunKeepalive(player.token, end.replay.header, bytesToBase64(end.replay.body));
+    return null;
+  }
   if (dead) { lastUpload = { state: 'uploading', run: end }; emit(); }
   try {
     const result = await client.uploadRun(player.token, end.replay.header, bytesToBase64(end.replay.body));
@@ -310,13 +313,8 @@ export function retryLastUpload(): void {
 
 // ---------------------------------------------------------------- 接线
 
-/** 应用层接线：对局结束自动上传，推荐写回应用。返回取消函数。正式接线会撤下 app-bridge 的过渡接线。 */
+/** 应用层接线（AppShell 构造时调用一次）：对局结束自动上传，推荐写回应用，每日一考按服务器声明开局。返回取消函数。 */
 export function attachNetApp(value: NetAppPort): () => void {
-  if (autoDetach) { autoDetach(); autoDetach = null; }
-  return attachPort(value);
-}
-
-function attachPort(value: NetAppPort): () => void {
   port = value;
   const off = value.onRunEnd((end) => { void uploadRun(end); });
   if (recommendation) value.setRecommendation({ tier: recommendation.tier, mix: recommendation.mix, reason: recommendation.reason });
@@ -327,20 +325,14 @@ function attachPort(value: NetAppPort): () => void {
   };
 }
 
-// 过渡接线：取得 GameApp 实例后（主菜单第一次渲染时），若还没有正式接线就挂上。
-whenAppCaptured((app) => {
-  if (port) return;
-  autoDetach = attachPort({
-    onRunEnd: (listener) => app.onRunEnd(listener),
-    setRecommendation: (value) => app.setRecommendation(value),
-  });
-});
-
 /**
- * 由 GameApp 构造接线（供 AppShell 一行接入）：
- *   this.disposers.push(attachNetApp(netPortFromApp(this.app, () => this.host.restart(),
- *     () => { if (this.screens.screenId === MAIN_MENU) this.screens.refresh(); })));
+ * 页面即将关闭（pagehide 且不进往返缓存）时调用：此后结束的局（通常是随即记下的弃局）改用 keepalive 请求尽力上传。
+ * 浏览器对 keepalive 请求体有约 64 KiB 的总量限制，超长的局会被浏览器拒绝，这里静默放弃。
+ * 不用 navigator.sendBeacon：它不能带 Authorization 头，而 /api/runs 要求 Bearer 令牌（契约 §7）。
  */
+export function markUnloading(): void { unloading = true; }
+
+/** 由 GameApp 构造接线（测试或其他宿主用；AppShell 直接构造端口）。 */
 export function netPortFromApp(app: GameApp, restart: () => void, refreshMenu?: () => void): NetAppPort {
   return {
     onRunEnd: (listener) => app.onRunEnd(listener),
@@ -368,9 +360,9 @@ export function dailyReadiness(): DailyReadiness {
 
 /**
  * 按服务器 meta.daily 开考：当日全服同一种子、固定档位与学生数、固定 960×720（模式定义）。
- * api 是屏幕上下文里的 ScreenAppApi（正式接线提供 startModeWith 时不用它）。
+ * api 是屏幕上下文里的 ScreenAppApi（接线提供 startModeWith 时优先用它）。
  */
-export function startDaily(api: { startMode(mode: GameMode): void }): boolean {
+export function startDaily(api: { startMode(mode: GameMode, options?: Partial<SessionOptions>): void }): boolean {
   const ready = dailyReadiness();
   if (!ready.ok || !meta || !port) return false;
   const daily = meta.daily;
@@ -381,7 +373,7 @@ export function startDaily(api: { startMode(mode: GameMode): void }): boolean {
     mixPermille: daily.tier.mixPermille,
   };
   if (port.startModeWith) port.startModeWith('daily', extra);
-  else startModeVia(api, 'daily', extra);
+  else api.startMode('daily', extra);
   return true;
 }
 

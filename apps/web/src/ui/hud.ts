@@ -131,6 +131,21 @@ export class HUD {
     this.overlay.querySelector('[data-overlay="action"]')!.after(node);
   }
   /**
+   * 成绩单统计表之后的具名插槽（按调用顺序依次排在统计表与已有插槽之后）。插槽本身 display: contents，
+   * 不占位、不改版式；内容的显隐由放入内容的小部件负责。同名插槽只建一次。?baseline=1 从不调用。
+   */
+  mountReportSlot(name: string): HTMLElement {
+    const card = this.overlay.querySelector<HTMLElement>('.demo-status-card')!;
+    const existing = card.querySelector<HTMLElement>(`:scope > [data-report-slot="${name}"]`);
+    if (existing) return existing;
+    const slot = document.createElement('div');
+    slot.dataset.reportSlot = name;
+    slot.style.display = 'contents';
+    const slots = card.querySelectorAll<HTMLElement>(':scope > [data-report-slot]');
+    (slots.length ? slots[slots.length - 1] : card.querySelector<HTMLElement>('[data-overlay="report"]')!).after(slot);
+    return slot;
+  }
+  /**
    * 改写状态卡脚注第二行的学生 AI 说明（会话按本局实际档位设置，诚信约束：不得把 NN 对手标成脚本或反之）。
    * 传 null 恢复默认文案；?baseline=1 从不调用。
    */

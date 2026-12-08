@@ -1,13 +1,12 @@
 // 学生 AI 档位选择屏（t0–t4 + 系统推荐），并在主菜单的档位面板里加一个入口。
 // 档位决定学生 NN 位、学生模型与 student.nn_mix_permille（由 W1 会话施加）；未训练的档位照实标注并回退脚本学生。
-import { AUTO_TIER } from '../../app/tiers';
+import { AUTO_TIER, recommendationWhy } from '../../app/tiers';
 import { MAIN_MENU } from './host';
 import { element, getScreen, registerScreen, type ScreenAppApi } from './registry';
 import {
   canInjectRecommendation, injectRecommendation, loadHistory, localRecommendation, recommendationSource, type RecommendationPayload,
 } from './tier-recommend';
 import { getServerRecommendation } from '../../net';
-import { rememberApp } from '../../tutorial/appRef';
 import './tier-select.css';
 
 function tierName(app: ScreenAppApi, id: string): string {
@@ -18,7 +17,7 @@ function tierName(app: ScreenAppApi, id: string): string {
 function syncLocalRecommendation(app: ScreenAppApi) {
   const local = localRecommendation(loadHistory(), (id) => tierName(app, id));
   // 联网时以服务器推荐为准（W2 写入应用层），本地估计只作参考，不覆盖。
-  if (local && !app.isOnline()) injectRecommendation(app, { tier: local.tierId, reason: local.reason });
+  if (local && !app.isOnline()) injectRecommendation(app, { tier: local.tierId, reason: local.reason }, 'local');
   return local;
 }
 
@@ -39,7 +38,6 @@ registerScreen({
   id: 'tier-select',
   title: '学生 AI 档位',
   render(host, { app }) {
-    rememberApp(app);
     let disposed = false;
     const local = syncLocalRecommendation(app);
     const injectable = canInjectRecommendation(app);
@@ -54,8 +52,9 @@ registerScreen({
     const paint = () => {
       const rec = app.recommendation();
       const choice = app.getTierChoice();
+      // 服务器理由常以“系统推荐：某某班。”开头：去掉这句，避免“系统推荐：X（系统推荐：X…）”。
       recBox.replaceChildren(element('strong', { text: `系统推荐：${tierName(app, rec.tierId)}` }),
-        element('span', { text: `（${rec.reason}）` }));
+        element('span', { text: `（${recommendationWhy(rec.reason)}）` }));
       localBox.replaceChildren();
       localBox.hidden = true;
       if (local && (!injectable || rec.tierId !== local.tierId)) {
@@ -72,7 +71,8 @@ registerScreen({
       const autoCard = element('button', { className: 'w4-tier-card auto', attrs: { type: 'button', role: 'radio', 'data-tier-card': AUTO_TIER } },
         element('strong', { text: '系统推荐' }),
         element('span', { className: 'w4-tier-status', text: `当前推荐「${tierName(app, rec.tierId)}」` }),
-        element('small', { text: rec.source === 'server' ? '按你的对局表现自动选择，界面写明原因' : '离线默认或本地估计，界面写明原因' }));
+        element('small', { text: rec.source === 'server' ? '服务器按你的对局表现推荐，界面写明原因'
+          : rec.source === 'local' ? '本地估计：按本机最近几局推荐，界面写明原因' : '离线默认，界面写明原因' }));
       cards.push(autoCard);
       for (const tier of app.tiers()) {
         const status = statusText(tier);
@@ -100,7 +100,7 @@ registerScreen({
       onlineBox.hidden = false;
       const applied = (app.recommendation().source === 'server' && app.recommendation().tierId === server.tier)
         || injectRecommendation(app, server);
-      onlineBox.textContent = `服务器推荐：「${tierName(app, server.tier)}」（${server.reason}）${applied ? '' : '——当前版本需手动选择该档位'}`;
+      onlineBox.textContent = `服务器推荐：「${tierName(app, server.tier)}」（${recommendationWhy(server.reason)}）${applied ? '' : '——当前版本需手动选择该档位'}`;
       paint();
     };
     const source = recommendationSource();
@@ -141,7 +141,6 @@ if (menu) {
   registerScreen({
     ...menu,
     render(host, context) {
-      rememberApp(context.app);
       syncLocalRecommendation(context.app);
       const cleanup = menu.render(host, context);
       const panel = host.querySelector('[data-screen-part="tier"]');

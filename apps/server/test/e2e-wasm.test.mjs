@@ -136,7 +136,8 @@ test('端到端：篡改与不合规的上传全部被拒', { skip }, async (t) 
   assert.equal(ok.json.counted, true);
 
   // 6. 同一局换一种编码、以另一名玩家身份再传（回放经 GET /api/runs/:id 公开）：
-  //    拆分游程 + 在 attacks==0 的记录里塞瞄准值 + 头部 params 重复一项——复算结果不变，必须按重复局拒绝
+  //    拆分游程 + 在 attacks==0 的记录里塞瞄准值 + 头部 params 重复一项——复算结果不变。
+  //    H3 修订后去重口径是“同一玩家”：别人搬运来的有操作局照常入库但不入榜（copied_replay）；原作者换编码重传仍 409
   const thief = await s.newPlayer('搬运同学');
   const src = good.replay.body;
   const parts = [];
@@ -155,10 +156,17 @@ test('端到端：篡改与不合规的上传全部被拒', { skip }, async (t) 
   const recoded = new Uint8Array(parts.length * 22);
   parts.forEach(([n, rec], i) => { recoded[i * 22] = n & 0xff; recoded[i * 22 + 1] = n >> 8; recoded.set(rec, i * 22 + 2); });
   const stolen = { header: { ...good.replay.header, params: [[MIX_KEY, 0], [MIX_KEY, 0]] }, body: recoded };
-  const dup = await post(s, toBody(stolen), thief.token);
+  const copied = await post(s, toBody(stolen), thief.token);
+  assert.equal(copied.status, 200, copied.text);
+  assert.equal(copied.json.counted, false);
+  assert.equal(copied.json.countedReason, 'copied_replay');
+  assert.deepEqual(copied.json.rank, { daily: null, all: null });
+  assert.equal((await s.req('GET', '/api/leaderboard?mode=daily&scope=all')).json.entries.length, 1);
+  assert.equal((await post(s, toBody(stolen), thief.token)).status, 409, '同一玩家重复上传仍拒绝');
+  const dup = await post(s, toBody(stolen), p.token);
   assert.equal(dup.status, 409, dup.text);
   assert.equal(dup.json.error.code, 'duplicate_run');
-  assert.equal((await s.req('GET', '/api/leaderboard?mode=daily&scope=all')).json.entries.length, 1);
+  assert.equal(dup.json.error.runId, ok.json.runId);
 });
 
 test('端到端：standard 模式学生 NN（按哈希取服务器库里的模型复算）；未知模型与错模型被拒', { skip }, async (t) => {

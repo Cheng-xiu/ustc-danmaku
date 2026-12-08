@@ -124,29 +124,20 @@ function uploadLines(upload: UploadState): HTMLElement[] {
 registerWidget({
   slot: 'net-result',
   priority: 0,
-  mount(host) {
+  mount(_host, widget) {
     const panel = element('section', { className: 'ustc-net-result', attrs: { 'data-ui': 'net-result', 'aria-live': 'polite', 'aria-label': '成绩上传' } });
     panel.hidden = true;
+    // 结算时 HUD 状态卡（z-index 10）盖住战场里的小部件层，所以结果放在成绩单的具名插槽里（统计表之后、教授画像之前，位置固定）。
+    widget.reportSlot('net-result').append(panel);
     const retry = element('button', { text: '重试上传', attrs: { type: 'button', 'data-ui': 'net-retry' } });
     retry.addEventListener('click', () => retryLastUpload());
     let renderedVersion = -1;
     let renderedUpload: UploadState | null = null;
-    const place = () => {
-      // 结算时 HUD 状态卡（z-index 10）盖住战场里的小部件层，所以把结果挂到成绩单的报告表之后；找不到时留在小部件槽位里。
-      // 只要已在报告表之后的同一容器里就不再移动：W4 的画像卡片也插在报告表后面，两边都要求“紧挨着”会每帧互相挤位置。
-      const anchor = document.querySelector('.demo-status-overlay [data-overlay="report"]');
-      if (anchor) {
-        const after = panel.parentElement === anchor.parentElement
-          && (anchor.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-        if (!after) anchor.after(panel);
-      } else if (panel.parentElement !== host) host.append(panel);
-    };
     return {
       update(frame) {
         const upload = getLastUpload();
         const show = frame.phase === 'over' && upload !== null;
         if (!show) { if (!panel.hidden) panel.hidden = true; return; }
-        place();
         panel.hidden = false;
         if (renderedVersion === netChangeVersion() && renderedUpload === upload) return;
         renderedVersion = netChangeVersion();

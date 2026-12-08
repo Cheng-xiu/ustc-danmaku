@@ -8,7 +8,7 @@
 //                 rejectedNoTarget} × 4],                          // 顺序：桃李苑、课表、金矿、淋浴
 //     global: {moveTicks, energyFullIdleTicks, bossHitsTaken, bossDistance, nearestDistSum, nearestSamples,
 //              firstBossHitTick(无为 -1), lastKnockdownTick(无为 -1)} }
-// normalizeExtStats 把它规范成上面这份子集（patterns / global / perkLevels），也接受 §4.3 的 384 字节原始缓冲；
+// normalizeExtStats 把它规范成同一形状（H3 起 version / perkOffer / reinforce 也保留，缺失为 null），也接受 §4.3 的 384 字节原始缓冲；
 // 键名对大小写与下划线不敏感，并把第 1 波假定的 skills 视作 patterns 的别名（旧测试数据与旧导出）。
 import { inputStats } from './replay-format.mjs';
 import { decodeExtState } from '../../../packages/shared/extState.mjs';
@@ -90,14 +90,35 @@ export function normalizeExtStats(raw) {
   const g = lookup(raw, 'global', 'stats') ?? raw;
   const lv = lookup(raw, 'perkLevels', 'perks');
   const perkLevels = Array.from({ length: 12 }, (_, i) => num(Array.isArray(lv) ? lv[i] : 0));
+  // decodeExtState 的其余字段（终局快照）原样规范化保留，供导出；缺失时为 null（旧测试数据、旧导出）
+  const version = lookup(raw, 'version');
+  const po = lookup(raw, 'perkOffer');
+  const rf = lookup(raw, 'reinforce');
   return {
+    version: typeof version === 'number' && Number.isFinite(version) ? version : null,
     tick: num(lookup(raw, 'tick')),
     flags: num(lookup(raw, 'flags')),
     configHash: lookup(raw, 'configHash'),
     studentModelHash: lookup(raw, 'studentModelHash'),
     bossModelHash: lookup(raw, 'bossModelHash'),
+    perkOffer: po !== null && typeof po === 'object'
+      ? {
+        open: lookup(po, 'open') === true,
+        ids: Array.isArray(lookup(po, 'ids')) ? lookup(po, 'ids').map(num) : [],
+        remainingTicks: num(lookup(po, 'remainingTicks')),
+      }
+      : null,
     perkPicks: num(lookup(raw, 'perkPicks', 'perksChosen')),
     perkLevels,
+    reinforce: rf !== null && typeof rf === 'object'
+      ? {
+        queue: num(lookup(rf, 'queue')),
+        previewActive: lookup(rf, 'previewActive') === true,
+        spawnTick: num(lookup(rf, 'spawnTick')),
+        pointX: num(lookup(rf, 'pointX')),
+        pointY: num(lookup(rf, 'pointY')),
+      }
+      : null,
     patterns,
     global: {
       moveTicks: num(lookup(g, 'moveTicks')),
@@ -171,8 +192,9 @@ export function updateProfile(prev, features, names = PERSONA_FEATURES) {
 }
 
 /**
- * 会话级特征（纯函数）。以“上传时刻 − 局长”估计本局开始时刻。
- * @param {object|null} prev {lastEndAt, runs, abandons, restarts60, streak, maxStreak}
+ * 会话级特征（纯函数）。以“本局结束时刻 − 局长”估计本局开始时刻。
+ * endAtMs：真人一律是服务器收到上传的时刻；isBot 玩家可用 botMeta.simulatedAt（虚拟时钟）代替。
+ * @param {object|null} prev {lastEndAt, runs, abandons, restarts60, streak, maxStreak, lastGapMs}
  * @param {{endAtMs:number, ticks:number, outcome:string}} run
  */
 export function updateSession(prev, { endAtMs, ticks, outcome }, opts = {}) {
@@ -188,8 +210,10 @@ export function updateSession(prev, { endAtMs, ticks, outcome }, opts = {}) {
     const gap = startAt - s.lastEndAt;
     if (gap <= restartWindowMs) s.restarts60 += 1;
     s.streak = gap <= streakGapMs ? s.streak + 1 : 1;
+    s.lastGapMs = gap; // 本局开始距上一局结束的毫秒数（≤60000 即“60 秒内再开局”）
   } else {
     s.streak = 1;
+    s.lastGapMs = null;
   }
   s.maxStreak = Math.max(s.maxStreak, s.streak);
   s.lastEndAt = endAtMs;

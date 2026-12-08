@@ -2,7 +2,8 @@
 // A. 新主菜单 → 标准模式开局 → 真实键鼠操作清第一波 → 强化公开时在最简选择条上选择 → 死亡后得到回放 →
 //    在 Node 里用 packages/shared 的 runReplay 复算（击倒数、tick、状态、强化次数一致）。
 // B. ?baseline=1 仍是今天的经典流程：无主菜单屏、无会话；无输入 240 tick 后的公开快照与 Node 核心直接重置/步进逐值相同。
-// C. 每日一考固定 960×720、种子按本地日期且不受 ?seed= 覆盖、暂停后返回主菜单记为弃局；设置屏、占位屏、多核心实例自检；全程无页面错误、无外部请求。
+// C. 每日一考固定 960×720、种子按本地日期且不受 ?seed= 覆盖、跑满 60 tick 后暂停返回主菜单记为弃局、不足 60 tick 的弃局不产出回放；
+//    设置屏、对决大厅、多核心实例自检；全程无页面错误、无外部请求。
 // D. 手机触屏（Chromium 模拟）。E. 极扁窗口下开局被核心拒绝时，原因显示在主菜单顶部。
 // 另：本机存的过期档位 id 回落到“系统推荐”；成绩单脚注写明本局学生档位的实际情况。
 // 只读 window.__demo.inspect() 的公开状态；不注入任何核心状态。控制器是脚本，不是真人试玩。
@@ -135,9 +136,14 @@ try {
     check('settings screen toggles mute through the audio API', state.app.screen === 'settings' && muteAfter === !muteBefore
       && await page.locator('[data-ui="mute"]').isChecked() === muteBefore && /M 键/.test(await page.locator('.ustc-screens').innerText()));
     await page.locator('[data-ui="back"]').click();
+    // 对决已由 W3 的对决大厅覆盖占位屏：检查大厅元素（人机对决卡片、联网对决卡片、开始按钮），不再期望“即将推出”。
     await page.locator('[data-menu="duel"]').click();
-    check('duel placeholder renders “即将推出” without errors', (await inspect()).app.screen === 'duel'
-      && /即将推出/.test(await page.locator('.ustc-screens').innerText()) && report.errors.length === 0);
+    const duelText = await page.locator('.ustc-screens').innerText();
+    check('duel menu opens the duel lobby (AI duel card + online duel card) without errors', (await inspect()).app.screen === 'duel'
+      && await page.locator('.ustc-screens [data-ui="duel-ai-card"]').isVisible()
+      && await page.locator('.ustc-screens [data-ui="duel-online-card"]').isVisible()
+      && await page.locator('.ustc-screens [data-ui="duel-ai"]').isEnabled()
+      && !/即将推出/.test(duelText) && report.errors.length === 0, duelText.slice(0, 300));
     await page.locator('[data-ui="back"]').click();
 
     const selfTest = await page.evaluate(() => window.__demo.selfTestInstances());
@@ -262,9 +268,11 @@ try {
     report.daily = { localDate, expectedSeedLo: dailyHash, seedLo: state.app.config.seedLo, seedHi: state.app.config.seedHi };
     check('daily seed is the local-date FNV-1a and ignores the QA ?seed= override', state.app.config.seedLo === dailyHash
       && state.app.config.seedHi === 0 && state.app.config.seedLo !== SEED, report.daily);
-    for (let i = 0; i < 10; i++) await page.clock.runFor(16);
+    // 弃局至少 60 tick（1 秒）才产出回放（更短的弃局不留存、不上传）：先跑约 90 tick 再暂停。
+    for (let i = 0; i < 95; i++) await page.clock.runFor(16);
     await page.keyboard.press('Escape');
     state = await inspect();
+    check('daily run reached ≥60 ticks before pausing (abandon replays need at least 1 s)', state.snapshot.tick >= 60, { tick: state.snapshot.tick });
     check('pause card shows “返回主菜单”', state.phase === 'paused' && await page.locator('[data-overlay="to-menu"]').isVisible());
     const pausedTick = state.snapshot.tick;
     await page.locator('[data-overlay="to-menu"]').click();
@@ -274,6 +282,15 @@ try {
     const abandoned = decodeReplay(base64ToBytes(await page.evaluate(() => window.__demo.lastReplayBase64())));
     const abandonResult = runReplay(await loadCore(), abandoned, { params: [] });
     check('abandon replay also recomputes', abandonResult.ok && abandonResult.ticks === pausedTick, { ok: abandonResult.ok, mismatches: abandonResult.mismatches });
+    // 不足 60 tick 的弃局不产出回放：刚开局几帧就回菜单，最近一局仍是上面的每日一考弃局。
+    await page.locator('[data-menu="standard"]').click();
+    for (let i = 0; i < 5; i++) await page.clock.runFor(16);
+    await page.keyboard.press('Escape');
+    await page.locator('[data-overlay="to-menu"]').click();
+    state = await inspect();
+    report.shortAbandon = { phase: state.phase, lastRun: state.app.lastRun?.header ?? null };
+    check('an abandon shorter than 60 ticks produces no replay (last run is still the daily abandon)', state.phase === 'menu'
+      && state.app.lastRun?.header.mode === 'daily' && state.app.lastRun.header.ticks === pausedTick, report.shortAbandon);
     await context.close();
   }
 

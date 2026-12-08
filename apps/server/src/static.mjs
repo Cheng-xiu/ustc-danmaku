@@ -45,6 +45,20 @@ export class StaticSite {
   }
 
   async serve(req, res, pathname) {
+    try {
+      await this._serve(req, res, pathname);
+    } catch (e) {
+      // 浏览器会自动请求 /favicon.ico；静态目录里没有图标时回 204（无内容、可缓存），不在控制台留 404
+      if (pathname === '/favicon.ico' && e instanceof HttpError && e.status === 404) {
+        res.writeHead(204, { 'cache-control': 'public, max-age=86400' });
+        res.end();
+        return;
+      }
+      throw e;
+    }
+  }
+
+  async _serve(req, res, pathname) {
     const abs = this.resolvePath(pathname);
     if (!abs) throw new HttpError(404, 'not_found', '资源不存在');
     let st;

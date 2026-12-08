@@ -19,6 +19,8 @@ function writeStorage(key: string, value: string): void {
 }
 
 export type TierView = { id: string; name: string; label: string; trained: boolean; script: boolean; mixPermille: number };
+/** 写入“系统推荐”的值；source 缺省视为服务器推荐。 */
+export type RecommendationInput = { tier: string; mix?: number; reason: string; source?: 'server' | 'local' };
 
 export class GameApp {
   private session: GameSession | null = null;
@@ -37,14 +39,19 @@ export class GameApp {
   get currentSession(): GameSession | null { return this.session; }
   get lastRun(): RunEnd | null { return this.lastEnd; }
 
-  /** 选择下一局的模式（会话在下一次 resetRound 时创建）。 */
+  /**
+   * 选择下一局的模式（会话在下一次 resetRound 时创建）。extra 覆盖种子、学生数、档位等（值为 undefined 的项视为未给出）；
+   * 给出 tierId 而未给 mixPermille 时不沿用“系统推荐”的混合比例（那是另一个档位的配方）。
+   */
   selectMode(mode: GameMode, extra: Partial<SessionOptions> = {}): void {
     this.session?.finish('abandon');
+    const given = Object.fromEntries(Object.entries(extra).filter(([, value]) => value !== undefined)) as Partial<SessionOptions>;
     const tier = this.effectiveTierChoice(mode);
+    const mixPermille = given.tierId !== undefined && given.tierId !== tier.tierId ? undefined : tier.mixPermille;
     // QA 的 ?seed= 只覆盖“每局随机种子”的模式；每日一考必须是当日全服同一种子，对决/图鉴的种子由调用方给出。
     const qaSeed = MODE_DEFINITIONS[mode].seed === 'random' ? this.seedOverride : undefined;
     this.session = new GameSession(this.instance, {
-      mode, tierId: tier.tierId, mixPermille: tier.mixPermille, seed: extra.seed ?? qaSeed, ...extra,
+      mode, tierId: tier.tierId, mixPermille, seed: given.seed ?? qaSeed, ...given,
     });
     this.session.onRunEnd((end) => {
       this.lastEnd = end;
@@ -97,9 +104,10 @@ export class GameApp {
     writeStorage(TIER_STORAGE_KEY, this.tierChoice);
   }
   recommendation(): Recommendation { return this.recommendationValue ?? offlineRecommendation(); }
-  /** W2：服务器 recommendation{tier,mix,reason}；传 null 恢复离线默认。 */
-  setRecommendation(value: { tier: string; mix?: number; reason: string } | null): void {
-    this.recommendationValue = value ? { tierId: value.tier, mixPermille: value.mix, reason: value.reason, source: 'server' } : null;
+  /** 写入“系统推荐”：W2 的服务器推荐 { tier, mix, reason }，或 W4 的本地估计（source: 'local'）；null 恢复离线默认。 */
+  setRecommendation(value: RecommendationInput | null): void {
+    this.recommendationValue = value
+      ? { tierId: value.tier, mixPermille: value.mix, reason: value.reason, source: value.source ?? 'server' } : null;
   }
 
   /** 某模式下一局实际使用的档位与混合比例。 */

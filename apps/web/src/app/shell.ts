@@ -1,9 +1,12 @@
 // 应用外壳：把 GameApp（模式/会话/档位）、屏幕宿主、对局小部件与 HUD 状态卡接到 main.ts 的主循环上。
-// main.ts 只在非 baseline 时创建它，并在五处调用：resetRound / step / roundOver / onPhase / frame。
+// main.ts 只在非 baseline 时创建它，并在五处调用：resetRound / step / roundOver / onPhase / frame（另有关页时的 pageHide）。
+// 屏幕与小部件经同一份 ScreenAppApi 取得全部应用能力（带参数开局、推荐写入、当前会话、暂停/离局、成绩单插槽），
+// 不再需要运行期包装 GameApp.prototype 或在模块里偷存引用。
 import type { CoreInstance } from '../wasm/ext';
 import type { HUD } from '../ui/hud';
 import type { Phase, Snapshot, TickInput } from '../types';
-import { MAIN_MENU, ScreenHost, WidgetHost, type ScreenAppApi } from '../ui/screens';
+import { MAIN_MENU, ScreenHost, WidgetHost, type ReportSlotName, type ScreenAppApi, type StartModeOptions } from '../ui/screens';
+import { attachNetApp, markUnloading } from '../net';
 import { GameApp } from './app';
 import { onOnlineChange } from './online';
 import { bytesToBase64 } from '../../../../packages/shared/replay.mjs';
@@ -14,23 +17,31 @@ export type ShellHost = {
   restart(): void;
   /** 切到菜单阶段（main.ts 的 changePhase('menu')）。 */
   toMenu(): void;
+  /** 暂停进行中的对局（main.ts 的 pause，只在 playing 阶段调用）。 */
+  pause(): void;
+  /** 当前主循环阶段。 */
+  phase(): Phase;
   toggleControls(): void;
   controlMode(): 'touch' | 'desktop';
 };
 
 export class AppShell {
   readonly app: GameApp;
+  readonly api: ScreenAppApi;
   private readonly screens: ScreenHost;
   private readonly widgets: WidgetHost;
   private readonly menuButton: HTMLButtonElement;
+  private readonly reportSlots = new Map<ReportSlotName, HTMLElement>();
   private phase: Phase = 'menu';
   private readonly disposers: Array<() => void> = [];
 
   constructor(shell: HTMLElement, arena: HTMLElement, private readonly hud: HUD, instance: CoreInstance,
     private readonly host: ShellHost, options: { seedOverride?: { lo: number; hi: number } } = {}) {
     this.app = new GameApp(instance, options);
+    // 成绩单插槽先于小部件建好（顺序固定：统计表 → 上传结果 → 教授画像），小部件挂载时即可取用。
+    for (const name of ['net-result', 'persona'] as const) this.reportSlots.set(name, hud.mountReportSlot(name));
     const api: ScreenAppApi = {
-      startMode: (mode: GameMode) => this.startMode(mode),
+      startMode: (mode, startOptions) => this.startMode(mode, startOptions),
       openScreen: (id) => this.screens.show(id),
       closeScreen: () => this.screens.show(MAIN_MENU),
       isOnline: () => this.app.isOnline(),
@@ -41,11 +52,21 @@ export class AppShell {
       resolvedTier: (mode) => this.app.resolvedTier(mode),
       patchInfo: () => this.app.patchInfo(),
       lastRun: () => this.app.lastRun,
+      onRunEnd: (listener) => this.app.onRunEnd(listener),
+      setRecommendation: (value) => this.app.setRecommendation(value),
+      currentSession: () => this.app.currentSession,
+      pauseRound: () => { if (this.host.phase() === 'playing') this.host.pause(); },
+      leaveRound: () => this.toMenu(),
       toggleControls: () => host.toggleControls(),
       controlMode: () => host.controlMode(),
     };
+    this.api = api;
     this.screens = new ScreenHost(shell, api);
-    this.widgets = new WidgetHost(arena, { choosePerk: (slot) => this.app.choosePerk(slot) });
+    this.widgets = new WidgetHost(arena, {
+      choosePerk: (slot) => this.app.choosePerk(slot),
+      app: api,
+      reportSlot: (name) => this.reportSlots.get(name)!,
+    });
     // 暂停卡与成绩单上的“返回主菜单”（本局未结束时记为弃局）。
     this.menuButton = document.createElement('button');
     this.menuButton.type = 'button';
@@ -56,12 +77,18 @@ export class AppShell {
     this.menuButton.addEventListener('click', () => this.toMenu());
     hud.mountOverlayExtra(this.menuButton);
     this.disposers.push(onOnlineChange(() => this.screens.refresh()));
+    // 联网接线（W2）：对局结束自动上传、服务器推荐写回应用、每日一考按服务器声明开局。没有服务器时这些都不触发。
+    this.disposers.push(attachNetApp({
+      onRunEnd: (listener) => this.app.onRunEnd(listener),
+      setRecommendation: (value) => this.app.setRecommendation(value),
+      startModeWith: (mode, extra) => this.startMode(mode, extra),
+    }));
   }
 
   get menuVisible(): boolean { return this.screens.visible; }
 
-  startMode(mode: GameMode): void {
-    this.app.selectMode(mode);
+  startMode(mode: GameMode, options: StartModeOptions = {}): void {
+    this.app.selectMode(mode, options);
     this.host.restart();
   }
 
@@ -91,6 +118,15 @@ export class AppShell {
       this.screens.setNotice(message);
     } else if (this.screens.visible) this.screens.hide();
     this.menuButton.hidden = !(phase === 'paused' || phase === 'over');
+  }
+
+  /**
+   * 页面关闭或刷新（pagehide 且不进往返缓存）：未结束的局记为弃局；联网时经 keepalive 请求尽力上传。
+   * 不足 60 tick 的弃局不产出回放（会话层规则），也就不上传。
+   */
+  pageHide(): void {
+    markUnloading();
+    if (this.phase !== 'over') this.app.endRound('abandon');
   }
 
   /** 操作方式切换后刷新菜单文案。 */

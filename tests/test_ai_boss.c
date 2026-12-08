@@ -324,9 +324,20 @@ static void test_tuning_default_matches_legacy(void) {
     CHECK(memcmp(&def, &preset, sizeof(def)) == 0);
     CHECK(boss_ai_tuning_is_default(&def) && boss_ai_tuning_is_default(NULL));
     const uint64_t seeds[3] = {SEED, 4242u, 7u};
+    /* 第 3 个变体：各字段越界/NaN 但夹紧后等于默认值（含任务 H2 附加的 skill_bias/perk_pref/energy_gate/pref_distance_px） */
+    BossAiTuning equiv;
+    boss_ai_tuning_default(&equiv);
+    equiv.dodge_prob = 5.0f;
+    equiv.attack_rate = NAN;
+    equiv.skill_bias[1] = INFINITY;
+    equiv.skill_bias[2] = NAN;
+    equiv.perk_pref = -4;
+    equiv.energy_gate = -0.5f;
+    equiv.pref_distance_px = NAN;
+    CHECK(boss_ai_tuning_is_default(&equiv));
     for (int k = 0; k < 3; ++k) {
-        for (int variant = 0; variant < 2; ++variant) {
-            const BossAiTuning *tp = variant == 0 ? &def : NULL;
+        for (int variant = 0; variant < 3; ++variant) {
+            const BossAiTuning *tp = variant == 0 ? &def : (variant == 1 ? NULL : &equiv);
             for (int32_t kind = 0; kind < 2; ++kind) { /* kind 1 在空模型槽下回退脚本 */
                 ai_model_clear(AI_MODEL_SLOT_BOSS);
                 BossAiState sa, sb;
@@ -348,14 +359,28 @@ static void test_tuning_default_matches_legacy(void) {
             }
         }
     }
-    /* 越界与 NaN：夹紧后仍是默认值 */
+    /* 越界与 NaN：夹紧后仍是默认值（先取默认值，保证 H2 附加字段也有定义） */
     BossAiTuning odd;
+    boss_ai_tuning_default(&odd);
     odd.dodge_prob = 2.0f;
     odd.reaction_decisions = -3;
     odd.aim_noise_deg = -5.0f;
     odd.move_noise = NAN;
     odd.attack_rate = 7.0f;
+    odd.skill_bias[0] = NAN;
+    odd.perk_pref = 99;
+    odd.energy_gate = -1.0f;
+    odd.pref_distance_px = NAN;
     CHECK(boss_ai_tuning_is_default(&odd));
+    /* H2 附加字段的默认值 */
+    for (int p = 0; p < 4; ++p) CHECK(def.skill_bias[p] == 1.0f);
+    CHECK(def.perk_pref == BOSS_AI_PERK_PREF_DEFAULT && def.energy_gate == 0.0f && def.pref_distance_px == 300.0f);
+    /* 任一附加字段偏离默认值都不再是默认 */
+    BossAiTuning one;
+    boss_ai_tuning_default(&one); one.skill_bias[3] = 1.5f; CHECK(!boss_ai_tuning_is_default(&one));
+    boss_ai_tuning_default(&one); one.perk_pref = 2; CHECK(!boss_ai_tuning_is_default(&one));
+    boss_ai_tuning_default(&one); one.energy_gate = 0.5f; CHECK(!boss_ai_tuning_is_default(&one));
+    boss_ai_tuning_default(&one); one.pref_distance_px = 400.0f; CHECK(!boss_ai_tuning_is_default(&one));
     printf("tuning: default/NULL/script preset == legacy boss_ai_choose over 3 seeds x 2 kinds x 6000 ticks\n");
 }
 
@@ -443,6 +468,163 @@ static void test_tuning_presets(void) {
     CHECK(h_novice > h_script);
 }
 
+/* ---------------------------------------------------------------- 人格旋钮与人格预设（任务 H2） */
+
+/* 跑一局并在每个出招请求时检查能量门槛；返回接受的出招数。 */
+static uint32_t run_gate_check(const BossAiTuning *t, uint64_t seed, int ticks, int *violations) {
+    DemoConfig cfg;
+    CHECK(demo_config_init(&cfg));
+    CHECK(world_reset(&g_a, &cfg, seed));
+    BossAiState st;
+    boss_ai_init(&st, seed);
+    for (int k = 0; k < ticks && g_a.status == DEMO_STATUS_RUNNING; ++k) {
+        BossInput in;
+        DemoExtInput ext;
+        boss_ai_choose_ex(&g_a, &st, BOSS_AI_KIND_SCRIPT, t, &in, &ext);
+        for (int p = 0; p < 4; ++p)
+            if (in.attack_requested[p] && (float)g_a.energy < t->energy_gate * (float)g_a.cfg.energy_max) ++*violations;
+        world_step_ex(&g_a, &in, &ext, NULL);
+    }
+    return g_a.attack_accept_count;
+}
+
+/* 与 boss_ai.c 的进攻/生存/经济偏好表一致（检查 perk_pref 生效） */
+static const int32_t k_pref_tables[3][DEMO_PERK_COUNT] = {
+    {8, 6, 7, 4, 3, 5, 0, 11, 1, 9, 10, 2},
+    {2, 10, 9, 1, 0, 11, 3, 5, 8, 4, 6, 7},
+    {0, 11, 1, 5, 3, 2, 10, 8, 9, 4, 6, 7},
+};
+
+static int rank_in(const int32_t *table, int32_t id) {
+    for (int r = 0; r < (int)DEMO_PERK_COUNT; ++r) if (table[r] == id) return r;
+    return 999;
+}
+
+typedef struct PersonaStats {
+    double energy[4];
+    double dist_sum;
+    double dist_samples;
+    double move_ticks, ticks;
+} PersonaStats;
+
+static void persona_run(const BossAiTuning *t, uint64_t seed, int ticks, PersonaStats *acc) {
+    DemoConfig cfg;
+    CHECK(demo_config_init(&cfg));
+    cfg.ext.perks_enabled = 1;
+    CHECK(world_reset(&g_a, &cfg, seed));
+    BossAiState st;
+    boss_ai_init(&st, seed);
+    for (int k = 0; k < ticks && g_a.status == DEMO_STATUS_RUNNING; ++k) {
+        BossInput in;
+        DemoExtInput ext;
+        boss_ai_choose_ex(&g_a, &st, BOSS_AI_KIND_SCRIPT, t, &in, &ext);
+        world_step_ex(&g_a, &in, &ext, NULL);
+    }
+    const DemoRunStats *r = &g_a.ext.stats;
+    for (int p = 0; p < 4; ++p) acc->energy[p] += r->pattern[p].energy_spent;
+    acc->dist_sum += r->nearest_dist_sum;
+    acc->dist_samples += r->nearest_samples;
+    acc->move_ticks += r->move_ticks;
+    acc->ticks += g_a.tick;
+}
+
+static double energy_share(const PersonaStats *s, int p) {
+    const double total = s->energy[0] + s->energy[1] + s->energy[2] + s->energy[3];
+    return total > 0.0 ? s->energy[p] / total : 0.0;
+}
+
+static void test_personas(void) {
+    for (int32_t id = 0; id < BOSS_AI_PERSONA_COUNT; ++id) {
+        BossAiTuning t;
+        CHECK(boss_ai_persona_preset(id, &t) == 1);
+        CHECK(boss_ai_persona_name(id) != NULL && boss_ai_persona_label(id) != NULL);
+        CHECK(!boss_ai_tuning_is_default(&t));
+        for (int32_t j = 0; j < id; ++j) CHECK(strcmp(boss_ai_persona_name(id), boss_ai_persona_name(j)) != 0);
+    }
+    BossAiTuning bad;
+    CHECK(boss_ai_persona_preset(BOSS_AI_PERSONA_COUNT, &bad) == 0 && boss_ai_tuning_is_default(&bad));
+    CHECK(boss_ai_persona_preset(-1, &bad) == 0 && boss_ai_persona_name(-1) == NULL);
+    CHECK(boss_ai_persona_name(BOSS_AI_PERSONA_COUNT) == NULL && boss_ai_persona_label(BOSS_AI_PERSONA_COUNT) == NULL);
+    CHECK(strcmp(boss_ai_persona_name(BOSS_AI_PERSONA_MINE_FAN), "mine_fan") == 0);
+
+    /* 确定性：同种子两次逐字节相同 */
+    BossAiTuning control;
+    CHECK(boss_ai_persona_preset(BOSS_AI_PERSONA_CONTROL, &control));
+    run_boss_tuned(&g_a, SEED, BOSS_AI_KIND_SCRIPT, 9u, 3000, &control, true, NULL, NULL);
+    run_boss_tuned(&g_b, SEED, BOSS_AI_KIND_SCRIPT, 9u, 3000, &control, true, NULL, NULL);
+    CHECK(memcmp(&g_a, &g_b, sizeof(World)) == 0);
+
+    /* skill_bias = 0 的招永不选：只留金矿 */
+    BossAiTuning only_mine;
+    boss_ai_tuning_default(&only_mine);
+    only_mine.skill_bias[0] = only_mine.skill_bias[1] = only_mine.skill_bias[3] = 0.0f;
+    run_boss_tuned(&g_a, SEED, BOSS_AI_KIND_SCRIPT, 4u, 4000, &only_mine, true, NULL, NULL);
+    CHECK(g_a.ext.stats.pattern[DEMO_PATTERN_MINE].accepted >= 3u);
+    CHECK(g_a.ext.stats.pattern[DEMO_PATTERN_RING].accepted == 0u && g_a.ext.stats.pattern[DEMO_PATTERN_COURSE].accepted == 0u &&
+          g_a.ext.stats.pattern[DEMO_PATTERN_SHOWER].accepted == 0u);
+
+    /* 能量门槛 1：出招请求只在能量满时发出 */
+    BossAiTuning gate;
+    boss_ai_tuning_default(&gate);
+    gate.energy_gate = 1.0f;
+    int violations = 0;
+    const uint32_t gated = run_gate_check(&gate, SEED, 4000, &violations);
+    CHECK(violations == 0 && gated >= 2u);
+
+    /* 强化偏好：每次公开都选中该偏好表里排名最靠前的那一项 */
+    for (int32_t pref = 1; pref <= 3; ++pref) {
+        BossAiTuning pt;
+        boss_ai_tuning_default(&pt);
+        pt.perk_pref = pref;
+        DemoConfig cfg;
+        CHECK(demo_config_init(&cfg));
+        cfg.ext.perks_enabled = 1;
+        cfg.ext.perk_first_wave = 1;
+        cfg.ext.perk_every_waves = 1;
+        CHECK(world_reset(&g_a, &cfg, 31337u));
+        BossAiState st;
+        boss_ai_init(&st, 1u);
+        int offers = 0, wrong = 0;
+        for (int k = 0; k < 20000 && g_a.status == DEMO_STATUS_RUNNING; ++k) {
+            BossInput in;
+            DemoExtInput ext;
+            boss_ai_choose_ex(&g_a, &st, BOSS_AI_KIND_SCRIPT, &pt, &in, &ext);
+            if (g_a.ext.perk_offer_open) {
+                ++offers;
+                int best = 999;
+                for (int s = 0; s < (int)DEMO_PERK_OFFER_SIZE; ++s)
+                    if (g_a.ext.perk_offer[s] >= 0) {
+                        const int r = rank_in(k_pref_tables[pref - 1], g_a.ext.perk_offer[s]);
+                        if (r < best) best = r;
+                    }
+                CHECK(ext.perk_choice >= 1u && ext.perk_choice <= DEMO_PERK_OFFER_SIZE);
+                if (rank_in(k_pref_tables[pref - 1], g_a.ext.perk_offer[ext.perk_choice - 1u]) != best) ++wrong;
+            }
+            world_step_ex(&g_a, &in, &ext, NULL);
+        }
+        printf("perk_pref %d: offers=%d wrong=%d picks=%d\n", pref, offers, wrong, g_a.ext.perk_picks);
+        CHECK(offers >= 1 && wrong == 0);
+    }
+
+    /* 行为可区分（小样本冒烟；16 局完整统计见 tests/web/ext-boss-persona.mjs）：每个人格 2 局 x 3600 tick */
+    PersonaStats stats[BOSS_AI_PERSONA_COUNT];
+    memset(stats, 0, sizeof(stats));
+    for (int32_t id = 0; id < BOSS_AI_PERSONA_COUNT; ++id) {
+        BossAiTuning t;
+        CHECK(boss_ai_persona_preset(id, &t));
+        for (uint64_t s = 0; s < 2; ++s) persona_run(&t, 5150u + s, 3600, &stats[id]);
+        const PersonaStats *ps = &stats[id];
+        printf("persona %-10s ring %.2f course %.2f mine %.2f shower %.2f dist %.0f move %.2f\n", boss_ai_persona_name(id),
+               energy_share(ps, 0), energy_share(ps, 1), energy_share(ps, 2), energy_share(ps, 3),
+               ps->dist_samples > 0 ? ps->dist_sum / ps->dist_samples : 0.0, ps->ticks > 0 ? ps->move_ticks / ps->ticks : 0.0);
+    }
+    CHECK(energy_share(&stats[BOSS_AI_PERSONA_RING_FAN], DEMO_PATTERN_RING) > 0.5);
+    CHECK(energy_share(&stats[BOSS_AI_PERSONA_MINE_FAN], DEMO_PATTERN_MINE) > 0.5);
+    const double d_brute = stats[BOSS_AI_PERSONA_BRUTE].dist_sum / stats[BOSS_AI_PERSONA_BRUTE].dist_samples;
+    const double d_well = stats[BOSS_AI_PERSONA_WELLNESS].dist_sum / stats[BOSS_AI_PERSONA_WELLNESS].dist_samples;
+    CHECK(d_well > d_brute + 60.0);
+}
+
 int main(void) {
     test_determinism_and_replay();
     test_does_not_touch_world();
@@ -452,5 +634,6 @@ int main(void) {
     test_perk_choice();
     test_tuning_default_matches_legacy();
     test_tuning_presets();
+    test_personas();
     return ext_test_finish("test_ai_boss");
 }

@@ -34,7 +34,9 @@ function drawMinimap(canvas: HTMLCanvasElement): void {
 registerWidget({
   slot: 'duel-hud',
   priority: 0,
-  mount(host) {
+  mount(host, actions) {
+    // 小部件在 AppShell 构造时挂载，早于任何对决：在这里把正式应用接口交给对决适配层。
+    bridge.bindApp(actions.app);
     host.classList.add('duel-hud-host');
     const panel = element('section', { className: 'duel-peer-panel', attrs: { 'data-ui': 'duel-panel', 'aria-label': '对手进度', 'aria-live': 'off' } });
     const title = element('header', { attrs: { 'data-ui': 'duel-panel-title' } });

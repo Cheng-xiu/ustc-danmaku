@@ -1,0 +1,34 @@
+{
+  "_comment": "AI 虚拟玩家的隐藏偏好（已知答案，只用于检验聚类与汤普森采样；不会上传到服务器，服务器只看到 botMeta.persona）。全部是人为设定的模拟参数，不是真人数据。",
+  "version": 1,
+  "tiers": ["t0", "t1", "t2", "t3", "t4"],
+  "continueModel": {
+    "_comment": "继续玩的概率 p = max(pMin, pMatch - dropPerStep × |推荐档位序号 − 偏好档位序号|)；序号 t0=0 … t4=4。",
+    "pMatch": 0.85,
+    "dropPerStep": 0.25,
+    "pMin": 0.05
+  },
+  "abandonModel": {
+    "_comment": "中途弃局概率 = 人格基础值 + mismatchBonus × [档位距离 ≥ 2]；弃局时刻在 [minTick, maxFrac × 最大 tick] 均匀抽取。",
+    "mismatchBonus": 0.1,
+    "minTick": 600,
+    "maxFrac": 0.8
+  },
+  "gapModel": {
+    "_comment": "继续玩：下一局开始于上一局结束后 [continueMinSec, continueMaxSec] 秒；否则 [stopMinMin, stopMaxMin] 分钟（都均匀抽取）。",
+    "continueMinSec": 5,
+    "continueMaxSec": 50,
+    "stopMinMin": 20,
+    "stopMaxMin": 360
+  },
+  "personas": {
+    "brute":      { "label": "莽夫",   "prefTier": "t4", "abandon": 0.08 },
+    "control":    { "label": "控场",   "prefTier": "t2", "abandon": 0.05 },
+    "accountant": { "label": "精算",   "prefTier": "t3", "abandon": 0.03 },
+    "wellness":   { "label": "养生",   "prefTier": "t0", "abandon": 0.05 },
+    "ring_fan":   { "label": "桃李控", "prefTier": "t3", "abandon": 0.05 },
+    "mine_fan":   { "label": "金矿控", "prefTier": "t1", "abandon": 0.05 },
+    "masher":     { "label": "乱按",   "prefTier": "t0", "abandon": 0.15 },
+    "balanced":   { "label": "均衡",   "prefTier": "t2", "abandon": 0.05 }
+  }
+}

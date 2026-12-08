@@ -190,6 +190,7 @@ async function boot() {
     const seedOverride = seedText !== null && /^\d{1,10}$/.test(seedText) ? { lo: Number(seedText) >>> 0, hi: 0 } : undefined;
     shellApp = new AppShell(document.querySelector<HTMLElement>('#game-shell')!, arena, hud, instance, {
       restart, toMenu: () => changePhase('menu'),
+      pause: () => { if (phase === 'playing') pause(); }, phase: () => phase,
       toggleControls: () => setControlMode(controlMode === 'touch' ? 'desktop' : 'touch'), controlMode: () => controlMode,
     }, { seedOverride });
   }
@@ -238,7 +239,11 @@ async function boot() {
       if (phase === 'playing') changePhase('paused', '返回页面后，请点击继续对局。');
       input.clear();
       touchControls.reset();
-    } else { disposed = true; input.dispose(); touchControls.dispose(); shellApp?.dispose(); core.dispose(); hud.dispose(); scene.destroy(); }
+    } else {
+      // 真正关闭/刷新：未结束的局记为弃局，联网时尽力上传（必须在释放核心之前）。
+      try { shellApp?.pageHide(); } catch (error) { console.error('关页弃局处理出错', error); }
+      disposed = true; input.dispose(); touchControls.dispose(); shellApp?.dispose(); core.dispose(); hud.dispose(); scene.destroy();
+    }
   });
   window.addEventListener('pageshow', (event: PageTransitionEvent) => {
     if (event.persisted) {
