@@ -1,7 +1,27 @@
-# 最终冲刺接口契约（2026-12-08 冻结）
+# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1 次修订）
 
 本文件是最终冲刺期间所有代理与开发者的唯一接口依据。实现与本文不一致时，先改本文并通知母代理，不得各自发挥。
-状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分；本文在写下时全部属于“规划”。
+状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分。原文写下时全部属于“规划”；修订中标注“第 1 波实测”的条目来自第 1 波已审查的实现与验证报告，其余新增内容（学生 AI 档位、网页内容嵌入、每日一考白名单、模型句柄接口等）仍属“规划”。
+
+## 修订记录
+
+### 2026-12-09 第 1 次修订
+
+第 1 波（A1/A2/A3/S/T/J 与 F1 修复）完成后，按已审查接受的实测偏差同步本文，并补充第 2 波需要的接口。逐条如下：
+
+1. **§2 源文件清单**：`packages/core/sources.txt` 现为 23 行（核心 19 个 + AI 4 个，读文件确认）。原因：A1/A2 新增 `param_table.c`、`perks.c`、`reinforce.c`、`run_stats.c`、`ai_features.c`、`nn_policy.c`、`boss_ai.c`，原文没有写实际数目。
+2. **§3.2 参数表**：实为 62 键（以 `sim --dump-params` 与 `params.md` 为准）。未登记 `gap_span_deg`（手动瞄准路径不读取）；另登记了 `manual_entry_inset_px`、`mine.spawn_safety_radius` 等手动路径真实读取的字段。新增 `demo_param_default`、`demo_param_set_clamped`；`demo_param_set` 写入后若配置不再合法则拒绝。原因：原文的键名示例是推测，A1 按“只登记手动路径实际读取的字段”核对代码后得出。
+3. **§3.2 新增“补丁应用顺序”**：参数值一律是 960×720 参考场地上的数值；必须先在默认配置上写参数，再调用 `demo_config_set_field_size` 缩放。原因：先缩放再写时，窄场地上 `course.lane_spread_px` 的调参上界会被拒绝（A1 `test_ext_edges` 在 8 种场地验证了“先写后缩放”恒成功）。注意：第 1 波 `packages/wasm/demo_bridge.c` 的 `build_config` 仍是“先缩放、后写参数”，与本条不一致，需由桥接所有者修正（见 §4.1）。
+4. **§3.1 / §3.4 调课改语义（F1）**：`course_tight` 由“课表通道宽度 ×(1−m)，默认 0.12”改为“课表费用 ×(1−m)，默认 m=0.20”。原因：手动路径里通道宽度只做可行性校验，并不改变可通行宽度，旧效果实际无效。默认配置哈希因此由 1770495432 变为 759189668。
+5. **§3.4 强化公开规则（F1）**：候选池排除“不会产生任何变化”的强化，可选不足 3 个时按实际数量公开，0 个时不公开、不阻塞出生。原因：旧规则会公开已到硬边界、选了也无效的强化（例如金矿波数已到上界时的深挖）。
+6. **§3.6 统计字段类型**：`boss_distance`、`nearest_dist_sum` 内部为 double、导出为 f32；`first_boss_hit_tick`、`last_knockdown_tick` 内部无值为 −1，导出为 0xFFFFFFFF。原因：长局 float 累加丢精度；补全原文未写的无值表示。
+7. **§3.7 AI**：观测维度定为学生 140、Boss 232；模型加载校验比原文更严；附加公开函数列表；只有 Boss 出招头有掩码；学生出生帧速度在根因处修复（F1，见 §3.7 末尾）；新增实测事实“脚本 Boss 对脚本学生几乎不死”，训练与评估不得只用脚本学生作对手。
+8. **§4.1 / §4.3 桥接**：追加导出 `demo_ext_model_clear`、`demo_ext_last_input`、`demo_ext_last_input_size`；每招第 8 字（组内偏移 8）为 `rejected_no_target`；`demo_reset_sized` 在待用参数于新场地非法时返回 0 并保持原对局。原因：重放需要清空模型槽；Boss AI 驱动的对局要靠最后一条输入记录录回放；原保留字被用于“没有存活学生”的拒绝计数。
+9. **§5 共用 JS 模块**：回放头增加可选 `params`；规范化规则补全；`ReplayRecorder` 接口为 `push` / `recordBytes`；**服务器复算必须传 `setup.expectedConfigHash`**；`packages/shared` 另有 `coreSetup.mjs`。原因：头部的 `params` 与 `configHash` 都来自客户端，二者自洽不代表规则是服务器认可的那一套。
+10. **§6 模式表**：表不变，补一句 standard/daily/duel 的强化与补丁按 §3.2 顺序施加。
+11. **§7 服务器**：补全 WS 消息格式、对决胜负判定（平局、掉线）、`POST /api/runs` 的 `replay` 编码、每日一考白名单与诚信说明。原因：第 1 波 S 实现中这些是自行选定的口径，现经审查纳入契约。
+12. **§8 训练环境**：VecEnv 协议以 `tools/train/vecenv.py` 为准；特征取于 `world_step_ex` 之后；环境应提供 `infos['final_alive']`；逐环境不同对手通过 `nn_policy` 的模型句柄附加接口（任务 E 新增，规划）实现，不用全局槽。
+13. **新增 §6.1 学生 AI 档位**、**§6.2 网页内容嵌入**（规划）。
 
 ## 0. 用户已批准的范围（2026-12-08）
 
@@ -32,9 +52,10 @@
 packages/core/core/   核心规则（C）            —— 任务 A1
 packages/core/ai/     AI 特征/推理/Boss AI（C）—— 任务 A2
 packages/wasm/        桥接（C）                —— 任务 A3
-packages/shared/      Web 与服务器共用的纯 ESM（回放、扩展状态解码、模式位）—— 任务 A3
+packages/shared/      Web 与服务器共用的纯 ESM（回放、扩展状态解码、模式位、coreSetup）—— 任务 A3
 apps/web/src/audio/, apps/web/src/render/      音效与打击感 —— 任务 J
 apps/web/src/app/, wasm/, main.ts, ui/hud.*    网页基础（模式/会话/录制/菜单）—— 任务 W1
+apps/web/src/content/                          构建时嵌入的补丁/档位/模型（§6.2；加载归 W1，文件内容由训练/平衡任务替换）
 apps/web/src/net/, apps/web/src/ui/screens/    联网与各功能屏 —— 任务 W2..W4
 apps/server/          Node 服务器 —— 任务 S
 tools/train/          训练（C 批量环境 + Python PPO）—— 任务 T（PPO）与 E（环境）
@@ -43,7 +64,7 @@ tools/insight/        第三环：玩家倾向建模 —— 任务 I
 docs/final-sprint/    本冲刺文档与证据
 ```
 
-`packages/core/sources.txt` 仍是共享 C 源文件的唯一清单；新增核心文件必须登记，并同步修改 `packages/core/CMakeLists.txt` 与 `scripts/build-wasm.ps1` 中写死的文件数断言。
+`packages/core/sources.txt` 仍是共享 C 源文件的唯一清单；新增核心文件必须登记，并同步修改 `packages/core/CMakeLists.txt` 与 `scripts/build-wasm.ps1` 中写死的文件数断言。**第 1 波实测**：清单现为 23 行（`core/` 19 个，`ai/` 4 个）。
 
 ## 3. C 核心扩展
 
@@ -87,11 +108,13 @@ typedef struct DemoParamInfo {
     float tune_min, tune_max; /* 自动平衡允许搜索的区间，必须落在硬边界内 */
 } DemoParamInfo;
 
-uint32_t demo_param_count(void);
+uint32_t demo_param_count(void);                          /* 第 1 波实测：62 */
 const DemoParamInfo *demo_param_info(uint32_t index);     /* 越界返回 NULL */
 int32_t demo_param_find(const char *key);                 /* 找不到返回 -1 */
 float demo_param_get(const DemoConfig *cfg, uint32_t index);
-bool demo_param_set(DemoConfig *cfg, uint32_t index, float value);
+bool demo_param_set(DemoConfig *cfg, uint32_t index, float value);  /* 越界/非有限/超硬边界，或写入后 demo_config_validate 不通过，都返回 false 且不改 cfg */
+float demo_param_default(uint32_t index);                 /* 第 1 波追加：demo_config_init 的默认值 */
+bool demo_param_set_clamped(DemoConfig *cfg, uint32_t index, float value); /* 第 1 波追加：先夹到硬边界再写（强化使用） */
 /* 对“全部参数当前值 + ext 开关 + 场地尺寸 + version”做 FNV-1a 32 位哈希；
  * 用规范化的小端字节序列，原生与 Wasm 结果必须一致。 */
 uint32_t demo_config_hash(const DemoConfig *cfg);
@@ -99,12 +122,22 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 
 必须登记的键（A1 可在此基础上追加，但不得改名）：
 
-- 每招（前缀 `ring.` `course.` `mine.` `shower.`）：`cost`、`windup_ticks`、`active_ticks`、`bullet_speed`、`wave_count`、`wave_interval_sec`，以及**手动瞄准路径实际读取**的几何字段（如 `manual_shots_per_wave`、`manual_arc_span_deg`、`corridor_width`、`lane_spread_px`、`manual_density_pitch_px`、`gap_span_deg`；只登记该招确实会读到的字段，并在 `docs/final-sprint/params.md` 写明每个键影响什么）。
+- 每招（前缀 `ring.` `course.` `mine.` `shower.`）：`cost`、`windup_ticks`、`active_ticks`、`bullet_speed`、`wave_count`、`wave_interval_sec`，以及**手动瞄准路径实际读取**的几何字段（只登记该招确实会读到的字段，并在 `docs/final-sprint/params.md` 写明每个键影响什么）。
 - 全局：`boss.hp`、`boss.speed`、`boss.hurt_invuln_ticks`、`student.hp`、`student.speed`、`student.fire_interval_ticks`、`student.bullet_speed`、`energy.max`、`energy.start`、`energy.regen_per_sec`、`boss_bullet.radius`。
 - 强化：`perk.<key>.magnitude`（12 个，键见 §3.4）、`perk.first_wave`、`perk.every_waves`。
 - AI 难度：`student.nn_mix_permille`。
 
+**第 1 波实测（已实现）**：整张表共 62 键，以 `sim --dump-params` 的输出与 `docs/final-sprint/params.md` 为准。手动路径读取的几何字段实际为 `manual_shots_per_wave`、`manual_arc_span_deg`、`manual_entry_inset_px`、`manual_density_pitch_px`，以及按招式不同的 `corridor_width`（课表、淋浴）、`lane_spread_px`（课表）、`spawn_safety_radius`（金矿）。原文示例中的 `gap_span_deg` 手动路径不读取，**未登记**。默认配置哈希为 `759189668`（F1 改调课默认值之前为 `1770495432`）。
+
 任何参数组合写入后 `demo_config_validate` 必须仍然通过；硬边界要据此选取。`sim --dump-params` 以 JSON 打印整张表及默认值（供 Python、服务器与文档生成）。
+
+**补丁应用顺序（所有使用方必须遵守）**：补丁和参数向量里的值一律是 **960×720 参考场地**上的数值。构造对局配置的顺序固定为：
+
+1. `demo_config_init` 得到默认配置，设置学生数；
+2. 写扩展开关、补丁版本号，再按顺序 `demo_param_set` 写入全部参数（任一被拒绝即整体失败）；
+3. 最后调用 `demo_config_set_field_size` 缩放到实际场地（它会把 `lane_spread_px`、淋浴弹数等按场宽缩放）。
+
+网页（经 Wasm 桥接）、服务器复算、自动平衡与训练环境都按此顺序。反过来先缩放再写，窄场地上 `course.lane_spread_px` 的调参上界会被拒绝。固定 960×720 的模式两种顺序结果相同，随窗口场地的模式不同。
 
 ### 3.3 扩展步进（`world.h` / `world.c`，A1）
 
@@ -128,7 +161,15 @@ void world_step_ex(World *world, const BossInput *input, const DemoExtInput *ext
 
 ### 3.4 强化（`core/perks.c/.h`，A1）
 
-每清够波数后，在出生预告阶段公开 3 个互不相同、等级未满的强化（用 `perk_rng`，只由种子决定）。有未选强化时下一波不出生；选择通过 `DemoExtInput.perk_choice` 作为**输入**进入世界，因此可回放。超过 `perk_auto_pick_ticks` 自动选第 1 项。选定后若已过原出生时刻，则在 60 tick 后出生。强化直接修改本局 `world->cfg` 的对应字段（按硬边界夹紧），因此已锁定的攻击计划不受影响。
+每清够波数后，在出生预告阶段用 `perk_rng`（只由种子决定）从**候选池**中不放回抽取至多 3 个互不相同的强化公开。**候选池（第 1 次修订，F1 已实现并验证）**= 等级未满、且 `perks_would_change` 为真的强化：
+
+- `perks_would_change` 是纯函数，不推进任何 RNG：在配置副本上试应用该强化的配置效果，比较参数表全部 62 个字段，至少一项改变才算有效；
+- 扩招与教学评估优秀的即时回复按潜在量 `round(m) > 0` 计入（即使上限已到硬上界，只要 m 取整非 0 仍会公开）；
+- 挂科返点比较 `round(m×(L+1))` 与 `round(m×L)`（L 为当前等级）。
+
+可选不足 3 个时只公开实际数量，空位为 −1（扩展状态缓冲里为 0xFFFFFFFF，下游跳过空位）；0 个时不公开、不阻塞出生（与关闭强化的同种子对局逐字节一致）。
+
+有未选强化时下一波不出生；选择通过 `DemoExtInput.perk_choice` 作为**输入**进入世界，因此可回放。超过 `perk_auto_pick_ticks` 自动选第 1 项。选定后若已过原出生时刻，则在 60 tick 后出生。强化直接修改本局 `world->cfg` 的对应字段（经 `demo_param_set_clamped` 按硬边界夹紧），因此已锁定的攻击计划不受影响。
 
 | id | key | 中文名 | 效果（m = `perk_magnitude[id]`） | 默认 m |
 |---|---|---|---|---|
@@ -137,15 +178,17 @@ void world_step_ex(World *world, const BossInput *input, const DemoExtInput *ext
 | 2 | `boss_heal` | 教学评估优秀 | Boss 血量上限 +1，并回复 m 点血 | 1 |
 | 3 | `quick_windup` | 提前点名 | 四招预警时长 ×(1−m)，不低于 6 tick | 0.15 |
 | 4 | `ring_density` | 桃李满园 | 桃李苑每波发数 +m | 4 |
-| 5 | `course_tight` | 调课 | 课表通道宽度 ×(1−m) | 0.12 |
+| 5 | `course_tight` | 调课 | **课表费用 ×(1−m)**，四舍五入，不低于 `course.cost` 硬下界 10（第 1 次修订） | **0.20** |
 | 6 | `mine_wave` | 深挖 | 金矿波数 +m | 1 |
 | 7 | `shower_wave` | 加时 | 淋浴波数 +m | 1 |
 | 8 | `bullet_speed` | 快弹 | 四招弹速 ×(1+m) | 0.10 |
 | 9 | `boss_speed` | 教授步伐 | Boss 移速 ×(1+m) | 0.10 |
 | 10 | `boss_invuln` | 铁饭碗 | Boss 受击无敌时长 ×(1+m) | 0.40 |
-| 11 | `kill_refund` | 挂科返点 | 每击倒一名学生返还 m×等级 点能量 | 4 |
+| 11 | `kill_refund` | 挂科返点 | 每击倒一名学生返还 round(m×等级) 点能量 | 4 |
 
-id、key 与语义冻结；中文说明文案由网页任务维护。
+id、key 与语义冻结（调课语义已在第 1 次修订中按 F1 决定改为费用折扣，此后冻结）；中文说明文案由网页任务维护。默认配置下调课逐级费用为 50→40→32→26（F1 实测）。
+
+已知边界（F1 报告，接受）：挂科返点在 `0 < m < 0.5` 时 0→1 级返还为 0，会被永久排除出候选池；默认 m=4、调参区间 1..8 不会触发，只在硬区间 0..20 的低端出现。
 
 ### 3.5 对决增援（A1）
 
@@ -155,12 +198,14 @@ id、key 与语义冻结；中文说明文案由网页任务维护。
 
 `DemoRunStats` 在每 tick 末尾由事件累加，字段至少包含：每招的 `accepted`、按原因的 `rejected`、`bullets`、`hits`、`kills`、`energy_spent`；全局的有移动输入的 tick 数、能量满而空闲的 tick 数、Boss 累计位移、每 tick 最近学生距离之和与样本数、首次受击 tick、最后一次击倒 tick。统计只读，不参与任何规则判定。
 
+**第 1 波实测（已实现）**：每招另有 `rejected_no_target`（没有存活学生时的拒绝，例如出生预告阶段出招）。`boss_distance`、`nearest_dist_sum` 内部为 `double`（长局累加不丢精度），经扩展状态缓冲导出为 f32。`first_boss_hit_tick`、`last_knockdown_tick` 内部为 `int32_t`，无值为 −1，导出为 u32 即 `0xFFFFFFFF`（`packages/shared/extState.mjs` 按此判“无”）。
+
 ### 3.7 AI（`packages/core/ai/`，A2）
 
 ```c
 /* ai_features.h —— 只使用公开信息；全部归一化到约 [-1,1] */
-uint32_t ai_student_obs_dim(void);
-uint32_t ai_boss_obs_dim(void);
+uint32_t ai_student_obs_dim(void);   /* 第 1 波实测：140 */
+uint32_t ai_boss_obs_dim(void);      /* 第 1 波实测：232 */
 #define AI_FEATURE_VERSION 1u
 void ai_student_features(const World *world, uint32_t index, float *out);
 void ai_boss_features(const World *world, float *out);
@@ -192,18 +237,28 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
                     BossInput *out, DemoExtInput *ext_out);
 ```
 
+**第 1 波追加的公开函数与宏（附加式，已实现）**：`ai_cond_features`、`ai_cond_param_index` / `ai_cond_param_key`、`ai_aim_direction`、`ai_model_obs_dim`、`ai_model_logit_count`、`ai_argmax`；宏 `AI_MODEL_SLOT_COUNT`、`AI_MODEL_MAX_HIDDEN`（1024）、`AI_MODEL_MAX_LOGITS`、`AI_STUDENT_OBS_DIM`、`AI_BOSS_OBS_DIM`。具体签名以 `packages/core/ai/*.h` 与 `docs/final-sprint/ai-features.md` 为准。
+
 观测建议构成（A2 可微调，但维度必须由 `ai_*_obs_dim()` 返回，且写进 `docs/final-sprint/ai-features.md`）：
 
 - 学生：自身位置/血量/无敌/开火冷却/到四壁距离；Boss 相对位置、距离、血量、速度；攻击状态、招式 one-hot、阶段进度、计划原点与方向；按“最近逼近时间”排序的 12 发最具威胁 Boss 弹（相对位置、速度、逼近时间、脱靶距离）；最近 2 名同伴的相对位置；16 维配置条件块（各招弹速与费用、学生/Boss 移速、学生开火间隔、能量回复等的归一化值）。
 - Boss：自身位置/血量/无敌/能量/到四壁距离；攻击状态与四招可用位；波次阶段；按距离排序的 8 个学生槽（存活、相对位置、距离、血量、速度、开火冷却）；16 发最具威胁学生弹；12 个强化等级；同一 16 维配置条件块。
 
+第 1 波定稿：学生 140 维、Boss 232 维（`AI_FEATURE_VERSION 1`），逐维说明见 `ai-features.md`。
+
 配置条件块是第二环的关键：策略在随机化的配置下训练，因此补丁改数值后不必从零重训。
 
-模型文件格式 **UDNN1**（小端）：`u32 magic=0x4E4E4455`、`u32 version=1`、`u32 role(0 学生/1 Boss)`、`u32 feature_version`、`u32 obs_dim`、`u32 n_hidden(1..3)`、`u32 hidden[3]`、`u32 n_heads(1..3)`、`u32 head_dim[3]`、`u32 reserved[4]`，随后依次为每个隐藏层的 `W[out×in]`（行主序 float32）与 `b[out]`，再依次为每个输出头的 `W`、`b`。隐藏层激活为 **ReLU**（不调用 libm，保证各平台一致），输出为各头 logits，推理取每个头的 argmax（并列取下标最小者；Boss 的出招头先按 `ai_boss_skill_mask` 屏蔽）。编译需禁用浮点收缩（GCC/Clang 加 `-ffp-contract=off`）。
+模型文件格式 **UDNN1**（小端）：`u32 magic=0x4E4E4455`、`u32 version=1`、`u32 role(0 学生/1 Boss)`、`u32 feature_version`、`u32 obs_dim`、`u32 n_hidden(1..3)`、`u32 hidden[3]`、`u32 n_heads(1..3)`、`u32 head_dim[3]`、`u32 reserved[4]`，随后依次为每个隐藏层的 `W[out×in]`（行主序 float32）与 `b[out]`，再依次为每个输出头的 `W`、`b`。隐藏层激活为 **ReLU**（不调用 libm，保证各平台一致），输出为各头 logits，推理取每个头的 argmax（并列取下标最小者；Boss 的出招头先按 `ai_boss_skill_mask` 屏蔽，**只有该头有掩码**，移动与瞄准头不屏蔽）。编译需禁用浮点收缩（GCC/Clang 加 `-ffp-contract=off`）。
+
+**加载严格校验（第 1 波实测，比原文更严；训练导出必须遵守）**：任一不满足则 `ai_model_load` 返回 false 且槽保持原样——大小在 `[68, 1 MiB]` 且与头部推出的长度精确相等；magic/version 正确；`role` 与槽位一致；`feature_version == AI_FEATURE_VERSION`；`obs_dim` 等于该角色编译期的 `ai_*_obs_dim()`；`n_hidden`、`n_heads` 在 1..3；未使用的 hidden/head 槽与 reserved 全 0；每个隐藏层宽度 1..1024；输出头布局与角色一致（学生 1 头 × 9；Boss 3 头 × 9/5/16）；全部权重有限。`tools/train/udnn.py` 不做这些检查，训练导出方必须自行保证。
 
 `tools/train/udnn.py` 提供该格式的读写与 numpy 参考前向，A2 用它生成测试向量，原生测试断言 C 前向与 numpy 前向逐元素误差 < 1e-5。
 
 学生 NN 挂接点：`students_think_and_move` 的决策处，`student_policy == NN` 且学生槽就绪时改用 NN（按 `student_nn_mix_permille` 与脚本混合）。
+
+**出生帧速度（F1 已实现并验证）**：`world_initialize_student` 把 `student_prev_x/y` 同步为出生位置，学生在开局、波次与增援三处出生都经过它，因此特征里的学生速度在出生帧为 0，不会出现跨越出生点的伪速度。`ai_features.c` 的 `step_velocity` 直接用 prev，不再有特征层兜底；训练环境若自行做了出生帧速度兜底，可以删除。
+
+**对手强度的实测事实（第 1 波，AI 虚拟玩家数据）**：在默认配置、20 个种子上，脚本 Boss 对脚本学生 20 局全部撑满 600 秒（36000 tick 触顶），0/20 死亡。原因是脚本学生不预判、只朝当前位置开火。**训练与评估不得把脚本学生当作唯一对手**（需要 NN 学生、联赛历史模型或其他对手），该结果也不代表真人强度。
 
 ## 4. Wasm 桥接扩展（`packages/wasm/demo_bridge.c`，A3）
 
@@ -212,8 +267,8 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 | 导出 | 含义 |
 |---|---|
 | `uint32_t demo_ext_version(void)` | 返回 1 |
-| `void demo_ext_setup_clear(void)` | 待用设置恢复为 cfg6 默认、全部扩展关闭 |
-| `int demo_ext_setup_param(uint32_t index, float value)` | 写入待用设置的一个参数；成功 1 |
+| `void demo_ext_setup_clear(void)` | 待用设置恢复为 cfg6 默认、全部扩展关闭（不清模型槽） |
+| `int demo_ext_setup_param(uint32_t index, float value)` | 写入待用设置的一个参数；成功 1。越界、非有限、超硬边界或叠加既有参数后配置不合法则返回 0 且设置不变 |
 | `void demo_ext_setup_version(uint32_t version)` | 待用设置的配置版本号（补丁号，≥7）；0 = 保持 6 |
 | `void demo_ext_setup_flags(uint32_t flags)` | bit0 强化、bit1 增援、bit2 学生用 NN |
 | `uint32_t demo_ext_param_count(void)` / `const char *demo_ext_param_key(uint32_t)` | 参数表查询 |
@@ -224,8 +279,12 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 | `void demo_ext_input(uint32_t perk_choice, uint32_t reinforce_add)` | 锁存到下一次 step 消费一次 |
 | `int demo_ext_step_ai(uint32_t kind)` | 由 Boss AI 产生本 tick 输入并推进（kind 同 `boss_ai_choose`） |
 | `const uint8_t *demo_ext_state(void)` / `uint32_t demo_ext_state_size(void)` | 扩展状态缓冲 |
+| `void demo_ext_model_clear(uint32_t slot)` | **第 1 次修订追加**：清空模型槽（重放需要“当时槽为空”，上一局残留的全局模型会改变结果） |
+| `const uint8_t *demo_ext_last_input(void)` / `uint32_t demo_ext_last_input_size(void)` | **第 1 次修订追加**：最近一次被接受的 step 的规范化输入记录（20 字节，回放体记录格式；size 恒为 20）。Boss AI 驱动的对局靠它录回放 |
 
-待用设置在**下一次** `demo_reset` / `demo_reset_sized` 时生效并保持，直到 `demo_ext_setup_clear`。从未调用任何 `demo_ext_setup_*` 时，行为与今天完全一致。
+待用设置在**下一次** `demo_reset` / `demo_reset_sized` 时生效并保持，直到 `demo_ext_setup_clear`。从未调用任何 `demo_ext_setup_*` 时，行为与今天完全一致。待用参数在新场地尺寸下不合法时，`demo_reset_sized` **返回 0，且原对局保持可用**（第 1 波实测）。
+
+待用设置构造配置时必须遵守 §3.2 的补丁应用顺序（先写参数、后缩放）。**已知不一致（待修，规划）**：第 1 波 `build_config` 是先 `demo_config_set_field_size` 再 `demo_param_set`，需由桥接所有者改为先写后缩放；修正后非 960×720 场地的配置哈希会变化，网页与服务器对照需重跑。完整导出说明见 `docs/final-sprint/ext-abi.md`。
 
 ### 4.2 构建
 
@@ -243,7 +302,7 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 | 5 | `demo_config_hash` |
 | 6 / 7 | 学生槽 / Boss 槽模型哈希 |
 | 8 | 是否有公开强化（0/1） |
-| 9–11 | 公开的强化 id（无则 0xFFFFFFFF） |
+| 9–11 | 公开的强化 id（无或空位则 0xFFFFFFFF；公开不足 3 个时有空位，见 §3.4） |
 | 12 | 已选强化次数 |
 | 13 | 增援队列长度 |
 | 14 | 增援预告是否进行中 |
@@ -252,8 +311,8 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 | 18–29 | 12 个强化等级 |
 | 30 | 强化选择剩余 tick（无则 0） |
 | 31 | 保留 0 |
-| 32–79 | 每招 12 字 ×4：accepted、rejected_no_energy、rejected_busy、rejected_geometry、bullets、hits、kills、energy_spent、保留 ×4 |
-| 80–95 | 全局统计 16 字：move_ticks、energy_full_idle_ticks、boss_hits_taken、boss_distance(f32)、nearest_dist_sum(f32)、nearest_samples、first_boss_hit_tick、last_knockdown_tick、保留 |
+| 32–79 | 每招 12 字 ×4（组内偏移）：0 accepted、1 rejected_no_energy、2 rejected_busy、3 rejected_geometry、4 bullets、5 hits、6 kills、7 energy_spent、**8 rejected_no_target**（第 1 次修订，原为保留）、9–11 保留 |
+| 80–95 | 全局统计 16 字：move_ticks、energy_full_idle_ticks、boss_hits_taken、boss_distance(f32，内部 double)、nearest_dist_sum(f32，内部 double)、nearest_samples、first_boss_hit_tick（无则 0xFFFFFFFF）、last_knockdown_tick（无则 0xFFFFFFFF）、保留 |
 
 共 96 字 = 384 字节。
 
@@ -263,18 +322,24 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
 
 - `modes.mjs`：`FLAG_PERKS=1`、`FLAG_REINFORCE=2`、`FLAG_STUDENT_NN=4`；模式名常量 `classic | standard | daily | duel | gallery | tutorial`。
 - `extState.mjs`：`decodeExtState(bytes)`。
+- `coreSetup.mjs`（第 1 次修订登记）：参数表查询、`applySetup(core, {flags, patchVersion, params})`（依次 clear → flags → 补丁号 → 参数，下一次 reset 生效）、模型装入/清空、读取扩展状态与最后一条输入记录。
 - `replay.mjs`：
 
 ```
 回放 = { header, body }
 header（JSON）= { v:1, mode, seedLo, seedHi, students, fieldW, fieldH, flags,
                   patchVersion, configHash, studentModelHash, bossModelHash,
-                  ticks, endStatus, clientKills, outcome:'dead'|'abandon' }
+                  ticks, endStatus, clientKills, outcome:'dead'|'abandon',
+                  params?: [[键或下标, 值]…] }   // 可选：推荐配方给出的覆盖，如 student.nn_mix_permille
 body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 记录 = f32 moveX, f32 moveY, f32 aimX, f32 aimY, u8 attacks, u8 aimValid, u8 perkChoice, u8 reinforceAdd
 ```
 
-规范化规则：`attacks == 0` 时 `aimValid = 0` 且 `aimX = aimY = 0`；`pointerValid` 一律不记录、步进时传 0。**对局时必须“先规范化、再用规范化后的记录步进、再写入回放”**，保证回放与实况逐位一致。提供 `ReplayRecorder`、`encodeReplay`、`decodeReplay`、`runReplay(coreExports, replay, setup)`（按 §4 的导出重放并返回最终击倒数、tick、状态、扩展统计）。
+规范化规则（第 1 次修订补全）：非有限数一律记为 0；浮点先 `Math.fround`；`attacks` 取 `& 15`；`attacks == 0` 时 `aimValid = 0` 且 `aimX = aimY = 0`；瞄准向量长度 < 1e-6 视为无瞄准（`aimValid = 0`，与桥接一致）；`perkChoice` 限 0..3（其他记 0）；`reinforceAdd` 限 0..8；`pointerValid` 一律不记录、步进时传 0。**对局时必须“先规范化、再用规范化后的记录步进、再写入回放”**，保证回放与实况逐位一致；被核心拒绝的 step 不进回放。
+
+提供 `ReplayRecorder`（`push(规范化记录)` 用于 JS 驱动的对局，`recordBytes(20 字节)` 用于读取 `demo_ext_last_input` 的 AI 驱动对局，`finish({endStatus, clientKills, outcome})` 收尾）、`encodeReplay`、`decodeReplay`、`runReplay(coreExports, replay, setup)`（按 §4 的导出重放并返回最终击倒数、tick、状态、扩展统计）。
+
+**服务器复算必须传 `setup.expectedConfigHash`**：该值由服务器用自己库里的补丁与（自己判定的）推荐配方按 §3.2 顺序算出。不得信任回放头里的 `params` 或 `configHash`——二者都来自客户端，互相自洽不代表规则是服务器认可的那一套；复算初始哈希不等于期望值时拒绝。
 
 `flags` 的 bit2（学生 NN）开启时，回放只在装入了哈希一致的模型后才可复算；服务器按 `studentModelHash` 取自己库里的模型，不信任客户端传来的任何权重或参数。
 
@@ -291,13 +356,49 @@ body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 
 排行榜排序：击倒数降序，其次用时（tick）升序。GPA 公式不变。
 
+`standard`、`daily`、`duel` 的强化开关与补丁参数一律按 §3.2 的补丁应用顺序施加（先在默认配置上写参数，再缩放到场地）。
+
+### 6.1 学生 AI 档位（第 1 次修订新增，规划）
+
+档位表由服务器 `GET /api/meta` 的 `tiers` 下发；离线单文件内嵌同一份（§6.2 的 `tiers.json`）。每项为：
+
+```
+{ id, name, studentModelHash: number | null, mixPermille: 0..1000 }
+```
+
+固定档位 id 与名称：
+
+| id | 名称 | 说明 |
+|---|---|---|
+| `t0` | 第0届·旁听生 | 脚本学生（`studentModelHash: null`，不开学生 NN） |
+| `t1` | 大一新生 | NN 学生（低混合比例） |
+| `t2` | 普通班 | NN 学生 |
+| `t3` | 学霸班 | NN 学生 |
+| `t4` | 卷王班 | NN 学生（高混合比例） |
+
+- `t1`–`t4` 在对应模型训练出来之前回退为脚本学生，界面必须写明“尚未训练”，不得暗示已有 NN 对手。
+- 选择档位即决定 `flags` 的 bit2、学生模型槽装入的模型与参数 `student.nn_mix_permille`（写入回放头 `params` 与配置哈希）。
+- `standard` 默认“系统推荐”：界面写明推荐的档位与原因（来自服务器 `recommendation.reason` 或离线默认说明），玩家可手动改选。
+- `daily`：固定档位由服务器在 `meta.daily` 中声明（见 §7 每日一考白名单）。
+- `duel`：双方同一档位（由 `start{…,tier}` 下发）。
+
+### 6.2 网页内容嵌入（第 1 次修订新增，规划）
+
+`apps/web/src/content/` 存放构建时嵌入单文件 HTML 的内容，由 W1 实现加载，由训练/平衡任务替换文件内容（不改加载代码）：
+
+- `patch.json`：`{ version, name, notes, params: [[key, value]…] }`。无补丁时 `version` 为 6、`params` 为空数组。参数值为 960×720 参考值，按 §3.2 顺序施加。
+- `tiers.json`：§6.1 的档位表，格式与 `/api/meta` 的 `tiers` 相同。
+- `models/*.udnn`：UDNN1 模型文件，构建时以 base64 内嵌；`tiers.json` 中的 `studentModelHash` 引用其 FNV-1a 哈希。
+
+联网时以服务器下发的补丁与档位为准（排行榜模式必须与服务器一致）；离线时使用内嵌内容。
+
 ## 7. 服务器（`apps/server/`，S）
 
 Node ≥ 22.13，纯 ESM JavaScript，依赖只允许 `ws`；数据库用内置 `node:sqlite`。单进程、单文件数据库，面向 2 核 2 GB 的 VPS（systemd 限制内存与 CPU）。同时负责托管构建好的网页（同源，避免混合内容问题）。
 
 ```
 GET  /api/health
-GET  /api/meta            → { serverTime, patch, models:{student:[…],boss:[…]}, daily:{date,seedLo,seedHi}, tiers:[…] }
+GET  /api/meta            → { serverTime, patch, models:{student:[…],boss:[…]}, daily:{date,seedLo,seedHi,flags,students,tier}, tiers:[…] }
 POST /api/players         { nickname } → { playerId, token, nickname }
 POST /api/runs            (Bearer token) { header, replay(base64) }
                           → { runId, verified, kills, gpaHundredths, ticks, rank:{daily,all}, personalBest,
@@ -316,14 +417,25 @@ POST /api/admin/insight   { centroids, personaNames, banditPriors, patternWeight
 WS   /ws
 ```
 
-- **成绩复算**：服务器在工作线程里加载同一份 `demo-core.wasm`，按回放头部找到自己库里的补丁与模型，重放后以复算结果为准入榜；`configHash`、模型哈希或结果不符则拒绝。所有上榜与统计数据都来自复算，不来自客户端自报。中途弃局也上传（`outcome:'abandon'`），不入榜但进入行为数据。
-- **对决房间**（WS，JSON 消息）：`create` → `room{code}`；`join{code}`；`ready`；服务器发 `start{seedLo,seedHi,startAt,patchVersion,flags,tier}`；客户端 ≤5 Hz 发 `progress{tick,hp,kills,wave,energy}`，服务器转发为 `peer{…}`；清波发 `waveClear{wave}`，服务器给对手发 `reinforce{count:1}`；`dead{kills,ticks}`；服务器发 `result{winner,you,peer}`；`rematch`；掉线发 `peerLeft`。胜负：双方都倒下后击倒数多者胜；一方倒下且另一方击倒数已超过时立即结束；5 分钟封顶按击倒数判。
+- **`POST /api/runs` 编码**（第 1 次修订补全）：`replay` 字段是回放 **body** 的 base64（游程编码字节，§5），`header` 作为 JSON 对象单独传。
+- **成绩复算**：服务器在工作线程里加载同一份 `demo-core.wasm`，按回放头部找到自己库里的补丁与模型，重放后以复算结果为准入榜；`configHash`、模型哈希或结果不符则拒绝。复算时必须传 `setup.expectedConfigHash`（§5），期望哈希由服务器自己的补丁与配方算出。所有上榜与统计数据都来自复算，不来自客户端自报。中途弃局也上传（`outcome:'abandon'`），不入榜但进入行为数据。
+- **每日一考白名单**（第 1 次修订新增，规划）：服务器在 `meta.daily` 里声明当日固定的 `flags`、`students` 与 `tier`（含学生模型哈希与 mix）；`mode==='daily'` 的上传若种子、场地（960×720）、`flags`、`students`、学生模型哈希或 `student.nn_mix_permille` 与声明不符则拒绝。
+- **对决房间**（WS，JSON 消息，**字段名 `type`**）：`create` → `room{code}`；`join{code}`；`ready`；服务器发 `start{seedLo,seedHi,startAt,patchVersion,flags,tier}`；客户端 ≤5 Hz 发 `progress{tick,hp,kills,wave,energy}`，服务器转发为 `peer{…}`；清波发 `waveClear{wave}`，服务器给对手发 `reinforce{count:1}`；`dead{kills,ticks}`；服务器发 `result{winner,you,peer}`，`winner` 取 `'you' | 'peer' | 'draw'`；`rematch`；掉线发 `peerLeft`。胜负：双方都倒下后击倒数多者胜，**击倒数相同判平局**；一方倒下且另一方击倒数已超过时立即结束；5 分钟封顶按击倒数判。**对局中一方掉线**：服务器先给留下者发 `peerLeft`，再发 `result`，留下者胜。
 - **在线推荐**（第三环的在线部分）：每名玩家维护行为特征滑动均值；按实验室下发的质心做最近质心画像；用汤普森采样在“学生档位 × NN 混合比例”的臂上选下一局配方，回报由隐式信号合成（是否 60 秒内再开一局、是否弃局、死亡时间是否落在目标区间）。
 - 机器人数据：带 `isBot` 标记的玩家与对局在所有统计接口中单独计数，默认不进真人榜。
+- **诚信说明**（第 1 次修订新增，界面与报告必须照此表述）：`isBot` 是注册时自报；“真人”指未声明为机器人的玩家，未经实名或人机验证。对决胜负与进度中的击倒数是客户端自报、不复算，只作胜负记录，不入成绩榜。
 
 ## 8. 训练环境（`tools/train/env/`，E）
 
-基于同一 C 核心的批量环境动态库 `danmaku_env`（MinGW GCC + OpenMP；Linux 同源码可编），供 Python 通过 ctypes 调用。两侧动作都可由外部给出，也可由 C 内部策略（脚本或模型槽）给出；内部按 6 tick 帧跳步；局终自动重置；支持逐环境参数随机化（在 `tune_min..tune_max` 内采样并写入配置条件块）；奖励在 C 内由事件按可配置权重合成（权重不同即得到风格不同的“人格”策略）。头文件 `danmaku_env.h` 由任务 E 定稿，并提供 `tools/train/danmaku_vec.py` 适配器实现任务 T 定义的 `VecEnv` 协议。
+基于同一 C 核心的批量环境动态库 `danmaku_env`（MinGW GCC + OpenMP；Linux 同源码可编），供 Python 通过 ctypes 调用。两侧动作都可由外部给出，也可由 C 内部策略（脚本或模型槽）给出；内部按 6 tick 帧跳步；局终自动重置；支持逐环境参数随机化（在 `tune_min..tune_max` 内采样，按 §3.2 顺序写入配置并反映到配置条件块）；奖励在 C 内由事件按可配置权重合成（权重不同即得到风格不同的“人格”策略）。头文件 `danmaku_env.h` 由任务 E 定稿，并提供 `tools/train/danmaku_vec.py` 适配器实现任务 T 定义的 `VecEnv` 协议。
+
+第 1 次修订补充：
+
+- **VecEnv 协议以 `tools/train/vecenv.py` 为准**（方法 `reset(seed)`、`step(actions)`、`alive_mask()`、`action_mask()`、`set_opponent(model, env_mask)`、`close()`；属性 `num_envs`、`role`、`obs_dim`、`head_dims`、`max_agents`、`metric_names`、`supports_env_mask`、`feature_version`；数组形状 obs `[N,A,D]` float32、actions `[N,A,H]` int32、rewards `[N,A]` float32、dones `[N]` bool；学生 A=8、头 (9,)，Boss A=1、头 (9,5,16)），可用其中 `check_vecenv()` 自检。
+- 训练环境在 `world_step_ex` **之后**取特征（与部署时 Boss 特征的时刻一致；学生 NN 在步进内部取特征，差异不足一个 tick 的弹位移，接受）。
+- 环境应提供 `infos['final_alive']`（被截断那一刻仍存活的槽），以及截断时的 `infos['truncated']`、`infos['final_obs']`。
+- 模型槽是**进程级全局**状态。训练环境需要逐环境不同的对手模型时，通过 `nn_policy` 的“模型句柄”附加接口（任务 E 新增，规划：加载到调用方持有的句柄、按句柄前向，不写全局槽）在环境内推理，再经 `DemoStudentOverride`（学生对手）或外部 `BossInput`（Boss 对手）注入；不得为此反复改写全局槽。
+- 不得只用脚本学生作为 Boss 的训练与评估对手（见 §3.7 实测事实）。
 
 同目录提供评估器可执行文件 `danmaku_eval`：给定参数向量、模型文件、种子集，在 C 内多线程跑完整对局并输出 JSON 指标（每招使用占比、单位能量击倒、拒绝率、Boss 存活 tick 分布、击倒数、GPA），供第二、三环使用。
 

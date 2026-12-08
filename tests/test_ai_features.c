@@ -301,27 +301,59 @@ static void test_decode_and_mask(void) {
     CHECK(mask[0] == 1 && mask[1] == 0);
 }
 
-/* 回归（验证代理发现的缺陷）：波次出生与增援出生发生在 tick 末尾，核心不会同步刷新
- * student_prev_x/y，于是出生后的第一次取特征会读到上一波同下标学生的旧位置，
- * 得到远超“每 tick 最多走 student_speed/60”的位移。特征的速度分量必须在每个 tick 都是合法速度
- * （模长 <= 1），出生那一帧也不例外。因此这里每个 tick 都检查，并统计覆盖到的出生帧。 */
+/* 回归（验证代理发现的缺陷）：波次出生与增援出生发生在 tick 末尾。F1 之前核心不同步
+ * student_prev_x/y，出生后的第一次取特征会读到上一波同下标学生的旧位置；F1 在
+ * world_initialize_student 里同步 prev（根因修复），特征层的“超过 2 步记 0”兜底随之删除。
+ * 这里每个 tick（含 reset 后、出生帧）断言：
+ *   1) 特征速度分量模长 <= 1；
+ *   2) Boss 与每名存活学生相对 prev 的位移不超过一步（speed/60），因此被删除的兜底分支
+ *      在这些对局里从不触发，新旧实现逐位等价；
+ *   3) 新出生（槽位 ID 变化）的学生 prev 恰为出生位置，速度为 0。 */
 static void test_velocity_is_legal_on_spawn_frames(void) {
     unsigned spawn_frames = 0, reinforce_frames = 0, checked = 0;
-    for (uint64_t seed = 1; seed <= 3; ++seed) {
+    unsigned step_checks = 0, newborn_checks = 0;
+    for (uint64_t seed = 1; seed <= 4; ++seed) {
         DemoConfig cfg;
         CHECK(demo_config_init(&cfg));
         cfg.ext.reinforce_enabled = (seed == 3) ? 1 : 0; /* 增援会拖住清波，所以只开一局 */
+        cfg.ext.perks_enabled = (seed == 4) ? 1 : 0;     /* 覆盖“教授步伐”改 Boss 移速 */
         CHECK(world_reset(&g_w, &cfg, seed));
         BossAiState st;
         boss_ai_init(&st, seed);
         uint32_t last_wave = g_w.wave_index;
         uint32_t last_deployed = g_w.students_deployed;
-        for (int tick = 0; tick < 5000 && g_w.status == DEMO_STATUS_RUNNING; ++tick) {
-            BossInput in;
-            DemoExtInput ext;
-            boss_ai_choose(&g_w, &st, BOSS_AI_KIND_SCRIPT, &in, &ext);
-            if (cfg.ext.reinforce_enabled && tick % 211 == 100) ext.reinforce_add = 1;
-            world_step_ex(&g_w, &in, &ext, NULL);
+        DemoEntityId last_id[DEMO_MAX_STUDENTS] = {0};
+        for (int tick = -1; tick < 5000 && g_w.status == DEMO_STATUS_RUNNING; ++tick) {
+            if (tick >= 0) { /* tick = -1：只检查 reset 后的初始状态 */
+                BossInput in;
+                DemoExtInput ext;
+                boss_ai_choose(&g_w, &st, BOSS_AI_KIND_SCRIPT, &in, &ext);
+                if (cfg.ext.reinforce_enabled && tick % 211 == 100) ext.reinforce_add = 1;
+                world_step_ex(&g_w, &in, &ext, NULL);
+            }
+            /* 位移不超过一步：删除的兜底分支（> 2 步）从不触发 */
+            {
+                const float bstep = g_w.cfg.boss_speed / (float)DEMO_TICKS_PER_SECOND * 1.001f;
+                const float bdx = g_w.boss.x - g_w.boss_prev_x, bdy = g_w.boss.y - g_w.boss_prev_y;
+                CHECK(bdx * bdx + bdy * bdy <= bstep * bstep);
+                const float sstep = g_w.cfg.student_speed / (float)DEMO_TICKS_PER_SECOND * 1.001f;
+                for (uint32_t i = 0; i < g_w.student_count; ++i) {
+                    const Actor *a = &g_w.students[i];
+                    const float dx = a->x - g_w.student_prev_x[i], dy = a->y - g_w.student_prev_y[i];
+                    if (a->alive) {
+                        if (dx * dx + dy * dy > sstep * sstep)
+                            fprintf(stderr, "tick %d student %u jump (%g,%g)\n", tick, i, (double)dx, (double)dy);
+                        CHECK(dx * dx + dy * dy <= sstep * sstep);
+                        ++step_checks;
+                    }
+                    if (a->id != last_id[i]) { /* 新出生：prev 恰为出生位置 */
+                        CHECK(dx == 0.0f && dy == 0.0f);
+                        ++newborn_checks;
+                        last_id[i] = a->id;
+                    }
+                }
+            }
+            if (tick < 0) continue;
             const bool new_wave = g_w.wave_index != last_wave;
             const bool new_student = g_w.students_deployed != last_deployed;
             if (new_wave) ++spawn_frames;
@@ -348,8 +380,11 @@ static void test_velocity_is_legal_on_spawn_frames(void) {
             }
         }
     }
-    printf("spawn-frame velocity: %u wave-spawn frames, %u reinforce frames, %u slot samples\n",
-           spawn_frames, reinforce_frames, checked);
+    printf("spawn-frame velocity: %u wave-spawn frames, %u reinforce frames, %u slot samples, "
+           "%u step checks, %u newborn checks\n",
+           spawn_frames, reinforce_frames, checked, step_checks, newborn_checks);
+    CHECK(step_checks > 10000u);
+    CHECK(newborn_checks >= 20u);
     CHECK(spawn_frames >= 3u);
     CHECK(reinforce_frames >= 1u);
     CHECK(checked > 1000u);

@@ -29,7 +29,7 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 
 ## 2. 配置哈希
 
-`demo_config_hash`：FNV-1a 32 位，输入是规范化的小端字节流，顺序为 `version、field_w、field_h、ext.student_policy、ext.perks_enabled、ext.reinforce_enabled、ext.perk_auto_pick_ticks、ext.reinforce_preview_ticks`，随后按表序对全部 62 个参数的当前值逐个写入。浮点按 IEEE-754 位模式（`-0` 归一为 `+0`），整数参数按 int32，因此不依赖结构体填充和编译器；默认配置的哈希为 `1770495432`（`test_ext_params` 以此作回归锚点，原生与 Wasm 必须一致）。
+`demo_config_hash`：FNV-1a 32 位，输入是规范化的小端字节流，顺序为 `version、field_w、field_h、ext.student_policy、ext.perks_enabled、ext.reinforce_enabled、ext.perk_auto_pick_ticks、ext.reinforce_preview_ticks`，随后按表序对全部 62 个参数的当前值逐个写入。浮点按 IEEE-754 位模式（`-0` 归一为 `+0`），整数参数按 int32，因此不依赖结构体填充和编译器；默认配置的哈希为 `759189668`（`test_ext_params` 以此作回归锚点，原生与 Wasm 必须一致；F1 把 `perk.course_tight.magnitude` 默认值 0.12 改为 0.20 之前为 `1770495432`）。
 
 ## 3. 全部参数
 
@@ -50,14 +50,14 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 
 | ID | 键 | 型 | 默认 | 硬边界 | 调参区间 | 影响什么 |
 |---|---|---|---|---|---|---|
-| 8 | `course.cost` | 整 | 50 | 10..100 | 35..70 | 共享能量消耗。接受出招时一次性扣除；要求 <= energy.max（energy.max 的硬下界 100 不低于所有招式费用的硬上界，保证恒成立）。 |
+| 8 | `course.cost` | 整 | 50 | 10..100 | 35..70 | 共享能量消耗。接受出招时一次性扣除；要求 <= energy.max（energy.max 的硬下界 100 不低于所有招式费用的硬上界，保证恒成立）。强化“调课”把它乘 (1-m) 并四舍五入，不低于硬下界 10（默认 m=0.20：50→40→32→26）。 |
 | 9 | `course.windup_ticks` | 整 | 60 | 6..180 | 30..90 | 预警时长（tick）：从接受请求到开始出弹。预警期间只显示、不生成弹。强化“提前点名”在其上乘 (1-m)，不低于 6。 |
 | 10 | `course.active_ticks` | 整 | 240 | 240..480 | 240..320 | 攻击阶段时长（tick）。所有波次的出弹时刻必须落在其内，结束后清掉本招剩余 Boss 弹。 |
 | 11 | `course.bullet_speed` | 浮 | 210 | 120..400 | 160..280 | 弹速（px/s），计划接受时锁定为 lock_speed。强化“快弹”乘 (1+m)。 |
 | 12 | `course.wave_count` | 整 | 2 | 1..4 | 1..3 | 波次数量。 |
 | 13 | `course.wave_interval_sec` | 浮 | 1 | 0.3..1.2 | 0.6..1.2 | 相邻波次间隔（秒）。第一波固定在攻击开始瞬间（first_spawn_sec 恒 0，未登记）。 |
 | 14 | `course.manual_shots_per_wave` | 整 | 24 | 4..60 | 16..36 | 每波弹墙总弹数，分成两组（两个被封锁的列）；校验要求 >= 2。 |
-| 15 | `course.corridor_width` | 浮 | 130 | 110..240 | 110..130 | 课表通道宽度（px）。批准规则硬性下限 110（docs/demo-rules.md，同时 set_field_size 的合法性检查要求 >= 110，否则网页开局会失败）。手动路径中它只作可行性校验（要求不超过 2*half_span/3，即投影宽度的三分之一）并写入预警提示，不直接移动弹墙；真正决定可通行宽度的是 lane_spread_px，故调参区间只给 110..130，自动平衡不必搜索它。强化“调课”按契约把它乘 (1-m)，但不低于 110。 |
+| 15 | `course.corridor_width` | 浮 | 130 | 110..240 | 110..130 | 课表通道宽度（px）。批准规则硬性下限 110（docs/demo-rules.md，同时 set_field_size 的合法性检查要求 >= 110，否则网页开局会失败）。手动路径中它只作可行性校验（要求不超过 2*half_span/3，即投影宽度的三分之一）并写入预警提示，不直接移动弹墙；真正决定可通行宽度的是 lane_spread_px，故调参区间只给 110..130，自动平衡不必搜索它。（F1 起强化“调课”不再修改它。） |
 | 16 | `course.lane_spread_px` | 浮 | 140 | 40..148 | 100..148 | 每个被封锁列内弹墙半宽（px），以 960 场宽的列宽 320 为基准按场地比例缩放。越大开放通道越窄；校验要求 <= 列宽/2 - 弹半径，硬上界 148 在弹半径硬上界 12 下仍成立。 |
 | 17 | `course.manual_entry_inset_px` | 浮 | 100 | 0..200 | 40..160 | 弹墙从场边向内的出生缩进（px），过短弦时自动收缩到弦长一半。 |
 
@@ -114,7 +114,7 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 | 49 | `perk.boss_heal.magnitude` | 浮 | 1 | 0..6 | 1..3 | 强化幅度 m。教学评估优秀：Boss 血量上限 +1 并回复 m 点血。 |
 | 50 | `perk.quick_windup.magnitude` | 浮 | 0.15 | 0..0.5 | 0.05..0.3 | 强化幅度 m。提前点名：四招预警时长 x(1-m)，不低于 6 tick。 |
 | 51 | `perk.ring_density.magnitude` | 浮 | 4 | 0..12 | 2..8 | 强化幅度 m。桃李满园：桃李苑每波发数 +m。 |
-| 52 | `perk.course_tight.magnitude` | 浮 | 0.12 | 0..0.5 | 0.05..0.25 | 强化幅度 m。调课：课表通道宽度 x(1-m)（实现见下文偏差说明）。 |
+| 52 | `perk.course_tight.magnitude` | 浮 | 0.2 | 0..0.5 | 0.1..0.3 | 强化幅度 m。调课：课表费用 `course.cost` x(1-m)，四舍五入，不低于其硬下界 10（F1 改定语义，见下文）。 |
 | 53 | `perk.mine_wave.magnitude` | 浮 | 1 | 0..3 | 0..2 | 强化幅度 m。深挖：金矿波数 +m。 |
 | 54 | `perk.shower_wave.magnitude` | 浮 | 1 | 0..3 | 0..2 | 强化幅度 m。加时：淋浴波数 +m。 |
 | 55 | `perk.bullet_speed.magnitude` | 浮 | 0.1 | 0..0.5 | 0.05..0.2 | 强化幅度 m。快弹：四招弹速 x(1+m)。 |
@@ -143,16 +143,16 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 
 ## 5. 强化（`core/perks.c`）
 
-- 公开：清波进入出生预告后，若 `waves_cleared >= first_wave` 且 `(waves_cleared - first_wave) % every_waves == 0`，用独立流 `world->ext.perk_rng`（`rng_seed(seed, 4)`）从未满级的强化里不放回抽至多 3 个。可选不足 3 个时只公开可选的（其余位为 -1）；全部满级则不公开。
+- 公开：清波进入出生预告后，若 `waves_cleared >= first_wave` 且 `(waves_cleared - first_wave) % every_waves == 0`，用独立流 `world->ext.perk_rng`（`rng_seed(seed, 4)`）从候选池里不放回抽至多 3 个。候选池（F1）= 等级未满、且 `perks_would_change` 为真的强化：在配置副本上试应用该强化的配置效果，逐个比较参数表全部 62 个字段，至少一项改变才算；扩招的回能与评估优秀的回血取决于选择那一刻的能量/血量（最长 600 tick 之后），按潜在量 `round(m) > 0` 计；挂科返点比较 `round(m x (等级+1))` 与 `round(m x 等级)`。试应用是纯函数，不推进任何 RNG，候选池只由种子与已选历史决定，确定性不变。例如 `mine.wave_count` 已到硬上界 5 时深挖、`course.cost` 已到硬下界 10 时调课、四招预警都已是 6 tick 时提前点名不进入候选池。可选不足 3 个时只公开实际数量（`perk_offer_count` < 3，其余位为 -1，扩展状态缓冲里即 `0xFFFFFFFF`）；0 个则不公开、不阻塞出生（与关闭强化的同种子对局逐字节一致，有测试）。
 - 阻塞：有未选强化时下一波不出生（`evaluate_outcome` 的出生检查多一个 `!perks_offer_pending`）。
 - 选择：`DemoExtInput.perk_choice` 1..3 作为输入在 tick 开头处理；无公开项或该位为空则无效。超时（`perk_auto_pick_ticks`，从公开后的第一个 tick 开始倒数，恰好该数目的 tick 之后）自动选第 1 项。
 - 出生延迟：选定时若 `tick + 1 >= wave_spawn_tick`（已过或恰到原出生时刻），改为 `wave_spawn_tick = tick + 1 + 60`，即选择后再过 60 个 tick 出生；尚未到点则保持原时刻。
 - 应用：每次选择令等级 +1（上限 3，满级不再公开）并**应用一次**效果；`kill_refund` 在每次击倒时返还 `round(m x 等级)` 点能量（不超过上限）。所有数值改动都经 `demo_param_set_clamped` 夹到参数表硬边界并保证配置合法；若配置里的当前值本来就越过硬边界（例如测试夹具给 Boss 十万血），“抬高”类强化不会反向把它压低。
 - 已锁定的攻击计划拷贝了自己的几何与弹速，强化只改 `world->cfg`，不影响正在进行的计划（有测试）。
 
-### 与契约的偏差：`course_tight`
+### `course_tight`（调课）语义改定（F1，2026-12-09 母代理拍板）
 
-契约写“课表通道宽度 x(1-m)”。实现中**手动瞄准路径下 `course.corridor_width` 只用于可行性校验，不改变弹墙几何**（见上表说明），按字面只改它会让该强化毫无实际效果。因此实现为：`corridor_width` 按契约乘 (1-m)（不低于批准规则的 110 px）；同时按开放通道 `C = 2*(列宽 - lane_spread_px)` 反推 `lane_spread_px' = lane + m*(列宽 - lane)` 使可通行宽度同样乘 (1-m)。上限取“参数表硬上界 148 按场宽/960 缩放”与“本场地列内真实上限 `列宽/2 - 弹径`”的较小者，并对候选配置完整校验后再提交（验证代理修正：原实现按固定 148 夹紧，窄场地上整次写入被校验拒绝、宽场地上因 lane 已被缩放到 148 以上而被跳过，强化在手机/宽屏上完全无效）。960 宽的默认场地上一次选择即把 140 推到 148，之后再选只继续收窄 `corridor_width`，实际效果有限（通道约收窄 4%，远小于 12%）。如需更明显的效果，需要母代理决定改成别的语义（例如改变弹墙密度或出弹间隔）；这里没有擅自改动契约语义。
+原契约写“课表通道宽度 x(1-m)”。A1 的实现（收窄 `corridor_width` 并把 `lane_spread_px` 向列内上限推）在 960 宽场地上一次选择只能把弹墙半宽从 140 推到 148，开放通道约收窄 4%，之后再选几乎无变化，玩家感知不到。母代理据此改定：**课表费用 x(1-m)，四舍五入，不低于参数表 `course.cost` 的硬下界 10**；默认 m 改为 0.20（调参区间 0.10..0.30，硬区间 0..0.5 不变），默认配置下 50→40→32→26，每一级都有实际效果；与场地尺寸无关。原先修改 `corridor_width` / `lane_spread_px` 的代码已删除，两者不再被任何强化修改。id 与 key 不变。`test_ext_perks`（含四舍五入与硬下界的逐例检查）与 `test_ext_edges`（8 种场地尺寸）覆盖该语义。
 
 ## 6. 对决增援（`core/reinforce.c`）
 

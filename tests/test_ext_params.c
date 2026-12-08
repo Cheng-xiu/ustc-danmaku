@@ -217,7 +217,7 @@ static void test_hash(void) {
     CHECK(base != 0u && base == demo_config_hash(&b));
     CHECK(demo_config_hash(NULL) == 0u);
     /* 回归锚点：默认配置的哈希必须稳定。原生、Wasm 与任何编译器上都应相同。 */
-    CHECK(base == 1770495432u);
+    CHECK(base == 759189668u); /* F1：调课默认 m 0.12 -> 0.20 后的新锚点（旧值 1770495432） */
     /* 任一参数改变都改变哈希 */
     for (uint32_t i = 0; i < demo_param_count(); ++i) {
         const DemoParamInfo *info = demo_param_info(i);

@@ -84,7 +84,7 @@ static const ParamEntry k_params[] = {
     PF("perk.boss_heal.magnitude", ext.perk_magnitude[2], 0.0f, 6.0f, 1.0f, 3.0f),
     PF("perk.quick_windup.magnitude", ext.perk_magnitude[3], 0.0f, 0.5f, 0.05f, 0.3f),
     PF("perk.ring_density.magnitude", ext.perk_magnitude[4], 0.0f, 12.0f, 2.0f, 8.0f),
-    PF("perk.course_tight.magnitude", ext.perk_magnitude[5], 0.0f, 0.5f, 0.05f, 0.25f),
+    PF("perk.course_tight.magnitude", ext.perk_magnitude[5], 0.0f, 0.5f, 0.10f, 0.30f),
     PF("perk.mine_wave.magnitude", ext.perk_magnitude[6], 0.0f, 3.0f, 0.0f, 2.0f),
     PF("perk.shower_wave.magnitude", ext.perk_magnitude[7], 0.0f, 3.0f, 0.0f, 2.0f),
     PF("perk.bullet_speed.magnitude", ext.perk_magnitude[8], 0.0f, 0.5f, 0.05f, 0.2f),

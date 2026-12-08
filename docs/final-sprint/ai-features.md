@@ -37,7 +37,7 @@
 | 12 | 到 Boss 的距离 | `dist / 场地对角线` |
 | 13, 14 | 指向 Boss 的单位向量 | 距离 < 1e-3 时为 0 |
 | 15 | Boss 血量比例 | `hp/hp_max` |
-| 16, 17 | Boss 速度（最近一次移动） | `Δ位置·60 / boss_speed`，夹紧到 [-1,1]；单 tick 位移超过 `2·speed/60` 视为无效，记 0（见下） |
+| 16, 17 | Boss 速度（最近一次移动） | `(x − boss_prev_x)·60 / boss_speed`（y 同理），夹紧到 [-1,1]（prev 的语义见下） |
 | 18 | Boss 受击无敌剩余 | `invuln / boss_hurt_invuln_ticks` |
 | 19–21 | 攻击状态 one-hot：空闲 / 预警 / 攻击中 | 0/1 |
 | 22–25 | 当前招式 one-hot：桃李苑 / 课表 / 金矿 / 淋浴 | 空闲时全 0 |
@@ -73,12 +73,12 @@
 | 25 | 累计击倒 | `students_defeated/50`（夹紧） |
 | 26 | 是否有未选的公开强化 | 0/1 |
 | 27 | 弹池占用 | `live/800` |
-| 28–91 | 8 个学生槽（按到 Boss 距离升序，同距取下标小者），每槽 8 维 | 存在位，`dx/field_w`，`dy/field_h`，`dist/对角线`，血量比例，`vx`，`vy`（最近一次位移·60/`student_speed`；无效位移记 0，见下），开火冷却比例 |
+| 28–91 | 8 个学生槽（按到 Boss 距离升序，同距取下标小者），每槽 8 维 | 存在位，`dx/field_w`，`dy/field_h`，`dist/对角线`，血量比例，`vx`，`vy`（最近一次位移·60/`student_speed`；出生帧为 0，见下），开火冷却比例 |
 | 92–203 | 16 发最具威胁的学生弹，每发 7 维 | 同第 2 节（观察者为 Boss） |
 | 204–215 | 12 个强化等级 | `level/3` |
 | 216–231 | 16 维配置条件块 | 第 4 节 |
 
-**速度分量的无效位移规则（验证阶段发现并修复的缺陷）**：核心只在每个 tick 开头刷新 `student_prev_x/y`，而波次出生与增援出生发生在 tick 末尾，所以出生后第一次取特征会读到该下标上一名学生的旧位置，算出远超一个 tick 最大步长的“速度”（实测默认配置下每次出生帧约 150–680 px 的假位移，被夹紧成 ±1）。合法位移不超过 `speed/60`，因此特征提取把超过 `2·speed/60` 的位移视为刚出生/传送，速度记 0；`tests/test_ai_features.c: test_velocity_is_legal_on_spawn_frames` 每个 tick 检查速度模长 ≤ 1，并统计覆盖到 9 个波次出生帧与 23 个增援出生帧。根因在核心（`world_initialize_student` 不同步 `student_prev_*`），按所有权没有改动核心，其他读取 `student_prev_*` 的代码（如训练环境自己的特征）需同样处理。
+**速度分量与出生帧（验证阶段发现的缺陷，F1 已在核心修复根因）**：速度一律由 `(当前位置 − prev)·60 / speed` 得出。F1 之前核心只在每个 tick 开头刷新 `student_prev_x/y`，而波次出生与增援出生发生在 tick 末尾，出生后第一次取特征会读到该下标上一名学生的旧位置（实测默认配置下每次出生帧约 150–680 px 的假位移，被夹紧成 ±1），当时特征层用“位移超过 `2·speed/60` 记 0”临时兜底。F1（2026-12-09）在 `world_initialize_student`（波次、增援与开局出生都经过它）里把该下标的 `student_prev_x/y` 同步为出生位置；碰撞只在本 tick 的 `remember_positions` 之后读 prev，因此规则结果不变（`.sprint-logs/check-golden.sh` 46 项逐字节全过）。特征层的兜底分支随之删除，直接用 prev：出生帧速度恰为 0。等价性由 `tests/test_ai_features.c: test_velocity_is_legal_on_spawn_frames` 保证：4 局（默认、增援、强化各覆盖）从 reset 后起每个 tick 断言 Boss 与每名存活学生相对 prev 的位移不超过一步 `speed/60`（被删分支要 > 2 步才触发，故从不触发），新出生学生的 prev 恰为出生位置，且速度特征模长 ≤ 1；本轮实测 14 个波次出生帧、23 个增援出生帧、59,680 次位移检查、113 次新生检查，0 失败。其他读取 `student_prev_*` 的代码（如训练环境自己的特征）不再需要另做出生帧处理。
 
 ## 4. 配置条件块（16 维，学生与 Boss 共用）
 
@@ -86,7 +86,7 @@
 
 `ring.bullet_speed`(3) `course.bullet_speed`(11) `mine.bullet_speed`(21) `shower.bullet_speed`(30) `ring.cost`(0) `course.cost`(8) `mine.cost`(18) `shower.cost`(27) `boss.speed`(37) `boss.hp`(36) `student.speed`(40) `student.hp`(39) `student.fire_interval_ticks`(41) `student.bullet_speed`(42) `energy.regen_per_sec`(45) `energy.max`(43)
 
-读取的是 `world->cfg` 的**当前**值（含强化已经改过的值），因此训练时随机化的配置与运行时的补丁、强化走同一条通道。强化把 `energy.max` 推过调参上界时该维会饱和在 +1。
+读取的是 `world->cfg` 的**当前**值（含强化已经改过的值），因此训练时随机化的配置与运行时的补丁、强化走同一条通道。强化把 `energy.max` 推过调参上界时该维会饱和在 +1。强化“调课”（F1 起为课表费用 ×(1−m)）把 `course.cost` 从默认 50 依次降到 40、32、26，低于其调参下界 35 时该维饱和在 −1。
 
 ## 5. 动作编码
 

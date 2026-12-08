@@ -1,6 +1,6 @@
 /* 验证代理补充的边界检查（最终冲刺 A1）：
  *  1) 调参区间内的每个值写在 960x720 参考场地上后，仍能缩放到各种窗口场地（补丁的应用顺序）；
- *  2) 强化在窄场地上也真正生效，且课表通道不会被压到批准规则的 110 px 以下；
+ *  2) 调课（费用折扣）在各种场地上都真正生效且与场地尺寸无关，课表通道不低于批准规则的 110 px；
  *  3) 全部 12 个强化各叠满 3 级，在各种场地上配置始终合法；
  *  4) 配置哈希对 -0 与 +0 一致；
  *  5) World 可整体 memcpy 克隆，克隆体在相同输入下逐字节继续一致（无指针、无隐藏状态）；
@@ -49,6 +49,8 @@ static void test_course_corridor_rule(void) {
     CHECK(demo_param_set(&cfg, (uint32_t)idx, 110.0f));
 }
 
+/* 调课（费用 ×(1-m)）与场地尺寸无关：各种场地上费用都 50 -> 40 -> 32 -> 26，
+ * 通道几何（corridor_width / lane_spread_px）保持该场地缩放后的原值，配置始终合法。 */
 static void test_course_tight_all_fields(void) {
     for (size_t s = 0; s < SIZE_COUNT; ++s) {
         DemoConfig cfg;
@@ -57,16 +59,19 @@ static void test_course_tight_all_fields(void) {
         cfg.ext.perks_enabled = 1;
         CHECK(world_reset(&g_a, &cfg, 5u));
         const float lane0 = g_a.cfg.patterns[DEMO_PATTERN_COURSE].lane_spread_px;
-        CHECK(perks_apply(&g_a, DEMO_PERK_COURSE_TIGHT));
-        const float lane1 = g_a.cfg.patterns[DEMO_PATTERN_COURSE].lane_spread_px;
-        /* 弹墙半宽必须真的变大（通道真的变窄），窄场地也不例外。 */
-        if (!(lane1 > lane0)) fprintf(stderr, "course_tight no effect at %gx%g\n", k_sizes[s][0], k_sizes[s][1]);
-        CHECK(lane1 > lane0);
-        CHECK(demo_config_validate(&g_a.cfg, NULL, 0u));
-        CHECK(perks_apply(&g_a, DEMO_PERK_COURSE_TIGHT));
-        CHECK(perks_apply(&g_a, DEMO_PERK_COURSE_TIGHT));
+        const float corridor0 = g_a.cfg.patterns[DEMO_PATTERN_COURSE].corridor_width;
+        const int32_t expect[] = {40, 32, 26};
+        for (int level = 0; level < 3; ++level) {
+            CHECK(perks_apply(&g_a, DEMO_PERK_COURSE_TIGHT));
+            const int32_t cost = g_a.cfg.patterns[DEMO_PATTERN_COURSE].cost;
+            if (cost != expect[level])
+                fprintf(stderr, "course_tight cost %d at %gx%g\n", (int)cost, k_sizes[s][0], k_sizes[s][1]);
+            CHECK(cost == expect[level]);
+            CHECK(demo_config_validate(&g_a.cfg, NULL, 0u));
+        }
+        CHECK(g_a.cfg.patterns[DEMO_PATTERN_COURSE].lane_spread_px == lane0);
+        CHECK(g_a.cfg.patterns[DEMO_PATTERN_COURSE].corridor_width == corridor0);
         CHECK(g_a.cfg.patterns[DEMO_PATTERN_COURSE].corridor_width >= 110.0f);
-        CHECK(demo_config_validate(&g_a.cfg, NULL, 0u));
     }
 }
 

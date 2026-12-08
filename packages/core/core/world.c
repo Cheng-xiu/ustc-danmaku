@@ -144,6 +144,11 @@ void world_initialize_student(World *world, uint32_t index, float x, float y,
     s->alive = true;
     s->x = x;
     s->y = y;
+    /* 出生（含波次与增援，均发生在 tick 末尾）时同步“上一 tick 位置”，否则下一次
+     * remember_positions 之前读到的是该下标上一名学生的旧位置。碰撞在 remember_positions
+     * 之后才读 prev，因此规则结果不变。 */
+    world->student_prev_x[index] = x;
+    world->student_prev_y[index] = y;
     s->radius = world->cfg.student_radius;
     s->hp = world->cfg.student_hp;
     s->hp_max = world->cfg.student_hp;

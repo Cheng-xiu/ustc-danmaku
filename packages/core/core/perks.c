@@ -81,31 +81,20 @@ static int32_t round_i32(float v) { return (int32_t)floorf(v + 0.5f); }
 
 /* ---------------------------------------------------------------- 效果 */
 
-bool perks_apply(World *world, uint32_t id) {
-    if (world == NULL || id >= DEMO_PERK_COUNT) return false;
-    DemoConfig *cfg = &world->cfg;
+/* 只修改配置的那部分效果（不读写 world 的其他状态）。perks_apply 在此之上叠加
+ * 即时效果（扩招回能、评估优秀回血）；公开候选时在配置副本上调用它判断“是否还有变化”。 */
+static void apply_config_effect(DemoConfig *cfg, uint32_t id) {
     const float m = cfg->ext.perk_magnitude[id];
     switch ((DemoPerkId)id) {
         case DEMO_PERK_ENERGY_REGEN:
             (void)set_param(cfg, "energy.regen_per_sec", cfg->energy_regen_per_sec * (1.0f + m), +1);
             break;
-        case DEMO_PERK_ENERGY_MAX: {
-            const int32_t add = round_i32(m);
-            (void)set_param(cfg, "energy.max", (float)(cfg->energy_max + add), +1);
-            world->energy += add;
-            if (world->energy > cfg->energy_max) world->energy = cfg->energy_max;
+        case DEMO_PERK_ENERGY_MAX:
+            (void)set_param(cfg, "energy.max", (float)(cfg->energy_max + round_i32(m)), +1);
             break;
-        }
-        case DEMO_PERK_BOSS_HEAL: {
-            const int32_t before = cfg->boss_hp;
-            (void)set_param(cfg, "boss.hp", (float)(before + 1), +1);
-            world->boss.hp_max += cfg->boss_hp - before;
-            if (world->boss.alive) {
-                world->boss.hp += round_i32(m);
-                if (world->boss.hp > world->boss.hp_max) world->boss.hp = world->boss.hp_max;
-            }
+        case DEMO_PERK_BOSS_HEAL:
+            (void)set_param(cfg, "boss.hp", (float)(cfg->boss_hp + 1), +1);
             break;
-        }
         case DEMO_PERK_QUICK_WINDUP:
             for (uint32_t p = 0u; p < DEMO_PATTERN_COUNT; ++p) {
                 const float windup = (float)cfg->patterns[p].windup_ticks * (1.0f - m);
@@ -117,38 +106,12 @@ bool perks_apply(World *world, uint32_t id) {
                                     get_pattern_param(cfg, DEMO_PATTERN_RING,
                                                       "manual_shots_per_wave") + (float)round_i32(m), +1);
             break;
-        case DEMO_PERK_COURSE_TIGHT: {
-            /* 契约：课表通道宽度 ×(1-m)。手动路径里 corridor_width 只作可行性检查，真正决定
-             * 可通行宽度的是弹墙半宽 lane_spread_px：开放通道 C = 2*(列宽-半宽)，按 C×(1-m)
-             * 反推 lane' = lane + m*(列宽-lane)，再由参数表夹紧（硬上界 148）。 */
-            const float lane = cfg->patterns[DEMO_PATTERN_COURSE].lane_spread_px;
-            const float column = cfg->field_w / 3.0f;
-            (void)set_pattern_param(cfg, DEMO_PATTERN_COURSE, "corridor_width",
-                                    cfg->patterns[DEMO_PATTERN_COURSE].corridor_width * (1.0f - m), -1);
-            /* 弹墙不得越出所在列（demo_config_validate）：上限随场宽缩放。参数表对 lane_spread_px
-             * 的硬上界 148 是按 960 宽参考场地给的，set_field_size 会把 lane 按场宽等比缩放：
-             * 窄场地直接写 148 会被校验拒绝（强化无效），宽场地的 lane 本来就已超过 148（按 148
-             * 夹紧会反向变小被跳过）。因此上限取“硬上界按场宽缩放”与“本场地列内真实上限”的较小者，
-             * 并对候选配置做完整校验后再提交；960 宽时与原先一致（<= 148）。 */
-            float target = lane + m * (column - lane);
-            const float column_cap = column * 0.5f - cfg->boss_bullet_radius;
-            const int32_t lane_index = demo_param_find("course.lane_spread_px");
-            float scaled_cap = column_cap;
-            if (lane_index >= 0) {
-                scaled_cap = demo_param_info((uint32_t)lane_index)->hard_max * cfg->field_w /
-                             (float)DEMO_FIELD_WIDTH;
-            }
-            if (target > column_cap) target = column_cap;
-            if (target > scaled_cap) target = scaled_cap;
-            if (target > lane) {
-                DemoConfig candidate = *cfg;
-                candidate.patterns[DEMO_PATTERN_COURSE].lane_spread_px = target;
-                if (demo_config_validate(&candidate, NULL, 0u)) {
-                    cfg->patterns[DEMO_PATTERN_COURSE].lane_spread_px = target;
-                }
-            }
+        case DEMO_PERK_COURSE_TIGHT:
+            /* 调课（2026-12-09 母代理改定语义）：课表费用 ×(1-m)，四舍五入，
+             * 不低于参数表 course.cost 的硬下界（set_param 夹紧）。与场地尺寸无关。 */
+            (void)set_pattern_param(cfg, DEMO_PATTERN_COURSE, "cost",
+                                    (float)cfg->patterns[DEMO_PATTERN_COURSE].cost * (1.0f - m), -1);
             break;
-        }
         case DEMO_PERK_MINE_WAVE:
             (void)set_pattern_param(cfg, DEMO_PATTERN_MINE, "wave_count",
                                     (float)(cfg->patterns[DEMO_PATTERN_MINE].wave_count + round_i32(m)), +1);
@@ -170,10 +133,54 @@ bool perks_apply(World *world, uint32_t id) {
                             (float)cfg->boss_hurt_invuln_ticks * (1.0f + m), +1);
             break;
         case DEMO_PERK_KILL_REFUND:
-            break; /* 效果在击倒时按 m×等级 结算 */
+            break; /* 无配置字段：效果在击倒时按 m×等级 结算 */
+    }
+}
+
+bool perks_apply(World *world, uint32_t id) {
+    if (world == NULL || id >= DEMO_PERK_COUNT) return false;
+    DemoConfig *cfg = &world->cfg;
+    const float m = cfg->ext.perk_magnitude[id];
+    const int32_t hp_before = cfg->boss_hp;
+    apply_config_effect(cfg, id);
+    if (id == DEMO_PERK_ENERGY_MAX) {
+        world->energy += round_i32(m);
+        if (world->energy > cfg->energy_max) world->energy = cfg->energy_max;
+    } else if (id == DEMO_PERK_BOSS_HEAL) {
+        world->boss.hp_max += cfg->boss_hp - hp_before;
+        if (world->boss.alive) {
+            world->boss.hp += round_i32(m);
+            if (world->boss.hp > world->boss.hp_max) world->boss.hp = world->boss.hp_max;
+        }
     }
     if (world->ext.perk_level[id] < DEMO_PERK_MAX_LEVEL) world->ext.perk_level[id]++;
     return true;
+}
+
+bool perks_would_change(const World *world, uint32_t id) {
+    if (world == NULL || id >= DEMO_PERK_COUNT) return false;
+    const int32_t level = world->ext.perk_level[id];
+    if (level >= DEMO_PERK_MAX_LEVEL) return false;
+    const float m = world->cfg.ext.perk_magnitude[id];
+    /* 即时效果：回能/回血的实际量取决于选择那一刻的能量与血量（最长 600 tick 后），
+     * 因此按“潜在量是否非零”判断，不看公开时刻的瞬时状态。 */
+    switch ((DemoPerkId)id) {
+        case DEMO_PERK_ENERGY_MAX:
+        case DEMO_PERK_BOSS_HEAL:
+            if (round_i32(m) > 0) return true;
+            break;
+        case DEMO_PERK_KILL_REFUND:
+            return round_i32(m * (float)(level + 1)) != round_i32(m * (float)level);
+        default:
+            break;
+    }
+    /* 配置效果：在副本上试应用，逐个比较参数表里的全部字段（-0 与 +0 视为相同）。 */
+    DemoConfig trial = world->cfg;
+    apply_config_effect(&trial, id);
+    for (uint32_t i = 0u; i < demo_param_count(); ++i) {
+        if (demo_param_get(&trial, i) != demo_param_get(&world->cfg, i)) return true;
+    }
+    return false;
 }
 
 void perks_on_knockdown(World *world) {
@@ -201,9 +208,10 @@ void perks_on_wave_cleared(World *world) {
     int32_t pool[DEMO_PERK_COUNT];
     uint32_t pool_count = 0u;
     for (uint32_t id = 0u; id < DEMO_PERK_COUNT; ++id) {
-        if (world->ext.perk_level[id] < DEMO_PERK_MAX_LEVEL) pool[pool_count++] = (int32_t)id;
+        /* 满级或再选一级也不会产生任何数值变化的强化不进入候选池。 */
+        if (perks_would_change(world, id)) pool[pool_count++] = (int32_t)id;
     }
-    if (pool_count == 0u) return; /* 全部满级：不公开 */
+    if (pool_count == 0u) return; /* 没有可选强化：不公开，不阻塞出生 */
 
     WorldExt *ext = &world->ext;
     uint32_t picked = 0u;

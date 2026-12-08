@@ -102,7 +102,7 @@ static void set_default_patterns(DemoConfig *cfg) {
  * 强化幅度默认值与契约 §3.4 表格一致；param_table.c 的默认值读自这里。 */
 static void set_default_ext(DemoConfig *cfg) {
     static const float magnitude[DEMO_PERK_COUNT] = {
-        0.20f, 20.0f, 1.0f, 0.15f, 4.0f, 0.12f, 1.0f, 1.0f, 0.10f, 0.10f, 0.40f, 4.0f};
+        0.20f, 20.0f, 1.0f, 0.15f, 4.0f, 0.20f, 1.0f, 1.0f, 0.10f, 0.10f, 0.40f, 4.0f};
     DemoExtConfig *ext = &cfg->ext;
     ext->student_policy = DEMO_STUDENT_POLICY_SCRIPT;
     ext->student_nn_mix_permille = 0;

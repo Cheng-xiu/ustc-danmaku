@@ -126,22 +126,16 @@ static void put(float *out, uint32_t *n, float v) {
     *n += 1u;
 }
 
-/* 由“上一 tick 起点位置”推出的速度分量（归一化到 [-1,1]）。
- * 核心只在每个 tick 开头刷新 student_prev_x/y，而波次与增援出生发生在 tick 末尾，因此出生后的
- * 第一次取特征会读到该下标上一名学生的旧位置，得到远超一个 tick 最大步长的“位移”。
- * 合法位移不会超过 max_speed / 60（斜向已归一化）；超过 2 倍视为刚出生或传送，速度记 0。 */
-static float step_velocity(float cur, float prev, float other_cur, float other_prev,
-                           float max_speed, float tick_rate) {
+/* 由“上一 tick 起点位置”推出的速度分量（归一化到 [-1,1]，由 put 夹紧）。
+ * 核心在每个 tick 开头 remember_positions，并在出生（world_initialize_student，含波次与增援）
+ * 时把 student_prev_x/y 同步为出生位置，因此 prev 总是合法的上一位置，出生帧速度为 0。
+ * （F1 之前这里用“位移超过 2·speed/60 记 0”临时兜底；根因修复后该分支不再触发，已删除，
+ * test_ai_features 逐 tick 断言位移不超过一步，保证行为等价。） */
+static float step_velocity(float cur, float prev, float max_speed, float tick_rate) {
     if (!(max_speed > 1e-6f)) {
         return 0.0f;
     }
-    const float dx = cur - prev;
-    const float dy = other_cur - other_prev;
-    const float max_step = 2.0f * max_speed / tick_rate;
-    if (dx * dx + dy * dy > max_step * max_step) {
-        return 0.0f;
-    }
-    return dx * tick_rate / max_speed;
+    return (cur - prev) * tick_rate / max_speed;
 }
 
 static uint32_t alive_count(const World *world) {
@@ -342,10 +336,8 @@ void ai_student_features(const World *world, uint32_t index, float *out) {
         put(out, &n, dist > 1e-3f ? dx / dist : 0.0f);
         put(out, &n, dist > 1e-3f ? dy / dist : 0.0f);
         put(out, &n, ratio((float)world->boss.hp, (float)world->boss.hp_max));
-        put(out, &n, step_velocity(world->boss.x, world->boss_prev_x, world->boss.y,
-                                   world->boss_prev_y, cfg->boss_speed, tick_rate));
-        put(out, &n, step_velocity(world->boss.y, world->boss_prev_y, world->boss.x,
-                                   world->boss_prev_x, cfg->boss_speed, tick_rate));
+        put(out, &n, step_velocity(world->boss.x, world->boss_prev_x, cfg->boss_speed, tick_rate));
+        put(out, &n, step_velocity(world->boss.y, world->boss_prev_y, cfg->boss_speed, tick_rate));
         put(out, &n, ratio((float)world->boss.invuln_ticks, (float)cfg->boss_hurt_invuln_ticks));
     }
 
@@ -502,10 +494,8 @@ void ai_boss_features(const World *world, float *out) {
             put(out, &n, (st->y - boss->y) / fh);
             put(out, &n, sqrtf(d2s[s]) / diag);
             put(out, &n, ratio((float)st->hp, (float)st->hp_max));
-            put(out, &n, step_velocity(st->x, world->student_prev_x[j], st->y,
-                                       world->student_prev_y[j], cfg->student_speed, tick_rate));
-            put(out, &n, step_velocity(st->y, world->student_prev_y[j], st->x,
-                                       world->student_prev_x[j], cfg->student_speed, tick_rate));
+            put(out, &n, step_velocity(st->x, world->student_prev_x[j], cfg->student_speed, tick_rate));
+            put(out, &n, step_velocity(st->y, world->student_prev_y[j], cfg->student_speed, tick_rate));
             put(out, &n, ratio((float)world->bot[j].fire_cooldown_ticks,
                                (float)cfg->student_fire_interval_ticks));
         }

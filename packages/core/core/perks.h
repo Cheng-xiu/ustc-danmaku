@@ -1,7 +1,8 @@
 /* perks.h - 肉鸽强化（最终冲刺契约 §3.4）
  *
  * 流程：清波后（出生预告阶段）若满足节奏，用独立的 perk_rng 公开最多 3 个互不相同、
- * 等级未满的强化；有未选强化时下一波不出生；选择经 DemoExtInput.perk_choice 作为输入
+ * 等级未满且“再选一级会产生数值变化”的强化（不足 3 个则公开实际数量，0 个则不公开、
+ * 不阻塞出生）；有未选强化时下一波不出生；选择经 DemoExtInput.perk_choice 作为输入
  * 进入世界（因此可回放）；超过 perk_auto_pick_ticks 自动选第 1 项；选定后若已过原出生
  * 时刻，则 60 tick 后出生。强化直接修改本局 world->cfg（经参数表按硬边界夹紧），
  * 已锁定的攻击计划不受影响。每次选择只应用一次效果并令等级加一；kill_refund 在每次击倒
@@ -48,6 +49,10 @@ void perks_on_wave_cleared(World *world);
 bool perks_offer_pending(const World *world);
 /* 选择当前公开的第 choice 项（1..3）。无公开项或该位为空返回 false，不改变状态。 */
 bool perks_choose(World *world, uint32_t choice);
+/* 该强化是否可进入候选池：等级未满，且再选一级至少改变一项数值——配置效果在配置副本上
+ * 试应用后比较参数表全部字段；扩招回能/评估回血按潜在量 round(m) > 0 计；挂科返点比较
+ * round(m×(等级+1)) 与 round(m×等级)。纯函数，不推进任何 RNG。 */
+bool perks_would_change(const World *world, uint32_t id);
 /* 无条件应用一次某强化并令等级加一（不要求公开；测试与实验使用）。 */
 bool perks_apply(World *world, uint32_t id);
 /* 出生预告阶段每 tick 末尾调用：倒计时，到期自动选第 1 项。 */
