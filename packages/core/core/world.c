@@ -30,11 +30,17 @@
 #include <math.h>
 #include <string.h>
 
+#include "ai_features.h"
 #include "attack.h"
+#include "nn_policy.h"
 #include "patterns.h"
+#include "perks.h"
 #include "projectiles.h"
+#include "reinforce.h"
+#include "run_stats.h"
 #include "student_bot.h"
 #include "student_fire.h"
+#include "world_internal.h"
 
 #define DEMO_RNG_STREAM_WORLD 1u
 #define DEMO_RNG_STREAM_BOT 2u
@@ -130,8 +136,8 @@ bool events_push(StepEvents *events, const StepEvent *event) {
 
 /* ---------------------------------------------------------------- 重置 */
 
-static void initialize_student(World *world, uint32_t index, float x, float y,
-                               bool wave_reinforcement) {
+void world_initialize_student(World *world, uint32_t index, float x, float y,
+                              bool wave_reinforcement) {
     Actor *s = &world->students[index];
     memset(s, 0, sizeof(*s));
     s->id = world->next_student_id++;
@@ -197,8 +203,8 @@ bool world_reset(World *world, const DemoConfig *config, uint64_t seed) {
     world->wave_phase = DEMO_STUDENT_WAVE_ACTIVE;
     world->next_student_id = 100u;
     for (uint32_t i = 0u; i < world->student_count; ++i) {
-        initialize_student(world, i, config->student_spawn_x[i],
-                           config->student_spawn_y[i], false);
+        world_initialize_student(world, i, config->student_spawn_x[i],
+                                 config->student_spawn_y[i], false);
     }
 
     pool_init(&world->pool, config->projectile_cap);
@@ -215,6 +221,11 @@ bool world_reset(World *world, const DemoConfig *config, uint64_t seed) {
     remember_positions(world);
     event_reset(&world->events);
     memset(&world->last_result, 0, sizeof(world->last_result));
+
+    /* 最终冲刺扩展状态：world 已整体清零；这里只播种独立的 perk_rng 并初始化统计哨兵。
+     * 不读取、不推进 world/bot/explore 三个既有 RNG 流。 */
+    perks_reset(world);
+    run_stats_reset(&world->ext.stats);
     return true;
 }
 
@@ -347,7 +358,39 @@ static void build_observations(World *world) {
 
 /* ---------------------------------------------------------------- 学生调度 */
 
-static void students_think_and_move(World *world) {
+/* 学生一次决策的唯一入口。默认（脚本策略）逐位等同于直接调用 student_bot_choose。
+ *
+ * A2_STUDENT_NN_HOOK —— 学生神经网络（任务 A2 已接入），约定如下：
+ *   当 world->cfg.ext.student_policy == DEMO_STUDENT_POLICY_NN 且学生模型槽已就绪时：
+ *     1) 以 world->cfg.ext.student_nn_mix_permille / 1000 的概率改用 NN，否则用脚本；
+ *        该概率判定只抽取 world->bot_rng（rng_below(&world->bot_rng, 1000) < mix），
+ *        且仅在策略为 NN 且槽就绪时才抽取，使默认路径不消耗任何既有 RNG；
+ *     2) NN 路径调用 ai_student_features(world, index, ...) 与 ai_model_forward(...)，
+ *        再用 ai_student_action_decode 写出 *out；
+ *     3) 模型槽未就绪或前向失败时回退到下面的脚本调用，保证回放可复算。
+ *   默认路径（student_policy == SCRIPT）不读 ai/ 的任何状态、不抽任何 RNG。 */
+static void student_decide(World *world, uint32_t index, StudentAction *out) {
+    if (world->cfg.ext.student_policy == (int32_t)DEMO_STUDENT_POLICY_NN &&
+        ai_model_ready(AI_MODEL_SLOT_STUDENT)) {
+        const bool use_nn = (int32_t)rng_below(&world->bot_rng, 1000u) <
+                            world->cfg.ext.student_nn_mix_permille;
+        if (use_nn) {
+            float obs[AI_STUDENT_OBS_DIM];
+            float logits[AI_MODEL_MAX_LOGITS];
+            if (ai_model_obs_dim(AI_MODEL_SLOT_STUDENT) == AI_STUDENT_OBS_DIM &&
+                ai_model_logit_count(AI_MODEL_SLOT_STUDENT) == (uint32_t)AI_STUDENT_ACTIONS) {
+                ai_student_features(world, index, obs);
+                if (ai_model_forward(AI_MODEL_SLOT_STUDENT, obs, logits)) {
+                    ai_student_action_decode(ai_argmax(logits, (uint32_t)AI_STUDENT_ACTIONS), out);
+                    return;
+                }
+            }
+        }
+    }
+    student_bot_choose(&world->obs[index], &world->bot[index], out);
+}
+
+static void students_think_and_move(World *world, const DemoStudentOverride *override_actions) {
     const DemoConfig *cfg = &world->cfg;
 
     bool decide = (world->student_since_decision == 0u);
@@ -361,10 +404,15 @@ static void students_think_and_move(World *world) {
         if (!s->alive) {
             continue; /* 倒下学生退出后续行动 */
         }
-        if (decide) {
+        if (override_actions != NULL && i < DEMO_MAX_STUDENTS &&
+            ((override_actions->mask >> i) & 1u) != 0u) {
+            /* 外部动作（训练环境自己按 6 tick 重复动作）：每 tick 直接采用，不看决策周期，
+             * 也不调用脚本，不消耗任何 RNG。 */
+            world->action[i] = override_actions->action[i];
+        } else if (decide) {
             StudentAction action;
             memset(&action, 0, sizeof(action));
-            student_bot_choose(&world->obs[i], &world->bot[i], &action);
+            student_decide(world, i, &action);
             world->action[i] = action;
         }
         float mx = world->action[i].move_x;
@@ -406,7 +454,8 @@ static void students_fire(World *world) {
 
 /* ---------------------------------------------------------------- Boss 控制 */
 
-static void boss_control(World *world, const BossInput *input) {
+/* 返回本 tick 是否有（有限且非零的）移动意图，仅供统计，不影响移动。 */
+static bool boss_control(World *world, const BossInput *input) {
     const DemoConfig *cfg = &world->cfg;
     float dx = 0.0f;
     float dy = 0.0f;
@@ -448,6 +497,7 @@ static void boss_control(World *world, const BossInput *input) {
     actor_apply_move(&world->boss, dx, dy, cfg->boss_speed,
                      1.0f / (float)DEMO_TICKS_PER_SECOND, cfg->boss_move_min_x,
                      cfg->boss_move_max_x, cfg->boss_move_min_y, cfg->boss_move_max_y);
+    return dx != 0.0f || dy != 0.0f;
 }
 
 /* ---------------------------------------------------------------- 出招请求 */
@@ -552,6 +602,7 @@ static void resolve_collisions(World *world) {
                             world_gpa_for_kills(&world->cfg, world->students_defeated);
                         push_event(world, DEMO_EVENT_KNOCKDOWN, world->boss.id, s->id, 0, s->x,
                                    s->y, src_pattern, DEMO_REJECT_NONE);
+                        perks_on_knockdown(world); /* 挂科返点；未选该强化时为空操作 */
                     }
                 }
                 p->active = false;
@@ -641,6 +692,7 @@ static void choose_spawn_preview(World *world) {
 }
 
 static void begin_wave_preview(World *world) {
+    reinforce_cancel_preview(world); /* 清波取消进行中的增援预告，队列保留 */
     clear_wave_projectiles_and_attack(world);
     if (world->waves_cleared < UINT32_MAX) world->waves_cleared++;
     world->wave_phase = DEMO_STUDENT_WAVE_PREVIEW;
@@ -656,6 +708,7 @@ static void begin_wave_preview(World *world) {
     push_event(world, DEMO_EVENT_STUDENT_WAVE_PREVIEW, world->boss.id, 0u,
                (int32_t)world->next_wave_students, world->boss.x, world->boss.y,
                DEMO_PATTERN_RING, DEMO_REJECT_NONE);
+    perks_on_wave_cleared(world); /* 按节奏公开强化；未开启强化时为空操作 */
 }
 
 static void spawn_next_student_wave(World *world) {
@@ -664,8 +717,8 @@ static void spawn_next_student_wave(World *world) {
     if (world->spawn_preview_count != world->next_wave_students) return;
     world->student_count = world->next_wave_students;
     for (uint32_t i = 0u; i < world->student_count; ++i) {
-        initialize_student(world, i, world->spawn_preview[i].x,
-                           world->spawn_preview[i].y, true);
+        world_initialize_student(world, i, world->spawn_preview[i].x,
+                                 world->spawn_preview[i].y, true);
     }
     world->student_since_decision = 0u;
     if (world->wave_index < UINT32_MAX) world->wave_index++;
@@ -703,10 +756,15 @@ static void evaluate_outcome(World *world) {
         }
         if (world->wave_phase == DEMO_STUDENT_WAVE_ACTIVE && all_down) {
             begin_wave_preview(world);
-        } else if (world->wave_phase == DEMO_STUDENT_WAVE_PREVIEW &&
-                   world->tick + 1 >= world->wave_spawn_tick) {
-            /* 出生位于本 tick 行动/伤害之后, 第一张新生快照与公开预告一致。 */
-            spawn_next_student_wave(world);
+        } else if (world->wave_phase == DEMO_STUDENT_WAVE_ACTIVE) {
+            reinforce_step(world); /* 对决增援；未开启时为空操作 */
+        } else if (world->wave_phase == DEMO_STUDENT_WAVE_PREVIEW) {
+            perks_tick(world); /* 强化选择倒计时；无公开强化时为空操作 */
+            /* 有未选强化时下一波不出生。 */
+            if (world->tick + 1 >= world->wave_spawn_tick && !perks_offer_pending(world)) {
+                /* 出生位于本 tick 行动/伤害之后, 第一张新生快照与公开预告一致。 */
+                spawn_next_student_wave(world);
+            }
         }
         return;
     }
@@ -738,6 +796,11 @@ static void evaluate_outcome(World *world) {
 /* ---------------------------------------------------------------- 主循环 */
 
 void world_step(World *world, const BossInput *input) {
+    world_step_ex(world, input, NULL, NULL);
+}
+
+void world_step_ex(World *world, const BossInput *input, const DemoExtInput *ext,
+                   const DemoStudentOverride *students) {
     if (world == NULL) {
         return;
     }
@@ -750,6 +813,16 @@ void world_step(World *world, const BossInput *input) {
         return;
     }
 
+    /* 0) 扩展输入（强化选择、增援入队）：作为输入进入世界，因此可回放。 */
+    if (ext != NULL) {
+        if (ext->perk_choice != 0u) {
+            (void)perks_choose(world, ext->perk_choice);
+        }
+        if (ext->reinforce_add != 0u) {
+            reinforce_enqueue(world, ext->reinforce_add);
+        }
+    }
+
     /* 1) 出招请求 */
     consume_requests(world, input);
 
@@ -758,11 +831,11 @@ void world_step(World *world, const BossInput *input) {
 
     /* 3) 保存移动前坐标, 再应用 Boss 移动（扫掠需要本 tick 位移段） */
     remember_positions(world);
-    boss_control(world, input);
+    const bool boss_moving = boss_control(world, input);
 
-    /* 4) 学生观测、决策与移动 */
+    /* 4) 学生观测、决策与移动（students 为外部动作覆盖，NULL 表示全部走脚本） */
     build_observations(world);
-    students_think_and_move(world);
+    students_think_and_move(world, students);
 
     /* 5) 学生反击冷却与发射 */
     students_fire(world);
@@ -792,6 +865,9 @@ void world_step(World *world, const BossInput *input) {
 
     /* 9) 终局 */
     evaluate_outcome(world);
+
+    /* 9.5) 对局统计：只读累加，不参与任何判定 */
+    run_stats_end_tick(world, boss_moving);
 
     /* 10) tick 递增与实验截断 */
     world->tick++;

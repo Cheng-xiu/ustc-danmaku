@@ -13,7 +13,8 @@
  * CLI:
  *   sim.exe --config default --seed <n> --scenario <name> --max-ticks <n>
  *           --log <path> --replay <path> --script <patrol|dodge|mixed|wait>
- *           [--replay-interval <n>] [--tick-log <path>] [--help]
+ *           [--replay-interval <n>] [--tick-log <path>] [--dump-params] [--help]
+ *   --dump-params 以 JSON 打印整张参数表（key、is_int、四个边界、默认值）后退出 0。
  */
 #include <errno.h>
 #include <inttypes.h>
@@ -22,6 +23,7 @@
 #include <string.h>
 
 #include "demo_base.h"
+#include "param_table.h"
 #include "patterns.h"
 #include "student_bot.h"
 #include "world.h"
@@ -177,6 +179,7 @@ static void print_usage(FILE *f) {
                   "                             脚本动作 (缺省 mixed)\n"
                   "  --replay-interval <n>      回放行间隔 tick (缺省 %d)\n"
                   "  --tick-log <path>          额外逐 tick 详细日志文件\n"
+                  "  --dump-params              以 JSON 打印整张参数表(含默认值与配置哈希)并退出 0\n"
                   "  --help                     打印本用法并退出 0\n"
                   "退出码: 0 正常结束(含 TRUNCATED); 1 配置/世界初始化失败; 2 参数错误\n",
                   demo_config_version_string(), SIM_DEFAULT_REPLAY_INTERVAL);
@@ -350,6 +353,29 @@ static void write_replay_line(FILE *replay, const World *world) {
                   (int)world->attack_state);
 }
 
+/* 参数表 JSON：供 Python、服务器与文档生成使用。%.9g 足以让 float 往返无损；
+ * 所有数值有限，因此输出必为合法 JSON。 */
+static int dump_params(void) {
+    DemoConfig cfg;
+    if (!demo_config_init(&cfg)) {
+        (void)fprintf(stderr, "错误: demo_config_init 失败\n");
+        return 1;
+    }
+    const uint32_t count = demo_param_count();
+    (void)printf("{\n  \"config_version\": %u,\n  \"config_hash\": %u,\n  \"count\": %u,\n  \"params\": [\n",
+                 (unsigned)cfg.version, (unsigned)demo_config_hash(&cfg), (unsigned)count);
+    for (uint32_t i = 0u; i < count; ++i) {
+        const DemoParamInfo *info = demo_param_info(i);
+        (void)printf("    {\"index\": %u, \"key\": \"%s\", \"is_int\": %d, \"hard_min\": %.9g, "
+                     "\"hard_max\": %.9g, \"tune_min\": %.9g, \"tune_max\": %.9g, \"default\": %.9g}%s\n",
+                     (unsigned)i, info->key, (int)info->is_int, (double)info->hard_min,
+                     (double)info->hard_max, (double)info->tune_min, (double)info->tune_max,
+                     (double)demo_param_get(&cfg, i), (i + 1u < count) ? "," : "");
+    }
+    (void)printf("  ]\n}\n");
+    return 0;
+}
+
 /* ------------------------------------------------------------ main */
 
 int main(int argc, char **argv) {
@@ -367,6 +393,9 @@ int main(int argc, char **argv) {
 
     for (int i = 1; i < argc; ++i) {
         const char *a = argv[i];
+        if (strcmp(a, "--dump-params") == 0) {
+            return dump_params();
+        }
         if (strcmp(a, "--help") == 0) {
             print_usage(stdout);
             return 0;

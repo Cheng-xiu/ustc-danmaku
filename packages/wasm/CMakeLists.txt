@@ -12,12 +12,12 @@ if(EMSCRIPTEN)
     target_compile_options(demo_core PRIVATE -O2 -Wall -Wextra)
     add_executable(demo-core demo_bridge.c)
     target_link_libraries(demo-core PRIVATE demo_core)
-    target_compile_options(demo-core PRIVATE -O2 -Wall -Wextra)
+    target_compile_options(demo-core PRIVATE -O2 -ffp-contract=off -Wall -Wextra)
     target_link_options(demo-core PRIVATE --no-entry -O2
         "-sMODULARIZE=1" "-sEXPORT_ES6=1" "-sENVIRONMENT=web,node"
         "-sFILESYSTEM=0" "-sALLOW_MEMORY_GROWTH=1" "-sSTACK_SIZE=1048576"
         "-sINITIAL_MEMORY=16777216" "-sMAXIMUM_MEMORY=67108864"
-        "-sEXPORTED_FUNCTIONS=['_demo_reset','_demo_reset_sized','_demo_step','_demo_step_aim','_demo_preview','_demo_preview_size','_demo_snapshot','_demo_snapshot_size','_demo_dispose']"
+        "-sEXPORTED_FUNCTIONS=['_demo_reset','_demo_reset_sized','_demo_step','_demo_step_aim','_demo_preview','_demo_preview_size','_demo_snapshot','_demo_snapshot_size','_demo_dispose','_demo_ext_version','_demo_ext_setup_clear','_demo_ext_setup_param','_demo_ext_setup_version','_demo_ext_setup_flags','_demo_ext_param_count','_demo_ext_param_key','_demo_ext_param_info','_demo_ext_model_buffer','_demo_ext_model_commit','_demo_ext_model_clear','_demo_ext_model_hash','_demo_ext_input','_demo_ext_step_ai','_demo_ext_last_input','_demo_ext_last_input_size','_demo_ext_state','_demo_ext_state_size']"
         "-sEXPORTED_RUNTIME_METHODS=['HEAPU8']")
     set_target_properties(demo-core PROPERTIES SUFFIX ".mjs")
 else()
@@ -30,10 +30,13 @@ else()
         target_compile_options(demo_web_bridge PRIVATE /W4 /utf-8)
     else()
         target_compile_options(demo_core PRIVATE -Wall -Wextra)
-        target_compile_options(demo_web_bridge PRIVATE -Wall -Wextra)
+        target_compile_options(demo_web_bridge PRIVATE -Wall -Wextra -ffp-contract=off)
     endif()
     add_executable(demo_bridge_probe bridge_probe.c)
     target_link_libraries(demo_bridge_probe PRIVATE demo_web_bridge)
+    # 原生扩展回放器：与 Wasm 共用同一份桥接与核心，用于扩展统计的原生/Wasm 对照。
+    add_executable(ext_native_replay ext_native_replay.c)
+    target_link_libraries(ext_native_replay PRIVATE demo_web_bridge)
     enable_testing()
     add_test(NAME demo_bridge_probe COMMAND demo_bridge_probe)
 endif()

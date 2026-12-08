@@ -1,7 +1,13 @@
-/* ABI v5: explicit manual aim and an independent, pure C preview buffer. */
+/* ABI v5: explicit manual aim and an independent, pure C preview buffer.
+ * Final-sprint extension (demo_ext_*, contract section 4) is purely additive: the nine v5
+ * exports and the v5 snapshot layout are unchanged, and a program that never calls any
+ * demo_ext_setup_* function sees exactly the pre-extension behaviour. */
 #include "demo_bridge.h"
 #include "attack.h"
+#include "boss_ai.h"
 #include "field_config.h"
+#include "nn_policy.h"
+#include "param_table.h"
 #include "patterns.h"
 #include "world.h"
 
@@ -128,6 +134,53 @@ static int normalize_aim(float *x, float *y) {
     return 1;
 }
 
+/* ------------------------------------------------------------------ extension state
+ * Pending setup (contract 4.1). It is only consulted by demo_reset*, and only when a
+ * demo_ext_setup_* function has been called since process start. */
+#define EXT_PARAM_LOG_MAX 512u
+#define EXT_STATE_WORDS 96u
+#define EXT_STATE_MAGIC 0x55445831u
+#define EXT_RECORD_BYTES 20u
+#define EXT_FLAG_PERKS 1u
+#define EXT_FLAG_REINFORCE 2u
+#define EXT_FLAG_STUDENT_NN 4u
+#define EXT_FLAGS_MASK 7u
+#define EXT_MIN_PATCH_VERSION 7u
+
+typedef struct ParamLogEntry { uint32_t index; float value; } ParamLogEntry;
+typedef struct ExtSetup {
+    int used;              /* 0 until any demo_ext_setup_* call: the default path stays untouched */
+    uint32_t flags;
+    uint32_t version;      /* 0 = keep the cfg6 default */
+    uint32_t log_count;
+    ParamLogEntry log[EXT_PARAM_LOG_MAX]; /* applied in call order; same index overwrites in place */
+} ExtSetup;
+
+static ExtSetup g_setup;
+static BossAiState g_boss_ai;
+static uint8_t g_model_stage[AI_MODEL_MAX_BYTES];
+static uint8_t g_latched_perk, g_latched_reinforce;
+static uint8_t g_last_record[EXT_RECORD_BYTES];
+static uint8_t g_ext_state[EXT_STATE_WORDS * 4u];
+
+/* Build the match configuration. With no pending setup this is exactly the pre-extension
+ * sequence (init, student count, field size). Returns 0 on any rejection without side effects. */
+static int build_config(DemoConfig *config, uint32_t students, float field_width, float field_height) {
+    if (students == 0u) students = 3u;
+    if (students > DEMO_MAX_STUDENTS || !demo_config_init(config)) return 0;
+    config->student_count = students;
+    if (!demo_config_set_field_size(config, field_width, field_height)) return 0;
+    if (!g_setup.used) return 1;
+    config->ext.perks_enabled = (g_setup.flags & EXT_FLAG_PERKS) != 0u;
+    config->ext.reinforce_enabled = (g_setup.flags & EXT_FLAG_REINFORCE) != 0u;
+    config->ext.student_policy = (g_setup.flags & EXT_FLAG_STUDENT_NN) != 0u
+        ? (int32_t)DEMO_STUDENT_POLICY_NN : (int32_t)DEMO_STUDENT_POLICY_SCRIPT;
+    if (g_setup.version != 0u) config->version = g_setup.version;
+    for (uint32_t i = 0u; i < g_setup.log_count; ++i)
+        if (!demo_param_set(config, g_setup.log[i].index, g_setup.log[i].value)) return 0;
+    return 1;
+}
+
 int demo_reset(uint32_t seed_lo, uint32_t seed_hi, uint32_t students) {
     return demo_reset_sized(seed_lo, seed_hi, students, DEMO_FIELD_WIDTH, DEMO_FIELD_HEIGHT);
 }
@@ -135,20 +188,54 @@ int demo_reset(uint32_t seed_lo, uint32_t seed_hi, uint32_t students) {
 int demo_reset_sized(uint32_t seed_lo, uint32_t seed_hi, uint32_t students,
                      float field_width, float field_height) {
     DemoConfig config;
-    if (students == 0u) students = 3u;
-    if (students > DEMO_MAX_STUDENTS || !demo_config_init(&config)) return 0;
-    config.student_count = students;
-    if (!demo_config_set_field_size(&config, field_width, field_height)) return 0;
+    if (!build_config(&config, students, field_width, field_height)) return 0;
     const uint64_t seed = ((uint64_t)seed_hi << 32) | seed_lo;
     /* A rejected window size must leave the current match usable. */
     demo_dispose();
     g_ready = world_reset(&g_world, &config, seed) ? 1 : 0;
+    if (g_ready) boss_ai_init(&g_boss_ai, seed);
     return g_ready;
 }
 
+static void put_le32(uint8_t *p, uint32_t value) {
+    p[0] = (uint8_t)value; p[1] = (uint8_t)(value >> 8);
+    p[2] = (uint8_t)(value >> 16); p[3] = (uint8_t)(value >> 24);
+}
+
+static void put_le_f32(uint8_t *p, float value) {
+    uint32_t bits;
+    memcpy(&bits, &value, sizeof(bits));
+    put_le32(p, bits);
+}
+
+/* Normalised input record in the replay body layout (contract 5):
+ * f32 moveX, moveY, aimX, aimY, u8 attacks, aimValid, perkChoice, reinforceAdd. */
+static void remember_record(float move_x, float move_y, float aim_x, float aim_y,
+                            uint32_t attacks, int aim_valid, uint32_t perk, uint32_t reinforce) {
+    put_le_f32(g_last_record, move_x); put_le_f32(g_last_record + 4u, move_y);
+    put_le_f32(g_last_record + 8u, aim_valid ? aim_x : 0.0f);
+    put_le_f32(g_last_record + 12u, aim_valid ? aim_y : 0.0f);
+    g_last_record[16] = (uint8_t)attacks; g_last_record[17] = aim_valid ? 1u : 0u;
+    g_last_record[18] = (uint8_t)perk; g_last_record[19] = (uint8_t)reinforce;
+}
+
+/* Consumes the latched extension input exactly once, when the world actually advances. */
+static void step_world(const BossInput *input) {
+    DemoExtInput ext;
+    ext.perk_choice = g_latched_perk;
+    ext.reinforce_add = g_latched_reinforce;
+    g_latched_perk = 0u; g_latched_reinforce = 0u;
+    if (ext.perk_choice != 0u || ext.reinforce_add != 0u) world_step_ex(&g_world, input, &ext, NULL);
+    else world_step(&g_world, input);
+    g_snapshot_size = 0u;
+    g_preview_size = 0u;
+}
+
+/* raw_aim_* is what the caller passed (recorded verbatim); aim_dir_* is the normalised direction the
+ * core consumes. Replaying the raw value through demo_step_aim reproduces the same normalised value. */
 static int step_input(float move_x, float move_y, int pointer_valid, float pointer_x,
                       float pointer_y, uint32_t attack_mask, int manual_aim,
-                      float aim_dir_x, float aim_dir_y) {
+                      float aim_dir_x, float aim_dir_y, float raw_aim_x, float raw_aim_y) {
     if (!g_ready || g_world.status != DEMO_STATUS_RUNNING || g_world.truncated ||
         !isfinite(move_x) || !isfinite(move_y) || !isfinite(pointer_x) ||
         !isfinite(pointer_y) || (attack_mask & ~15u) != 0u) return 0;
@@ -161,22 +248,24 @@ static int step_input(float move_x, float move_y, int pointer_valid, float point
     input.aim_dir_x = aim_dir_x; input.aim_dir_y = aim_dir_y;
     for (uint32_t p = 0u; p < DEMO_PATTERN_COUNT; ++p)
         input.attack_requested[p] = (attack_mask & (1u << p)) != 0u;
-    world_step(&g_world, &input);
-    g_snapshot_size = 0u;
-    g_preview_size = 0u;
+    remember_record(move_x, move_y, raw_aim_x, raw_aim_y, attack_mask,
+                    manual_aim != 0 && attack_mask != 0u, g_latched_perk, g_latched_reinforce);
+    step_world(&input);
     return 1;
 }
 
 int demo_step(float move_x, float move_y, int pointer_valid, float pointer_x,
               float pointer_y, uint32_t attack_mask) {
-    return step_input(move_x, move_y, pointer_valid, pointer_x, pointer_y, attack_mask, 0, 0.0f, 0.0f);
+    return step_input(move_x, move_y, pointer_valid, pointer_x, pointer_y, attack_mask, 0,
+                      0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 int demo_step_aim(float move_x, float move_y, int pointer_valid, float pointer_x,
                   float pointer_y, uint32_t attack_mask, float aim_dir_x, float aim_dir_y) {
+    const float raw_x = aim_dir_x, raw_y = aim_dir_y;
     if (!normalize_aim(&aim_dir_x, &aim_dir_y)) return 0;
     return step_input(move_x, move_y, pointer_valid, pointer_x, pointer_y, attack_mask,
-                      1, aim_dir_x, aim_dir_y);
+                      1, aim_dir_x, aim_dir_y, raw_x, raw_y);
 }
 
 const uint8_t *demo_preview(uint32_t pattern, float aim_dir_x, float aim_dir_y) {
@@ -328,4 +417,169 @@ void demo_dispose(void) {
     g_ready = 0; g_snapshot_size = 0u; g_preview_size = 0u;
     g_ray_count = 0u; g_ray_plan = 0u; g_ray_valid = 0;
     memset(&g_world, 0, sizeof(g_world));
+    memset(&g_boss_ai, 0, sizeof(g_boss_ai));
+    g_latched_perk = 0u; g_latched_reinforce = 0u;
+    memset(g_last_record, 0, sizeof(g_last_record));
 }
+
+/* ------------------------------------------------------------------ demo_ext_* exports */
+
+uint32_t demo_ext_version(void) { return 1u; }
+
+void demo_ext_setup_clear(void) {
+    memset(&g_setup, 0, sizeof(g_setup));
+    g_setup.used = 1; /* defaults, every extension off; same configuration as the untouched path */
+}
+
+int demo_ext_setup_param(uint32_t index, float value) {
+    const DemoParamInfo *info = demo_param_info(index);
+    if (info == NULL || !isfinite(value)) return 0;
+    /* Validate against a scratch configuration built from the log so far plus this entry. */
+    DemoConfig scratch;
+    if (!demo_config_init(&scratch)) return 0;
+    scratch.ext.perks_enabled = (g_setup.flags & EXT_FLAG_PERKS) != 0u;
+    scratch.ext.reinforce_enabled = (g_setup.flags & EXT_FLAG_REINFORCE) != 0u;
+    for (uint32_t i = 0u; i < g_setup.log_count; ++i)
+        if (g_setup.log[i].index != index &&
+            !demo_param_set(&scratch, g_setup.log[i].index, g_setup.log[i].value)) return 0;
+    if (!demo_param_set(&scratch, index, value)) return 0;
+    uint32_t slot = g_setup.log_count;
+    for (uint32_t i = 0u; i < g_setup.log_count; ++i)
+        if (g_setup.log[i].index == index) { slot = i; break; }
+    if (slot == g_setup.log_count) {
+        if (g_setup.log_count >= EXT_PARAM_LOG_MAX) return 0;
+        ++g_setup.log_count;
+    }
+    g_setup.log[slot].index = index;
+    g_setup.log[slot].value = demo_param_get(&scratch, index); /* stored after integer rounding */
+    g_setup.used = 1;
+    return 1;
+}
+
+void demo_ext_setup_version(uint32_t version) {
+    /* Patch numbers start at 7; anything below keeps the cfg6 default. */
+    g_setup.version = version >= EXT_MIN_PATCH_VERSION ? version : 0u;
+    g_setup.used = 1;
+}
+
+void demo_ext_setup_flags(uint32_t flags) {
+    g_setup.flags = flags & EXT_FLAGS_MASK;
+    g_setup.used = 1;
+}
+
+uint32_t demo_ext_param_count(void) { return demo_param_count(); }
+
+const char *demo_ext_param_key(uint32_t index) {
+    const DemoParamInfo *info = demo_param_info(index);
+    return info == NULL ? NULL : info->key;
+}
+
+float demo_ext_param_info(uint32_t index, uint32_t field) {
+    const DemoParamInfo *info = demo_param_info(index);
+    if (info == NULL) return NAN;
+    switch (field) {
+        case 0u: return info->hard_min;
+        case 1u: return info->hard_max;
+        case 2u: return info->tune_min;
+        case 3u: return info->tune_max;
+        case 4u: return demo_param_default(index);
+        case 5u: return info->is_int ? 1.0f : 0.0f;
+        case 6u: return g_ready ? demo_param_get(&g_world.cfg, index) : demo_param_default(index);
+        default: return NAN;
+    }
+}
+
+uint8_t *demo_ext_model_buffer(uint32_t slot, uint32_t size) {
+    if (slot >= AI_MODEL_SLOT_COUNT || size == 0u || size > AI_MODEL_MAX_BYTES) return NULL;
+    return g_model_stage;
+}
+
+int demo_ext_model_commit(uint32_t slot, uint32_t size) {
+    if (slot >= AI_MODEL_SLOT_COUNT || size == 0u || size > AI_MODEL_MAX_BYTES) return 0;
+    return ai_model_load(slot, g_model_stage, size) ? 1 : 0;
+}
+
+void demo_ext_model_clear(uint32_t slot) {
+    if (slot < AI_MODEL_SLOT_COUNT) ai_model_clear(slot);
+}
+
+uint32_t demo_ext_model_hash(uint32_t slot) { return ai_model_hash(slot); }
+
+void demo_ext_input(uint32_t perk_choice, uint32_t reinforce_add) {
+    g_latched_perk = perk_choice <= DEMO_PERK_OFFER_SIZE ? (uint8_t)perk_choice : 0u;
+    g_latched_reinforce = reinforce_add > DEMO_REINFORCE_ADD_MAX
+        ? (uint8_t)DEMO_REINFORCE_ADD_MAX : (uint8_t)reinforce_add;
+}
+
+int demo_ext_step_ai(uint32_t kind) {
+    if (!g_ready || g_world.status != DEMO_STATUS_RUNNING || g_world.truncated ||
+        kind > (uint32_t)BOSS_AI_KIND_NN) return 0;
+    BossInput input;
+    DemoExtInput ext;
+    boss_ai_choose(&g_world, &g_boss_ai, (int32_t)kind, &input, &ext);
+    /* Sanitise exactly like the JS recorder: attacks only the low four bits, aim only with an attack. */
+    const float move_x = isfinite(input.move_x) ? input.move_x : 0.0f;
+    const float move_y = isfinite(input.move_y) ? input.move_y : 0.0f;
+    uint32_t attacks = 0u;
+    for (uint32_t p = 0u; p < DEMO_PATTERN_COUNT; ++p)
+        if (input.attack_requested[p]) attacks |= 1u << p;
+    const float raw_x = input.aim_dir_x, raw_y = input.aim_dir_y;
+    float aim_x = raw_x, aim_y = raw_y;
+    const int manual = attacks != 0u && input.manual_aim && normalize_aim(&aim_x, &aim_y);
+    if (g_latched_perk == 0u && ext.perk_choice <= DEMO_PERK_OFFER_SIZE) g_latched_perk = ext.perk_choice;
+    return step_input(move_x, move_y, 0, 0.0f, 0.0f, attacks, manual,
+                      manual ? aim_x : 0.0f, manual ? aim_y : 0.0f,
+                      manual ? raw_x : 0.0f, manual ? raw_y : 0.0f);
+}
+
+const uint8_t *demo_ext_last_input(void) { return g_last_record; }
+uint32_t demo_ext_last_input_size(void) { return EXT_RECORD_BYTES; }
+
+static void ext_put_u32(uint32_t word, uint32_t value) { write_u32(g_ext_state, word, value); }
+static void ext_put_f32(uint32_t word, float value) { write_f32(g_ext_state, word, value); }
+
+const uint8_t *demo_ext_state(void) {
+    if (!g_ready) return NULL;
+    const WorldExt *e = &g_world.ext;
+    const DemoExtConfig *cfg = &g_world.cfg.ext;
+    memset(g_ext_state, 0, sizeof(g_ext_state));
+    ext_put_u32(0u, EXT_STATE_MAGIC); ext_put_u32(1u, 1u);
+    ext_put_u32(2u, EXT_STATE_WORDS * 4u); ext_put_u32(3u, (uint32_t)g_world.tick);
+    ext_put_u32(4u, (cfg->perks_enabled ? EXT_FLAG_PERKS : 0u) |
+                    (cfg->reinforce_enabled ? EXT_FLAG_REINFORCE : 0u) |
+                    (cfg->student_policy == (int32_t)DEMO_STUDENT_POLICY_NN ? EXT_FLAG_STUDENT_NN : 0u));
+    ext_put_u32(5u, demo_config_hash(&g_world.cfg));
+    ext_put_u32(6u, ai_model_hash(AI_MODEL_SLOT_STUDENT));
+    ext_put_u32(7u, ai_model_hash(AI_MODEL_SLOT_BOSS));
+    ext_put_u32(8u, e->perk_offer_open ? 1u : 0u);
+    for (uint32_t i = 0u; i < DEMO_PERK_OFFER_SIZE; ++i)
+        ext_put_u32(9u + i, e->perk_offer_open && e->perk_offer[i] >= 0
+                    ? (uint32_t)e->perk_offer[i] : 0xFFFFFFFFu);
+    ext_put_u32(12u, (uint32_t)e->perk_picks);
+    ext_put_u32(13u, (uint32_t)e->reinforce_queue);
+    ext_put_u32(14u, e->reinforce_preview_active ? 1u : 0u);
+    if (e->reinforce_preview_active) {
+        ext_put_u32(15u, (uint32_t)e->reinforce_spawn_tick);
+        ext_put_f32(16u, e->reinforce_point.x); ext_put_f32(17u, e->reinforce_point.y);
+    }
+    for (uint32_t i = 0u; i < DEMO_PERK_COUNT; ++i) ext_put_u32(18u + i, (uint32_t)e->perk_level[i]);
+    ext_put_u32(30u, e->perk_offer_open ? (uint32_t)e->perk_offer_remaining : 0u);
+    for (uint32_t p = 0u; p < DEMO_PATTERN_COUNT; ++p) {
+        const DemoPatternStats *s = &e->stats.pattern[p];
+        const uint32_t base = 32u + 12u * p;
+        ext_put_u32(base, s->accepted); ext_put_u32(base + 1u, s->rejected_no_energy);
+        ext_put_u32(base + 2u, s->rejected_busy); ext_put_u32(base + 3u, s->rejected_geometry);
+        ext_put_u32(base + 4u, s->bullets); ext_put_u32(base + 5u, s->hits);
+        ext_put_u32(base + 6u, s->kills); ext_put_u32(base + 7u, s->energy_spent);
+        ext_put_u32(base + 8u, s->rejected_no_target); /* contract word 8 is reserved; see ext-abi.md */
+    }
+    const DemoRunStats *r = &e->stats;
+    ext_put_u32(80u, r->move_ticks); ext_put_u32(81u, r->energy_full_idle_ticks);
+    ext_put_u32(82u, r->boss_hits_taken);
+    ext_put_f32(83u, (float)r->boss_distance); ext_put_f32(84u, (float)r->nearest_dist_sum);
+    ext_put_u32(85u, r->nearest_samples);
+    ext_put_u32(86u, (uint32_t)r->first_boss_hit_tick); ext_put_u32(87u, (uint32_t)r->last_knockdown_tick);
+    return g_ext_state;
+}
+
+uint32_t demo_ext_state_size(void) { return g_ready ? EXT_STATE_WORDS * 4u : 0u; }

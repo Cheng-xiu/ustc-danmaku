@@ -76,8 +76,8 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $CoreRoot = Join-Path $RepoRoot 'packages/core'
 $CoreRelative = @(Get-Content -LiteralPath (Join-Path $CoreRoot 'sources.txt') -Encoding utf8)
-if ($CoreRelative.Count -ne 16 -or @($CoreRelative | Select-Object -Unique).Count -ne 16) {
-    throw 'Expected the shared 16-file C/AI source list.'
+if ($CoreRelative.Count -ne 23 -or @($CoreRelative | Select-Object -Unique).Count -ne 23) {
+    throw 'Expected the shared 23-file C/AI source list.'
 }
 $CoreSources = @($CoreRelative | ForEach-Object {
     if ($_ -notmatch '^(core|ai)/[A-Za-z0-9_]+\.c$') { throw "Invalid core source: $_" }

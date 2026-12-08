@@ -128,6 +128,30 @@ typedef struct PatternConfig {
     float manual_density_pitch_px;
 } PatternConfig;
 
+/* ---------------------------------------------------------------- 扩展配置
+ * 最终冲刺新增（契约 §3.1）。全部开关默认 0 = 关闭，默认路径逐位不变。
+ * demo_config_init 将其置零后填入 perk_first_wave 等默认值（开关仍为 0）。 */
+#define DEMO_PERK_COUNT 12u
+#define DEMO_PERK_OFFER_SIZE 3u
+#define DEMO_PERK_MAX_LEVEL 3
+
+typedef enum DemoStudentPolicy {
+    DEMO_STUDENT_POLICY_SCRIPT = 0, /* 默认：现有脚本，行为逐位不变 */
+    DEMO_STUDENT_POLICY_NN = 1      /* 模型槽未就绪时回退脚本 */
+} DemoStudentPolicy;
+
+typedef struct DemoExtConfig {
+    int32_t student_policy;          /* DemoStudentPolicy */
+    int32_t student_nn_mix_permille; /* 0..1000：NN 策略下，每次决策以该概率用 NN，否则用脚本（抽 bot_rng）。连续难度旋钮 */
+    int32_t perks_enabled;           /* 0/1 */
+    int32_t perk_first_wave;         /* 清完第几波后首次给强化；perks_enabled 时默认 1 */
+    int32_t perk_every_waves;        /* 之后每清几波给一次；默认 2 */
+    int32_t perk_auto_pick_ticks;    /* 超时自动选第 1 项；默认 600 */
+    int32_t reinforce_enabled;       /* 0/1：是否处理对决增援 */
+    int32_t reinforce_preview_ticks; /* 增援公开预告；默认 120 */
+    float perk_magnitude[DEMO_PERK_COUNT];
+} DemoExtConfig;
+
 typedef enum DemoOutcomeRule {
     DEMO_OUTCOME_DRAW = 0,       /* 同 tick 双方倒下记平局 */
     DEMO_OUTCOME_BOSS_WIN = 1,   /* 同 tick 双方倒下记 Boss 胜(已批准) */
@@ -195,6 +219,9 @@ typedef struct DemoConfig {
     int32_t gpa_max_hundredths;         /* 默认 430 = 4.30 */
     int32_t outcome_rule; /* DemoOutcomeRule */
     int32_t max_ticks;    /* sim 防卡截断; 截断记为 TRUNCATED, 不判胜负 */
+
+    /* 最终冲刺扩展（追加在末尾；默认全关）。 */
+    DemoExtConfig ext;
 } DemoConfig;
 
 /* 填默认配置(含已批准规则)。返回 false 表示指针为空或 cfg 内指针非法。 */

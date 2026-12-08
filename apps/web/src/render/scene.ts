@@ -3,6 +3,7 @@ import type { Actor, AimPreview, Snapshot } from '../types';
 import { ProjectileLayer } from './projectiles';
 import { PATTERN_COLORS, WarningLayer } from './warnings';
 import { AimPreviewLayer } from './aimPreview';
+import { EffectsLayer } from './effects';
 import emblemUrl from '../../assets/ustc-emblem.jpg?inline';
 
 type ActorDisplay = { container: Container; sprite: Sprite; mask: Graphics | null; label: Text; health: Graphics; outline: Graphics; hpKey: string };
@@ -26,6 +27,10 @@ export class GameScene {
   private readonly spawnLabel = new Text({ text: '', style: { fontFamily: 'Microsoft YaHei, Arial, sans-serif', fontSize: 14, fill: 0xb7deef, fontWeight: '600' } });
   private readonly hitEffects = new Graphics();
   private readonly lowHpOverlay = new Graphics();
+  private readonly effects = new EffectsLayer();
+  // Stage placement without the cosmetic shake; pointer projection must use this one.
+  private baseX = 0;
+  private baseY = 0;
   private readonly aimHighlight = new Graphics();
   private currentPreview: AimPreview | null = null;
   private readonly attackLabel = new Text({ text: '', style: { fontFamily: 'Microsoft YaHei, Arial, sans-serif', fontSize: 12, fill: 0xc2d4e4, fontWeight: '500' } });
@@ -58,7 +63,7 @@ export class GameScene {
     const studentBullet = this.makeBulletTexture(0xff7698, 4);
     this.projectiles = new ProjectileLayer(bulletTextures, studentBullet);
     this.makeBackground();
-        app.stage.addChild(this.aimPreview, this.warnings, this.spawnMarkers, this.projectiles, this.actorLayer, this.targets, this.aimHighlight, this.hitEffects, this.lowHpOverlay);
+        app.stage.addChild(this.aimPreview, this.warnings, this.spawnMarkers, this.projectiles, this.actorLayer, this.targets, this.aimHighlight, this.hitEffects, this.effects, this.lowHpOverlay);
     this.attackLabel.anchor.set(0.5, 0);
     this.attackLabel.position.set(480, 34);
     this.targetLabel.anchor.set(0.5, 0);
@@ -131,15 +136,16 @@ export class GameScene {
     this.app.renderer.resize(Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
     const scale = Math.min(this.app.screen.width / this.fieldW, this.app.screen.height / this.fieldH);
     this.app.stage.scale.set(scale);
-    this.app.stage.position.set((this.app.screen.width - this.fieldW * scale) / 2,
-      (this.app.screen.height - this.fieldH * scale) / 2);
+    this.baseX = (this.app.screen.width - this.fieldW * scale) / 2;
+    this.baseY = (this.app.screen.height - this.fieldH * scale) / 2;
+    this.app.stage.position.set(this.baseX + this.effects.shakeX, this.baseY + this.effects.shakeY);
   }
 
   screenToWorld(clientX: number, clientY: number): { x: number; y: number } {
     const bounds = this.canvas.getBoundingClientRect();
     return {
-      x: ((clientX - bounds.left) * this.app.screen.width / bounds.width - this.app.stage.x) / this.app.stage.scale.x,
-      y: ((clientY - bounds.top) * this.app.screen.height / bounds.height - this.app.stage.y) / this.app.stage.scale.y,
+      x: ((clientX - bounds.left) * this.app.screen.width / bounds.width - this.baseX) / this.app.stage.scale.x,
+      y: ((clientY - bounds.top) * this.app.screen.height / bounds.height - this.baseY) / this.app.stage.scale.y,
     };
   }
 
@@ -154,6 +160,7 @@ export class GameScene {
     if (snapshot.tick < this.lastTick) {
       this.hits = [];
       this.warnings.reset();
+      this.effects.reset();
     }
     this.lastTick = snapshot.tick;
     this.warnings.update(snapshot);
@@ -174,6 +181,8 @@ export class GameScene {
       if (!this.hits.some((hit) => hit.key === key)) this.hits.push({ key, tick: event.tick, x: event.x, y: event.y });
     }
     this.hits = this.hits.filter((hit) => snapshot.tick - hit.tick < 18 && snapshot.tick >= hit.tick);
+    this.effects.update(snapshot, this.fieldW, performance.now());
+    this.app.stage.position.set(this.baseX + this.effects.shakeX, this.baseY + this.effects.shakeY);
     this.hitEffects.clear();
     for (const hit of this.hits) {
       const age = snapshot.tick - hit.tick;
@@ -317,6 +326,8 @@ export class GameScene {
     this.spawnMarkers.clear();
     this.spawnLabel.visible = false;
     this.hitEffects.clear();
+    this.effects.reset();
+    this.app.stage.position.set(this.baseX, this.baseY);
     this.attackLabel.text = '';
     this.targetLabel.visible = false;
   }

@@ -279,7 +279,7 @@ try {
   const packageLog = await runTask([path.join(root, 'scripts/run-powershell.mjs'), 'package-web', '-OutputRoot', packageOutput], 'package:web');
   report.package.log = packageLog;
   const manifest = JSON.parse(readFileSync(path.join(packageRoot, 'manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
-  check('package metadata retains cfg6, ABI5 and all shared C sources', manifest.configVersion === 6 && manifest.abiVersion === 5 && manifest.coreSourceCount === 16);
+  check('package metadata retains cfg6, ABI5 and all shared C sources', manifest.configVersion === 6 && manifest.abiVersion === 5 && manifest.coreSourceCount === 23);
   check('package manifest verifies every delivered file', manifest.files.length > 0 && manifest.files.every(file => {
     const absolute = path.resolve(packageRoot, file.path);
     if (!absolute.startsWith(packageRoot + path.sep)) return false;

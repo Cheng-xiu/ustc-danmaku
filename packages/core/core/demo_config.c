@@ -98,6 +98,25 @@ static void set_default_patterns(DemoConfig *cfg) {
     shower->manual_density_pitch_px = 51.0f;
 }
 
+/* 最终冲刺扩展默认值（契约 §3.1）：开关全部为 0，只填入“一旦开启”时的缺省参数。
+ * 强化幅度默认值与契约 §3.4 表格一致；param_table.c 的默认值读自这里。 */
+static void set_default_ext(DemoConfig *cfg) {
+    static const float magnitude[DEMO_PERK_COUNT] = {
+        0.20f, 20.0f, 1.0f, 0.15f, 4.0f, 0.12f, 1.0f, 1.0f, 0.10f, 0.10f, 0.40f, 4.0f};
+    DemoExtConfig *ext = &cfg->ext;
+    ext->student_policy = DEMO_STUDENT_POLICY_SCRIPT;
+    ext->student_nn_mix_permille = 0;
+    ext->perks_enabled = 0;
+    ext->perk_first_wave = 1;
+    ext->perk_every_waves = 2;
+    ext->perk_auto_pick_ticks = 600;
+    ext->reinforce_enabled = 0;
+    ext->reinforce_preview_ticks = 120;
+    for (uint32_t i = 0u; i < DEMO_PERK_COUNT; ++i) {
+        ext->perk_magnitude[i] = magnitude[i];
+    }
+}
+
 bool demo_config_init(DemoConfig *cfg) {
     if (cfg == NULL) {
         return false;
@@ -158,6 +177,7 @@ bool demo_config_init(DemoConfig *cfg) {
 
     set_default_students(cfg);
     set_default_patterns(cfg);
+    set_default_ext(cfg);
     return true;
 }
 
@@ -325,6 +345,31 @@ bool demo_config_validate(const DemoConfig *cfg, char *err, size_t err_cap) {
         cfg->patterns[DEMO_PATTERN_COURSE].manual_shots_per_wave < 2 ||
         cfg->patterns[DEMO_PATTERN_SHOWER].manual_density_pitch_px <= 0.0f) {
         FAIL("manual arc span, wall count and rain density must be positive");
+    }
+    /* 扩展配置：只做范围检查，不改变既有校验的顺序与结论。 */
+    const DemoExtConfig *ext = &cfg->ext;
+    if (ext->student_policy != DEMO_STUDENT_POLICY_SCRIPT &&
+        ext->student_policy != DEMO_STUDENT_POLICY_NN) {
+        FAIL("student policy unknown");
+    }
+    if (ext->student_nn_mix_permille < 0 || ext->student_nn_mix_permille > 1000) {
+        FAIL("student nn mix must be within 0..1000");
+    }
+    if ((ext->perks_enabled != 0 && ext->perks_enabled != 1) ||
+        (ext->reinforce_enabled != 0 && ext->reinforce_enabled != 1)) {
+        FAIL("extension switches must be 0 or 1");
+    }
+    if (ext->perks_enabled && (ext->perk_first_wave < 1 || ext->perk_every_waves < 1 ||
+                               ext->perk_auto_pick_ticks < 1)) {
+        FAIL("perk schedule must be positive");
+    }
+    if (ext->reinforce_enabled && ext->reinforce_preview_ticks < 1) {
+        FAIL("reinforcement preview must be positive");
+    }
+    for (uint32_t i = 0u; i < DEMO_PERK_COUNT; ++i) {
+        if (!is_finite_f(ext->perk_magnitude[i]) || ext->perk_magnitude[i] < 0.0f) {
+            FAIL("perk magnitude must be non-negative and finite");
+        }
     }
     /* 环弹每圈发数不得超过计划几何容量 */
     const PatternConfig *course = &cfg->patterns[DEMO_PATTERN_COURSE];

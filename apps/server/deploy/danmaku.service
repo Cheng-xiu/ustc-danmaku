@@ -1,0 +1,58 @@
+# systemd 单元模板：科大弹幕录联机服务器
+# 安装位置：/etc/systemd/system/danmaku.service（由有权限的管理员放置；服务本身以独立用户运行）
+# 目录约定（详见 DEPLOY.md）：
+#   /opt/danmaku/node/            Node 官方二进制解压目录
+#   /opt/danmaku/current          指向 /opt/danmaku/releases/<版本> 的符号链接（应用代码 + node_modules/ws + 单文件网页）
+#   /opt/danmaku/data/            数据库与模型文件，唯一可写目录
+#   /opt/danmaku/danmaku.env      环境变量（ADMIN_TOKEN 等，权限 0640 root:danmaku）
+[Unit]
+Description=USTC Danmaku game server (Node, sqlite)
+Documentation=file:///opt/danmaku/current/apps/server/deploy/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=danmaku
+Group=danmaku
+WorkingDirectory=/opt/danmaku
+EnvironmentFile=/opt/danmaku/danmaku.env
+Environment=NODE_ENV=production
+# --max-old-space-size 限制 V8 堆；Wasm 复算在 worker 里另有上限，总内存由 MemoryMax 兜底
+ExecStart=/opt/danmaku/node/bin/node --max-old-space-size=128 /opt/danmaku/current/apps/server/src/index.mjs
+# 优雅退出：SIGTERM → 服务器关闭 WS 与数据库，最多等 10 秒
+KillSignal=SIGTERM
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=3
+
+# ---- 资源限制：这台机器还承担其他任务，游戏服务器不能抢资源 ----
+MemoryHigh=400M
+MemoryMax=512M
+CPUQuota=60%
+Nice=10
+TasksMax=128
+LimitNOFILE=4096
+
+# ---- 沙箱 ----
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+# 只有数据目录可写（其余整个文件系统只读）
+ReadWritePaths=/opt/danmaku/data
+# 监听 80 端口所需的唯一能力（非 root 绑定低端口）
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

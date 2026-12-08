@@ -21,8 +21,8 @@ $taskCoreRoot = Join-Path $taskRoot 'packages/core'
 $taskCoreSources = @(Get-Content -LiteralPath (Join-Path $taskCoreRoot 'sources.txt') -Encoding utf8 |
     ForEach-Object { $_.Trim() } | Where-Object { $_ -and !$_.StartsWith('#') })
 $taskCoreSourceCount = $taskCoreSources.Count
-if ($taskCoreSourceCount -ne 16 -or @($taskCoreSources | Select-Object -Unique).Count -ne $taskCoreSourceCount) {
-    throw 'Expected the v6 shared 16-file C/AI source list.'
+if ($taskCoreSourceCount -ne 23 -or @($taskCoreSources | Select-Object -Unique).Count -ne $taskCoreSourceCount) {
+    throw 'Expected the v6 shared 23-file C/AI source list.'
 }
 foreach ($taskSource in $taskCoreSources) {
     if (!(Test-Path -LiteralPath (Join-Path $taskCoreRoot $taskSource) -PathType Leaf)) {

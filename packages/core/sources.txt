@@ -13,4 +13,11 @@ core/pattern_mine.c
 core/pattern_shower.c
 core/student_fire.c
 core/world.c
+core/param_table.c
+core/perks.c
+core/reinforce.c
+core/run_stats.c
 ai/student_bot.c
+ai/ai_features.c
+ai/nn_policy.c
+ai/boss_ai.c

@@ -1,0 +1,82 @@
+// 输入校验：昵称、回放头、base64、查询参数。
+import { Buffer } from 'node:buffer';
+import { HttpError } from './http.mjs';
+
+export const MODES = ['classic', 'standard', 'daily', 'duel', 'gallery', 'tutorial'];
+export const FLAG_PERKS = 1;
+export const FLAG_REINFORCE = 2;
+export const FLAG_STUDENT_NN = 4;
+
+const NICK_RE = /^[\p{L}\p{N}_\-·.]+(?: [\p{L}\p{N}_\-·.]+)*$/u;
+
+/** 昵称：NFKC 规范化后 1–16 个字符，仅限字母/数字/下划线/连字符/点/间隔号，单个空格可在中间。 */
+export function validateNickname(raw) {
+  if (typeof raw !== 'string') throw new HttpError(400, 'bad_nickname', '昵称必须是字符串');
+  const nick = raw.normalize('NFKC').trim();
+  const len = [...nick].length;
+  if (len < 1 || len > 16) throw new HttpError(400, 'bad_nickname', '昵称长度需为 1–16 个字符');
+  if (!NICK_RE.test(nick)) {
+    throw new HttpError(400, 'bad_nickname', '昵称只能包含文字、数字、下划线、连字符、点和中间的单个空格');
+  }
+  return nick;
+}
+
+const isU32 = (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffffff;
+const isIntIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+
+/**
+ * 校验并规范化回放头（契约 §5）。只保留已知字段，丢弃其余，防止垃圾数据入库。
+ * @param {any} h
+ * @param {{maxTicks:number}} limits
+ */
+export function validateHeader(h, limits) {
+  const bad = (msg) => new HttpError(400, 'bad_header', `回放头无效：${msg}`);
+  if (h === null || typeof h !== 'object' || Array.isArray(h)) throw bad('必须是对象');
+  if (h.v !== 1) throw bad('v 必须为 1');
+  if (!MODES.includes(h.mode)) throw bad('mode 未知');
+  if (!isU32(h.seedLo) || !isU32(h.seedHi)) throw bad('seedLo/seedHi 必须是 u32');
+  if (!isIntIn(h.students, 0, 8)) throw bad('students 需在 0..8');
+  if (!isIntIn(h.fieldW, 200, 4096) || !isIntIn(h.fieldH, 200, 4096)) throw bad('场地尺寸超出范围');
+  if (!isIntIn(h.flags, 0, 7)) throw bad('flags 需在 0..7');
+  if (!(h.patchVersion === 0 || h.patchVersion === 6 || isIntIn(h.patchVersion, 7, 0x7fffffff))) {
+    throw bad('patchVersion 需为 0、6 或 ≥7');
+  }
+  for (const k of ['configHash', 'studentModelHash', 'bossModelHash']) {
+    if (!isU32(h[k])) throw bad(`${k} 必须是 u32`);
+  }
+  if (!isIntIn(h.ticks, 0, limits.maxTicks)) throw bad(`ticks 需在 0..${limits.maxTicks}`);
+  if (!isIntIn(h.endStatus, 0, 3)) throw bad('endStatus 需在 0..3');
+  if (!isIntIn(h.clientKills, 0, 100000)) throw bad('clientKills 超出范围');
+  if (h.outcome !== 'dead' && h.outcome !== 'abandon') throw bad("outcome 必须是 'dead' 或 'abandon'");
+  if (h.outcome === 'abandon' && h.endStatus !== 0) throw bad('abandon 的 endStatus 必须为 0（运行中）');
+  if (h.outcome === 'dead' && h.endStatus === 0) throw bad('dead 的 endStatus 不能为 0');
+  if ((h.flags & FLAG_STUDENT_NN) !== 0 && h.studentModelHash === 0) {
+    throw bad('启用学生 NN 时必须给出 studentModelHash');
+  }
+  return {
+    v: 1, mode: h.mode, seedLo: h.seedLo, seedHi: h.seedHi, students: h.students,
+    fieldW: h.fieldW, fieldH: h.fieldH, flags: h.flags,
+    patchVersion: h.patchVersion === 0 ? 6 : h.patchVersion,
+    configHash: h.configHash, studentModelHash: h.studentModelHash, bossModelHash: h.bossModelHash,
+    ticks: h.ticks, endStatus: h.endStatus, clientKills: h.clientKills, outcome: h.outcome,
+  };
+}
+
+/** 严格 base64 解码（不接受空白和 URL 安全字符），并限制解码后的字节数。 */
+export function decodeBase64Strict(s, maxBytes) {
+  if (typeof s !== 'string' || s.length === 0) throw new HttpError(400, 'bad_replay', 'replay 必须是非空 base64 字符串');
+  if (s.length > Math.ceil((maxBytes * 4) / 3) + 4) throw new HttpError(413, 'replay_too_large', `回放过大（上限 ${maxBytes} 字节）`);
+  if (s.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new HttpError(400, 'bad_replay', 'replay 不是合法的 base64');
+  const buf = Buffer.from(s, 'base64');
+  if (buf.length > maxBytes) throw new HttpError(413, 'replay_too_large', `回放过大（上限 ${maxBytes} 字节）`);
+  return new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
+}
+
+export function queryInt(url, name, { def, min, max }) {
+  const raw = url.searchParams.get(name);
+  if (raw === null || raw === '') return def;
+  if (!/^-?\d+$/.test(raw)) throw new HttpError(400, 'bad_query', `参数 ${name} 必须是整数`);
+  const v = Number(raw);
+  if (v < min || v > max) throw new HttpError(400, 'bad_query', `参数 ${name} 需在 ${min}..${max}`);
+  return v;
+}

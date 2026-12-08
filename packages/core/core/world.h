@@ -18,6 +18,71 @@ typedef struct PendingRequest {
     DemoPattern pattern;
 } PendingRequest;
 
+/* ---------------------------------------------------------------- 扩展状态（最终冲刺）
+ * 契约 §3.3–3.6。全部为无指针 POD，随 World 一起可整体 memcpy。
+ * 默认路径（扩展开关全 0、未传入扩展输入）下，除统计只读累加外不产生任何可观察差异。 */
+
+/* 单招统计。前 8 个字按契约 §4.3 的顺序排列（扩展状态缓冲逐字导出）。 */
+typedef struct DemoPatternStats {
+    uint32_t accepted;
+    uint32_t rejected_no_energy;
+    uint32_t rejected_busy;
+    uint32_t rejected_geometry; /* ATTACK_REJECTED 且原因为 NONE：几何/请求不可行 */
+    uint32_t bullets;           /* WAVE_SPAWN 实际生成的 Boss 弹数 */
+    uint32_t hits;              /* Boss 弹命中学生（有效受击）次数 */
+    uint32_t kills;             /* 由该招造成的击倒数 */
+    uint32_t energy_spent;
+    uint32_t rejected_no_target; /* 没有存活学生（契约中的保留字，用于 NO_TARGET） */
+    uint32_t reserved[3];
+} DemoPatternStats;
+
+/* 对局统计：每 tick 末尾由事件累加，只读，不参与任何规则判定（契约 §3.6）。 */
+typedef struct DemoRunStats {
+    DemoPatternStats pattern[DEMO_PATTERN_COUNT];
+    uint32_t move_ticks;             /* 有移动输入的 tick 数 */
+    uint32_t energy_full_idle_ticks; /* 能量已满且没有招式在进行的 tick 数 */
+    uint32_t boss_hits_taken;
+    uint32_t nearest_samples;        /* 有存活学生的 tick 数 */
+    int32_t first_boss_hit_tick;     /* 无则 -1 */
+    int32_t last_knockdown_tick;     /* 学生最后一次被击倒的 tick；无则 -1 */
+    double boss_distance;            /* Boss 累计位移（px）；双精度累加以免长局丢精度 */
+    double nearest_dist_sum;         /* 每 tick Boss 到最近存活学生的距离之和 */
+    uint32_t reserved[4];
+} DemoRunStats;
+
+/* 本局扩展状态：强化、增援与统计。独立的 perk_rng 流只由种子决定，不触碰任何既有流。 */
+typedef struct WorldExt {
+    /* 强化（契约 §3.4） */
+    int32_t perk_level[DEMO_PERK_COUNT];
+    int32_t perk_offer_open;                      /* 0/1：当前是否有未选的公开强化 */
+    int32_t perk_offer_count;                     /* 公开项数 0..3（可选强化不足 3 个时 < 3） */
+    int32_t perk_offer[DEMO_PERK_OFFER_SIZE];     /* 公开的强化 id，空位为 -1 */
+    int32_t perk_offer_remaining;                 /* 距自动选第 1 项的剩余 tick；无公开项为 0 */
+    int32_t perk_picks;                           /* 已选强化次数 */
+    Rng perk_rng;
+    /* 对决增援（契约 §3.5） */
+    int32_t reinforce_queue;                      /* 排队中的增援数，0..32 */
+    int32_t reinforce_preview_active;             /* 0/1：是否正在公开预告 */
+    int32_t reinforce_spawn_tick;                 /* 预告对应的绝对出生 tick（同 wave_spawn_tick 语义） */
+    int32_t reinforce_slot;                       /* 预告占用的学生槽位 */
+    Vec2 reinforce_point;                         /* 预告点 */
+    DemoRunStats stats;
+} WorldExt;
+
+/* world_step_ex 的扩展输入（契约 §3.3）。作为输入进入世界，因此可回放。 */
+typedef struct DemoExtInput {
+    uint8_t perk_choice;   /* 0 = 不选；1..3 = 选当前公开的第几项 */
+    uint8_t reinforce_add; /* 本 tick 新入队的增援数，0..8 */
+} DemoExtInput;
+
+typedef struct DemoStudentOverride {
+    uint32_t mask;                            /* 第 i 位为 1：该学生本 tick 直接采用 action[i] */
+    StudentAction action[DEMO_MAX_STUDENTS];
+} DemoStudentOverride;
+
+#define DEMO_REINFORCE_QUEUE_MAX 32
+#define DEMO_REINFORCE_ADD_MAX 8
+
 typedef struct World {
     DemoConfig cfg;
     Rng world_rng;
@@ -83,6 +148,9 @@ typedef struct World {
 
     StepEvents events;
     StepResult last_result;
+
+    /* 最终冲刺扩展：必须保持在 World 末尾，既有字段偏移不变。 */
+    WorldExt ext;
 } World;
 
 /* 初始化/重置世界。同 config 同 seed 必须得到同初始状态。
@@ -95,8 +163,15 @@ bool world_reset(World *world, const DemoConfig *config, uint64_t seed);
  * 传入空配置、非正上限或 k=0 时返回 0。 */
 int32_t world_gpa_for_kills(const DemoConfig *config, uint32_t kills);
 
-/* 推进一个逻辑 tick。input 可为 NULL(视为无输入)。 */
+/* 推进一个逻辑 tick。input 可为 NULL(视为无输入)。
+ * 必须等价于 world_step_ex(world, input, NULL, NULL)。 */
 void world_step(World *world, const BossInput *input);
+
+/* 扩展步进（契约 §3.3）。ext 为 NULL 视为无扩展输入；students 为 NULL 或 mask 为 0 时
+ * 学生按原决策周期用脚本行动。mask 位为 1 的学生每 tick 直接采用外部动作（不看决策周期，
+ * 训练环境自己按 6 tick 重复动作）。 */
+void world_step_ex(World *world, const BossInput *input, const DemoExtInput *ext,
+                   const DemoStudentOverride *students);
 
 /* 只读视图: 渲染、AI 与日志共用。不暴露未来波次与隐藏随机状态。 */
 typedef struct WorldView {

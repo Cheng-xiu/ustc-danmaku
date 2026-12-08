@@ -1,0 +1,160 @@
+# Wasm 扩展 ABI 与共用 JS 模块（任务 A3）
+
+状态：以下导出、缓冲与模块**已实现**，验证命令与结果见文末“验证记录”。契约依据 `docs/final-sprint/CONTRACT.md` §4、§5。
+默认路径不变：已有 9 个导出与 v5 快照字节布局没有改动；从未调用任何 `demo_ext_setup_*` 时行为与改动前逐字节相同
+（`tests/web/ext-default-path.mjs` 对照改动前的基线 Wasm）。
+
+## 1. 导出一览
+
+C 声明在 `packages/wasm/demo_bridge.h`；Emscripten 的 `_` 前缀导出由 `scripts/build-wasm.ps1` 列出。
+
+| 导出 | 说明 |
+|---|---|
+| `uint32_t demo_ext_version(void)` | 返回 1 |
+| `void demo_ext_setup_clear(void)` | 待用设置恢复为 cfg6 默认、全部扩展关闭（清参数日志、flags、补丁号）。**不**清模型槽 |
+| `int demo_ext_setup_param(uint32 index, float value)` | 写入待用设置的一个参数，成功 1。越界、非有限值、超出硬边界、或叠加既有参数后配置校验失败都返回 0 且不改变设置。同一下标再次写入覆盖原值（保持首次调用的位置）；最多 512 个不同参数。整数参数按四舍五入后的值保存 |
+| `void demo_ext_setup_version(uint32 version)` | 补丁号；< 7（含 0）一律保持 cfg6 默认 6 |
+| `void demo_ext_setup_flags(uint32 flags)` | bit0 强化、bit1 增援、bit2 学生 NN；高位被忽略 |
+| `uint32 demo_ext_param_count(void)` / `const char *demo_ext_param_key(uint32)` | 参数表查询；越界键为 NULL |
+| `float demo_ext_param_info(uint32 index, uint32 field)` | 0 hard_min，1 hard_max，2 tune_min，3 tune_max，4 默认值，5 is_int，6 当前世界生效值（尚无世界时返回默认值）；越界或 field 非法返回 NaN |
+| `uint8_t *demo_ext_model_buffer(uint32 slot, uint32 size)` | 暂存区指针（槽 0 学生 / 1 Boss；size 为 0、> 1 MiB 或槽越界返回 NULL）。两个槽共用一块暂存区，写完立即 commit |
+| `int demo_ext_model_commit(uint32 slot, uint32 size)` | 严格校验并装入模型槽（UDNN1，见 `docs/final-sprint/ai-features.md`）；失败返回 0，槽保持原样 |
+| `uint32 demo_ext_model_hash(uint32 slot)` | 槽内模型字节的 FNV-1a；空槽 0 |
+| `void demo_ext_input(uint32 perk_choice, uint32 reinforce_add)` | 锁存到**下一次实际推进世界的 step** 消费一次。`perk_choice > 3` 记为 0，`reinforce_add > 8` 夹紧到 8。后一次调用覆盖前一次未消费的锁存。reset/dispose 清除锁存 |
+| `int demo_ext_step_ai(uint32 kind)` | 由 Boss AI（`boss_ai_choose`，kind 0 脚本 / 1 NN）产生本 tick 输入并推进；返回值同 `demo_step`。AI 状态（`BossAiState`）在每次 reset 时用世界种子重新初始化。AI 给出的强化选择在没有手动锁存时使用；增援数只来自锁存 |
+| `uint8 *demo_ext_state(void)` / `uint32 demo_ext_state_size(void)` | 扩展状态缓冲（见 §3）。没有对局时返回 NULL / 0 |
+
+### 契约之外追加的导出（均为纯增量）
+
+| 导出 | 原因 |
+|---|---|
+| `void demo_ext_model_clear(uint32 slot)` | 重放需要“当时槽为空”（核心回退脚本）：契约没有清槽的办法，而模型槽是全局的，上一局残留的模型会改变结果 |
+| `const uint8_t *demo_ext_last_input(void)` / `uint32 demo_ext_last_input_size(void)`（=20） | 最近一次**被接受**的 step 的规范化输入记录（回放体的 20 字节记录格式）。Boss AI 驱动的对局（`demo_ext_step_ai`）靠它录回放；JS 驱动的对局也可以读它做交叉核对 |
+
+## 2. 待用设置与 reset
+
+- 设置只在下一次 `demo_reset` / `demo_reset_sized` 生效，并一直保持到 `demo_ext_setup_clear`。
+- reset 的构造顺序：`demo_config_init` → 学生数 → 场地尺寸 → flags（强化/增援/学生策略）→ 补丁号 → 参数日志按调用顺序逐个写入。
+  参数在默认 960×720 场地下通过校验，但在某个非默认场地尺寸下可能不合法，此时 **reset 返回 0，且当前对局保持可用**。
+- 没有 `demo_ext_setup_*` 调用（`used` 标志为 0）时，reset 走的是与改动前完全相同的三步，不碰扩展字段。
+- 学生 NN 开关（bit2）只设置 `student_policy`；混合比例是参数 `student.nn_mix_permille`，**默认 0**（即默认仍全部走脚本），
+  要让 NN 真正参与必须同时写这个参数。
+
+## 3. 扩展状态缓冲（96 个 u32 小端字 = 384 字节）
+
+逐字依契约 §4.3，下列是实现时的几处具体取值约定：
+
+| 字 | 约定 |
+|---|---|
+| 4 | 生效的 flags：从**当前世界**的配置推出（不是待用设置） |
+| 5 | `demo_config_hash(&world.cfg)`：当前世界，强化被选中之后会随之变化；回放头部的 `configHash` 取 reset 之后立即读到的值 |
+| 9–11 | 公开强化 id；没有公开强化或空位为 `0xFFFFFFFF` |
+| 15、16、17 | 增援预告未进行时全为 0 |
+| 30 | 无公开强化时为 0 |
+| 32 + 12·p + 0..7 | accepted、rejected_no_energy、rejected_busy、rejected_geometry、bullets、hits、kills、energy_spent |
+| 32 + 12·p + 8 | **偏离契约**：契约写“保留”，这里放 `rejected_no_target`（没有存活学生时的拒绝数）。否则该原因的拒绝会在三类计数里丢失。9–11 仍为 0 |
+| 83、84 | 双精度累加值转成 f32 写出 |
+| 86、87 | 无记录时为 `0xFFFFFFFF`（解码为 -1） |
+| 88–95 | 保留，0 |
+
+## 4. 输入记录与规范化（桥接侧）
+
+`step_input` 在世界实际推进时写入 20 字节记录：`f32 moveX, moveY, aimX, aimY, u8 attacks, aimValid, perkChoice, reinforceAdd`。
+
+- `aimValid` = 手动瞄准且 `attacks != 0`；`aim` 写入**调用方传入的原始方向**（核心用的是其归一化值，重放时把同一原始值再交给 `demo_step_aim` 就得到同一归一化值——对已归一化向量再归一化不保证位级不变，所以不能记录归一化后的值）。
+- `pointerValid` 不记录，重放一律传 0。`demo_step`（非瞄准版）若调用方传了 `pointer_valid=1`，记录并不能复现指针目标，这条路径不用于需要回放的对局。
+- `demo_ext_step_ai`：AI 输出中的非有限移动量记为 0；`attacks` 来自四个请求位；只有 `attacks != 0` 且方向可归一化时才走手动瞄准。
+
+## 5. 共用 JS 模块（`packages/shared/`，纯 ESM，无依赖）
+
+没有 `package.json`、不是 workspace，用相对路径导入。契约要求同名 `.d.ts`：TypeScript 对 `./x.mjs` 找的是 `./x.d.mts`，
+所以完整声明写在 `*.d.mts`，`*.d.ts` 只是 `export * from './x.mjs'` 的转发。
+
+| 文件 | 内容 |
+|---|---|
+| `modes.mjs` | `FLAG_PERKS=1`、`FLAG_REINFORCE=2`、`FLAG_STUDENT_NN=4`、六个模式名常量与 `MODES`、`FIXED_FIELD`、`isMode`、`isValidFlags`、`flagNames` |
+| `extState.mjs` | `decodeExtState(bytes)`（严格校验魔数/版本/字节数）、`diffExtState(a, b, {floatRelTol})` |
+| `coreSetup.mjs` | 对核心导出的封装：`paramTable`、`resolveParam`、`liveParam`、`loadModel`、`clearModel`、`applySetup`、`readExtStateBytes`、`readLastInputRecord`（`core` = Emscripten 模块实例） |
+| `replay.mjs` | `normalizeInput`、`stepCore`、`ReplayRecorder`、`encodeReplay`、`decodeReplay`、`runReplay`、`readCoreSummary`、`expandBody`、`iterateRecords`、`bytesToBase64`/`base64ToBytes`、`ReplayError` |
+
+### 对局时的正确写法（浏览器与服务器同一套）
+
+```js
+const rec = new ReplayRecorder({ mode, seedLo, seedHi, students, fieldW, fieldH, flags, patchVersion,
+                                 configHash, studentModelHash, bossModelHash }); // 后三项取 reset 后 decodeExtState 的值
+// 每个 tick：
+const n = normalizeInput(raw);        // 1. 先规范化
+if (stepCore(core, n) === 1) rec.push(n);   // 2. 用规范化后的记录步进  3. 成功后再写入回放
+// Boss AI 驱动：
+if (core._demo_ext_step_ai(kind) === 1) rec.recordBytes(readLastInputRecord(core));
+const replay = rec.finish({ endStatus, clientKills, outcome });   // endStatus/clientKills 取 readCoreSummary
+const bytes = encodeReplay(replay);
+```
+
+### 规范化规则（`normalizeInput`，契约 §5 加三条补充）
+
+契约：`attacks == 0` 时 `aimValid = 0` 且 `aim = (0,0)`；`pointerValid` 不记录、步进传 0。补充（契约未写，但必须统一否则回放与实况可能分叉）：
+
+1. 非有限数记为 0；浮点先 `Math.fround`。
+2. `attacks` 取低 4 位；方向长度 < 1e-6 视为无方向（与桥接 `normalize_aim` 同判据），此时 `aimValid = 0`。
+3. `perkChoice` 限 0..3（其他记 0），`reinforceAdd` 限 0..8——与桥接对 `demo_ext_input` 的夹紧一致。
+
+### 回放容器
+
+`'UDRP'(u32 LE)` + `u32 容器版本=1` + `u32 头长` + 头 JSON(UTF-8，固定键序) + `u32 体长` + 体（游程编码：`[u16 重复次数][20 字节记录]`，单段上限 65535）。
+`decodeReplay` 严格校验：魔数、版本、长度精确相等（多余字节拒绝）、头部字段类型与范围、游程不为 0、头部 `ticks` 与体内 tick 总数一致，默认上限 16 MiB / 2,000,000 tick。
+
+头部**可选字段 `params`**（偏离契约，纯增量）：`[[键或下标, 值], ...]`，用于携带不属于补丁的额外参数覆盖。
+典型用途是学生 NN 的 `student.nn_mix_permille`——它来自在线推荐的“配方”而不是补丁，契约头部里没有位置，而 `configHash` 又覆盖它，
+缺了它服务器无法复算。`runReplay` 先应用 `setup.params`（补丁），再应用 `header.params`。
+
+### `runReplay(core, replay, setup)`
+
+1. 装入 `setup.models`；学生 NN 开启时模型槽哈希必须等于 `header.studentModelHash`（头部为 0 则先清槽）；否则抛 `ReplayError('model-hash')`。Boss 模型哈希只是信息，不参与重放（Boss 输入已在回放里）。
+2. 应用 flags、补丁号、参数；`reset_sized`；读 reset 后的 `configHash` 与头部比较，不符抛 `ReplayError('config-hash')`。
+3. 逐条 `stepCore`（每个 tick 都显式调用 `demo_ext_input`，含 0，避免被拒 step 残留的锁存泄漏到下一 tick）；被核心拒绝抛 `ReplayError('step')`。
+4. 返回 `{ ok, ticks, status, kills, gpaHundredths, state, mismatches }`；`mismatches` 列出头部自报的 `ticks`/`endStatus`/`clientKills` 与复算不符之处。服务器应以返回值为准，不以头部自报为准。
+
+**信任边界**：头部的 `params` 与 `configHash` 都由客户端给出，二者自洽不代表规则是服务器认可的那一套。服务器必须传 `setup.expectedConfigHash`（自己按模式/补丁/配方在可信核心上预先复算），不符即抛 `ReplayError('config-hash')`；同时自行核对 `mode`、`flags`、`patchVersion`。
+
+`runReplay` 会覆盖核心里的待用设置并重置世界；浏览器里一边玩一边看幽灵回放需要另一个核心实例。
+
+## 6. 构建
+
+- `scripts/build-wasm.ps1`：导出列表追加全部 `demo_ext_*`，编译选项加 `-ffp-contract=off`。
+- `packages/wasm/CMakeLists.txt`：Emscripten 目标同步导出列表与 `-ffp-contract=off`（该 CMake 路径本轮**没有**用 emcc 实际构建，实际构建走 `build-wasm.ps1`）；原生分支追加 `ext_native_replay`。
+- 根 `CMakeLists.txt`：新增原生可执行 `ext_native_replay`（`packages/wasm/ext_native_replay.c` + 同一份桥接），并给直接编进桥接源码的目标 `web_native_replay`、`web_bridge_probe`、`ext_native_replay` 加 `-ffp-contract=off`。
+
+`ext_native_replay <job-file> <out-file>`：任务文件（小端）= `'UDJ1'`、种子、学生数、场地、flags、补丁号、参数表、模型、逐 tick 记录；输出 = 384 字节扩展状态 + `u32` 快照字节数 + 快照。由 `tests/web/ext-native-compare.mjs` 生成任务文件。
+
+## 7. 验证记录（2026-12-09，本机）
+
+| 命令 | 结果 |
+|---|---|
+| `npm.cmd run build` | 通过（Wasm → Web → 单文件，Wasm 94,915 字节） |
+| `npm.cmd run build:native`（含 23 项 CTest） | 23/23 通过 |
+| `bash .sprint-logs/check-golden.sh` | PASS=46 FAIL=0（12 份 sim 输出各 3 个文件 + 10 份原生快照轨迹逐字节相同） |
+| `node tests/web/ext-smoke.mjs` | 123 checks, 0 failures |
+| `node tests/web/ext-native-compare.mjs` | 28 checks, 0 failures；四个场景的扩展状态原生/Wasm 逐位相同，快照浮点字最大差 0 |
+| `node tests/web/ext-default-path.mjs` | 12 checks, 0 failures；36,010 份快照与改动前基线 Wasm 逐字节相同（含 `setup_clear` 之后） |
+| `npm.cmd run test:core` | 通过（36,010 份快照，maxFloatDelta 0） |
+| `npm.cmd run test:browser` | 退出码 0 |
+| `npm.cmd run test:endless` | 退出码 0 |
+| `npm.cmd run test:mobile:browser` | 退出码 0 |
+
+`ext-smoke` 场景（`tests/web/ext-common.mjs` 的 `SCENARIOS`）：脚本 Boss 驱动 14000 tick（121 击倒、9 次强化选择）、NN Boss + 8 学生 + 非默认场地、
+JS 驱动 + 强化 + 增援、JS 驱动 + 学生 NN。每个场景录制 → 编码/解码往返 → `runReplay`，击倒数、tick、状态、扩展状态逐项一致。
+模型是 `tests/data/ai/*.udnn`（`tools/train/udnn.py` 生成的随机权重），**不是训练过的模型**，这些场景只证明管线与确定性，不证明 AI 强弱。
+
+### 验证者复核（2026-12-09）
+
+追加 `tests/web/ext-edges.mjs`（42 项）：attacks==0 但 aim 非零的编码、JS 规范化与桥接记录对 9 组边界输入逐字节一致、过期锁存不泄漏、逐字节篡改（moveX 符号、attacks、游程次数、头部种子/学生数/场地）均被检出、服务器期望哈希拒绝自洽作弊头部。
+
+## 8. 尚未做 / 注意
+
+- 解码器不拒绝“非规范”记录（如 attacks==0 但 aim 非零）：这类篡改不改变结果，只让同一局有多种字节表示；若服务器需要按字节去重，应自行比对规范化后的编码。
+
+- Emscripten CMake 目标（`packages/wasm/CMakeLists.txt` 的 `if(EMSCRIPTEN)` 分支）只改了文本，没有实际构建过。
+- 浏览器端没有接入这些导出（网页基础任务 W1 的范围）；`apps/web/src/wasm/client.ts` 的导出检查列表没有改。
+- 服务器工作线程尚未使用 `runReplay`（任务 S）。
+- 原生/Wasm 对照只覆盖 4 个场景；跨编译器（MSVC、Linux GCC/Clang）的一致性没有验证。
