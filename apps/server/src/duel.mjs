@@ -4,9 +4,13 @@
 // 客户端 → 服务器：create | join{code} | ready | progress{tick,hp,kills,wave,energy} | waveClear{wave}
 //                  | dead{kills,ticks} | rematch | leave
 // 服务器 → 客户端：room{code,you,players,peer} | peerReady{ready} | start{seedLo,seedHi,startAt,patchVersion,flags,tier,code,you}
+//                  （tier 为契约 §6.1 的档位对象 {id,name,studentModelHash,mixPermille}；flags = 强化|增援|档位有模型时的学生 NN 位）
 //                  | peer{tick,hp,kills,wave,energy} | reinforce{count} | result{winner:'you'|'peer'|'draw',reason,you,peer}
 //                  | peerRematch | peerLeft | error{code,message}
 import { randomBytes, randomInt } from 'node:crypto';
+import { DEFAULT_TIERS, tierNnFlag } from './tiers.mjs';
+
+const DUEL_BASE_FLAGS = 3; // FLAG_PERKS | FLAG_REINFORCE
 
 const CODE_RE = /^\d{4}$/;
 const MIN_PROGRESS_GAP_MS = 180; // ≤5 Hz，留一点抖动余量
@@ -28,13 +32,14 @@ export function decideWinner(killsA, killsB) {
 
 export class DuelHub {
   /**
-   * @param {{config:any, store:any, now?:()=>number, getPatchVersion:()=>number, log?:(m:string)=>void}} deps
+   * @param {{config:any, store:any, now?:()=>number, getPatchVersion:()=>number, getTier?:()=>object, log?:(m:string)=>void}} deps
    */
-  constructor({ config, store, now = Date.now, getPatchVersion, log = () => {} }) {
+  constructor({ config, store, now = Date.now, getPatchVersion, getTier, log = () => {} }) {
     this.config = config;
     this.store = store;
     this.now = now;
     this.getPatchVersion = getPatchVersion;
+    this.getTier = getTier ?? (() => DEFAULT_TIERS[0]);
     this.log = log;
     /** @type {Map<string,object>} */
     this.rooms = new Map();
@@ -198,9 +203,11 @@ export class DuelHub {
     room.state = 'playing';
     room.ready = [false, false];
     room.rematch = [false, false];
+    const tier = { ...this.getTier() };
     room.round = {
       seedLo: sb.readUInt32LE(0), seedHi: sb.readUInt32LE(4),
       startAt: t + this.config.duelStartDelayMs, patchVersion: this.getPatchVersion(),
+      flags: DUEL_BASE_FLAGS | tierNnFlag(tier), tier,
     };
     room.players = room.clients.map((cl) => cl?.player?.id ?? null);
     room.stats = [0, 1].map(() => ({ kills: 0, ticks: 0, dead: false, hp: null, wave: 0, lastWave: 0 }));
@@ -211,10 +218,7 @@ export class DuelHub {
     room.timer.unref();
     room.clients.forEach((cl, i) => {
       cl.lastProgressAt = 0;
-      send(cl.ws, {
-        type: 'start', code: room.code, you: i, ...room.round,
-        flags: this.config.duelFlags, tier: this.config.duelTier,
-      });
+      send(cl.ws, { type: 'start', code: room.code, you: i, ...room.round });
     });
   }
 

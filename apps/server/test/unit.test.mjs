@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gpaHundredths, dailyDate, dailySeed, isValidDate, previousDate, nextDayStart } from '../src/gpa.mjs';
 import { validateNickname, validateHeader, decodeBase64Strict, queryInt } from '../src/validate.mjs';
-import { decodeReplayBody, encodeReplayBody, inputStats } from '../src/replay-format.mjs';
+import { canonicalBodyBytes, decodeReplayBody, encodeReplayBody, inputStats } from '../src/replay-format.mjs';
 import { TokenBucketLimiter } from '../src/ratelimit.mjs';
 import {
   computeRunFeatures, decodeExtWords, normalizeExtStats, updateProfile, updateSession, sessionFeatures, PERSONA_FEATURES,
@@ -12,7 +12,7 @@ import { BetaBandit, createPrng, sampleBeta } from '../src/bandit.mjs';
 import {
   bandScore, nearestPersona, synthesizeReward, validateInsightBody,
 } from '../src/recommend.mjs';
-import { crossCheck } from '../src/app.mjs';
+import { crossCheck, runFingerprint } from '../src/app.mjs';
 import { makeReplayBytes, makeRun, makeUdnn } from './support/harness.mjs';
 
 test('GPA 公式 floor(430n/(n+20))', () => {
@@ -97,6 +97,28 @@ test('回放 body：编码/解码往返与畸形输入', () => {
   assert.deepEqual([st.ticks, st.moveTicks, st.attackRequests, st.perkChoices], [10, 3, 3, [1]].map((x) => x));
 });
 
+test('去重指纹：游程切分、无效字段与可自由改写的头部字段不影响指纹；局本身不同则指纹不同', () => {
+  const header = {
+    v: 1, mode: 'daily', seedLo: 1, seedHi: 2, students: 3, fieldW: 960, fieldH: 720, flags: 1, patchVersion: 7,
+    configHash: 99, studentModelHash: 0, bossModelHash: 0, ticks: 10, endStatus: 2, clientKills: 4, outcome: 'dead',
+  };
+  const runs = [{ count: 3, moveX: 1, moveY: -1, aimX: 0.5, aimY: 0, attacks: 2, aimValid: 1, perkChoice: 1, reinforceAdd: 0 },
+    { count: 7, moveX: 0, moveY: 0 }];
+  const fp = (h, r) => runFingerprint(h, decodeReplayBody(encodeReplayBody(r)).runs);
+  const base = fp(header, runs);
+  // 同一串逐 tick 输入换一种写法：拆游程、attacks==0 时塞瞄准值与 aimValid、-0、越界的 perkChoice
+  const recoded = [runs[0], { count: 2, moveX: -0, moveY: 0, aimX: 0.7, aimY: 0.1, aimValid: 1 }, { count: 5, moveX: 0, moveY: -0, perkChoice: 9 }];
+  assert.equal(fp(header, recoded), base);
+  assert.equal(fp({ ...header, params: [['student.nn_mix_permille', 0]], mode: 'standard', clientKills: 9, outcome: 'abandon' }, runs), base);
+  // 不同的局
+  assert.notEqual(fp({ ...header, seedLo: 2 }, runs), base);
+  assert.notEqual(fp({ ...header, configHash: 98 }, runs), base);
+  assert.notEqual(fp(header, [{ ...runs[0], moveX: 0.5 }, runs[1]]), base);
+  assert.notEqual(fp(header, [{ ...runs[0], count: 2 }, { ...runs[0], count: 1, attacks: 1 }, runs[1]]), base);
+  // 规范化体：相邻相同记录合并
+  assert.equal(canonicalBodyBytes(decodeReplayBody(encodeReplayBody(recoded)).runs).length, 2 * 24);
+});
+
 test('令牌桶：突发、耗尽、按时间回填、淘汰', () => {
   let t = 0;
   const lim = new TokenBucketLimiter({ capacity: 3, refillPerSec: 1, now: () => t, maxKeys: 4 });
@@ -118,7 +140,7 @@ test('令牌桶：突发、耗尽、按时间回填、淘汰', () => {
 function fullExt(overrides = {}) {
   return {
     tick: 3600, perkPicks: 2, perkLevels: [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0],
-    skills: [
+    patterns: [
       { accepted: 4, rejectedNoEnergy: 1, rejectedBusy: 0, rejectedGeometry: 0, bullets: 1, hits: 1, kills: 1, energySpent: 100 },
       { accepted: 1, rejectedNoEnergy: 0, rejectedBusy: 1, rejectedGeometry: 0, bullets: 1, hits: 1, kills: 1, energySpent: 50 },
       { accepted: 0, rejectedNoEnergy: 0, rejectedBusy: 0, rejectedGeometry: 0, bullets: 0, hits: 0, kills: 0, energySpent: 0 },
@@ -155,21 +177,28 @@ test('每局特征：无扩展统计时退回输入序列；零分母不产生 N
   const f = computeRunFeatures({ ext: null, ticks: 100, kills: 0, outcome: 'dead', runs: dec.runs });
   assert.equal(f.moveShare, 0.51); // 前 50 tick 移动 + 带出招的第 51 tick
   assert.equal(f.ringShare, null);
-  const z = computeRunFeatures({ ext: normalizeExtStats({ skills: [], global: {} }), ticks: 0, kills: 0, outcome: 'dead' });
+  const z = computeRunFeatures({ ext: normalizeExtStats({ patterns: [], global: {} }), ticks: 0, kills: 0, outcome: 'dead' });
   for (const k of PERSONA_FEATURES) assert.ok(z[k] === null || Number.isFinite(z[k]), k);
 });
 
-test('normalizeExtStats：容忍 snake_case 与 §4.3 原始 384 字节缓冲', () => {
+test('normalizeExtStats：真实 decodeExtState 形状、snake_case/skills 旧别名与 §4.3 原始 384 字节缓冲', () => {
   const snake = normalizeExtStats({
-    skills: [{ accepted: 2, rejected_no_energy: 3, energy_spent: 40 }, {}, {}, {}],
+    skills: [{ accepted: 2, rejected_no_energy: 3, energy_spent: 40, rejected_no_target: 1 }, {}, {}, {}],
     global: { move_ticks: 9, nearest_dist_sum: 10, nearest_samples: 2 },
   });
-  assert.equal(snake.skills[0].rejectedNoEnergy, 3);
+  assert.equal(snake.patterns[0].rejectedNoEnergy, 3);
+  assert.equal(snake.patterns[0].rejectedNoTarget, 1);
   assert.equal(snake.global.moveTicks, 9);
+  assert.equal(snake.global.firstBossHitTick, -1, '缺失记为 -1（无）');
   const buf = new ArrayBuffer(384);
   const dv = new DataView(buf);
   dv.setUint32(0, 0x55445831, true);
+  dv.setUint32(1 * 4, 1, true); // 版本
+  dv.setUint32(2 * 4, 384, true); // 字节数
   dv.setUint32(3 * 4, 600, true);
+  dv.setUint32((32 + 8) * 4, 4, true); // 第 1 招 rejected_no_target
+  dv.setUint32(86 * 4, 0xffffffff, true); // first_boss_hit_tick 无
+  dv.setUint32(87 * 4, 321, true);
   dv.setUint32((32 + 7) * 4, 25, true); // 第 1 招 energy_spent
   dv.setUint32((32 + 12) * 4, 3, true); // 第 2 招 accepted
   dv.setUint32((18 + 4) * 4, 2, true); // 强化 4 等级 2
@@ -178,13 +207,21 @@ test('normalizeExtStats：容忍 snake_case 与 §4.3 原始 384 字节缓冲', 
   dv.setUint32(85 * 4, 10, true);
   const raw = decodeExtWords(new Uint8Array(buf));
   assert.equal(raw.tick, 600);
-  assert.equal(raw.skills[0].energySpent, 25);
-  assert.equal(raw.skills[1].accepted, 3);
+  assert.equal(raw.patterns[0].energySpent, 25);
+  assert.equal(raw.patterns[1].accepted, 3);
   assert.equal(raw.perkLevels[4], 2);
   assert.equal(raw.global.moveTicks, 77);
   assert.equal(raw.global.nearestDistSum, 1234.5);
-  assert.equal(normalizeExtStats(new Uint8Array(buf)).global.nearestSamples, 10);
+  const norm = normalizeExtStats(new Uint8Array(buf));
+  assert.equal(norm.global.nearestSamples, 10);
+  assert.equal(norm.patterns[0].rejectedNoTarget, 4);
+  assert.equal(norm.global.firstBossHitTick, -1);
+  assert.equal(norm.global.lastKnockdownTick, 321);
+  // 解码后的对象再规范化一次结果不变（服务器存的就是这个形状）
+  assert.deepEqual(normalizeExtStats(norm), norm);
   assert.equal(decodeExtWords(new Uint8Array(100)), null);
+  dv.setUint32(1 * 4, 2, true);
+  assert.equal(decodeExtWords(new Uint8Array(buf)), null, '版本不符拒绝');
   assert.equal(normalizeExtStats(null), null);
 });
 
@@ -254,9 +291,12 @@ test('crossCheck：击倒数、tick、状态、配置哈希与模型哈希不符
   assert.equal(crossCheck(header, { ...good, kills: 4 }, null), 'result_mismatch');
   assert.equal(crossCheck(header, { ...good, ticks: 599 }, null), 'ticks_mismatch');
   assert.equal(crossCheck(header, { ...good, endStatus: 1 }, null), 'result_mismatch');
-  assert.equal(crossCheck(header, good, { configHash: header.configHash }), null);
-  assert.equal(crossCheck(header, good, { configHash: header.configHash + 1 }), 'config_hash_mismatch');
+  assert.equal(crossCheck(header, { ...good, configHash: header.configHash }, null), null);
+  assert.equal(crossCheck(header, { ...good, configHash: header.configHash + 1 }, null), 'config_hash_mismatch');
+  // 扩展状态里的 configHash 是终局值（选强化后会变），不参与比较
+  assert.equal(crossCheck(header, good, { configHash: header.configHash + 1 }), null);
   assert.equal(crossCheck(header, good, { studentModelHash: 5 }), 'model_hash_mismatch');
+  assert.equal(crossCheck(header, { ...good, bossModelHash: 7 }, null), 'model_hash_mismatch');
 });
 
 // ---------------------------------------------------------------- 汤普森采样

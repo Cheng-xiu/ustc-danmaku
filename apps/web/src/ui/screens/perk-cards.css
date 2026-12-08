@@ -1,0 +1,44 @@
+/* W4 强化三选一卡片。位于战场顶部中央（W1 小部件宿主 .ustc-widget）。 */
+.w4-perk-panel { pointer-events:auto; padding:12px 14px; border:1px solid #f4c283; border-radius:10px; background:#0b1a2cf2; color:#eef4fb;
+  font-family:Inter,"Microsoft YaHei",system-ui,sans-serif; box-shadow:0 12px 36px #0008; }
+.w4-perk-panel[hidden] { display:none; }
+.w4-perk-panel header { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.w4-perk-panel header > div { display:flex; flex-direction:column; gap:2px; }
+.w4-perk-panel header strong { font-size:14px; color:#ffd8a6; }
+.w4-perk-sub { font-size:11px; color:#9fb6cd; }
+.w4-perk-timer-text { font-size:12px; color:#ffd8a6; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.w4-perk-timer { height:4px; margin:8px 0 10px; border-radius:2px; background:#203850; overflow:hidden; }
+.w4-perk-timer span { display:block; height:100%; background:#f4c283; }
+.w4-perk-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.w4-perk-card { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-height:118px; padding:10px 12px; border:1px solid #4f6b86;
+  border-radius:8px; background:#14304b; color:#eef4fb; cursor:pointer; text-align:left; font:inherit; touch-action:manipulation; }
+.w4-perk-card:hover,.w4-perk-card:focus-visible { border-color:#f4c283; background:#1d3d5c; outline:none; }
+.w4-perk-card.chosen { border-color:#ffc580; background:#3a2e1c; box-shadow:inset 0 0 0 1px #ffc580; }
+.w4-perk-top { display:flex; justify-content:space-between; width:100%; align-items:center; }
+.w4-perk-top kbd { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 5px; border:1px solid #6a87a3;
+  border-radius:4px; background:#0f2135; color:#ffd8a6; font:12px Consolas,"Microsoft YaHei",monospace; }
+.w4-perk-kind { font-style:normal; font-size:10px; padding:1px 7px; border-radius:9px; border:1px solid currentColor; }
+.w4-perk-kind.kind-atk { color:#ff9f8a; }
+.w4-perk-kind.kind-live { color:#8fe0a8; }
+.w4-perk-kind.kind-eco { color:#8fc9ff; }
+.w4-perk-card strong { font-size:16px; }
+.w4-perk-effect { font-size:12px; line-height:1.5; color:#c9d8e6; flex:1; }
+.w4-perk-level { display:flex; align-items:center; gap:8px; font-size:10px; color:#9fb6cd; }
+.w4-perk-pips { display:inline-flex; gap:3px; }
+.w4-perk-pips i { width:10px; height:10px; border-radius:2px; background:#253f5a; border:1px solid #3d5a76; }
+.w4-perk-pips i.on { background:#ffc580; border-color:#ffc580; }
+.w4-perk-pips i.next { border-color:#ffc580; }
+.w4-perk-note { margin:8px 0 0; font-size:11px; color:#9fb6cd; }
+.w4-perk-note[hidden] { display:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .w4-perk-card { transition:border-color .12s, background-color .12s; }
+}
+@media (max-width:560px) {
+  .w4-perk-panel { padding:10px; }
+  .w4-perk-cards { grid-template-columns:1fr; gap:6px; }
+  .w4-perk-card { min-height:0; display:grid; grid-template-columns:auto 1fr; grid-template-areas:"top name" "top effect" "top level"; column-gap:10px; row-gap:2px; padding:8px 10px; }
+  .w4-perk-top { grid-area:top; flex-direction:column; width:auto; gap:4px; }
+  .w4-perk-card strong { grid-area:name; font-size:14px; }
+  .w4-perk-effect { grid-area:effect; font-size:11px; }
+  .w4-perk-level { grid-area:level; }
+}

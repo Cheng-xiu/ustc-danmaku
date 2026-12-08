@@ -1,0 +1,76 @@
+/* 内卷对决（W3）：大厅/结算屏与对局内小部件。沿用 screens.css 的深色卡片风格。 */
+.duel-screen { display:block; }
+.duel-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.duel-card { padding:12px 14px; border:1px solid #2f4760; border-radius:8px; background:#0f2135; font-size:12px; line-height:1.7; color:#b9cadb; }
+.duel-card h3 { margin:0 0 6px; font-size:15px; color:#eef4fb; }
+.duel-card p { margin:4px 0; }
+.duel-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.duel-field { display:flex; align-items:center; gap:8px; margin:8px 0; }
+.duel-card input { min-height:40px; padding:4px 10px; border:1px solid #4b6680; border-radius:5px; background:#18304a; color:#eaf2fb; font:inherit; font-size:14px; }
+.duel-card input[data-ui="duel-code"] { width:9em; letter-spacing:.25em; font-variant-numeric:tabular-nums; }
+.duel-card input[data-ui="duel-nick"] { flex:1; min-width:0; }
+.duel-button { min-height:40px; padding:6px 16px; border:1px solid #54718a; border-radius:6px; color:#c4d9e8; background:#172d43; cursor:pointer; font:inherit; font-size:13px; touch-action:manipulation; }
+.duel-button:hover:not(:disabled) { background:#1f3a56; }
+.duel-button.primary { border-color:#f4c283; background:#ffc580; color:#2b2421; font-weight:700; }
+.duel-button.primary:hover:not(:disabled) { background:#ffd39d; }
+.duel-button:disabled { opacity:.55; cursor:default; }
+.duel-card > .duel-button { margin-top:8px; width:100%; }
+.duel-notice { margin:8px 0; padding:8px 12px; border:1px solid #3d6a8a; border-radius:6px; background:#102a40; color:#cfe5f7; font-size:12px; line-height:1.6; }
+.duel-notice.warn { border-color:#f4a25b; background:#3a2414; color:#ffd8a6; }
+.duel-room { text-align:center; margin:14px 0; }
+.duel-label { color:#98b1c9; letter-spacing:.13em; font-size:11px; }
+.duel-code { font:800 clamp(40px,9vw,64px)/1.1 Consolas,"Microsoft YaHei",monospace; letter-spacing:.3em; color:#ffd39d; margin:4px 0 8px; user-select:all; }
+.duel-countdown { font:800 clamp(48px,12vw,88px)/1 Inter,"Microsoft YaHei",sans-serif; color:#ffd39d; margin:10px 0; }
+.duel-winner.you { color:#9df0b4; }
+.duel-winner.peer { color:#ff9f9f; }
+.duel-winner.draw { color:#ffd39d; }
+.duel-table { width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; color:#dce8f4; }
+.duel-table th,.duel-table td { padding:6px 8px; border-bottom:1px solid #253c55; text-align:left; }
+.duel-table thead th { color:#98b1c9; font-size:11px; font-weight:600; }
+.duel-table td { font-variant-numeric:tabular-nums; }
+.duel-actions .duel-button { flex:1 1 140px; }
+
+/* 对局内：小部件宿主铺满战场（W1 的槽位默认居中在顶部，这里只改对决槽位）。 */
+.ustc-widget.duel-hud-host { inset:0; left:0; top:0; transform:none; width:auto; pointer-events:none; font-family:Inter,"Microsoft YaHei",system-ui,sans-serif; }
+.duel-peer-panel { position:absolute; box-sizing:border-box; top:10px; right:10px; width:188px; padding:8px 10px; border:1px solid #3d5770; border-radius:8px; background:#0b1a2ce6; color:#e6eef7; font-size:11px; line-height:1.5; box-shadow:0 6px 18px #0005; }
+.duel-peer-panel[hidden],.duel-banner[hidden],.duel-toast[hidden],.duel-marker[hidden],.duel-minimap[hidden] { display:none; }
+.duel-peer-panel header { font-weight:700; color:#ffd8a6; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.duel-peer-panel p { margin:2px 0; color:#b9cadb; }
+.duel-score { font-size:12px; margin:3px 0; color:#c3d5e7; }
+.duel-score b { font-size:16px; color:#eef4fb; font-variant-numeric:tabular-nums; }
+.duel-score b.lead { color:#9df0b4; }
+.duel-hp { height:6px; border-radius:3px; background:#1d3047; overflow:hidden; margin:4px 0; }
+.duel-hp > div { height:100%; width:0; background:linear-gradient(90deg,#ff7a7a,#ffc580); transition:width .2s linear; }
+.duel-status { color:#9fb6cd !important; font-size:10px; }
+.duel-peer-panel p.duel-ai-tag { margin:0 0 2px; color:#ffc580; font-size:10px; }
+.duel-ai-tag[hidden] { display:none; }
+.duel-minimap { display:block; width:120px; height:90px; margin-top:6px; border:1px solid #2f4760; border-radius:4px; }
+.duel-peer-panel.compact { width:auto; padding:4px 8px; }
+.duel-peer-panel.compact header,.duel-peer-panel.compact .duel-hp,.duel-peer-panel.compact p { display:none; }
+
+.duel-banner { position:absolute; left:50%; bottom:22%; transform:translateX(-50%); max-width:calc(100% - 24px); padding:8px 14px; border:1px solid #5c7894; border-radius:8px;
+  background:#0b1a2cf0; color:#dce8f4; font-size:13px; font-weight:600; text-align:center; box-shadow:0 8px 24px #0006; }
+.duel-banner.urgent { border-color:#ff9a5c; background:#3a1d10f2; color:#ffd8a6; animation:duel-banner-pulse 1s ease-in-out infinite; }
+.duel-toast { position:absolute; left:50%; bottom:calc(22% + 46px); transform:translateX(-50%); max-width:calc(100% - 24px); padding:6px 12px; border-radius:999px;
+  background:#16304af0; border:1px solid #f4c283; color:#ffe0ad; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* 标记本身占 44×44（以预告点为中心），有真实的可见盒子；脉动圈画在 ::before 上。 */
+.duel-marker { position:absolute; left:-22px; top:-22px; width:44px; height:44px; }
+.duel-marker::before { content:""; position:absolute; inset:0; box-sizing:border-box; border:3px solid #ff9a5c; border-radius:50%;
+  box-shadow:0 0 0 3px #3a1d1080,0 0 16px #ff9a5c; animation:duel-marker-pulse .8s ease-in-out infinite; }
+.duel-marker span { position:absolute; left:-2px; top:48px; width:48px; text-align:center; color:#ffd8a6; font:700 12px Consolas,"Microsoft YaHei",monospace; text-shadow:0 1px 3px #000; }
+@keyframes duel-marker-pulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.25); opacity:.7; } }
+@keyframes duel-banner-pulse { 0%,100% { box-shadow:0 8px 24px #0006; } 50% { box-shadow:0 0 0 3px #ff9a5c66,0 8px 24px #0006; } }
+@media (prefers-reduced-motion: reduce) {
+  .duel-banner.urgent,.duel-marker::before { animation:none; }
+  .duel-hp > div { transition:none; }
+}
+@media (max-width:700px) {
+  .duel-cards { grid-template-columns:1fr; }
+}
+@media (max-width:520px) {
+  .duel-peer-panel { top:6px; right:6px; width:148px; padding:6px 8px; font-size:10px; }
+  /* 手机竖屏：战场在面板下方很近，小地图会压到场地顶部，窄屏只留文字进度。 */
+  .duel-minimap { display:none !important; }
+  .duel-banner { bottom:30%; font-size:12px; }
+  .duel-toast { bottom:calc(30% + 42px); font-size:11px; }
+}

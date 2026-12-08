@@ -328,15 +328,68 @@ def save_checkpoint(path: str, policy: ActorCritic, opt, update: int, env_steps:
                 "np_rng": np.random.get_state()}, path)
 
 
-def export_models(policy: ActorCritic, env, out_dir: str, tag: str, update: int) -> float:
-    """导出 UDNN1（带编号与 last 两份），返回与 numpy 前向的最大误差。"""
+def load_init_checkpoint(policy: ActorCritic, path: str, device) -> Dict[str, Any]:
+    """--init-from：从检查点（save_checkpoint 写的 .pt，或直接是 state_dict）加载 Actor 与 Critic 的权重。
+
+    只加载 policy 的 state_dict；优化器、更新号、学习率/熵退火进度、随机数状态都不恢复（与 --resume 不同）。
+    结构必须完全一致（键集合与每个张量形状），否则抛 ValueError。返回来源信息（路径、sha256、源更新号/步数）。"""
+    import hashlib
+    with open(path, "rb") as f:
+        raw = f.read()
+    ck = torch.load(path, map_location=device, weights_only=False)
+    sd = ck["policy"] if isinstance(ck, dict) and "policy" in ck else ck
+    if not isinstance(sd, dict):
+        raise ValueError("--init-from %s：既不是检查点也不是 state_dict" % path)
+    own = policy.state_dict()
+    missing = sorted(set(own) - set(sd))
+    extra = sorted(set(sd) - set(own))
+    bad = sorted(k for k in set(own) & set(sd) if tuple(own[k].shape) != tuple(sd[k].shape))
+    if missing or extra or bad:
+        raise ValueError("--init-from %s 与当前网络结构不一致：缺少 %s，多出 %s，形状不同 %s" % (
+            path, missing, extra, ["%s %s≠%s" % (k, tuple(sd[k].shape), tuple(own[k].shape)) for k in bad]))
+    policy.load_state_dict(sd, strict=True)
+    info: Dict[str, Any] = {"path": path, "sha256": hashlib.sha256(raw).hexdigest()}
+    if isinstance(ck, dict) and "policy" in ck:
+        info["source_update"] = ck.get("update")
+        info["source_env_steps"] = ck.get("env_steps")
+    return info
+
+
+def export_relative_error(policy: ActorCritic, data: bytes, n: int = 256, seed: int = 0) -> float:
+    """导出一致性的相对误差：同 policy.export_max_error 的随机观测（同 n、同种子），
+    |numpy 前向 − PyTorch 前向| / max(1, 该样本该动作头 logits 的最大绝对值) 的最大值。
+
+    绝对误差随 logit 量级增长：CUDA 与 numpy 的浮点求和顺序不同，阶段一模型 logits 最大约 160 时绝对差
+    3e-5–6e-5；逐元素相对（÷ max(1, |该 logit|)）在相消处仍可达 1e-5–2e-5（试跑实测）。动作选择只看同一头内
+    logits 的差，所以按“同一头同一行的量级”归一；真正的导出错误（布局/转置）是 O(1) 级别，不会被掩盖。
+    绝对误差仍另记在 summary 里。"""
+    model = udnn.read_udnn(data)
+    rng = np.random.RandomState(seed)
+    obs = rng.uniform(-1.0, 1.0, size=(n, policy.obs_dim)).astype(np.float32)
+    refs = udnn.forward(model, obs)
+    with torch.no_grad():
+        dev = next(policy.parameters()).device
+        gots = [g.cpu().numpy() for g in policy.logits(torch.from_numpy(obs).to(dev))]
+    worst = 0.0
+    for ref, got in zip(refs, gots):
+        scale = np.maximum(1.0, np.abs(ref).max(axis=-1, keepdims=True))
+        worst = max(worst, float((np.abs(ref - got) / scale).max()))
+    return worst
+
+
+EXPORT_REL_TOL = 1e-5  # 导出一致性：|Δ| <= 1e-5 × max(1, 同一头同一行 |logit| 的最大值)
+
+
+def export_models(policy: ActorCritic, env, out_dir: str, tag: str, update: int):
+    """导出 UDNN1（带编号与 last 两份），返回 (与 numpy 前向的最大绝对误差, 最大相对误差)。"""
     data = policy.to_udnn(ROLE_ID[env.role], env.feature_version)
     err = export_max_error(policy, data)
+    rel = export_relative_error(policy, data)
     os.makedirs(os.path.join(out_dir, "models"), exist_ok=True)
     for name in ("%s_%05d.udnn" % (tag, update), "%s_last.udnn" % tag):
         with open(os.path.join(out_dir, "models", name), "wb") as f:
             f.write(data)
-    return err
+    return err, rel
 
 
 # ---------------------------------------------------------------- 训练主流程
@@ -361,12 +414,23 @@ def train(args) -> Dict[str, Any]:
         raise SystemExit("UDNN1 要求隐藏层数与动作头数都在 1..3（hidden=%s，heads=%s）" % (args.hidden, env.head_dims))
     policy = ActorCritic(env.obs_dim, env.head_dims, tuple(args.hidden), args.shared_trunk).to(device)
     opt = torch.optim.Adam(policy.parameters(), lr=args.lr, eps=1e-5)
+    if args.init_udnn and getattr(args, "init_from", None):
+        raise SystemExit("--init-udnn 与 --init-from 只能二选一")
     if args.init_udnn:
         with open(args.init_udnn, "rb") as f:
             policy.load_actor_from_udnn(f.read())
     start_update, env_steps = 0, 0
     last_ckpt = os.path.join(out_dir, "ckpt", "last.pt")
-    if args.resume and os.path.exists(last_ckpt):
+    resuming = bool(args.resume and os.path.exists(last_ckpt))
+    init_info = None
+    if getattr(args, "init_from", None) and not resuming:   # 续训时以 last.pt 为准，不再热启动
+        init_info = load_init_checkpoint(policy, args.init_from, device)
+        with open(os.path.join(out_dir, "init_from.json"), "w", encoding="utf-8") as f:
+            json.dump(init_info, f, ensure_ascii=False, indent=1)
+        print("[init-from] %s sha256=%s 源更新 %s 源步数 %s（Actor+Critic；优化器重新初始化）" % (
+            init_info["path"], init_info["sha256"], init_info.get("source_update"),
+            init_info.get("source_env_steps")), flush=True)
+    if resuming:
         ck = torch.load(last_ckpt, map_location=device, weights_only=False)
         policy.load_state_dict(ck["policy"])
         opt.load_state_dict(ck["opt"])
@@ -395,6 +459,8 @@ def train(args) -> Dict[str, Any]:
 
     summary: Dict[str, Any] = {"run": name, "out_dir": out_dir, "device": str(device), "num_updates": num_updates,
                                "env": args.env, "role": role}
+    if init_info is not None:
+        summary["init_from"] = init_info
     if eval_env is not None and start_update == 0:
         ev0 = do_eval()
         summary["eval_before"] = ev0
@@ -446,10 +512,11 @@ def train(args) -> Dict[str, Any]:
         if update % args.ckpt_every == 0 or update == num_updates:
             save_checkpoint(os.path.join(out_dir, "ckpt", "ckpt_%05d.pt" % update), policy, opt, update, env_steps, args)
             save_checkpoint(last_ckpt, policy, opt, update, env_steps, args)
-            err = export_models(policy, env, out_dir, tag, update)
+            err, rel = export_models(policy, env, out_dir, tag, update)
             summary["export_max_error"] = err
-            if err >= 1e-5:
-                print("警告：UDNN1 导出误差 %.2e >= 1e-5" % err, flush=True)
+            summary["export_max_rel_error"] = rel
+            if rel > EXPORT_REL_TOL:
+                print("警告：UDNN1 导出相对误差 %.2e > %.0e（绝对误差 %.2e）" % (rel, EXPORT_REL_TOL, err), flush=True)
     log.close()
     if eval_env is not None:
         summary["eval_after"] = ev if ev is not None else do_eval()
@@ -504,6 +571,9 @@ def build_parser() -> argparse.ArgumentParser:
     a("--out-dir", default=None)
     a("--resume", action="store_true", help="从 out-dir/ckpt/last.pt 续训（环境状态不恢复，不保证逐位复现）")
     a("--init-udnn", default=None, help="用 UDNN1 初始化 Actor（微调）")
+    a("--init-from", default=None,
+      help="用检查点 .pt 的 policy state_dict 初始化 Actor 与 Critic（结构须一致）；优化器、更新号、"
+           "学习率进度不恢复（从 --lr 重新退火）。与 --init-udnn 互斥；--resume 且 last.pt 存在时忽略")
     a("--league-dir", default=None, help="对手池目录（对手角色的 *.udnn）；不给则始终用脚本对手")
     a("--script-prob", type=float, default=0.3)
     a("--recency", type=float, default=1.0)

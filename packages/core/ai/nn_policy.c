@@ -17,20 +17,10 @@
 #define UDNN_VERSION 1u
 #define UDNN_HEADER_U32 17u
 #define UDNN_HEADER_BYTES (UDNN_HEADER_U32 * 4u)
-#define SLOT_MAX_FLOATS (AI_MODEL_MAX_BYTES / 4u)
+#define SLOT_MAX_FLOATS AI_MODEL_MAX_FLOATS
 
-typedef struct ModelSlot {
-    bool ready;
-    uint32_t hash;
-    uint32_t obs_dim;
-    uint32_t n_hidden;
-    uint32_t hidden[3];
-    uint32_t n_heads;
-    uint32_t heads[3];
-    uint32_t logit_count;
-    uint32_t float_count;
-    float weights[SLOT_MAX_FLOATS];
-} ModelSlot;
+/* 全局槽与调用方句柄是同一个结构（任务 E 附加句柄接口时由原 ModelSlot 改名并加 role 字段）。 */
+typedef AiModel ModelSlot;
 
 static ModelSlot g_slots[AI_MODEL_SLOT_COUNT];
 
@@ -61,8 +51,10 @@ static uint32_t fnv1a(const uint8_t *bytes, uint32_t size) {
     return h;
 }
 
-bool ai_model_load(uint32_t slot, const uint8_t *bytes, uint32_t size) {
-    if (slot >= AI_MODEL_SLOT_COUNT || bytes == NULL) {
+/* 严格校验并装入 *m；slot 是期望的角色（0 学生 / 1 Boss）。失败返回 false 且 *m 不变。
+ * 全局槽（ai_model_load）与调用方句柄（ai_model_parse）共用这一份实现。 */
+static bool load_into(uint32_t slot, const uint8_t *bytes, uint32_t size, ModelSlot *m) {
+    if (slot >= AI_MODEL_SLOT_COUNT || bytes == NULL || m == NULL) {
         return false;
     }
     if (size < UDNN_HEADER_BYTES || size > AI_MODEL_MAX_BYTES) {
@@ -148,11 +140,11 @@ bool ai_model_load(uint32_t slot, const uint8_t *bytes, uint32_t size) {
             return false;
         }
     }
-    ModelSlot *m = &g_slots[slot];
     m->ready = false;
     for (uint64_t i = 0u; i < floats; ++i) {
         m->weights[i] = u32_to_float(read_u32(body + 4u * i));
     }
+    m->role = slot;
     m->hash = fnv1a(bytes, size);
     m->obs_dim = obs_dim;
     m->n_hidden = n_hidden;
@@ -165,6 +157,42 @@ bool ai_model_load(uint32_t slot, const uint8_t *bytes, uint32_t size) {
     m->float_count = (uint32_t)floats;
     m->ready = true;
     return true;
+}
+
+bool ai_model_load(uint32_t slot, const uint8_t *bytes, uint32_t size) {
+    if (slot >= AI_MODEL_SLOT_COUNT) {
+        return false;
+    }
+    return load_into(slot, bytes, size, &g_slots[slot]);
+}
+
+void ai_model_handle_clear(AiModel *model) {
+    if (model == NULL) {
+        return;
+    }
+    model->ready = false;
+    model->role = 0u;
+    model->hash = 0u;
+    model->obs_dim = 0u;
+    model->n_hidden = 0u;
+    model->n_heads = 0u;
+    for (uint32_t i = 0u; i < 3u; ++i) {
+        model->hidden[i] = 0u;
+        model->heads[i] = 0u;
+    }
+    model->logit_count = 0u;
+    model->float_count = 0u;
+}
+
+bool ai_model_parse(const uint8_t *bytes, uint32_t size, AiModel *out) {
+    if (bytes == NULL || out == NULL || size < UDNN_HEADER_BYTES) {
+        return false;
+    }
+    const uint32_t role = read_u32(bytes + 8u); /* 头部第 3 个 u32 */
+    if (role >= AI_MODEL_SLOT_COUNT) {
+        return false;
+    }
+    return load_into(role, bytes, size, out);
 }
 
 void ai_model_clear(uint32_t slot) {
@@ -211,10 +239,17 @@ static void affine(const float *W, const float *b, const float *x, uint32_t in, 
 }
 
 bool ai_model_forward(uint32_t slot, const float *obs, float *logits_out) {
-    if (!ai_model_ready(slot) || obs == NULL || logits_out == NULL) {
+    if (!ai_model_ready(slot)) {
         return false;
     }
-    const ModelSlot *m = &g_slots[slot];
+    return ai_model_forward_with(&g_slots[slot], obs, logits_out);
+}
+
+bool ai_model_forward_with(const AiModel *model, const float *obs, float *logits_out) {
+    if (model == NULL || !model->ready || obs == NULL || logits_out == NULL) {
+        return false;
+    }
+    const ModelSlot *m = model;
     for (uint32_t i = 0u; i < m->obs_dim; ++i) {
         if (!is_finite_value(obs[i])) {
             return false;

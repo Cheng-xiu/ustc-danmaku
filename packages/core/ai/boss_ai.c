@@ -121,6 +121,8 @@ static uint8_t pick_perk(const World *world) {
 
 /* ---------------------------------------------------------------- 移动 */
 
+static float move_position_cost(const World *world, int32_t cand, bool inertia, float cost);
+
 /* 候选 cand（0..8）下的总代价，越小越好。 */
 static float move_cost(const World *world, int32_t cand, bool inertia) {
     const DemoConfig *cfg = &world->cfg;
@@ -168,7 +170,17 @@ static float move_cost(const World *world, int32_t cand, bool inertia) {
         cost += worst;
     }
     cost *= 10.0f;
+    return move_position_cost(world, cand, inertia, cost);
+}
 
+/* move_cost 的后半段（任务 E2 拆出，运算顺序不变）：在已有的躲弹代价 cost 上依次累加
+ * 终点贴墙惩罚、到最近学生的距离偏好与惯性奖励。 */
+static float move_position_cost(const World *world, int32_t cand, bool inertia, float cost) {
+    const DemoConfig *cfg = &world->cfg;
+    const float vx = MOVE_DIRS[cand][0] * cfg->boss_speed;
+    const float vy = MOVE_DIRS[cand][1] * cfg->boss_speed;
+    const float bx0 = world->boss.x;
+    const float by0 = world->boss.y;
     /* 终点（约 0.4 s 后）的位置：贴墙惩罚与到最近学生的距离偏好 */
     {
         const float t = 0.4f;
@@ -516,6 +528,242 @@ void boss_ai_choose(const World *world, BossAiState *state, int32_t kind,
     boss_input_clear(&decision);
     if (!(kind == BOSS_AI_KIND_NN && decide_nn(world, &decision))) {
         decide_script(world, state, &decision);
+    }
+    *out = decision;
+    /* 保持的只有移动；出招请求只在本决策 tick 发出一次。 */
+    boss_input_clear(&state->held);
+    state->held.move_x = decision.move_x;
+    state->held.move_y = decision.move_y;
+    state->cooldown = BOSS_AI_DECISION_TICKS - 1;
+}
+
+/* ================================================================ 可调强度（任务 E2，附加）
+ *
+ * 目的：学生训练只对原脚本 Boss 训练时，脚本 Boss 每 0.1 s 做一次完整的弹道外推躲避，学生直线弹几乎打不中
+ * （AI 对局：脚本学生每 2 分钟 0.031 次），学生策略因此只学会躲。真人 Boss 远没有这么会躲，所以给脚本加几个
+ * “拟人化”削弱旋钮，训练时按预设混合抽取对手。默认值 = 原脚本，boss_ai_choose 不受影响。
+ *
+ * 实现要点：
+ *   - 默认 tuning 下与 decide_script 的随机数抽取完全相同（移动候选 9 次并列扰动），不多抽任何随机数；
+ *     每个旋钮只在“偏离默认值”时才抽自己的随机数。test_ai_boss 逐 tick 对照 boss_ai_choose 与 _ex(默认)。
+ *   - 只用 BossAiState.serial（SplitMix64），确定性不变；只用 + - * / 与 sqrtf，不用三角函数。
+ */
+
+#define BOSS_AI_PI 3.14159265358979f
+
+void boss_ai_tuning_default(BossAiTuning *out) {
+    if (out == NULL) {
+        return;
+    }
+    out->dodge_prob = 1.0f;
+    out->reaction_decisions = 0;
+    out->aim_noise_deg = 0.0f;
+    out->move_noise = 0.0f;
+    out->attack_rate = 1.0f;
+}
+
+/* 夹紧到合法区间；NaN/Inf 当作默认值。in 为 NULL 时得到默认值。 */
+static void tuning_sanitize(const BossAiTuning *in, BossAiTuning *out) {
+    boss_ai_tuning_default(out);
+    if (in == NULL) {
+        return;
+    }
+    if (isfinite(in->dodge_prob)) {
+        out->dodge_prob = clampf(in->dodge_prob, 0.0f, 1.0f);
+    }
+    out->reaction_decisions = in->reaction_decisions < 0 ? 0
+                              : (in->reaction_decisions > BOSS_AI_MAX_REACTION ? BOSS_AI_MAX_REACTION
+                                                                               : in->reaction_decisions);
+    if (isfinite(in->aim_noise_deg)) {
+        out->aim_noise_deg = clampf(in->aim_noise_deg, 0.0f, 90.0f);
+    }
+    if (isfinite(in->move_noise)) {
+        out->move_noise = clampf(in->move_noise, 0.0f, 1.0f);
+    }
+    if (isfinite(in->attack_rate)) {
+        out->attack_rate = clampf(in->attack_rate, 0.0f, 1.0f);
+    }
+}
+
+bool boss_ai_tuning_is_default(const BossAiTuning *tuning) {
+    BossAiTuning t;
+    tuning_sanitize(tuning, &t);
+    return t.dodge_prob >= 1.0f && t.reaction_decisions == 0 && t.aim_noise_deg <= 0.0f &&
+           t.move_noise <= 0.0f && t.attack_rate >= 1.0f;
+}
+
+/* 预设表。意图：给学生训练一个“比原脚本更像真人”的 Boss 对手分布，覆盖从新手到原脚本的强度。
+ * 数值是试验起点，按 AI 对局粗调（不是由真人数据拟合；没有真人 Boss 数据）：
+ * 核心脚本学生（3 人首波）、默认配置、强化开、2 分钟截断、世界种子 2000001–2000064，
+ * 每局 Boss 受击 / Boss 死亡局数（2026-12-09，danmaku_eval）：
+ *   script  0.03 / 0     skilled 2.16 / 1     casual 4.48 / 17     novice 6.25 / 56（平均 79 s 死亡）
+ *
+ *   script  原脚本：每次决策都躲弹、无反应延迟、最优方向瞄准、可出招就评估。
+ *   skilled 熟练玩家：97% 的决策做躲弹计算，瞄准偏差 ±6°，3% 决策乱走，
+ *           可出招时每次决策 50% 概率出手（平均犹豫 0.1 s）。
+ *   casual  普通玩家：93% 躲弹，±12°，6% 乱走，25% 出手（平均犹豫 0.3 s）。
+ *   novice  新手：85% 躲弹，±20°，15% 乱走，12% 出手（平均犹豫约 0.7 s）。
+ * “出手概率”是每 0.1 s 决策一次的伯努利概率：平均犹豫 = (1 - p) / p 个决策。
+ * 反应延迟（reaction_decisions）预设里都是 0：粗调时单独设 1（0.1 s）就让脚本学生在 59/64 局打死 Boss，
+ * 粒度太粗，只作为可调旋钮保留。躲弹概率也很敏感（单独 0.8 时 41/64 局 Boss 死亡），所以取值都靠近 1。 */
+int32_t boss_ai_tuning_preset(int32_t id, BossAiTuning *out) {
+    if (out == NULL) {
+        return 0;
+    }
+    boss_ai_tuning_default(out);
+    switch (id) {
+        case BOSS_AI_PRESET_SCRIPT:
+            return 1;
+        case BOSS_AI_PRESET_SKILLED:
+            out->dodge_prob = 0.97f;
+            out->aim_noise_deg = 6.0f;
+            out->move_noise = 0.03f;
+            out->attack_rate = 0.5f;
+            return 1;
+        case BOSS_AI_PRESET_CASUAL:
+            out->dodge_prob = 0.93f;
+            out->aim_noise_deg = 12.0f;
+            out->move_noise = 0.06f;
+            out->attack_rate = 0.25f;
+            return 1;
+        case BOSS_AI_PRESET_NOVICE:
+            out->dodge_prob = 0.85f;
+            out->aim_noise_deg = 20.0f;
+            out->move_noise = 0.15f;
+            out->attack_rate = 0.12f;
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+const char *boss_ai_tuning_preset_name(int32_t id) {
+    static const char *const names[BOSS_AI_PRESET_COUNT] = {"script", "skilled", "casual", "novice"};
+    return (id >= 0 && id < BOSS_AI_PRESET_COUNT) ? names[id] : NULL;
+}
+
+/* choose_move 的可调版：默认 tuning 下随机数抽取与 choose_move 完全相同。 */
+static int32_t choose_move_tuned(const World *world, BossAiState *state, const BossAiTuning *t) {
+    bool dodge = true;
+    if (t->dodge_prob < 1.0f) {
+        dodge = ai_rng_unit(state) < t->dodge_prob;
+    }
+    const int32_t previous = held_move_index(&state->held);
+    int32_t best = 8;
+    float best_cost = 0.0f;
+    for (int32_t c = 0; c < 9; ++c) {
+        float cost = dodge ? move_cost(world, c, c == previous)
+                           : move_position_cost(world, c, c == previous, 0.0f); /* 不看学生弹 */
+        cost += 0.002f * ai_rng_unit(state); /* 只用于打破并列 */
+        if (c == 0 || cost < best_cost) {
+            best = c;
+            best_cost = cost;
+        }
+    }
+    if (t->move_noise > 0.0f && ai_rng_unit(state) < t->move_noise) {
+        best = (int32_t)(ai_rng_next(state) % 9u); /* 随机游走：9 选 1（含停） */
+    }
+    return best;
+}
+
+/* 反应延迟：把本次决定压入队列，返回 reaction_decisions 个决策之前的决定；队列未满时保持当前移动。 */
+static int32_t delay_move(BossAiState *state, const BossAiTuning *t, int32_t move) {
+    const int32_t r = t->reaction_decisions;
+    if (r <= 0) {
+        return move;
+    }
+    if (state->pending_count < 0 || state->pending_count > BOSS_AI_MAX_REACTION) {
+        state->pending_count = 0;
+    }
+    int32_t applied = held_move_index(&state->held);
+    while (state->pending_count >= r && state->pending_count > 0) {
+        applied = state->pending_move[0];
+        for (int32_t i = 1; i < state->pending_count; ++i) {
+            state->pending_move[i - 1] = state->pending_move[i];
+        }
+        state->pending_count--;
+    }
+    state->pending_move[state->pending_count++] = (int8_t)move;
+    if (applied < 0 || applied > 8) {
+        applied = 8;
+    }
+    return applied;
+}
+
+/* 瞄准偏转：角度 a 在 ±aim_noise_deg 内均匀；用半角有理参数化 tan(a/2) ≈ a/2 构造精确的旋转
+ * （实际转角 2·atan(a/2)，±20° 时约 ±19.8°），不调用三角函数。 */
+static void perturb_aim(BossAiState *state, const BossAiTuning *t, float *dx, float *dy) {
+    const float u = 2.0f * ai_rng_unit(state) - 1.0f;
+    const float a = u * t->aim_noise_deg * (BOSS_AI_PI / 180.0f);
+    const float h = 0.5f * a;
+    const float den = 1.0f + h * h;
+    const float c = (1.0f - h * h) / den;
+    const float s = (2.0f * h) / den;
+    const float x = *dx, y = *dy;
+    *dx = c * x - s * y;
+    *dy = s * x + c * y;
+}
+
+static void decide_script_tuned(const World *world, BossAiState *state, const BossAiTuning *t, BossInput *out) {
+    int32_t move = choose_move_tuned(world, state, t);
+    move = delay_move(state, t, move);
+    boss_input_clear(out);
+    out->move_x = MOVE_DIRS[move][0];
+    out->move_y = MOVE_DIRS[move][1];
+    bool consider = true;
+    if (t->attack_rate < 1.0f) {
+        bool any_available = false;
+        for (int32_t p = 0; p < (int32_t)DEMO_PATTERN_COUNT; ++p) {
+            if (world_pattern_available(world, (DemoPattern)p)) {
+                any_available = true;
+            }
+        }
+        /* 只在“有招可出”时抽签：犹豫从能出招的那一刻开始算 */
+        consider = any_available && ai_rng_unit(state) < t->attack_rate;
+    }
+    int32_t pattern = 0;
+    float dx = 0.0f, dy = 0.0f;
+    if (consider && choose_attack(world, &pattern, &dx, &dy)) {
+        if (t->aim_noise_deg > 0.0f) {
+            perturb_aim(state, t, &dx, &dy);
+        }
+        out->attack_requested[pattern] = true;
+        out->manual_aim = true;
+        out->aim_dir_x = dx;
+        out->aim_dir_y = dy;
+    }
+}
+
+void boss_ai_choose_ex(const World *world, BossAiState *state, int32_t kind, const BossAiTuning *tuning,
+                       BossInput *out, DemoExtInput *ext_out) {
+    if (ext_out != NULL) {
+        memset(ext_out, 0, sizeof(*ext_out));
+    }
+    if (out == NULL) {
+        return;
+    }
+    boss_input_clear(out);
+    if (world == NULL || state == NULL) {
+        return;
+    }
+    if (ext_out != NULL) {
+        ext_out->perk_choice = pick_perk(world);
+    }
+    if (world->status != DEMO_STATUS_RUNNING) {
+        return;
+    }
+    if (state->cooldown > 0) {
+        state->cooldown--;
+        out->move_x = state->held.move_x;
+        out->move_y = state->held.move_y;
+        return;
+    }
+    BossAiTuning t;
+    tuning_sanitize(tuning, &t);
+    BossInput decision;
+    boss_input_clear(&decision);
+    if (!(kind == BOSS_AI_KIND_NN && decide_nn(world, &decision))) {
+        decide_script_tuned(world, state, &t, &decision);
     }
     *out = decision;
     /* 保持的只有移动；出招请求只在本决策 tick 发出一次。 */

@@ -52,6 +52,38 @@ bool ai_model_forward(uint32_t slot, const float *obs, float *logits_out);
 /* argmax，并列取最小下标；n 为 0 返回 -1。 */
 int32_t ai_argmax(const float *values, uint32_t n);
 
+/* ---------------------------------------------------------------- 模型句柄（任务 E 附加）
+ *
+ * 契约 §8：训练环境与评估器需要“逐环境不同的对手模型”，不能反复改写进程级全局槽。
+ * 句柄 AiModel 由调用方持有（无指针、固定缓冲，可整体 memcpy；约 1 MiB，应放在堆或静态区，
+ * 不要放栈上）。ai_model_parse 的校验与 ai_model_load 完全相同，只是 role 取自模型头部
+ * （必须为 0 学生 / 1 Boss），而不是由槽号指定；失败返回 false 且 *out 不变。
+ * ai_model_forward_with 与 ai_model_forward 是同一份实现：全局槽本身就是两个 AiModel，
+ * ai_model_forward(slot, …) 等价于 ai_model_forward_with(&槽, …)，逐位一致。
+ * 句柄函数只读写调用方传入的 AiModel，不触碰全局槽，可被多个线程对不同（或同一只读）句柄并行调用。 */
+#define AI_MODEL_MAX_FLOATS (AI_MODEL_MAX_BYTES / 4u)
+
+typedef struct AiModel {
+    bool ready;
+    uint32_t role;        /* 0 学生 / 1 Boss（与槽号编码一致） */
+    uint32_t hash;        /* 模型字节的 FNV-1a 32 位 */
+    uint32_t obs_dim;
+    uint32_t n_hidden;
+    uint32_t hidden[3];
+    uint32_t n_heads;
+    uint32_t heads[3];
+    uint32_t logit_count;
+    uint32_t float_count;
+    float weights[AI_MODEL_MAX_FLOATS];
+} AiModel;
+
+/* 置为空句柄（ready = false，哈希 0）。 */
+void ai_model_handle_clear(AiModel *model);
+/* 解析并严格校验 UDNN1 字节到句柄；校验规则同 ai_model_load（role 取自头部）。 */
+bool ai_model_parse(const uint8_t *bytes, uint32_t size, AiModel *out);
+/* 前向：语义与返回值同 ai_model_forward。model 为 NULL 或未就绪返回 false。 */
+bool ai_model_forward_with(const AiModel *model, const float *obs, float *logits_out);
+
 #ifdef __cplusplus
 }
 #endif

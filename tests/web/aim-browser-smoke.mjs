@@ -10,6 +10,8 @@ mkdirSync(output, { recursive: true });
 const htmlPath = path.resolve(process.argv[2] ?? path.join(root, 'demo/ustc-danmaku.html'));
 const url = pathToFileURL(htmlPath);
 url.searchParams.set('qa', '1');
+// ?baseline=1：经典模式、今天的完整流程（W1 起默认进入新主菜单与标准模式）。
+url.searchParams.set('baseline', '1');
 const started = performance.now(), deadline = started + 120000;
 const report = {
   method: 'Actual offline single HTML and C/Wasm; real keyboard and captured mouse events; clock installed and paused before navigation. Only public inspect() snapshots are read. Lifecycle/capture-loss events are labelled when synthetic. No world/core state, RNG, positions, energy or plans are injected.',

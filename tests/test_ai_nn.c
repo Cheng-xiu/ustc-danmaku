@@ -368,10 +368,109 @@ static void test_student_hook(void) {
     ai_model_clear(AI_MODEL_SLOT_STUDENT);
 }
 
+/* ---------------------------------------------------------------- 模型句柄（任务 E 附加） */
+
+static AiModel g_handle;
+static AiModel g_handle2;
+
+/* 句柄前向与全局槽前向逐位一致；解析不触碰全局槽；失败不改句柄。 */
+static void check_handle_vs_slot(const char *model_name, const char *vec_name, uint32_t slot,
+                                 uint32_t *rows_out) {
+    uint32_t msize = 0, vsize = 0;
+    uint8_t *model = read_file(model_name, &msize);
+    uint8_t *vec = read_file(vec_name, &vsize);
+    CHECK(model != NULL && vec != NULL);
+    if (model == NULL || vec == NULL) {
+        free(model);
+        free(vec);
+        return;
+    }
+    ai_model_clear(AI_MODEL_SLOT_STUDENT);
+    ai_model_clear(AI_MODEL_SLOT_BOSS);
+    ai_model_handle_clear(&g_handle);
+    CHECK(!g_handle.ready);
+    CHECK(ai_model_parse(model, msize, &g_handle));
+    CHECK(g_handle.ready && g_handle.role == slot);
+    CHECK(g_handle.hash == ref_fnv1a(model, msize));
+    /* 解析句柄不写全局槽 */
+    CHECK(!ai_model_ready(AI_MODEL_SLOT_STUDENT) && !ai_model_ready(AI_MODEL_SLOT_BOSS));
+    CHECK(ai_model_load(slot, model, msize));
+    CHECK(ai_model_hash(slot) == g_handle.hash);
+    CHECK(ai_model_obs_dim(slot) == g_handle.obs_dim && ai_model_logit_count(slot) == g_handle.logit_count);
+    const uint32_t n = rd32(vec + 8), obs_dim = rd32(vec + 12), total = rd32(vec + 16);
+    uint32_t rows = 0;
+    if (vsize == 20u + 4u * n * (obs_dim + total) && total <= AI_MODEL_MAX_LOGITS) {
+        const uint8_t *obs_base = vec + 20;
+        for (uint32_t r = 0; r < n; ++r) {
+            float obs[AI_BOSS_OBS_DIM];
+            float a[AI_MODEL_MAX_LOGITS], b[AI_MODEL_MAX_LOGITS];
+            memset(a, 0, sizeof(a));
+            memset(b, 0, sizeof(b));
+            for (uint32_t i = 0; i < obs_dim; ++i) obs[i] = rdf(obs_base + 4u * (r * obs_dim + i));
+            CHECK(ai_model_forward(slot, obs, a));
+            CHECK(ai_model_forward_with(&g_handle, obs, b));
+            CHECK(memcmp(a, b, sizeof(float) * total) == 0); /* 逐位一致 */
+            rows++;
+        }
+    } else {
+        CHECK(0);
+    }
+    /* 失败的解析不改动已有句柄 */
+    const uint32_t good_hash = g_handle.hash;
+    memcpy(g_mut, model, msize);
+    wr32(g_mut + 8, 2u); /* role 非法 */
+    CHECK(!ai_model_parse(g_mut, msize, &g_handle));
+    CHECK(g_handle.ready && g_handle.hash == good_hash);
+    memcpy(g_mut, model, msize);
+    CHECK(!ai_model_parse(g_mut, msize - 4u, &g_handle)); /* 长度不符 */
+    wr32(g_mut + 8, slot == 0u ? 1u : 0u);                /* role 改成另一角色：头布局/维度对不上 */
+    CHECK(!ai_model_parse(g_mut, msize, &g_handle));
+    CHECK(!ai_model_parse(NULL, msize, &g_handle));
+    CHECK(!ai_model_parse(model, 10u, &g_handle));
+    CHECK(!ai_model_parse(model, msize, NULL));
+    CHECK(g_handle.ready && g_handle.hash == good_hash);
+    /* 句柄可整体 memcpy（无指针） */
+    memcpy(&g_handle2, &g_handle, sizeof(AiModel));
+    {
+        float obs[AI_BOSS_OBS_DIM];
+        float a[AI_MODEL_MAX_LOGITS], b[AI_MODEL_MAX_LOGITS];
+        for (uint32_t i = 0; i < obs_dim; ++i) obs[i] = rdf(vec + 20 + 4u * i);
+        CHECK(ai_model_forward_with(&g_handle, obs, a));
+        CHECK(ai_model_forward_with(&g_handle2, obs, b));
+        CHECK(memcmp(a, b, sizeof(float) * total) == 0);
+        /* 守卫：空句柄 / 空指针 / 非有限输入 */
+        CHECK(!ai_model_forward_with(NULL, obs, a));
+        CHECK(!ai_model_forward_with(&g_handle, NULL, a));
+        CHECK(!ai_model_forward_with(&g_handle, obs, NULL));
+        obs[3] = NAN;
+        CHECK(!ai_model_forward_with(&g_handle, obs, a));
+        ai_model_handle_clear(&g_handle2);
+        CHECK(!g_handle2.ready && g_handle2.hash == 0u);
+        obs[3] = 0.0f;
+        CHECK(!ai_model_forward_with(&g_handle2, obs, a));
+    }
+    /* 清空全局槽不影响句柄 */
+    ai_model_clear(slot);
+    CHECK(g_handle.ready);
+    *rows_out = rows;
+    free(model);
+    free(vec);
+}
+
+static void test_handle_matches_slot(void) {
+    uint32_t r[4] = {0};
+    check_handle_vs_slot("student_a.udnn", "student_a.vec", AI_MODEL_SLOT_STUDENT, &r[0]);
+    check_handle_vs_slot("student_b.udnn", "student_b.vec", AI_MODEL_SLOT_STUDENT, &r[1]);
+    check_handle_vs_slot("boss_a.udnn", "boss_a.vec", AI_MODEL_SLOT_BOSS, &r[2]);
+    check_handle_vs_slot("boss_b.udnn", "boss_b.vec", AI_MODEL_SLOT_BOSS, &r[3]);
+    printf("handle vs slot bitwise-equal rows: %u %u %u %u\n", r[0], r[1], r[2], r[3]);
+}
+
 int main(void) {
     test_forward_matches_numpy();
     test_invalid_models_rejected();
     test_forward_guards_and_argmax();
     test_student_hook();
+    test_handle_matches_slot();
     return ext_test_finish("test_ai_nn");
 }

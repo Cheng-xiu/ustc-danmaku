@@ -58,7 +58,15 @@ export class Store {
     this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; '
       + 'PRAGMA busy_timeout=3000; PRAGMA cache_size=-8192; PRAGMA temp_store=FILE;');
     this.db.exec(SCHEMA);
+    this._migrate();
     this._stmts = new Map();
+  }
+
+  /** 附加式迁移：旧库补列，不改已有数据。 */
+  _migrate() {
+    const cols = new Set(this.db.prepare('PRAGMA table_info(runs)').all().map((c) => c.name));
+    // rules_key：入榜局的“规则键”（rules.mjs 的 dailyRulesKey）；排行榜只显示与当前规则键相同的局
+    if (!cols.has('rules_key')) this.db.exec('ALTER TABLE runs ADD COLUMN rules_key TEXT');
   }
 
   _s(sql) {
@@ -141,12 +149,12 @@ export class Store {
     try {
       const info = this._s(`INSERT INTO runs(player_id,mode,daily_date,seed_lo,seed_hi,patch_version,flags,config_hash,
         student_model_hash,boss_model_hash,outcome,end_status,kills,client_kills,ticks,gpa_hundredths,counted,is_bot,
-        fingerprint,header_json,replay,ext_stats_json,features_json,created_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        fingerprint,header_json,replay,ext_stats_json,features_json,created_at,rules_key)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
         r.playerId, r.mode, r.dailyDate ?? null, r.seedLo, r.seedHi, r.patchVersion, r.flags, r.configHash,
         r.studentModelHash, r.bossModelHash, r.outcome, r.endStatus, r.kills, r.clientKills, r.ticks, r.gpaHundredths,
         r.counted ? 1 : 0, r.isBot ? 1 : 0, r.fingerprint, JSON.stringify(r.header), r.replay,
-        JSON.stringify(r.extStats ?? null), JSON.stringify(r.features ?? null), r.createdAt);
+        JSON.stringify(r.extStats ?? null), JSON.stringify(r.features ?? null), r.createdAt, r.rulesKey ?? null);
       return Number(info.lastInsertRowid);
     } catch (e) {
       if (/UNIQUE constraint failed: runs\.fingerprint/.test(String(e.message))) {
@@ -174,20 +182,22 @@ export class Store {
 
   /**
    * 排行榜：每名玩家取最佳一局；击倒数降序、tick 升序、runId 升序。
-   * @param {{mode:string, date:string|null, isBot:boolean, limit?:number, playerId?:string}} q
+   * rulesKey 非空时只收该规则键下的局（契约：排行榜类模式对所有人使用同一版规则）。
+   * @param {{mode:string, date:string|null, isBot:boolean, limit?:number, playerId?:string, rulesKey?:string|null}} q
    */
-  leaderboard({ mode, date, isBot, limit = 50, playerId = null }) {
+  leaderboard({ mode, date, isBot, limit = 50, playerId = null, rulesKey = null }) {
     const sql = `WITH best AS (
         SELECT r.id, r.player_id, r.kills, r.ticks, r.gpa_hundredths, r.patch_version, r.is_bot,
           ROW_NUMBER() OVER (PARTITION BY r.player_id ORDER BY r.kills DESC, r.ticks ASC, r.id ASC) AS rn
-        FROM runs r WHERE r.counted=1 AND r.mode=:mode AND r.is_bot=:bot AND (:date IS NULL OR r.daily_date=:date)),
+        FROM runs r WHERE r.counted=1 AND r.mode=:mode AND r.is_bot=:bot AND (:date IS NULL OR r.daily_date=:date)
+          AND (:rk IS NULL OR r.rules_key=:rk)),
       ranked AS (
         SELECT b.*, ROW_NUMBER() OVER (ORDER BY b.kills DESC, b.ticks ASC, b.id ASC) AS rank FROM best b WHERE rn=1)
       SELECT ranked.rank AS rank, p.nickname AS nickname, ranked.kills AS kills, ranked.gpa_hundredths AS gpaHundredths,
         ranked.ticks AS ticks, ranked.patch_version AS patchVersion, ranked.id AS runId, ranked.is_bot AS isBot
       FROM ranked JOIN players p ON p.id=ranked.player_id
       WHERE (:pid IS NULL OR ranked.player_id=:pid) ORDER BY ranked.rank LIMIT :limit`;
-    const rows = this._s(sql).all({ mode, bot: isBot ? 1 : 0, date: date ?? null, pid: playerId, limit });
+    const rows = this._s(sql).all({ mode, bot: isBot ? 1 : 0, date: date ?? null, pid: playerId, limit, rk: rulesKey });
     return rows.map((r) => ({ ...r, isBot: r.isBot === 1 }));
   }
 
@@ -336,13 +346,13 @@ export class Store {
   /** 导出用：按 id 流式遍历，不含回放字节。 */
   *iterateExport(sinceMs) {
     const stmt = this._s(`SELECT r.id, r.player_id, p.nickname, r.is_bot, r.created_at, r.mode, r.daily_date, r.outcome,
-        r.kills, r.ticks, r.gpa_hundredths, r.counted, r.header_json, r.ext_stats_json, r.features_json, p.session_json
+        r.kills, r.ticks, r.gpa_hundredths, r.counted, r.rules_key, r.header_json, r.ext_stats_json, r.features_json, p.session_json
       FROM runs r JOIN players p ON p.id=r.player_id WHERE r.created_at>=? ORDER BY r.id`);
     for (const r of stmt.iterate(sinceMs)) {
       yield {
         runId: r.id, playerId: r.player_id, nickname: r.nickname, isBot: r.is_bot === 1, createdAt: r.created_at,
         mode: r.mode, dailyDate: r.daily_date, outcome: r.outcome, kills: r.kills, ticks: r.ticks,
-        gpaHundredths: r.gpa_hundredths, counted: r.counted === 1,
+        gpaHundredths: r.gpa_hundredths, counted: r.counted === 1, rulesKey: r.rules_key,
         header: JSON.parse(r.header_json), extStats: parse(r.ext_stats_json), features: parse(r.features_json),
         session: parse(r.session_json),
       };

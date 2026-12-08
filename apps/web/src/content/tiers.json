@@ -1,0 +1,7 @@
+[
+  { "id": "t0", "name": "第0届·旁听生", "studentModelHash": null, "mixPermille": 0 },
+  { "id": "t1", "name": "大一新生", "studentModelHash": null, "mixPermille": 250 },
+  { "id": "t2", "name": "普通班", "studentModelHash": null, "mixPermille": 500 },
+  { "id": "t3", "name": "学霸班", "studentModelHash": null, "mixPermille": 750 },
+  { "id": "t4", "name": "卷王班", "studentModelHash": null, "mixPermille": 1000 }
+]

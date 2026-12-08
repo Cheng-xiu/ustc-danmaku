@@ -1,0 +1,22 @@
+/* W4 学生 AI 档位选择屏。 */
+.w4-tier-rec,.w4-tier-local,.w4-tier-online { margin:10px 0; padding:10px 14px; border-radius:6px; font-size:12px; line-height:1.7; }
+.w4-tier-rec { border:1px solid #f4c283; background:#2a2216; color:#ffe6c4; }
+.w4-tier-rec strong { font-size:14px; color:#ffd39d; margin-right:4px; }
+.w4-tier-local,.w4-tier-online { border:1px solid #2f4760; background:#0f2135; color:#b9cadb; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.w4-tier-local[hidden],.w4-tier-online[hidden] { display:none; }
+.w4-tier-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:12px 0; }
+.w4-tier-card { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:92px; padding:10px 12px; border:1px solid #3d5770; border-radius:8px;
+  background:#132840; color:#e6eef7; cursor:pointer; text-align:left; font:inherit; touch-action:manipulation; }
+.w4-tier-card:hover { border-color:#7fa6c8; background:#1b3653; }
+.w4-tier-card:focus-visible { outline:2px solid #ffe0ad; outline-offset:2px; }
+.w4-tier-card.selected { border-color:#ffc580; box-shadow:inset 0 0 0 1px #ffc580; background:#2a3446; }
+.w4-tier-card strong { font-size:15px; }
+.w4-tier-card small { font-size:11px; color:#9fb6cd; line-height:1.5; }
+.w4-tier-status { font-size:11px; padding:1px 8px; border-radius:9px; border:1px solid currentColor; }
+.w4-tier-card.script .w4-tier-status { color:#9fd0ff; }
+.w4-tier-card.nn .w4-tier-status { color:#8fe0a8; }
+.w4-tier-card.untrained .w4-tier-status { color:#ffd28e; }
+.w4-tier-card.auto .w4-tier-status { color:#ffd39d; }
+.w4-tier-more { margin-top:8px; min-height:34px; font-size:12px; }
+@media (max-width:700px) { .w4-tier-grid { grid-template-columns:1fr 1fr; } }
+@media (max-width:420px) { .w4-tier-grid { grid-template-columns:1fr; } .w4-tier-card { min-height:0; } }

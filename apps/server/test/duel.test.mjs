@@ -83,7 +83,10 @@ test('对决完整流程：建房、加入、准备、同种子开始、进度�
   assert.ok(ra.peer && rb.peer);
 
   const [sa, sb] = await startRound(a, b);
-  for (const k of ['seedLo', 'seedHi', 'startAt', 'patchVersion', 'flags', 'tier']) assert.equal(sa[k], sb[k], k);
+  for (const k of ['seedLo', 'seedHi', 'startAt', 'patchVersion', 'flags', 'tier']) assert.deepEqual(sa[k], sb[k], k);
+  // 契约 §6.1：对决双方同一档位；默认 t0（脚本学生），flags = 强化 | 增援
+  assert.equal(sa.tier.id, 't0');
+  assert.equal(sa.flags, 3);
   assert.equal(sa.flags, 3);
   assert.equal(sa.patchVersion, 6);
   assert.ok(Number.isInteger(sa.seedLo) && Number.isInteger(sa.seedHi));
@@ -186,6 +189,9 @@ test('对决：掉线 —— 大厅里 peerLeft；对局中 peerLeft 后判留�
   const res = await p2.a.next('result');
   assert.equal(res.winner, 'you');
   assert.equal(res.reason, 'peerLeft');
+  // 契约 §7（第 1 次修订）：先 peerLeft，再 result
+  const order = p2.a.all.map((m) => m.type).filter((x) => x === 'peerLeft' || x === 'result');
+  assert.deepEqual(order.slice(0, 2), ['peerLeft', 'result']);
   p2.a.close();
   await p2.a.closed;
   await new Promise((r) => setTimeout(r, 100));

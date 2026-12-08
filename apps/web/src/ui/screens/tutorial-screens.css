@@ -1,0 +1,55 @@
+/* W4 新手引导：引导屏、主菜单首次提示、对局中的分步指引卡。 */
+.w4-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.w4-primary { min-height:40px; padding:7px 16px; border:1px solid #f4c283; border-radius:6px; background:#ffc580; color:#2b2421; font-weight:700; cursor:pointer; font:inherit; touch-action:manipulation; }
+.w4-primary:hover { background:#ffd39d; }
+.w4-ghost { min-height:40px; padding:7px 14px; border:1px solid #54718a; border-radius:6px; background:#172d43; color:#c4d9e8; cursor:pointer; font:inherit; touch-action:manipulation; }
+.w4-ghost:hover { background:#1f3a56; }
+.w4-primary:focus-visible,.w4-ghost:focus-visible { outline:2px solid #ffe0ad; outline-offset:2px; }
+
+.w4-tutorial-steps { margin:12px 0; padding:0; list-style:none; counter-reset:w4step; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.w4-tutorial-steps li { counter-increment:w4step; display:flex; flex-direction:column; gap:3px; padding:10px 12px 10px 44px; position:relative;
+  border:1px solid #2f4760; border-radius:6px; background:#0f2135; font-size:12px; line-height:1.6; color:#b9cadb; }
+.w4-tutorial-steps li::before { content:counter(w4step); position:absolute; left:12px; top:10px; width:22px; height:22px; border-radius:50%;
+  background:#ffc580; color:#2b2421; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:12px; }
+.w4-tutorial-steps strong { color:#eef4fb; font-size:13px; }
+
+.w4-tutorial-callout { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 4px; padding:12px 14px;
+  border:1px solid #f4c283; border-radius:8px; background:linear-gradient(90deg,#3a2a14,#132840); color:#ffe6c4; font-size:12px; line-height:1.6; }
+.w4-tutorial-callout > div:first-child { display:flex; flex-direction:column; gap:2px; }
+.w4-tutorial-callout strong { font-size:15px; color:#ffd39d; }
+.w4-tutorial-callout .w4-actions { margin-top:0; }
+
+/* 对局中的指引卡：与强化选择同在战场顶部中央（引导局不开强化，两者不会同时出现）。 */
+.ustc-widget[data-slot="tutorial-coach"] { top:12px; }
+.w4-coach { pointer-events:auto; padding:10px 14px; border:1px solid #f4c283; border-radius:8px; background:#0b1a2cf0; color:#eef4fb;
+  font-family:Inter,"Microsoft YaHei",system-ui,sans-serif; box-shadow:0 10px 30px #0006; max-width:520px; margin:0 auto; }
+.w4-coach[hidden] { display:none; }
+.w4-coach.paused { opacity:.75; }
+.w4-coach header { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:#ffd8a6; }
+.w4-coach-dots { display:flex; gap:6px; }
+.w4-coach-dots span { width:22px; height:6px; border-radius:3px; background:#2b4560; }
+.w4-coach-dots span.done { background:#7fd39a; }
+.w4-coach-dots span.current { background:#ffc580; }
+.w4-coach-title { display:block; margin-top:6px; font-size:16px; }
+.w4-coach-text { margin:4px 0 0; font-size:13px; line-height:1.6; color:#dbe6f2; }
+.w4-coach-hint { margin:6px 0 0; font-size:12px; color:#ffd28e; }
+.w4-coach-hint[hidden] { display:none; }
+.w4-coach-bar { margin-top:8px; height:6px; border-radius:3px; background:#203850; overflow:hidden; }
+.w4-coach-bar[hidden] { display:none; }
+.w4-coach-bar span { display:block; height:100%; width:0; background:#7fd39a; transition:width .2s ease-out; }
+.w4-coach .w4-actions { margin-top:8px; }
+.w4-coach .w4-primary,.w4-coach .w4-ghost { min-height:36px; font-size:12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .w4-coach-dots span.current { animation:w4-pulse 1.4s ease-in-out infinite; }
+  @keyframes w4-pulse { 50% { opacity:.45; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w4-coach-bar span { transition:none; }
+}
+@media (max-width:700px) {
+  .w4-tutorial-steps { grid-template-columns:1fr; }
+  .w4-coach { padding:8px 10px; }
+  .w4-coach-title { font-size:14px; }
+  .w4-coach-text { font-size:12px; }
+}

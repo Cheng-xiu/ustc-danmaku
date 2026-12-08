@@ -1,0 +1,23 @@
+/* W4 结算页“教授画像”卡片（插在 HUD 成绩单统计表之后）。 */
+.w4-persona { margin:12px 0 4px; padding:10px 14px; border:1px solid #4a6a88; border-radius:8px; background:#0f2135; color:#dbe6f2;
+  font-family:Inter,"Microsoft YaHei",system-ui,sans-serif; text-align:left; font-size:12px; line-height:1.6; }
+.w4-persona[hidden] { display:none; }
+.ustc-widget .w4-persona { pointer-events:auto; }
+.w4-persona header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.w4-persona-eyebrow { color:#98b1c9; letter-spacing:.13em; font-size:10px; font-weight:700; }
+.w4-persona-source { font-style:normal; font-size:10px; padding:1px 8px; border-radius:9px; border:1px solid currentColor; }
+.w4-persona-source.local { color:#ffd28e; }
+.w4-persona-source.server { color:#8fe0a8; }
+.w4-persona-name { display:block; margin-top:4px; font-size:20px; color:#ffd39d; }
+.w4-persona-blurb { margin:2px 0 8px; color:#c9d8e6; }
+.w4-persona-bars { display:grid; gap:4px; }
+.w4-persona-bar { display:grid; grid-template-columns:4em 1fr 3em; align-items:center; gap:8px; font-size:11px; color:#9fb6cd; }
+.w4-persona-bar i { display:block; height:8px; border-radius:4px; background:#203850; overflow:hidden; }
+.w4-persona-bar b { display:block; height:100%; background:#ffc580; }
+.w4-persona-bar em { font-style:normal; text-align:right; font-variant-numeric:tabular-nums; }
+.w4-persona-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:8px 0 0; }
+.w4-persona-stats div { padding:4px 6px; border-radius:4px; background:#132840; }
+.w4-persona-stats dt { font-size:10px; color:#8fa9c2; }
+.w4-persona-stats dd { margin:0; font-size:13px; color:#eef4fb; font-variant-numeric:tabular-nums; }
+.w4-persona-note { margin:8px 0 0; font-size:10px; color:#8fa9c2; }
+@media (max-width:560px) { .w4-persona-stats { grid-template-columns:1fr 1fr; } }

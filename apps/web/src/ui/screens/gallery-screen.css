@@ -1,0 +1,19 @@
+/* W4 AI 图鉴与幽灵回放。 */
+.w4-gallery-panel { margin:12px 0; padding:10px 14px; border:1px solid #2f4760; border-radius:6px; background:#0f2135; font-size:12px; color:#b9cadb; display:flex; flex-direction:column; gap:8px; }
+.w4-gallery-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.w4-gallery-row[hidden] { display:none; }
+.w4-gallery-row label { display:flex; align-items:center; gap:6px; }
+.w4-gallery-row select,.w4-gallery-row input { min-height:34px; padding:3px 8px; border:1px solid #4b6680; border-radius:4px; background:#18304a; color:#eaf2fb; max-width:100%; font:inherit; }
+.w4-gallery-row input { width:9em; }
+.w4-gallery-label { color:#8fa9c2; min-width:4em; }
+.w4-speed { min-width:48px; }
+.w4-speed[aria-pressed="true"] { border-color:#ffc580; color:#ffd39d; background:#2a3446; }
+.w4-ghost:disabled { opacity:.5; cursor:not-allowed; }
+.w4-gallery-stage { width:100%; border:1px solid #2f4760; border-radius:6px; overflow:hidden; background:#0b1726; }
+.w4-gallery-canvas { display:block; width:100%; height:auto; min-height:120px; }
+.w4-gallery-status { margin:8px 0 0; font-size:12px; color:#dbe6f2; font-variant-numeric:tabular-nums; line-height:1.6; }
+.w4-gallery-status[data-state="error"] { color:#ffb0a0; }
+@media (max-width:560px) {
+  .w4-gallery-row label { width:100%; }
+  .w4-gallery-row select { flex:1; }
+}

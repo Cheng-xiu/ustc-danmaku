@@ -1,5 +1,8 @@
 import './style.css';
 import { loadCore } from './wasm/client';
+import { createCoreInstance } from './wasm/ext';
+import { AppShell } from './app/shell';
+import { isBaselineUrl } from './app/modes';
 import { BrowserInput } from './input/browserInput';
 import { detectControlMode, type ControlMode } from './input/controlMode';
 import { FixedStepClock } from './runtime/gameLoop';
@@ -27,6 +30,9 @@ const clock = new FixedStepClock();
 let lastTime = 0;
 let raf = 0;
 let disposed = false;
+// ?baseline=1：强制经典模式，走今天的完整流程（不建会话、不调用 demo_ext_*）。否则由 AppShell 管模式与会话。
+const baseline = isBaselineUrl(location.search);
+let shellApp: AppShell | null = null;
 const samples: { interval: number; frame: number; core: number; decode: number; render: number; ticks: number }[] = [];
 function resize() {
   if (!scene || disposed) return;
@@ -59,6 +65,7 @@ function changePhase(next: Phase, message = '') {
   hud.renderAim(null, null);
   hud.render(snapshot, phase, reason);
   touchControls?.render(snapshot, phase, null, null);
+  shellApp?.onPhase(next, message);
 }
 function setControlMode(mode: ControlMode, automatic = false) {
   controlMode = mode;
@@ -69,16 +76,20 @@ function setControlMode(mode: ControlMode, automatic = false) {
   // Changing controls cancels outstanding gestures and edges, keeping the
   // current round and accepted C attack intact. Resize is display-only.
   changePhase(phase);
+  shellApp?.refresh();
   resize();
 }
 function restart() {
   if (disposed) return;
   const field = roundFieldSize();
   try {
-    snapshot = core.reset(20261006, 0, 3, field.width, field.height);
-  } catch {
+    snapshot = shellApp ? shellApp.resetRound(field) : core.reset(20261006, 0, 3, field.width, field.height);
+  } catch (error) {
     // The bridge preserves the previous match when the new field is invalid.
-    changePhase(phase === 'playing' ? 'paused' : phase, '窗口空间不足，请调整窗口大小后重试。');
+    // 会话开局还可能因模型/待用设置被拒而失败（baseline 只会是场地问题，文案不变）。
+    const detail = error instanceof Error ? error.message : String(error);
+    const fieldRejected = !shellApp || detail.endsWith('核心重置失败');
+    changePhase(phase === 'playing' ? 'paused' : phase, fieldRejected ? '窗口空间不足，请调整窗口大小后重试。' : `无法开局：${detail}`);
     return;
   }
   scene.reset();
@@ -129,13 +140,15 @@ function frame(now: number) {
       const frameEvents: GameEvent[] = [];
       for (let i = 0; i < count; i++) {
         let t = performance.now();
-        core.step(input.consume(snapshot?.actors[0]));
+        if (shellApp) shellApp.step(input.consume(snapshot?.actors[0]));
+        else core.step(input.consume(snapshot?.actors[0]));
         coreMs += performance.now() - t;
         t = performance.now();
         snapshot = core.snapshot();
         decodeMs += performance.now() - t;
         frameEvents.push(...snapshot.events);
         if (snapshot.status !== 0) {
+          shellApp?.roundOver();
           changePhase('over');
           break;
         }
@@ -146,6 +159,7 @@ function frame(now: number) {
     if (reasonUntil < now) reason = '';
     if (snapshot) scene.draw(snapshot);
     hud.render(snapshot, phase, reason);
+    shellApp?.frame(phase, snapshot);
     const selection = phase === 'playing' ? input.getSelection() : null;
     aimPreview = selection ? core.preview(selection.pattern, selection.dirX, selection.dirY) : null;
     scene.drawAim(aimPreview);
@@ -166,8 +180,22 @@ function frame(now: number) {
 }
 
 async function boot() {
-  [core, scene] = await Promise.all([loadCore(), GameScene.create(arena)]);
-  input = new BrowserInput(scene.canvas, { pause: () => pause(), restart,
+  const qa = new URLSearchParams(location.search);
+  if (baseline) [core, scene] = await Promise.all([loadCore(), GameScene.create(arena)]);
+  else {
+    const [instance, created] = await Promise.all([createCoreInstance(), GameScene.create(arena)]);
+    core = instance.client; scene = created;
+    // ?seed=<u32> 仅供 QA 复现；正常游玩每局随机种子（每日一考按日期）。
+    const seedText = qa.get('seed');
+    const seedOverride = seedText !== null && /^\d{1,10}$/.test(seedText) ? { lo: Number(seedText) >>> 0, hi: 0 } : undefined;
+    shellApp = new AppShell(document.querySelector<HTMLElement>('#game-shell')!, arena, hud, instance, {
+      restart, toMenu: () => changePhase('menu'),
+      toggleControls: () => setControlMode(controlMode === 'touch' ? 'desktop' : 'touch'), controlMode: () => controlMode,
+    }, { seedOverride });
+  }
+  // 主菜单屏显示时 R 不开局（开局走菜单按钮）；baseline 行为不变。
+  const restartKey = () => { if (!shellApp?.menuVisible) restart(); };
+  input = new BrowserInput(scene.canvas, { pause: () => pause(), restart: restartKey,
     isPlaying: () => phase === 'playing', getBoss: () => snapshot?.actors[0] }, (x, y) => scene.screenToWorld(x, y));
   touchControls = new TouchControls(arena, {
     joystick: (x, y) => input.setJoystick(x, y),
@@ -189,10 +217,13 @@ async function boot() {
   resize();
   raf = requestAnimationFrame(frame);
   // QA only reads the public display snapshot and timings. It cannot alter core state.
-  if (new URLSearchParams(location.search).has('qa')) {
+  if (qa.has('qa')) {
     Object.assign(window, { __demo: { inspect: () => ({ phase, snapshot, samples: [...samples], reason,
       aim: input.getSelection(), preview: aimPreview,
-      controlMode: { mode: controlMode, detectedMode: detectedControls.mode, reason: detectedControls.reason, automatic: automaticControls } }) } });
+      controlMode: { mode: controlMode, detectedMode: detectedControls.mode, reason: detectedControls.reason, automatic: automaticControls },
+      ...(shellApp ? { app: shellApp.inspect() } : {}) }),
+      ...(shellApp ? { lastReplayBase64: () => shellApp?.lastReplayBase64() ?? null,
+        selfTestInstances: () => shellApp?.selfTestInstances() } : {}) } });
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && phase === 'playing') changePhase('paused', '页面已隐藏，战斗自动暂停。请点击继续。');
@@ -207,7 +238,7 @@ async function boot() {
       if (phase === 'playing') changePhase('paused', '返回页面后，请点击继续对局。');
       input.clear();
       touchControls.reset();
-    } else { disposed = true; input.dispose(); touchControls.dispose(); core.dispose(); hud.dispose(); scene.destroy(); }
+    } else { disposed = true; input.dispose(); touchControls.dispose(); shellApp?.dispose(); core.dispose(); hud.dispose(); scene.destroy(); }
   });
   window.addEventListener('pageshow', (event: PageTransitionEvent) => {
     if (event.persisted) {

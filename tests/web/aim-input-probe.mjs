@@ -224,14 +224,17 @@ test('scoped cancel does not erase an unrelated legacy edge', f => {
 });
 test('legacy projection respects resized canvas and clear stays invalid', f => {
   f.state.bounds = { left: 30, top: 70, width: 480, height: 360 }; f.pointer(270, 250);
-  const first = f.tick(); near(first.pointerX, 480); near(first.pointerY, 360); eq(first.pointerValid, true);
+  // 11 月 12 日起 pointer_to_position=false：鼠标只瞄准、不驱动移动，数据包 pointerValid 恒为 false；
+  // 投影坐标仍随画布尺寸更新（供瞄准使用）。
+  const first = f.tick(); near(first.pointerX, 480); near(first.pointerY, 360); eq(first.pointerValid, false);
   f.state.bounds.width = 960; f.state.bounds.height = 720; const resized = f.tick();
   near(resized.pointerX, 240); near(resized.pointerY, 180); f.input.clear(); eq(f.tick().pointerValid, false);
 }, { legacy: true });
 test('page pointerout retains observable pointer position and facing', f => {
   f.pointer(250, 100); f.down('Digit1');
   f.dispatch(f.window, 'pointerout', { clientX: 260, clientY: 100, relatedTarget: null });
-  eq(f.noFire().pointerValid, true); near(f.selected().dirX, 1); f.up('Digit1'); f.fire(0, 1, 0);
+  // 鼠标不再驱动移动（pointerValid 恒为 false）；离开页面后仍保留最后的瞄准朝向。
+  eq(f.noFire().pointerValid, false); near(f.selected().dirX, 1); f.up('Digit1'); f.fire(0, 1, 0);
 });
 test('keyboard overrides pointer movement without altering mouse aim', f => {
   f.pointer(250, 100); f.down('KeyW'); f.down('Digit1'); const packet = f.noFire();

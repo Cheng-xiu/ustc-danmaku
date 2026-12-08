@@ -1,64 +1,118 @@
-// 真实复算器（骨架）——成绩复算的接入点。**本波未接入、未验证**：下一波由集成任务完成。
+// 真实复算器：在 worker_threads 里加载与网页同一份 demo-core.wasm，用 packages/shared 的 runReplay 重放回放。
 //
-// 接入步骤（A3 的 packages/shared 与 Wasm 导出就绪后）：
-//   1. init(): 读取 WASM_PATH（默认 DATA_DIR/demo-core.wasm，即与网页同一份 demo-core.wasm），
-//      用与 apps/web/src/wasm 相同的方式实例化，得到 coreExports（9 个旧导出 + demo_ext_*）。
-//      每个 worker 只实例化一次；复算互相独立，靠 demo_reset 重置世界。
-//   2. verify(): 按 header 建 setup（补丁参数、flags、模型），调用
-//      packages/shared/replay.mjs 的 runReplay(coreExports, replay, setup)，
-//      取回最终击倒数、tick、状态、扩展统计（decodeExtState 的结果），映射成 verifier 契约返回值。
-//   3. 校验 configHash / 模型哈希：与头部不符返回 ok:false，reason 为
-//      config_hash_mismatch / model_hash_mismatch（verifier.mjs 之外的 app.mjs 也会再核对一遍）。
-//
-// 在接入之前，init() 会抛错，POST /api/runs 返回 503 verifier_unavailable，而不是“信任客户端”。
+// 输入（由 verifier.mjs 的 VerifierPool 转发，见该文件头）：
+//   header        已校验的回放头（含可选 params）
+//   replayBytes   回放 body（游程编码）
+//   serverParams  服务器认可的参数列表 [[key,value]…] = 库里的补丁参数 + 服务器判定的配方参数（rules.mjs）
+//   models        { student, boss }：服务器按头部哈希从自己库里取出的模型字节（或 null）
+// 流程：清空两个模型槽 → 装入服务器的模型并核对哈希 → 用 serverParams 在同一核心上算“期望配置哈希”
+//       （与网页同一构造顺序：默认配置 → 补丁参数 → 配方参数 → flags → 场地，均由桥接的待用设置完成）
+//       → runReplay(core, replay, {params: serverParams, expectedConfigHash}) → 以复算结果为准。
+// 头部的 params / configHash 只作为“客户端声称”，与期望不符即拒绝。
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 let core = null;
-let shared = null;
+let lib = null;
+
+const sharedUrl = (name) => new URL(`../../../packages/shared/${name}`, import.meta.url);
 
 export async function init(workerData) {
-  const sharedUrl = new URL('../../../packages/shared/replay.mjs', import.meta.url);
-  if (!existsSync(fileURLToPath(sharedUrl))) {
-    throw new Error('packages/shared/replay.mjs 不存在：真实复算器尚未接入');
+  for (const name of ['replay.mjs', 'coreSetup.mjs', 'extState.mjs']) {
+    if (!existsSync(fileURLToPath(sharedUrl(name)))) throw new Error(`缺少 packages/shared/${name}`);
   }
-  shared = await import(pathToFileURL(fileURLToPath(sharedUrl)).href);
+  const [replay, coreSetup, extState] = await Promise.all([
+    import(sharedUrl('replay.mjs').href), import(sharedUrl('coreSetup.mjs').href), import(sharedUrl('extState.mjs').href),
+  ]);
+  lib = { ...replay, ...coreSetup, ...extState };
   const wasmPath = workerData.wasmPath;
   if (!wasmPath || !existsSync(wasmPath)) throw new Error(`找不到 demo-core.wasm：${wasmPath}`);
-  const bytes = await readFile(wasmPath);
-  core = await instantiateCore(bytes);
+  const gluePath = workerData.gluePath || join(dirname(wasmPath), 'demo-core.mjs');
+  if (!existsSync(gluePath)) throw new Error(`找不到 Emscripten 胶水 demo-core.mjs：${gluePath}`);
+  const factory = (await import(pathToFileURL(gluePath).href)).default;
+  if (typeof factory !== 'function') throw new Error('demo-core.mjs 没有默认导出的模块工厂');
+  const wasmBinary = await readFile(wasmPath);
+  core = await factory({ wasmBinary, print: () => {}, printErr: () => {} });
+  if (!lib.hasExtensions(core)) throw new Error('这份 demo-core.wasm 没有 demo_ext_* 扩展导出（需最终冲刺构建）');
 }
 
-/**
- * TODO(下一波)：按网页端 apps/web/src/wasm 的加载方式实例化（含 Emscripten 的 imports）。
- * 这里故意不猜测导入对象，避免出现“看似可用、实则未验证”的实现。
- */
-async function instantiateCore(_bytes) {
-  throw new Error('instantiateCore 尚未实现（下一波接入）');
-}
+const REASON_BY_CODE = {
+  format: 'bad_replay',
+  header: 'bad_replay',
+  'config-hash': 'config_hash_mismatch',
+  'model-hash': 'model_hash_mismatch',
+  setup: 'bad_params',
+  reset: 'bad_setup',
+  step: 'step_rejected',
+  core: 'sim_error',
+};
 
-export async function verify({ header, replayBytes, patch, models }) {
-  if (core === null || shared === null) return { ok: false, reason: 'verifier_unavailable' };
-  // 以下调用形状依据契约 §5 的描述编写，尚未对照 A3 的真实 API 验证。
-  const setup = {
-    mode: header.mode,
-    seedLo: header.seedLo, seedHi: header.seedHi,
-    students: header.students, fieldW: header.fieldW, fieldH: header.fieldH,
+/** 算“服务器认可规则”下的初始配置哈希：与 runReplay 内部相同的待用设置与 reset。 */
+function expectedHash(header, serverParams) {
+  lib.applySetup(core, {
     flags: header.flags,
-    patchVersion: header.patchVersion,
-    params: patch?.params ?? [],
-    models: { student: models.student ?? null, boss: models.boss ?? null },
-  };
-  const replay = { header, body: replayBytes };
-  const out = await shared.runReplay(core, replay, setup);
-  if (!out || out.ok === false) return { ok: false, reason: out?.reason ?? 'sim_error' };
-  const ext = out.extStats ?? out.ext;
+    patchVersion: header.patchVersion >= 7 ? header.patchVersion : 0,
+    params: serverParams,
+  });
+  if (core._demo_reset_sized(header.seedLo, header.seedHi, header.students, header.fieldW, header.fieldH) !== 1) {
+    return null;
+  }
+  return lib.decodeExtState(lib.readExtStateBytes(core)).configHash >>> 0;
+}
+
+export async function verify({ header, replayBytes, serverParams = [], models = {} }) {
+  if (core === null || lib === null) return { ok: false, reason: 'verifier_unavailable' };
+  // 1. 模型槽是进程级全局状态：先清空，避免上一局残留的模型改变结果或扩展状态里的哈希
+  lib.clearModel(core, lib.MODEL_SLOT_STUDENT);
+  lib.clearModel(core, lib.MODEL_SLOT_BOSS);
+  const slots = [['student', lib.MODEL_SLOT_STUDENT, header.studentModelHash], ['boss', lib.MODEL_SLOT_BOSS, header.bossModelHash]];
+  for (const [role, slot, want] of slots) {
+    const bytes = models?.[role];
+    if (want === 0) continue;
+    if (!bytes) return { ok: false, reason: 'unknown_model' };
+    let got;
+    try {
+      got = lib.loadModel(core, slot, bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+    } catch {
+      return { ok: false, reason: 'bad_model' };
+    }
+    if (got !== want) return { ok: false, reason: 'model_hash_mismatch' };
+  }
+
+  // 2. 期望配置哈希（服务器自己的补丁 + 配方）
+  let expected;
+  try {
+    expected = expectedHash(header, serverParams);
+  } catch {
+    return { ok: false, reason: 'bad_params' };
+  }
+  if (expected === null) return { ok: false, reason: 'bad_setup' };
+  if (expected !== header.configHash) return { ok: false, reason: 'config_hash_mismatch', expectedConfigHash: expected };
+
+  // 3. 重放（runReplay 再核一次：头部哈希、期望哈希、模型哈希，逐 tick 步进）
+  let out;
+  try {
+    out = lib.runReplay(core, { header, body: replayBytes }, { params: serverParams, expectedConfigHash: expected });
+  } catch (error) {
+    if (error && error.name === 'ReplayError') return { ok: false, reason: REASON_BY_CODE[error.code] ?? 'sim_error' };
+    throw error;
+  }
+  if (out.mismatches.length > 0) {
+    const ticks = out.mismatches.some((m) => m.field === 'ticks');
+    return { ok: false, reason: ticks ? 'ticks_mismatch' : 'result_mismatch' };
+  }
   return {
     ok: true,
     kills: out.kills,
     ticks: out.ticks,
-    endStatus: out.status ?? out.endStatus,
-    extStats: ext,
+    endStatus: out.status,
+    gpaHundredths: out.gpaHundredths,
+    // 初始配置哈希（= 期望值）。注意 extStats.configHash 是终局值：选强化后会变，不能拿来和头部比
+    configHash: expected,
+    studentModelHash: out.state.studentModelHash >>> 0,
+    bossModelHash: out.state.bossModelHash >>> 0,
+    extStats: out.state,
   };
 }

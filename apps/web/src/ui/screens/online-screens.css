@@ -1,0 +1,50 @@
+/* 联网屏（W2）：学籍、排行榜、每日一考、教学改革日志、结算上传结果。沿用 screens.css 的配色与尺寸。 */
+.ustc-net-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px; }
+.ustc-net-tabs button { min-height:36px; padding:5px 12px; border:1px solid #3d5770; border-radius:6px; background:#132840; color:#cfdeec; cursor:pointer; font-size:12px; }
+.ustc-net-tabs button[aria-pressed="true"] { border-color:#f4c283; background:#ffc580; color:#2b2421; font-weight:700; }
+.ustc-net-tabs .spacer { flex:1 1 auto; }
+.ustc-net-table-wrap { overflow-x:auto; margin:8px 0; border:1px solid #2f4760; border-radius:6px; background:#0f2135; }
+.ustc-net-table { width:100%; border-collapse:collapse; font-size:12px; color:#dbe6f1; }
+.ustc-net-table th,.ustc-net-table td { padding:6px 8px; text-align:left; white-space:nowrap; border-bottom:1px solid #1f344b; }
+.ustc-net-table th { color:#98b1c9; font-weight:600; font-size:11px; }
+.ustc-net-table td.num,.ustc-net-table th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.ustc-net-table tr.me td { background:#2a3a24; color:#fff3d6; }
+.ustc-net-table td.name { max-width:180px; overflow:hidden; text-overflow:ellipsis; }
+.ustc-net-empty { padding:14px; color:#8fa9c2; font-size:12px; text-align:center; }
+.ustc-net-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.ustc-net-actions .ustc-back { margin-top:0; }
+.ustc-net-actions .primary { min-height:40px; padding:6px 18px; border:1px solid #f4c283; border-radius:6px; background:#ffc580; color:#2b2421; font-weight:700; cursor:pointer; }
+.ustc-net-actions .primary:disabled { opacity:.55; cursor:not-allowed; }
+.ustc-net-form { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ustc-net-form input { min-height:36px; min-width:0; flex:1 1 160px; max-width:260px; padding:5px 8px; border:1px solid #4b6680; border-radius:4px; background:#18304a; color:#eaf2fb; }
+.ustc-net-form button { min-height:36px; padding:5px 14px; border:1px solid #f4c283; border-radius:6px; background:#ffc580; color:#2b2421; font-weight:700; cursor:pointer; }
+.ustc-net-form button:disabled { opacity:.55; cursor:not-allowed; }
+.ustc-net-error { color:#ffb29a; }
+.ustc-net-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 16px; margin:6px 0; }
+.ustc-net-facts div { display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed #253c54; padding:2px 0; }
+.ustc-net-facts dt { color:#8fa9c2; }
+.ustc-net-facts dd { margin:0; color:#eaf2fb; text-align:right; }
+.ustc-net-patch { margin:10px 0; padding:10px 14px; border:1px solid #2f4760; border-radius:6px; background:#0f2135; font-size:12px; line-height:1.7; color:#b9cadb; }
+.ustc-net-patch h3 { margin:0 0 2px; font-size:15px; color:#ffe0ad; }
+.ustc-net-patch ul { margin:4px 0; padding-left:18px; }
+.ustc-net-patch code { font:11px Consolas,"Microsoft YaHei",monospace; color:#cfe0f0; }
+.ustc-net-patch details pre { max-height:220px; overflow:auto; white-space:pre-wrap; word-break:break-all; font:10px Consolas,monospace; color:#9fb6cd; }
+.ustc-net-rec strong { color:#ffe0ad; }
+
+/* 成绩单（HUD 状态卡）里的上传结果。 */
+.ustc-net-result { margin:10px 0 4px; padding:8px 12px; border:1px solid #3d5770; border-radius:6px; background:#0f2135; color:#cfdeec;
+  font-family:Inter,"Microsoft YaHei",system-ui,sans-serif; font-size:12px; line-height:1.7; text-align:left; }
+.ustc-net-result[hidden] { display:none; }
+.ustc-net-result p { margin:0; }
+.ustc-net-result strong { color:#ffe0ad; }
+.ustc-net-result .warn { color:#ffd28e; }
+.ustc-net-result button { min-height:32px; margin-top:4px; padding:4px 12px; border:1px solid #54718a; border-radius:5px; color:#c4d9e8; background:#172d43; cursor:pointer; font:inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .ustc-net-result[data-state="uploading"] .pulse { animation:ustc-net-pulse 1.2s ease-in-out infinite; }
+  @keyframes ustc-net-pulse { 50% { opacity:.45; } }
+}
+@media(max-width:560px) {
+  .ustc-net-table .opt { display:none; }
+  .ustc-net-facts { grid-template-columns:1fr; }
+  .ustc-net-form input { max-width:none; }
+}

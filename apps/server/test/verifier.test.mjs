@@ -20,7 +20,8 @@ test('复算池：正常任务返回规范化结果', async (t) => {
   assert.equal(r.kills, 6);
   assert.equal(r.ticks, 300);
   assert.equal(r.endStatus, 2);
-  assert.ok(r.extStats && r.extStats.skills.length === 4);
+  assert.ok(r.extStats && r.extStats.patterns.length === 4);
+  assert.equal(r.configHash, 0xabc, '初始配置哈希透传');
 });
 
 test('复算池：拒绝路径（坏回放、配置哈希、崩溃）原样透传稳定原因码', async (t) => {
@@ -35,6 +36,9 @@ test('复算池：拒绝路径（坏回放、配置哈希、崩溃）原样透�
   assert.deepEqual(await pool.verify(noModel), { ok: false, reason: 'model_hash_mismatch' });
   // 崩溃后池仍可继续使用
   assert.equal((await pool.verify(job())).ok, true);
+  // worker 线程直接退出：本任务 sim_error，下一个任务自动重建 worker
+  assert.deepEqual(await pool.verify(job({ seedLo: HOOKS.CRASH })), { ok: false, reason: 'sim_error' });
+  assert.equal((await pool.verify(job({ seedLo: 77 }))).ok, true);
 });
 
 test('复算池：串行执行（慢任务不重叠）、队列上限返回 busy', async (t) => {
@@ -62,6 +66,19 @@ test('复算池：超时后终止并重建 worker，队列中的后续任务继�
   assert.equal((await next).ok, true);
 });
 
+test('复算池：同步死循环（不让出事件循环）也能按时终止，worker 重建后继续服务', async (t) => {
+  const pool = new VerifierPool({ modulePath: FAKE_VERIFIER, timeoutMs: 300 });
+  t.after(() => pool.close());
+  const t0 = Date.now();
+  const spin = pool.verify(job({ seedLo: HOOKS.SPIN }));
+  const next = pool.verify(job({ seedLo: 4 }));
+  assert.deepEqual(await spin, { ok: false, reason: 'timeout' });
+  const r = await next;
+  assert.equal(r.ok, true);
+  assert.ok(Date.now() - t0 < 5000, `超时后应很快恢复，实际 ${Date.now() - t0} ms`);
+  assert.equal(pool.pending, 0);
+});
+
 test('复算池：模块不存在或加载失败 → verifier_unavailable；非法返回值被拒', async (t) => {
   const missing = new VerifierPool({ modulePath: join(tmpdir(), 'no-such-verifier.mjs'), timeoutMs: 2000 });
   t.after(() => missing.close());
@@ -82,7 +99,7 @@ test('复算池：模块不存在或加载失败 → verifier_unavailable；非�
   assert.deepEqual(await f.verify(job()), { ok: false, reason: 'verifier_unavailable' });
 });
 
-test('复算池：默认的真实复算器在接入前明确报告不可用，而不是放行', async (t) => {
+test('复算池：真实复算器找不到 wasm 时明确报告不可用，而不是放行', async (t) => {
   const real = new URL('../src/verifier-wasm.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
   const pool = new VerifierPool({ modulePath: real, workerData: { wasmPath: join(tmpdir(), 'nope.wasm') }, timeoutMs: 3000 });
   t.after(() => pool.close());

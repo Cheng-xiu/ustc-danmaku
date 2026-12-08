@@ -52,6 +52,46 @@ export function encodeReplayBody(runs) {
   return out;
 }
 
+/**
+ * 规范化的回放体字节（用于去重指纹）：每条记录按契约 §5 的规范化规则整理（attacks 取低 4 位；attacks==0
+ * 或瞄准长度 < 1e-6 时 aimValid=0 且 aim=(0,0)；perkChoice 限 0..3；reinforceAdd 限 0..8；-0 记为 +0），
+ * 再把相邻相同的记录合并为 [u32 次数][20 字节]。同一串逐 tick 输入无论怎样切分游程、在无效字段里塞什么字节，
+ * 结果都相同——原始字节可以有多种表示，按原始字节去重挡不住“同一局换个编码再传一次”。
+ * @param {Array} runs decodeReplayBody 的 runs
+ * @returns {Uint8Array}
+ */
+export function canonicalBodyBytes(runs) {
+  const z = (v) => (v === 0 ? 0 : v); // -0 → +0
+  const recs = [];
+  for (const r of runs) {
+    const attacks = r.attacks & 15;
+    let aimX = z(r.aimX);
+    let aimY = z(r.aimY);
+    const aimValid = attacks !== 0 && r.aimValid !== 0 && Math.hypot(aimX, aimY) >= 1e-6 ? 1 : 0;
+    if (!aimValid) { aimX = 0; aimY = 0; }
+    const rec = new Uint8Array(RECORD_BYTES);
+    const dv = new DataView(rec.buffer);
+    dv.setFloat32(0, z(r.moveX), true);
+    dv.setFloat32(4, z(r.moveY), true);
+    dv.setFloat32(8, aimX, true);
+    dv.setFloat32(12, aimY, true);
+    rec[16] = attacks;
+    rec[17] = aimValid;
+    rec[18] = r.perkChoice <= 3 ? r.perkChoice : 0;
+    rec[19] = Math.min(8, r.reinforceAdd);
+    const last = recs[recs.length - 1];
+    if (last && last.rec.every((b, i) => b === rec[i])) last.count += r.count;
+    else recs.push({ count: r.count, rec });
+  }
+  const out = new Uint8Array(recs.length * (4 + RECORD_BYTES));
+  const dv = new DataView(out.buffer);
+  recs.forEach(({ count, rec }, i) => {
+    dv.setUint32(i * (4 + RECORD_BYTES), count, true);
+    out.set(rec, i * (4 + RECORD_BYTES) + 4);
+  });
+  return out;
+}
+
 /** 输入序列统计：有移动输入的 tick 占比、出招请求次数、每个强化选择。 */
 export function inputStats(runs) {
   let ticks = 0;

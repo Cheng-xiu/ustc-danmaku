@@ -16,6 +16,8 @@ const patterns = [
   { name: '绩点淋浴', short: '淋浴', source: '期末总评', purpose: '满能量全场弹雨', color: 'blue', description: '攒满能量后沿所选方向释放大范围弹雨，保留公开的扫描缝隙。适合学生较多时集中压制。' },
 ];
 const patternTitle = (index: number): string => patterns[index] ? `${patterns[index].source}·${patterns[index].name}` : '技能';
+/** 四招介绍（主菜单屏幕复用，避免两处文案分叉）。 */
+export const SKILL_GUIDES: ReadonlyArray<Readonly<(typeof patterns)[number]>> = patterns;
 
 export class HUD {
   private callbacks: HUDCallbacks;
@@ -98,7 +100,7 @@ export class HUD {
     this.overlay = document.createElement('section');
     this.overlay.className = 'demo-status-overlay';
     this.overlay.setAttribute('aria-label', '游戏状态');
-    this.overlay.innerHTML = `<div class="demo-status-card"><span class="demo-eyebrow" data-overlay="tag">科大弹幕录 · 无尽 Boss</span><h2 data-overlay="title">四招，撑到最后。</h2><p class="demo-overlay-description" data-overlay="description"></p><div class="demo-overlay-skills" data-overlay="skills">${patterns.map((pattern, index) => `<article class="demo-skill-guide ${pattern.color}"><div><kbd>${index + 1}</kbd><strong>${pattern.purpose}</strong><span data-guide-cost="${index}">— 能量</span></div><h3>${pattern.source} · ${pattern.name}</h3><p>${pattern.description}</p></article>`).join('')}</div><div class="demo-overlay-controls"><span><kbd>鼠标</kbd>移动并瞄准；预瞄中可继续用 WASD 走位</span><span><kbd>WASD / ↑↓←→</kbd>键盘八方向移动，不改变瞄准方向</span><span><kbd>按住 1 — 4</kbd>预瞄，松开释放；也可拖动技能按钮后松手</span><span><kbd>空格</kbd>取消预瞄 <kbd>Esc / 右键</kbd>暂停 <kbd>R</kbd>重开</span></div><dl class="demo-report" data-overlay="report" hidden><div><dt>最终 GPA</dt><dd data-report="gpa">0.00</dd></div><div><dt>存活时间</dt><dd data-report="time">00:00</dd></div><div><dt>到达波次 / 清空波次</dt><dd data-report="waves">1 / 0</dd></div><div><dt>累计击倒 / 累计派出</dt><dd data-report="kills">0 / 3</dd></div></dl><button type="button" class="demo-primary-action" data-overlay="action">开始试玩 <span>→</span></button><p class="demo-overlay-footnote">清波后增加 1 人，最多同时 8 人；生命耗尽时结算，无胜利终点。<br>GPA 只由累计击倒数决定；学生当前使用脚本 AI。</p></div>`;
+    this.overlay.innerHTML = `<div class="demo-status-card"><span class="demo-eyebrow" data-overlay="tag">科大弹幕录 · 无尽 Boss</span><h2 data-overlay="title">四招，撑到最后。</h2><p class="demo-overlay-description" data-overlay="description"></p><div class="demo-overlay-skills" data-overlay="skills">${patterns.map((pattern, index) => `<article class="demo-skill-guide ${pattern.color}"><div><kbd>${index + 1}</kbd><strong>${pattern.purpose}</strong><span data-guide-cost="${index}">— 能量</span></div><h3>${pattern.source} · ${pattern.name}</h3><p>${pattern.description}</p></article>`).join('')}</div><div class="demo-overlay-controls"><span><kbd>WASD / ↑↓←→</kbd>八方向走位，不改变瞄准方向</span><span><kbd>鼠标</kbd>只负责瞄准，不移动 Boss</span><span><kbd>按住 1 — 4</kbd>预瞄，松开释放；也可拖动技能按钮后松手</span><span><kbd>空格</kbd>取消预瞄 <kbd>Esc / 右键</kbd>暂停 <kbd>R</kbd>重开</span></div><dl class="demo-report" data-overlay="report" hidden><div><dt>最终 GPA</dt><dd data-report="gpa">0.00</dd></div><div><dt>存活时间</dt><dd data-report="time">00:00</dd></div><div><dt>到达波次 / 清空波次</dt><dd data-report="waves">1 / 0</dd></div><div><dt>累计击倒 / 累计派出</dt><dd data-report="kills">0 / 3</dd></div></dl><button type="button" class="demo-primary-action" data-overlay="action">开始试玩 <span>→</span></button><p class="demo-overlay-footnote">清波后增加 1 人，最多同时 8 人；生命耗尽时结算，无胜利终点。<br>GPA 只由累计击倒数决定；学生当前使用脚本 AI。</p></div>`;
     const overlayModeButton = document.createElement('button');
     overlayModeButton.type = 'button';
     overlayModeButton.className = 'demo-overlay-mode';
@@ -117,6 +119,26 @@ export class HUD {
 
   private ui(name: string): HTMLElement { return this.lookup.get(name)!; }
   setCallbacks(callbacks: HUDCallbacks): void { this.callbacks = callbacks; }
+
+  private overlaySuppressed = false;
+  /** 主菜单屏幕显示时隐藏 HUD 自带的状态卡（?baseline=1 从不调用）。 */
+  setOverlaySuppressed(suppressed: boolean): void {
+    this.overlaySuppressed = suppressed;
+    this.overlay.hidden = suppressed || this.currentPhase === 'playing';
+  }
+  /** 在状态卡主按钮之后挂额外内容（如“返回主菜单”）；由调用方控制其显隐。 */
+  mountOverlayExtra(node: HTMLElement): void {
+    this.overlay.querySelector('[data-overlay="action"]')!.after(node);
+  }
+  /**
+   * 改写状态卡脚注第二行的学生 AI 说明（会话按本局实际档位设置，诚信约束：不得把 NN 对手标成脚本或反之）。
+   * 传 null 恢复默认文案；?baseline=1 从不调用。
+   */
+  setStudentAiNote(note: string | null): void {
+    const footnote = this.overlay.querySelector<HTMLElement>('.demo-overlay-footnote')!;
+    footnote.replaceChildren('清波后增加 1 人，最多同时 8 人；生命耗尽时结算，无胜利终点。', document.createElement('br'),
+      `GPA 只由累计击倒数决定；${note ?? '学生当前使用脚本 AI。'}`);
+  }
 
   private bindAction(button: HTMLButtonElement, action: () => void): void {
     button.addEventListener('pointerdown', event => {
@@ -182,7 +204,7 @@ export class HUD {
     overlayModeButton.setAttribute('aria-pressed', String(enabled));
     this.overlay.querySelector<HTMLElement>('.demo-overlay-controls')!.innerHTML = enabled
       ? '<span><kbd>左侧摇杆</kbd>拖动移动并改变朝向，轻推慢走，推远全速</span><span><kbd>右侧转盘</kbd>按住中心滑向选招：上 1、右 2、下 3、左 4；松手释放</span><span><kbd>回中撤选</kbd>手指回到转盘中心便不发射，可再滑动重新选招</span><span><kbd>再上滑取消</kbd>滑出转盘到上方取消区；松开摇杆停住并保留朝向</span>'
-      : '<span><kbd>鼠标</kbd>移动并瞄准；预瞄中可继续用 WASD 走位</span><span><kbd>WASD / ↑↓←→</kbd>键盘八方向移动，不改变瞄准方向</span><span><kbd>按住 1 — 4</kbd>预瞄，松开释放；也可拖动技能按钮后松手</span><span><kbd>空格</kbd>取消预瞄 <kbd>Esc / 右键</kbd>暂停 <kbd>R</kbd>重开</span>';
+      : '<span><kbd>WASD / ↑↓←→</kbd>八方向走位，不改变瞄准方向</span><span><kbd>鼠标</kbd>只负责瞄准，不移动 Boss</span><span><kbd>按住 1 — 4</kbd>预瞄，松开释放；也可拖动技能按钮后松手</span><span><kbd>空格</kbd>取消预瞄 <kbd>Esc / 右键</kbd>暂停 <kbd>R</kbd>重开</span>';
     if (this.noticeUntil < 0) this.notice = enabled
       ? '左手摇杆移动/瞄准，按住右转盘滑动选招；松手释放，回中撤选。'
       : '按住 1—4 或技能按钮预瞄，松开释放；空格取消。';
@@ -374,7 +396,7 @@ export class HUD {
       this.attackButtons.forEach((button) => { button.disabled = true; });
     }
     this.paintAim();
-    this.overlay.hidden = phase === 'playing';
+    this.overlay.hidden = phase === 'playing' || this.overlaySuppressed;
     const tag = this.overlay.querySelector<HTMLElement>('[data-overlay="tag"]')!;
     const title = this.overlay.querySelector<HTMLElement>('[data-overlay="title"]')!;
     const description = this.overlay.querySelector<HTMLElement>('[data-overlay="description"]')!;
@@ -389,7 +411,7 @@ export class HUD {
       tag.textContent = '科大弹幕录 · 无尽 Boss'; title.textContent = '四招，撑到最后。';
       description.textContent = this.touchMode
         ? '你操控校徽 Boss，躲开学生反击。左手摇杆移动并瞄准；右手按住转盘中心，滑向四招选招，松手释放。回中撤选，再向上滑出盘可取消本次操作。松开摇杆停住并保留朝向。四招共享能量与出招 CD；击倒学生提升 GPA，逐渐趋近 4.30。第四招需要 100 能量。'
-        : '你操控校徽 Boss，躲开学生反击。按住 1—4 或技能按钮，用鼠标预瞄，松开释放，空格取消。四招共享能量与出招 CD；击倒学生提升 GPA，逐渐趋近 4.30。第四招需要 100 能量。';
+        : '你操控校徽 Boss，躲开学生反击。WASD 或方向键走位，鼠标只负责瞄准；按住 1—4 或技能按钮预瞄，松开释放，空格取消。四招共享能量与出招 CD；击倒学生提升 GPA，逐渐趋近 4.30。第四招需要 100 能量。';
       action.innerHTML = '开始试玩 <span>→</span>';
     } else if (phase === 'paused') {
       tag.textContent = 'PAUSED'; title.textContent = '喘口气，再继续。';

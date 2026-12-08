@@ -209,7 +209,8 @@ test('switching back to mouse cancels mobile state and requires a fresh mouse ev
   const cleared = f.idle(); near(cleared.moveX, 0); near(cleared.moveY, 0); equal(cleared.pointerValid, false);
   f.input.beginSelection(0, 'pointer:3'); f.aim(0, -1); f.input.cancelSelection();
   f.pointer('pointermove', { pointerType: 'mouse', clientX: 500, clientY: 100 });
-  equal(f.idle().pointerValid, true);
+  // 鼠标只瞄准：数据包 pointerValid 恒为 false，但新的鼠标事件恢复了鼠标朝向。
+  equal(f.idle().pointerValid, false);
   f.input.beginSelection(0, 'pointer:3'); f.aim(1, 0);
 });
 test('clear resets joystick and facing while preserving mobile mode', f => {
@@ -251,7 +252,8 @@ test('desktop ignores touch and pen contacts without losing the real mouse targe
   }
   equal(f.state.projects, projects); equal(f.state.focuses, 0);
   f.input.beginSelection(0, 'pointer:7'); f.aim(1, 0);
-  const p = f.idle(); equal(p.pointerValid, true); near(p.pointerX, 500); near(p.pointerY, 100);
+  // pointerValid 恒为 false（鼠标不驱动移动）；投影坐标仍是真实鼠标位置，未被触屏/笔接触改写。
+  const p = f.idle(); equal(p.pointerValid, false); near(p.pointerX, 500); near(p.pointerY, 100);
 });
 test('desktop accepts empty synthetic pointerType and ignores inactive joystick updates', f => {
   f.input.setJoystick(1, 0); f.pointer('pointermove', { pointerType: '', clientX: 100, clientY: 400 });

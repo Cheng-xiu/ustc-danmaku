@@ -8,7 +8,9 @@
   },
   "scripts": {
     "start": "node src/index.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "node --test test/e2e-wasm.test.mjs",
+    "bench:verify": "node scripts/bench-verify.mjs 20"
   },
   "dependencies": {
     "ws": "8.23.1"

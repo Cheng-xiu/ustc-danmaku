@@ -8,11 +8,11 @@ import {
   HttpError, clientIp, errorBody, getBearer, readBody, readJson, sendError, sendJson,
 } from './http.mjs';
 import { createRateLimits } from './ratelimit.mjs';
-import { dailyDate, dailySeed, gpaHundredths, isValidDate, previousDate } from './gpa.mjs';
+import { dailyDate, gpaHundredths, isValidDate } from './gpa.mjs';
 import {
   MODES, decodeBase64Strict, queryInt, validateHeader, validateNickname,
 } from './validate.mjs';
-import { decodeReplayBody } from './replay-format.mjs';
+import { canonicalBodyBytes, decodeReplayBody } from './replay-format.mjs';
 import { VerifierPool } from './verifier.mjs';
 import {
   computeRunFeatures, normalizeExtStats, updateProfile, updateSession, sessionFeatures,
@@ -22,6 +22,8 @@ import { Recommender, nearestPersona } from './recommend.mjs';
 import { fnv1a32, loadParamTable, validatePatchParams, validateUdnn } from './models.mjs';
 import { StaticSite } from './static.mjs';
 import { DuelHub } from './duel.mjs';
+import { DEFAULT_TIERS, effectiveTiers, loadTiersFile, validateTiers } from './tiers.mjs';
+import { dailyDeclaration, dailyRulesKey, resolveRunRules } from './rules.mjs';
 
 const sha256hex = (s) => createHash('sha256').update(s).digest('hex');
 const b64 = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength).toString('base64');
@@ -46,19 +48,37 @@ function safeDecode(s) {
   }
 }
 
-/** 复算结果与客户端自报的交叉核对。不符返回拒绝原因，相符返回 null。 */
+/**
+ * 复算结果与客户端自报的交叉核对。不符返回拒绝原因，相符返回 null。
+ * 配置哈希只比复算器给出的“初始”哈希（result.configHash）：扩展状态里的 configHash 是终局值，选强化后会变。
+ * 模型哈希比复算器给出的值与扩展状态里的槽哈希（整局不变）。
+ */
 export function crossCheck(header, result, ext) {
   if (result.ticks !== header.ticks) return 'ticks_mismatch';
   if (result.kills !== header.clientKills) return 'result_mismatch';
   if (result.endStatus !== header.endStatus) return 'result_mismatch';
-  if (ext) {
-    const differs = (a, b) => a !== undefined && a !== null && a >>> 0 !== b;
-    if (differs(ext.configHash, header.configHash)) return 'config_hash_mismatch';
-    if (differs(ext.studentModelHash, header.studentModelHash) || differs(ext.bossModelHash, header.bossModelHash)) {
+  const differs = (a, b) => a !== undefined && a !== null && a >>> 0 !== b;
+  if (differs(result.configHash, header.configHash)) return 'config_hash_mismatch';
+  for (const src of [result, ext]) {
+    if (src && (differs(src.studentModelHash, header.studentModelHash) || differs(src.bossModelHash, header.bossModelHash))) {
       return 'model_hash_mismatch';
     }
   }
   return null;
+}
+
+/**
+ * 去重指纹：只取决定“这是哪一局”的内容——种子、学生数、场地、flags、补丁号、配置哈希、模型哈希与规范化后的逐 tick 输入。
+ * 不含 mode、outcome、clientKills、params 等客户端可自由改写而不影响复算结果的字段，也不含回放体的原始字节
+ * （游程切分与无效字段可以有多种写法）。否则别人的回放（GET /api/runs/:id 公开）稍改头部或重新切分游程
+ * 就能以另一名玩家的身份再次入榜。
+ */
+export function runFingerprint(header, runs) {
+  const identity = [
+    'fp2', header.seedLo, header.seedHi, header.students, header.fieldW, header.fieldH, header.flags,
+    header.patchVersion, header.configHash, header.studentModelHash, header.bossModelHash,
+  ];
+  return createHash('sha256').update(JSON.stringify(identity)).update('\0').update(canonicalBodyBytes(runs)).digest('hex');
 }
 
 /**
@@ -72,13 +92,31 @@ export function createApp(config, deps = {}) {
   const limits = createRateLimits(config.rateLimits, now);
   const verifier = deps.verifier ?? new VerifierPool({
     modulePath: config.verifierModule,
-    workerData: { wasmPath: config.wasmPath },
+    workerData: { wasmPath: config.wasmPath, gluePath: config.wasmGluePath },
     timeoutMs: config.verifyTimeoutMs,
     maxQueue: config.verifyMaxQueue,
     idleMs: config.verifierIdleMs,
   });
+  // ------------------------------------------------------------ 档位（契约 §6.1）与每日一考声明
+  let fileTiers = null;
+  try {
+    fileTiers = loadTiersFile(config.tiersPath);
+  } catch (e) {
+    log(`档位文件 ${config.tiersPath} 无效，使用内置默认：${e.message}`);
+  }
+  if (config.tiers) fileTiers = validateTiers(config.tiers); // 测试或嵌入方可在 overrides 里直接给档位表
+  const getTiers = () => effectiveTiers({ store, fileTiers });
+  const tierById = (id) => getTiers().find((t) => t.id === id) ?? { ...DEFAULT_TIERS[0] };
+  const currentPatchVersion = () => store.latestPatch()?.version ?? 6;
+  /** 某日的每日一考声明：固定 flags、学生数、档位（上传白名单的依据，也是 /api/meta 的 daily）。 */
+  const dailyDecl = (date) => dailyDeclaration({
+    date, tier: tierById(config.dailyTier), students: config.dailyStudents, patchVersion: currentPatchVersion(),
+  });
+  /** 当前每日榜的规则键：补丁、flags、学生数、学生模型、混合比例、场地都相同才算“同一版规则”。 */
+  const currentDailyRulesKey = () => dailyRulesKey(dailyDecl(dailyDate(now())));
+
   const recommender = new Recommender({
-    store, config, rng: deps.rng ?? createPrng(config.banditSeed), now,
+    store, config, rng: deps.rng ?? createPrng(config.banditSeed), now, getTiers,
   });
   let paramTable = null;
   try {
@@ -93,7 +131,8 @@ export function createApp(config, deps = {}) {
 
   const hub = new DuelHub({
     config, store, now, log,
-    getPatchVersion: () => store.latestPatch()?.version ?? 6,
+    getPatchVersion: currentPatchVersion,
+    getTier: () => tierById(config.duelTier),
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
 
@@ -135,7 +174,7 @@ export function createApp(config, deps = {}) {
   }
 
   // ------------------------------------------------------------ 公共读取
-  const dailyInfo = () => dailySeed(dailyDate(now()));
+  const dailyInfo = () => dailyDecl(dailyDate(now()));
 
   function modelEntry(m) {
     return { id: m.id, gen: m.gen, name: m.name, hash: m.hash, size: m.size, createdAt: m.created_at };
@@ -152,8 +191,9 @@ export function createApp(config, deps = {}) {
         boss: all.filter((m) => m.role === 'boss').map(modelEntry),
       },
       daily: dailyInfo(),
-      tiers: recommender.tiers,
-      mixes: recommender.mixes,
+      tiers: getTiers(),
+      // 兼容第 1 波：当前可推荐的混合比例（由已训练的档位推出）
+      mixes: [...new Set(recommender.arms().map((a) => a.mix))],
     };
   }
 
@@ -270,22 +310,17 @@ export function createApp(config, deps = {}) {
     if (!shape.ok) throw reject('verify_rejected', 'bad_replay');
     if (shape.ticks !== header.ticks) throw reject('verify_rejected', 'ticks_mismatch');
 
-    let dDate = null;
-    if (header.mode === 'daily') {
-      if (header.fieldW !== 960 || header.fieldH !== 720) throw reject('verify_rejected', 'bad_daily_field');
-      const today = dailyDate(now());
-      dDate = [today, previousDate(today)].find((d) => {
-        const s = dailySeed(d);
-        return s.seedLo === header.seedLo && s.seedHi === header.seedHi;
-      }) ?? null;
-      if (!dDate) throw reject('verify_rejected', 'bad_daily_seed');
-    }
-
     let patch = null;
     if (header.patchVersion >= 7) {
       patch = store.getPatch(header.patchVersion);
       if (!patch) throw reject('verify_rejected', 'unknown_patch');
     }
+    // 服务器认可的规则：按模式核对 flags/场地/学生数/档位（每日一考白名单），给出复算参数与规则键
+    const rules = resolveRunRules({
+      header, patch, currentPatchVersion: currentPatchVersion(), today: dailyDate(now()), declFor: dailyDecl,
+    });
+    if (!rules.ok) throw reject('verify_rejected', rules.reason);
+    const dDate = rules.dailyDate;
     const models = { student: null, boss: null };
     for (const [role, hash] of [['student', header.studentModelHash], ['boss', header.bossModelHash]]) {
       if (hash === 0) continue;
@@ -294,7 +329,7 @@ export function createApp(config, deps = {}) {
       models[role] = m.bytes;
     }
 
-    const fingerprint = createHash('sha256').update(JSON.stringify(header)).update('\0').update(replayBytes).digest('hex');
+    const fingerprint = runFingerprint(header, shape.runs);
     const dup = store.runByFingerprint(fingerprint);
     if (dup !== null) throw new HttpError(409, 'duplicate_run', '这局已经上传过', { runId: dup });
 
@@ -302,6 +337,7 @@ export function createApp(config, deps = {}) {
       header,
       replayBytes,
       patch: patch ? { version: patch.version, params: patch.params } : null,
+      serverParams: rules.serverParams,
       models,
     });
     if (!result.ok) {
@@ -331,10 +367,10 @@ export function createApp(config, deps = {}) {
     const features = computeRunFeatures({
       ext, ticks: result.ticks, kills: result.kills, outcome: header.outcome, runs: shape.runs,
     });
-    // 排行榜类模式对所有人使用同一版规则：只有用“当前补丁”打的每日一考才入榜；旧补丁的局照常入库（行为数据仍有用）但不入榜。
-    const currentPatch = store.latestPatch()?.version ?? 6;
+    // 排行榜类模式对所有人使用同一版规则：只有在“当前规则”（当前补丁 + 当日声明的 flags/学生数/档位）下打的
+    // 每日一考才入榜；旧补丁的局照常入库（行为数据仍有用）但不入榜。排行榜查询时再按当前规则键过滤一次。
     const eligible = header.mode === 'daily' && header.outcome === 'dead';
-    const counted = eligible && header.patchVersion === currentPatch;
+    const counted = eligible && rules.rulesKey !== null && rules.rulesKey === currentDailyRulesKey();
     const countedReason = counted ? null : eligible ? 'patch_outdated' : header.mode !== 'daily' ? 'no_leaderboard' : 'abandoned';
     const gpa = gpaHundredths(result.kills);
     let runId;
@@ -347,6 +383,7 @@ export function createApp(config, deps = {}) {
           studentModelHash: header.studentModelHash, bossModelHash: header.bossModelHash,
           outcome: header.outcome, endStatus: result.endStatus, kills: result.kills, clientKills: header.clientKills,
           ticks: result.ticks, gpaHundredths: gpa, counted, isBot: player.isBot, fingerprint, header,
+          rulesKey: rules.rulesKey,
           replay: replayBytes, extStats: ext, features, createdAt: t,
         });
         if (header.mode !== 'tutorial' && header.mode !== 'gallery') {
@@ -368,7 +405,7 @@ export function createApp(config, deps = {}) {
     store.touchPlayer(player.id, t);
 
     const rankOf = (date) => store.leaderboard({
-      mode: header.mode, date, isBot: player.isBot, limit: 1, playerId: player.id,
+      mode: header.mode, date, isBot: player.isBot, limit: 1, playerId: player.id, rulesKey: currentDailyRulesKey(),
     })[0]?.rank ?? null;
     const best = store.bestRun(player.id, header.mode);
     const fresh = store.playerById(player.id);
@@ -411,12 +448,13 @@ export function createApp(config, deps = {}) {
       date = url.searchParams.get('date') ?? dailyDate(now());
       if (!isValidDate(date)) throw new HttpError(400, 'bad_query', 'date 必须是 YYYY-MM-DD');
     }
-    const entries = store.leaderboard({ mode, date, isBot, limit });
+    const rulesKey = currentDailyRulesKey();
+    const entries = store.leaderboard({ mode, date, isBot, limit, rulesKey });
     const player = playerFromRequest(ctx.req, { required: false });
     const me = player
-      ? (store.leaderboard({ mode, date, isBot, limit: 1, playerId: player.id })[0] ?? null)
+      ? (store.leaderboard({ mode, date, isBot, limit: 1, playerId: player.id, rulesKey })[0] ?? null)
       : null;
-    sendJson(ctx.res, 200, { scope, date, entries, me });
+    sendJson(ctx.res, 200, { scope, date, entries, me, rulesKey });
   };
 
   H.getRun = async (ctx) => {
@@ -496,6 +534,20 @@ export function createApp(config, deps = {}) {
     sendJson(ctx.res, 201, { id, role, hash, size: bytes.length, duplicate: false });
   };
 
+  /** 设置档位表（契约 §6.1 的 t0..t4；名称固定，只改模型哈希与混合比例）。引用的模型必须已在库里。 */
+  H.adminTiers = async (ctx) => {
+    requireAdmin(ctx.req, ctx.ip);
+    const body = await readJson(ctx.req, 16 * 1024);
+    const tiers = validateTiers(body.tiers);
+    for (const t of tiers) {
+      if (t.studentModelHash !== null && !store.modelByHash('student', t.studentModelHash)) {
+        throw new HttpError(400, 'unknown_model', `档位 ${t.id} 引用的学生模型 ${t.studentModelHash} 不在库里，请先上传模型`);
+      }
+    }
+    store.kvSet('tiers', JSON.stringify(tiers));
+    sendJson(ctx.res, 200, { tiers: getTiers() });
+  };
+
   H.adminExport = async (ctx) => {
     requireAdmin(ctx.req, ctx.ip);
     const raw = ctx.url.searchParams.get('since');
@@ -539,6 +591,7 @@ export function createApp(config, deps = {}) {
     route('GET', '/api/recommend', H.recommend),
     route('POST', '/api/admin/patches', H.adminPatch),
     route('POST', '/api/admin/models', H.adminModel),
+    route('POST', '/api/admin/tiers', H.adminTiers),
     route('GET', '/api/admin/export', H.adminExport),
     route('POST', '/api/admin/insight', H.adminInsight),
   ];

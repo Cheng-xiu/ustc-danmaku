@@ -2,13 +2,17 @@
 //
 // verifier 模块契约（模块路径由 config.verifierModule 指定）：
 //   export async function init(workerData)   // 可选；失败即视为 verifier 不可用
-//   export async function verify({ header, replayBytes, patch, models })
-//        → { ok, kills, ticks, endStatus, extStats, reason }
-//   header      已校验的回放头（契约 §5）
-//   replayBytes 回放 body 字节（Uint8Array，游程编码）
-//   patch       库中补丁 { version, params:[[key,value]…] }；基线（6）为 null
-//   models      { student: Uint8Array|null, boss: Uint8Array|null }，已按头部哈希从库中取出
-//   ok=false 时 reason 为稳定英文码：bad_replay / config_hash_mismatch / model_hash_mismatch / sim_error …
+//   export async function verify({ header, replayBytes, patch, serverParams, models })
+//        → { ok, kills, ticks, endStatus, configHash, studentModelHash, bossModelHash, extStats, reason }
+//   header       已校验的回放头（契约 §5，含可选 params）
+//   replayBytes  回放 body 字节（Uint8Array，游程编码）
+//   patch        库中补丁 { version, params:[[key,value]…] }；基线（6）为 null（仅供参考）
+//   serverParams 服务器认可的全部参数（补丁 + 配方，rules.mjs 给出）；期望配置哈希由它算出
+//   models       { student: Uint8Array|null, boss: Uint8Array|null }，已按头部哈希从库中取出
+//   ok=true 时 configHash 是复算的“初始”配置哈希（= 服务器期望值）；extStats 是终局扩展状态（decodeExtState 形状）
+//   ok=false 时 reason 为稳定英文码：bad_replay / config_hash_mismatch / model_hash_mismatch / step_rejected /
+//   result_mismatch / ticks_mismatch / bad_params / bad_setup / unknown_model / bad_model / sim_error …
+//   worker 崩溃或超时会被终止，下一个任务自动重建 worker。
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -21,7 +25,12 @@ function sanitize(r) {
   if (!isCount(r.kills) || !isCount(r.ticks) || !Number.isInteger(r.endStatus)) {
     return { ok: false, reason: 'bad_verifier_result' };
   }
-  return { ok: true, kills: r.kills, ticks: r.ticks, endStatus: r.endStatus, extStats: r.extStats ?? null };
+  const u32 = (v) => (Number.isInteger(v) && v >= 0 && v <= 0xffffffff ? v : undefined);
+  return {
+    ok: true, kills: r.kills, ticks: r.ticks, endStatus: r.endStatus,
+    configHash: u32(r.configHash), studentModelHash: u32(r.studentModelHash), bossModelHash: u32(r.bossModelHash),
+    extStats: r.extStats ?? null,
+  };
 }
 
 export class VerifierPool {

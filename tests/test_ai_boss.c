@@ -290,6 +290,159 @@ static void test_perk_choice(void) {
     CHECK((uint32_t)open_ticks <= (uint32_t)g_a.ext.perk_picks + 1u); /* 每次公开最多停留一个调用 */
 }
 
+/* ---------------------------------------------------------------- 可调强度（任务 E2） */
+
+/* 跑 ticks 个 tick；tuning 为 NULL 时走旧接口 boss_ai_choose，否则走 boss_ai_choose_ex。 */
+static void run_boss_tuned(World *w, uint64_t seed, int32_t kind, uint64_t ai_seed, int ticks,
+                           const BossAiTuning *tuning, bool use_ex, Step *trace, BossAiState *st_out) {
+    DemoConfig cfg;
+    CHECK(demo_config_init(&cfg));
+    cfg.ext.perks_enabled = 1;
+    CHECK(world_reset(w, &cfg, seed));
+    BossAiState st;
+    boss_ai_init(&st, ai_seed);
+    for (int t = 0; t < ticks && w->status == DEMO_STATUS_RUNNING; ++t) {
+        Step s;
+        if (use_ex) {
+            boss_ai_choose_ex(w, &st, kind, tuning, &s.in, &s.ext);
+        } else {
+            boss_ai_choose(w, &st, kind, &s.in, &s.ext);
+        }
+        if (trace != NULL) trace[t] = s;
+        world_step_ex(w, &s.in, &s.ext, NULL);
+    }
+    if (st_out != NULL) *st_out = st;
+}
+
+static void test_tuning_default_matches_legacy(void) {
+    /* 默认 tuning（显式默认值、NULL、预设 script）与旧 boss_ai_choose 逐 tick 输出一致，
+     * 且 BossAiState（含 RNG 状态）逐字节相同 -> 默认值下没有多抽随机数。 */
+    static Step legacy[6000], ex[6000];
+    BossAiTuning def, preset;
+    boss_ai_tuning_default(&def);
+    CHECK(boss_ai_tuning_preset(BOSS_AI_PRESET_SCRIPT, &preset) == 1);
+    CHECK(memcmp(&def, &preset, sizeof(def)) == 0);
+    CHECK(boss_ai_tuning_is_default(&def) && boss_ai_tuning_is_default(NULL));
+    const uint64_t seeds[3] = {SEED, 4242u, 7u};
+    for (int k = 0; k < 3; ++k) {
+        for (int variant = 0; variant < 2; ++variant) {
+            const BossAiTuning *tp = variant == 0 ? &def : NULL;
+            for (int32_t kind = 0; kind < 2; ++kind) { /* kind 1 在空模型槽下回退脚本 */
+                ai_model_clear(AI_MODEL_SLOT_BOSS);
+                BossAiState sa, sb;
+                memset(&sa, 0xAB, sizeof(sa));
+                memset(&sb, 0xCD, sizeof(sb));
+                run_boss_tuned(&g_a, seeds[k], kind, 11u + (uint64_t)k, 6000, NULL, false, legacy, &sa);
+                run_boss_tuned(&g_b, seeds[k], kind, 11u + (uint64_t)k, 6000, tp, true, ex, &sb);
+                CHECK(memcmp(&g_a, &g_b, sizeof(World)) == 0);
+                CHECK(sa.serial == sb.serial && sa.cooldown == sb.cooldown && inputs_equal(&sa.held, &sb.held));
+                CHECK(sa.pending_count == 0 && sb.pending_count == 0);
+                int differing = 0;
+                for (int t = 0; t < g_a.tick; ++t) {
+                    if (!inputs_equal(&legacy[t].in, &ex[t].in) ||
+                        memcmp(&legacy[t].ext, &ex[t].ext, sizeof(DemoExtInput)) != 0) {
+                        ++differing;
+                    }
+                }
+                CHECK(differing == 0);
+            }
+        }
+    }
+    /* 越界与 NaN：夹紧后仍是默认值 */
+    BossAiTuning odd;
+    odd.dodge_prob = 2.0f;
+    odd.reaction_decisions = -3;
+    odd.aim_noise_deg = -5.0f;
+    odd.move_noise = NAN;
+    odd.attack_rate = 7.0f;
+    CHECK(boss_ai_tuning_is_default(&odd));
+    printf("tuning: default/NULL/script preset == legacy boss_ai_choose over 3 seeds x 2 kinds x 6000 ticks\n");
+}
+
+/* 让一个“脚本学生”局跑完 ticks，返回 Boss 受击数。 */
+static uint32_t boss_hits_with(const BossAiTuning *tuning, uint64_t seed, int ticks) {
+    run_boss_tuned(&g_a, seed, BOSS_AI_KIND_SCRIPT, seed, ticks, tuning, true, NULL, NULL);
+    return g_a.boss_hits_taken;
+}
+
+static void test_tuning_presets(void) {
+    for (int32_t id = 0; id < BOSS_AI_PRESET_COUNT; ++id) {
+        BossAiTuning t;
+        CHECK(boss_ai_tuning_preset(id, &t) == 1);
+        CHECK(boss_ai_tuning_preset_name(id) != NULL);
+        CHECK(boss_ai_tuning_is_default(&t) == (id == BOSS_AI_PRESET_SCRIPT));
+    }
+    BossAiTuning bad;
+    CHECK(boss_ai_tuning_preset(99, &bad) == 0 && boss_ai_tuning_is_default(&bad));
+    CHECK(boss_ai_tuning_preset_name(-1) == NULL && boss_ai_tuning_preset_name(BOSS_AI_PRESET_COUNT) == NULL);
+    CHECK(strcmp(boss_ai_tuning_preset_name(BOSS_AI_PRESET_NOVICE), "novice") == 0);
+
+    /* 非默认预设：同种子两次运行逐字节相同（只用 BossAiState 的种子化 RNG） */
+    BossAiTuning novice, skilled;
+    CHECK(boss_ai_tuning_preset(BOSS_AI_PRESET_NOVICE, &novice));
+    CHECK(boss_ai_tuning_preset(BOSS_AI_PRESET_SKILLED, &skilled));
+    static Step ta[3600], tb[3600];
+    run_boss_tuned(&g_a, SEED, BOSS_AI_KIND_SCRIPT, 3u, 3600, &novice, true, ta, NULL);
+    run_boss_tuned(&g_b, SEED, BOSS_AI_KIND_SCRIPT, 3u, 3600, &novice, true, tb, NULL);
+    CHECK(memcmp(&g_a, &g_b, sizeof(World)) == 0);
+    /* 输入语义不变：请求只在决策 tick、至多一招、瞄准单位向量、移动在 9 个方向内 */
+    int attacks = 0;
+    for (int t = 0; t < g_a.tick; ++t) {
+        const BossInput *in = &ta[t].in;
+        int req = 0;
+        for (int p = 0; p < 4; ++p) req += in->attack_requested[p] ? 1 : 0;
+        CHECK(req <= 1);
+        if (req) {
+            ++attacks;
+            CHECK((t % BOSS_AI_DECISION_TICKS) == 0 && in->manual_aim);
+            const float len2 = in->aim_dir_x * in->aim_dir_x + in->aim_dir_y * in->aim_dir_y;
+            CHECK(fabsf(len2 - 1.0f) < 1e-4f);
+        }
+        const float m2 = in->move_x * in->move_x + in->move_y * in->move_y;
+        CHECK(m2 < 1.0001f);
+    }
+    CHECK(attacks >= 3);
+
+    /* 反应延迟：前 reaction_decisions 个决策保持初始移动（停） */
+    BossAiTuning lag;
+    boss_ai_tuning_default(&lag);
+    lag.reaction_decisions = 3;
+    DemoConfig cfg;
+    CHECK(demo_config_init(&cfg));
+    CHECK(world_reset(&g_a, &cfg, SEED));
+    BossAiState st;
+    boss_ai_init(&st, 1u);
+    for (int d = 0; d < 3; ++d) {
+        BossInput in;
+        for (int k = 0; k < BOSS_AI_DECISION_TICKS; ++k) {
+            boss_ai_choose_ex(&g_a, &st, BOSS_AI_KIND_SCRIPT, &lag, &in, NULL);
+            CHECK(in.move_x == 0.0f && in.move_y == 0.0f);
+            world_step_ex(&g_a, &in, NULL, NULL);
+        }
+    }
+    CHECK(st.pending_count == 3);
+
+    /* 出手概率 0：整局不出招 */
+    BossAiTuning mute;
+    boss_ai_tuning_default(&mute);
+    mute.attack_rate = 0.0f;
+    run_boss_tuned(&g_a, SEED, BOSS_AI_KIND_SCRIPT, 5u, 3000, &mute, true, NULL, NULL);
+    CHECK(g_a.attack_accept_count == 0u);
+
+    /* 强度单调性（统计）：脚本学生对新手预设的命中明显多于原脚本 */
+    uint32_t h_script = 0, h_skilled = 0, h_novice = 0;
+    BossAiTuning def;
+    boss_ai_tuning_default(&def);
+    for (uint64_t s = 1; s <= 6; ++s) {
+        h_script += boss_hits_with(&def, 9000u + s, 7200);
+        h_skilled += boss_hits_with(&skilled, 9000u + s, 7200);
+        h_novice += boss_hits_with(&novice, 9000u + s, 7200);
+    }
+    printf("tuning presets, boss hits by script students over 6 x 7200 ticks: script=%u skilled=%u novice=%u\n",
+           h_script, h_skilled, h_novice);
+    CHECK(h_novice > h_script);
+}
+
 int main(void) {
     test_determinism_and_replay();
     test_does_not_touch_world();
@@ -297,5 +450,7 @@ int main(void) {
     test_script_dodges();
     test_nn_kind_and_fallback();
     test_perk_choice();
+    test_tuning_default_matches_legacy();
+    test_tuning_presets();
     return ext_test_finish("test_ai_boss");
 }

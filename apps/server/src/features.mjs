@@ -1,13 +1,17 @@
 // 行为特征：全部是纯函数，输入来自“服务器复算的扩展统计”与“回放输入序列”，不使用客户端自报数据。
 //
-// 假定的扩展统计形状（由 packages/shared/extState.mjs 的 decodeExtState 产生，或由 verifier 直接给出）：
-//   { tick, flags, configHash, studentModelHash, bossModelHash,
-//     perkLevels: number[12], perkPicks,
-//     skills: [{accepted, rejectedNoEnergy, rejectedBusy, rejectedGeometry, bullets, hits, kills, energySpent} × 4],
+// 扩展统计的形状以 packages/shared/extState.mjs 的 decodeExtState 为准（第 2 波已对照真实输出核对）：
+//   { version, tick, flags, configHash(终局), studentModelHash, bossModelHash,
+//     perkOffer:{open,ids,remainingTicks}, perkPicks, perkLevels: number[12],
+//     reinforce:{queue,previewActive,spawnTick,pointX,pointY},
+//     patterns: [{accepted, rejectedNoEnergy, rejectedBusy, rejectedGeometry, bullets, hits, kills, energySpent,
+//                 rejectedNoTarget} × 4],                          // 顺序：桃李苑、课表、金矿、淋浴
 //     global: {moveTicks, energyFullIdleTicks, bossHitsTaken, bossDistance, nearestDistSum, nearestSamples,
-//              firstBossHitTick, lastKnockdownTick} }
-// normalizeExtStats 对键名的大小写与下划线不敏感，也接受 §4.3 的 384 字节原始缓冲。
+//              firstBossHitTick(无为 -1), lastKnockdownTick(无为 -1)} }
+// normalizeExtStats 把它规范成上面这份子集（patterns / global / perkLevels），也接受 §4.3 的 384 字节原始缓冲；
+// 键名对大小写与下划线不敏感，并把第 1 波假定的 skills 视作 patterns 的别名（旧测试数据与旧导出）。
 import { inputStats } from './replay-format.mjs';
+import { decodeExtState } from '../../../packages/shared/extState.mjs';
 
 export const SKILL_KEYS = ['ring', 'course', 'mine', 'shower'];
 export const TICKS_PER_SEC = 60;
@@ -45,49 +49,38 @@ function lookup(obj, ...names) {
 }
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+/** 无值的 tick：-1（decodeExtState）或 0xFFFFFFFF（原始字）都记为 -1。 */
+const tickOrNone = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v !== 0xffffffff ? v : -1);
 
-/** 解码契约 §4.3 的 96 字原始缓冲（作为 normalizeExtStats 的后备路径）。 */
+/** 解码契约 §4.3 的 384 字节原始缓冲（用共享的 decodeExtState，魔数/版本/长度不符返回 null）。 */
 export function decodeExtWords(bytes) {
   const u8 = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
-  if (!(u8 instanceof Uint8Array) || u8.length < 384) return null;
-  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-  const u = (i) => dv.getUint32(i * 4, true);
-  const f = (i) => dv.getFloat32(i * 4, true);
-  if (u(0) !== 0x55445831) return null;
-  const skills = [];
-  for (let s = 0; s < 4; s++) {
-    const b = 32 + s * 12;
-    skills.push({
-      accepted: u(b), rejectedNoEnergy: u(b + 1), rejectedBusy: u(b + 2), rejectedGeometry: u(b + 3),
-      bullets: u(b + 4), hits: u(b + 5), kills: u(b + 6), energySpent: u(b + 7),
-    });
+  if (!(u8 instanceof Uint8Array)) return null;
+  try {
+    return decodeExtState(u8);
+  } catch {
+    return null;
   }
-  const perkLevels = [];
-  for (let i = 18; i < 30; i++) perkLevels.push(u(i));
-  return {
-    tick: u(3), flags: u(4), configHash: u(5), studentModelHash: u(6), bossModelHash: u(7),
-    perkPicks: u(12), perkLevels, skills,
-    global: {
-      moveTicks: u(80), energyFullIdleTicks: u(81), bossHitsTaken: u(82), bossDistance: f(83),
-      nearestDistSum: f(84), nearestSamples: u(85), firstBossHitTick: u(86), lastKnockdownTick: u(87),
-    },
-  };
 }
 
-/** 把各种形状的扩展统计规范化为固定结构；无法识别返回 null。 */
+/** 把扩展统计规范化为固定结构；无法识别返回 null。 */
 export function normalizeExtStats(raw) {
   if (raw === null || raw === undefined) return null;
-  if (raw instanceof Uint8Array || raw instanceof ArrayBuffer) return decodeExtWords(raw);
+  if (raw instanceof Uint8Array || raw instanceof ArrayBuffer) {
+    const decoded = decodeExtWords(raw);
+    return decoded ? normalizeExtStats(decoded) : null;
+  }
   if (typeof raw !== 'object') return null;
-  const skillsRaw = lookup(raw, 'skills', 'skill', 'perSkill');
-  const skills = [];
+  const patternsRaw = lookup(raw, 'patterns', 'skills', 'skill', 'perSkill');
+  const patterns = [];
   for (let i = 0; i < 4; i++) {
-    const s = Array.isArray(skillsRaw) ? skillsRaw[i] : lookup(skillsRaw, SKILL_KEYS[i]);
-    skills.push({
+    const s = Array.isArray(patternsRaw) ? patternsRaw[i] : lookup(patternsRaw, SKILL_KEYS[i]);
+    patterns.push({
       accepted: num(lookup(s, 'accepted')),
       rejectedNoEnergy: num(lookup(s, 'rejectedNoEnergy')),
       rejectedBusy: num(lookup(s, 'rejectedBusy')),
       rejectedGeometry: num(lookup(s, 'rejectedGeometry')),
+      rejectedNoTarget: num(lookup(s, 'rejectedNoTarget')),
       bullets: num(lookup(s, 'bullets')),
       hits: num(lookup(s, 'hits')),
       kills: num(lookup(s, 'kills')),
@@ -105,7 +98,7 @@ export function normalizeExtStats(raw) {
     bossModelHash: lookup(raw, 'bossModelHash'),
     perkPicks: num(lookup(raw, 'perkPicks', 'perksChosen')),
     perkLevels,
-    skills,
+    patterns,
     global: {
       moveTicks: num(lookup(g, 'moveTicks')),
       energyFullIdleTicks: num(lookup(g, 'energyFullIdleTicks')),
@@ -113,8 +106,8 @@ export function normalizeExtStats(raw) {
       bossDistance: num(lookup(g, 'bossDistance')),
       nearestDistSum: num(lookup(g, 'nearestDistSum')),
       nearestSamples: num(lookup(g, 'nearestSamples')),
-      firstBossHitTick: num(lookup(g, 'firstBossHitTick')),
-      lastKnockdownTick: num(lookup(g, 'lastKnockdownTick')),
+      firstBossHitTick: tickOrNone(lookup(g, 'firstBossHitTick')),
+      lastKnockdownTick: tickOrNone(lookup(g, 'lastKnockdownTick')),
     },
   };
 }
@@ -135,11 +128,13 @@ export function computeRunFeatures({ ext, ticks, kills, outcome, runs }) {
   f.deathSec = outcome === 'dead' ? ticks / TICKS_PER_SEC : null;
 
   if (ext) {
-    const spent = ext.skills.map((s) => s.energySpent);
+    const spent = ext.patterns.map((s) => s.energySpent);
     const spentTotal = spent.reduce((a, b) => a + b, 0);
     SKILL_KEYS.forEach((k, i) => { f[`${k}Share`] = ratio(spent[i], spentTotal); });
-    const accepted = ext.skills.reduce((a, s) => a + s.accepted, 0);
-    const rejected = ext.skills.reduce((a, s) => a + s.rejectedNoEnergy + s.rejectedBusy + s.rejectedGeometry, 0);
+    const accepted = ext.patterns.reduce((a, s) => a + s.accepted, 0);
+    // 被拒：能量不足、忙、几何不合法，以及没有存活学生（出生预告期出招，第 1 次修订新增的计数）
+    const rejected = ext.patterns.reduce(
+      (a, s) => a + s.rejectedNoEnergy + s.rejectedBusy + s.rejectedGeometry + s.rejectedNoTarget, 0);
     f.rejectRate = ratio(rejected, accepted + rejected);
     f.meanNearestDist = ext.global.nearestSamples > 0 ? ext.global.nearestDistSum / ext.global.nearestSamples : null;
     f.moveShare = ratio(ext.global.moveTicks, ticks);

@@ -14,6 +14,8 @@ const online = process.argv[3] !== undefined;
 const url = online ? new URL(process.argv[3]) : pathToFileURL(htmlPath);
 if (online && url.protocol !== 'https:') throw Error('The optional published page URL must use HTTPS.');
 url.searchParams.set('qa', '1');
+// ?baseline=1：经典模式、今天的完整流程（W1 起默认进入新主菜单与标准模式）。
+url.searchParams.set('baseline', '1');
 const report = {
   deliveryType: online ? 'https' : 'offline-file', url: url.href,
   method: `${online ? 'Published HTTPS final radial-skill-wheel page; each main document response must be HTTP 200 and match the local artifact SHA-256.' : 'Offline final radial-skill-wheel HTML.'} Actual Chromium DOM/C/Wasm, native CDP Input.dispatchTouchEvent multitouch and real keyboard/mouse events. Passive DOM pointermove observation only synchronizes native event delivery; no RAF/core tick is advanced to deliver a drag. Device profiles emulate UA, platform, viewport and touch capability; no core, energy, RNG, position or plan injection. Controlled RAF clock is not an FPS or human-hand-feel measurement. iPhone profiles run Chromium, not physical iOS Safari.`,

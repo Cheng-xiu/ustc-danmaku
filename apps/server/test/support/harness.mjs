@@ -79,15 +79,20 @@ export function makeReplayBytes(ticks = 600) {
   return encodeReplayBody(runs);
 }
 
+/** 各模式合法的默认 flags（rules.mjs）：classic 0；standard/daily 强化；duel 强化+增援；其余 0。 */
+export const MODE_FLAGS = { classic: 0, standard: 1, daily: 1, duel: 3, tutorial: 0, gallery: 0 };
+
 export function makeRun({
   mode = 'standard', ticks = 600, kills = 5, outcome = 'dead', seedLo = 1, seedHi = 2, patchVersion = 6,
-  configHash = 0xabc, flags = 0, studentModelHash = 0, bossModelHash = 0, fieldW = 960, fieldH = 720,
+  configHash = 0xabc, flags = MODE_FLAGS[mode] ?? 0, studentModelHash = 0, bossModelHash = 0, fieldW = 960, fieldH = 720,
+  params,
 } = {}) {
   const bytes = makeReplayBytes(ticks);
   return {
     header: {
       v: 1, mode, seedLo, seedHi, students: 3, fieldW, fieldH, flags, patchVersion, configHash,
       studentModelHash, bossModelHash, ticks, endStatus: outcome === 'dead' ? 2 : 0, clientKills: kills, outcome,
+      ...(params ? { params } : {}),
     },
     replay: Buffer.from(bytes).toString('base64'),
     bytes,

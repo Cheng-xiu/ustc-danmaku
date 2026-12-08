@@ -1,15 +1,10 @@
 // 在线推荐（第三环的在线部分）：画像 → 臂（学生档位 × NN 混合比例）→ 汤普森采样 → 隐式回报。
+// 档位表见 tiers.mjs（契约 §6.1，t0..t4，每档自带混合比例），臂 id 为 "档位id:混合比例"，如 "t2:500"。
 // 画像质心由实验室经 POST /api/admin/insight 下发；未下发时使用内置默认并在推荐原因里标注。
 import { HttpError } from './http.mjs';
 import { FEATURE_LABELS, PERSONA_FEATURES, sessionFeatures } from './features.mjs';
 import { posteriorMean, thompsonSelect } from './bandit.mjs';
-
-export const DEFAULT_TIERS = [
-  { id: 0, name: '平行班' },
-  { id: 1, name: '实验班' },
-  { id: 2, name: '少年班' },
-];
-export const DEFAULT_MIXES = [0, 500, 1000];
+import { DEFAULT_TIERS } from './tiers.mjs';
 /** 目标死亡时间区间（秒）：落在其中视为“难度合适”。 */
 export const DEFAULT_TARGET_DEATH_SEC = [90, 300];
 
@@ -151,13 +146,12 @@ export class Recommender {
   /**
    * @param {{store:any, config:any, rng:()=>number, now:()=>number}} deps
    */
-  constructor({ store, config, rng, now }) {
+  constructor({ store, config, rng, now, getTiers }) {
     this.store = store;
     this.config = config;
     this.rng = rng;
     this.now = now;
-    this.tiers = config.tiers ?? DEFAULT_TIERS;
-    this.mixes = config.mixes ?? DEFAULT_MIXES;
+    this.getTiers = getTiers ?? (() => DEFAULT_TIERS);
     this.band = config.targetDeathSec ?? DEFAULT_TARGET_DEATH_SEC;
     this._insight = null;
   }
@@ -178,12 +172,14 @@ export class Recommender {
     return next;
   }
 
-  /** 学生档位 × NN 混合比例；服务器没有学生模型时只提供混合比例 0 的臂。 */
+  /**
+   * 可推荐的臂：t0（脚本学生）恒可用；t1..t4 只有在服务器库里有该档模型（已训练）时才可用。
+   * 因此服务器没有学生模型时只会推荐 t0（混合比例 0）。
+   */
   arms() {
-    const mixes = this.store.hasModel('student') ? this.mixes : [0];
-    const out = [];
-    for (const t of this.tiers) for (const m of mixes) out.push({ tier: t.id, mix: m, id: armId(t.id, m) });
-    return out;
+    return this.getTiers()
+      .filter((t) => t.id === 't0' || t.studentModelHash !== null)
+      .map((t) => ({ tier: t.id, mix: t.mixPermille, id: armId(t.id, t.mixPermille) }));
   }
 
   _posteriors(personaKey, arms) {
@@ -198,12 +194,15 @@ export class Recommender {
 
   _describe(rec, persona, profile) {
     const insight = this.getInsight();
-    const [tierId, mix] = rec.arm.split(':').map(Number);
-    const tier = this.tiers.find((t) => t.id === tierId) ?? { id: tierId, name: `档位${tierId}` };
+    const [tierId, mixText] = rec.arm.split(':');
+    const mix = Number(mixText);
+    const tier = this.getTiers().find((t) => t.id === tierId) ?? { id: tierId, name: `档位${tierId}` };
     const arms = this.arms();
     const idx = arms.findIndex((a) => a.id === rec.arm);
     const post = idx >= 0 ? this._posteriors(persona.key, arms)[idx] : { alpha: 1, beta: 1, pulls: 0 };
-    const parts = [`系统推荐：${tier.name}，学生 AI 混合 ${mix / 10}%。`];
+    const parts = [tier.studentModelHash
+      ? `系统推荐：${tier.name}，学生 AI 混合 ${mix / 10}%。`
+      : `系统推荐：${tier.name}（脚本学生）。`];
     if (persona.id >= 0) {
       const trait = topTrait(profile, insight);
       parts.push(`依据：你近 ${persona.n} 局的操作更接近「${persona.name}」${trait ? `（${trait}）` : ''}${persona.provisional ? '，对局还少，判断仅供参考' : ''}。`);

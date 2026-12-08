@@ -1,6 +1,6 @@
 import type { Actor, AimPreview, Bullet, CoreClient, GameEvent, Snapshot, TickInput, WarningRay } from '../types';
 
-type WasmModule = {
+export type WasmModule = {
   HEAPU8: Uint8Array;
   _demo_reset(lo: number, hi: number, students: number): number;
   _demo_reset_sized(lo: number, hi: number, students: number, width: number, height: number): number;
@@ -176,24 +176,40 @@ export function decodePreview(bytes: Uint8Array): AimPreview {
   return { pattern, valid, reason, originX, originY, dirX, dirY, tick, fieldW, fieldH, rays };
 }
 
-export async function loadCore(): Promise<CoreClient> {
+// 编译结果与模块工厂只取一次；每次 instantiateCoreModule 都得到独立的 WebAssembly.Instance
+// （独立线性内存与全局状态），供对决 AI 对手、图鉴等同时运行多个核心。
+let compiledEmbedded: Promise<WebAssembly.Module> | null = null;
+let importedFactory: Promise<{ factory: ModuleFactory; moduleUrl: URL }> | null = null;
+
+/** 新建一个独立的 Emscripten 核心实例（不做 ABI 检查）。 */
+export async function instantiateCoreModule(): Promise<WasmModule> {
   const embedded = (window as Window & { __ustcEmbeddedCore?: EmbeddedCore }).__ustcEmbeddedCore;
-  let module: WasmModule;
   if (embedded) {
     requireValue(typeof embedded.factory === 'function', '内联核心缺少初始化工厂');
-    const bytes = Uint8Array.from(atob(embedded.bytesBase64), character => character.charCodeAt(0));
-    const compiled = await WebAssembly.compile(bytes);
-    module = await embedded.factory({ instantiateWasm: (imports, receive) => {
+    compiledEmbedded ??= WebAssembly.compile(Uint8Array.from(atob(embedded.bytesBase64), character => character.charCodeAt(0)));
+    const compiled = await compiledEmbedded;
+    return embedded.factory({ instantiateWasm: (imports, receive) => {
       const instance = new WebAssembly.Instance(compiled, imports);
       receive(instance);
       return instance.exports;
     } });
-  } else {
+  }
+  importedFactory ??= (async () => {
     const moduleUrl = new URL(`${import.meta.env.BASE_URL}wasm/demo-core.mjs`, window.location.href);
     const imported = await import(/* @vite-ignore */ moduleUrl.href) as { default: ModuleFactory };
     requireValue(typeof imported.default === 'function', 'Wasm 模块未导出初始化工厂');
-    module = await imported.default({ locateFile: path => new URL(path, moduleUrl).href });
-  }
+    return { factory: imported.default, moduleUrl };
+  })();
+  const { factory, moduleUrl } = await importedFactory;
+  return factory({ locateFile: path => new URL(path, moduleUrl).href });
+}
+
+export async function loadCore(): Promise<CoreClient> {
+  return createCoreClient(await instantiateCoreModule());
+}
+
+/** 在一个已实例化的核心上建立 ABI v5 客户端（检查导出后返回）。 */
+export function createCoreClient(module: WasmModule): CoreClient {
   for (const name of ['_demo_reset', '_demo_step', '_demo_step_aim', '_demo_preview', '_demo_preview_size',
     '_demo_snapshot', '_demo_snapshot_size', '_demo_dispose'] as const)
     requireValue(typeof module[name] === 'function', `缺少导出 ${name}`);

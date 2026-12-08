@@ -35,8 +35,10 @@ export function validateHeader(h, limits) {
   if (h.v !== 1) throw bad('v 必须为 1');
   if (!MODES.includes(h.mode)) throw bad('mode 未知');
   if (!isU32(h.seedLo) || !isU32(h.seedHi)) throw bad('seedLo/seedHi 必须是 u32');
-  if (!isIntIn(h.students, 0, 8)) throw bad('students 需在 0..8');
-  if (!isIntIn(h.fieldW, 200, 4096) || !isIntIn(h.fieldH, 200, 4096)) throw bad('场地尺寸超出范围');
+  if (!isIntIn(h.students, 1, 8)) throw bad('students 需在 1..8');
+  // 场地随窗口按等面积缩放，可以不是整数（例如 1120×617.14…），只要求有限且在范围内
+  const inField = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 200 && v <= 4096;
+  if (!inField(h.fieldW) || !inField(h.fieldH)) throw bad('场地尺寸超出范围');
   if (!isIntIn(h.flags, 0, 7)) throw bad('flags 需在 0..7');
   if (!(h.patchVersion === 0 || h.patchVersion === 6 || isIntIn(h.patchVersion, 7, 0x7fffffff))) {
     throw bad('patchVersion 需为 0、6 或 ≥7');
@@ -53,14 +55,30 @@ export function validateHeader(h, limits) {
   if ((h.flags & FLAG_STUDENT_NN) !== 0 && h.studentModelHash === 0) {
     throw bad('启用学生 NN 时必须给出 studentModelHash');
   }
-  return {
+  const out = {
     v: 1, mode: h.mode, seedLo: h.seedLo, seedHi: h.seedHi, students: h.students,
     fieldW: h.fieldW, fieldH: h.fieldH, flags: h.flags,
     patchVersion: h.patchVersion === 0 ? 6 : h.patchVersion,
     configHash: h.configHash, studentModelHash: h.studentModelHash, bossModelHash: h.bossModelHash,
     ticks: h.ticks, endStatus: h.endStatus, clientKills: h.clientKills, outcome: h.outcome,
   };
+  // 可选 params（契约 §5）：配方给出的覆盖，如 student.nn_mix_permille。这里只做形状校验；
+  // 哪些键被允许由 rules.mjs 按模式判定，值是否被服务器认可由期望配置哈希判定。
+  if (h.params !== undefined) {
+    if (!Array.isArray(h.params) || h.params.length > MAX_HEADER_PARAMS) throw bad(`params 必须是至多 ${MAX_HEADER_PARAMS} 项的数组`);
+    out.params = h.params.map((p) => {
+      if (!Array.isArray(p) || p.length !== 2) throw bad('params 每项必须是 [键, 值]');
+      const [k, v] = p;
+      const keyOk = (typeof k === 'string' && k.length >= 1 && k.length <= 64) || isIntIn(k, 0, 1023);
+      if (!keyOk) throw bad('params 的键必须是 1..64 字符的字符串或参数下标');
+      if (typeof v !== 'number' || !Number.isFinite(v)) throw bad('params 的值必须是有限数');
+      return [k, v];
+    });
+  }
+  return out;
 }
+
+export const MAX_HEADER_PARAMS = 64;
 
 /** 严格 base64 解码（不接受空白和 URL 安全字符），并限制解码后的字节数。 */
 export function decodeBase64Strict(s, maxBytes) {

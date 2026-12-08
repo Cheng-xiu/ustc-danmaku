@@ -79,7 +79,7 @@ try {
   const clockTime = new Date('2026-10-07T10:00:00+08:00');
   await page.clock.install({ time: clockTime });
   await page.clock.pauseAt(new Date(clockTime.getTime() + 1000));
-  const url = pathToFileURL(htmlPath); url.searchParams.set('qa', '1'); report.url = url.href;
+  const url = pathToFileURL(htmlPath); url.searchParams.set('qa', '1'); url.searchParams.set('baseline', '1'); report.url = url.href;
   await page.goto(url.href);
   await page.waitForFunction(() => window.__demo, null, { timeout: 30000, polling: 50 });
   // Copy only the current public display fields; timings and future warning

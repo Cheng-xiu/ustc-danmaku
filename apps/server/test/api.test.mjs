@@ -25,8 +25,19 @@ test('health / meta / 404 / 405 / CORS', async (t) => {
   assert.equal(m.json.patch, null);
   assert.deepEqual(m.json.models, { student: [], boss: [] });
   assert.equal(m.json.daily.date, dailyDate(Date.now()));
-  assert.deepEqual(m.json.daily, dailySeed(m.json.daily.date));
-  assert.ok(m.json.tiers.length >= 2);
+  const seed = dailySeed(m.json.daily.date);
+  assert.equal(m.json.daily.seedLo, seed.seedLo);
+  assert.equal(m.json.daily.seedHi, seed.seedHi);
+  // 每日一考白名单声明（契约 §7）：固定 flags、学生数、档位（含模型哈希与 mix）
+  assert.equal(m.json.daily.flags, 1);
+  assert.equal(m.json.daily.students, 3);
+  assert.deepEqual(m.json.daily.tier, { id: 't0', name: '第0届·旁听生', studentModelHash: null, mixPermille: 0 });
+  assert.equal(m.json.daily.fieldW, 960);
+  assert.equal(m.json.daily.fieldH, 720);
+  // 契约 §6.1 档位表：t0..t4，未训练的档位 studentModelHash 为 null
+  assert.deepEqual(m.json.tiers.map((x) => x.id), ['t0', 't1', 't2', 't3', 't4']);
+  assert.deepEqual(m.json.tiers.map((x) => x.name), ['第0届·旁听生', '大一新生', '普通班', '学霸班', '卷王班']);
+  assert.ok(m.json.tiers.every((x) => x.studentModelHash === null && Number.isInteger(x.mixPermille)));
   assert.ok(Math.abs(m.json.serverTime - Date.now()) < 5000);
   const nf = await s.req('GET', '/api/nope');
   assert.equal(nf.status, 404);
@@ -178,7 +189,7 @@ test('上传一局：响应字段、重复上传、弃局不入榜、回放可�
   assert.equal(j.personalBest.runId, j.runId);
   assert.ok(j.persona && typeof j.persona.name === 'string' && j.persona.id >= 0);
   assert.ok(j.recommendation.reason.includes('系统推荐'));
-  assert.ok(Number.isInteger(j.recommendation.tier));
+  assert.equal(j.recommendation.tier, 't0', '没有学生模型时只推荐 t0');
 
   const dup = await post(s, { header: run.header, replay: run.replay }, p.token);
   assert.equal(dup.status, 409);
@@ -330,16 +341,17 @@ test('模型：上传校验、去重、meta 列出、字节原样取回', async 
   assert.equal((await s.req('GET', `/api/models/${up.json.id}`, { headers: { 'if-none-match': got.headers.get('etag') } })).status, 304);
   // 使用该模型的回放可被接受；伪造的哈希被拒
   const p = await s.newPlayer();
-  const r = makeRun({ flags: 4, studentModelHash: fnv1a32(model) });
-  assert.equal((await post(s, { header: r.header, replay: r.replay }, p.token)).status, 200);
-  const r2 = makeRun({ flags: 4, studentModelHash: (fnv1a32(model) ^ 1) >>> 0, seedLo: 9 });
+  const r = makeRun({ flags: 5, studentModelHash: fnv1a32(model), params: [['student.nn_mix_permille', 300]] });
+  const ok = await post(s, { header: r.header, replay: r.replay }, p.token);
+  assert.equal(ok.status, 200, ok.text);
+  const r2 = makeRun({ flags: 5, studentModelHash: (fnv1a32(model) ^ 1) >>> 0, seedLo: 9 });
   assert.equal((await post(s, { header: r2.header, replay: r2.replay }, p.token)).json.error.reason, 'unknown_model');
 });
 
 test('管理接口：未设置 ADMIN_TOKEN 时全部 403；错误令牌反复尝试后被限流', async (t) => {
   const s = await startServer({ env: { ADMIN_TOKEN: '' } });
   t.after(() => s.close());
-  for (const [m, path] of [['POST', '/api/admin/patches'], ['POST', '/api/admin/models?role=student'], ['GET', '/api/admin/export'], ['POST', '/api/admin/insight']]) {
+  for (const [m, path] of [['POST', '/api/admin/patches'], ['POST', '/api/admin/models?role=student'], ['GET', '/api/admin/export'], ['POST', '/api/admin/insight'], ['POST', '/api/admin/tiers']]) {
     const r = await s.req(m, path, { body: m === 'POST' ? {} : undefined, token: ADMIN });
     assert.equal(r.status, 403, path);
     assert.equal(r.json.error.code, 'admin_disabled');
@@ -449,12 +461,31 @@ test('在线推荐：需要令牌；同一推荐在有效期内稳定；原因�
 
   const model = makeUdnn({ role: 0 });
   await s.req('POST', '/api/admin/models?role=student&gen=1', { raw: model, token: ADMIN });
+  // 只上传模型、不把它挂到档位上：仍只推荐 t0
+  const q0 = await s.newPlayer('挂档前');
+  assert.equal((await s.req('GET', '/api/recommend', { token: q0.token })).json.tier, 't0');
+  // 档位表：校验、鉴权、引用不存在的模型被拒
+  const setTiers = (tiers, token = ADMIN) => s.req('POST', '/api/admin/tiers', { body: { tiers }, token });
+  assert.equal((await setTiers([{ id: 't2', studentModelHash: fnv1a32(model) }], null)).status, 403);
+  assert.equal((await setTiers([{ id: 't9' }])).json.error.code, 'bad_tiers');
+  assert.equal((await setTiers([{ id: 't0', studentModelHash: fnv1a32(model) }])).json.error.code, 'bad_tiers');
+  assert.equal((await setTiers([{ id: 't1', name: '改名' }])).json.error.code, 'bad_tiers');
+  assert.equal((await setTiers([{ id: 't2', studentModelHash: 12345 }])).json.error.code, 'unknown_model');
+  const set = await setTiers([{ id: 't2', studentModelHash: fnv1a32(model), mixPermille: 500 }]);
+  assert.equal(set.status, 200, set.text);
+  const meta = await s.req('GET', '/api/meta');
+  assert.equal(meta.json.tiers.find((x) => x.id === 't2').studentModelHash, fnv1a32(model));
+  assert.equal(meta.json.tiers.find((x) => x.id === 't3').studentModelHash, null, '未挂模型的档位仍为“尚未训练”');
   const mixes = new Set();
+  const tiersSeen = new Set();
   for (let i = 0; i < 40; i++) {
     const q = await s.newPlayer(`玩家${i}`);
-    mixes.add((await s.req('GET', '/api/recommend', { token: q.token })).json.mix);
+    const rec = (await s.req('GET', '/api/recommend', { token: q.token })).json;
+    mixes.add(rec.mix);
+    tiersSeen.add(rec.tier);
   }
-  assert.ok(mixes.has(0) && (mixes.has(500) || mixes.has(1000)), `应出现 NN 混合臂：${[...mixes]}`);
+  assert.ok(mixes.has(0) && mixes.has(500), `应出现 NN 混合臂：${[...mixes]}`);
+  assert.deepEqual([...tiersSeen].sort(), ['t0', 't2']);
   await s.req('POST', '/api/admin/insight', {
     token: ADMIN,
     body: { centroids: [new Array(13).fill(1)], personaNames: ['唯一画像'] },

@@ -200,7 +200,7 @@ async function exercise(server) {
     const now = new Date('2026-10-07T10:00:00+08:00');
     await page.clock.install({ time: now });
     await page.clock.pauseAt(new Date(now.getTime() + 1000));
-    const url = new URL(server.url); url.searchParams.set('qa', '1');
+    const url = new URL(server.url); url.searchParams.set('qa', '1'); url.searchParams.set('baseline', '1');
     const navigation = await page.goto(url.href);
     await page.waitForFunction(() => window.__demo, null, { polling: 50, timeout: 30000 });
     const inspect = () => page.evaluate(() => window.__demo.inspect());
