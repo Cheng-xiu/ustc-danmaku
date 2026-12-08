@@ -27,9 +27,30 @@ const js = bundle.outputFiles.find(file => file.path.endsWith('.js'))?.text;
 const css = bundle.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '';
 if (!js) throw Error('Standalone JavaScript missing');
 const lock=JSON.parse(await readFile(path.join(root,'package-lock.json'),'utf8'));
+function webProductionPackages(lock, workspace = 'apps/web') {
+  // 只收网页工作区可达的运行时依赖闭包；服务器依赖（如 ws）不随网页分发，不入许可证清单。
+  const seen = new Set(), stack = [workspace];
+  while (stack.length) {
+    const location = stack.pop(), info = lock.packages[location];
+    for (const dep of Object.keys({ ...info.dependencies, ...info.optionalDependencies })) {
+      let base = location, found = null;
+      for (;;) {
+        const candidate = (base ? base + '/' : '') + 'node_modules/' + dep;
+        if (lock.packages[candidate]) { found = candidate; break; }
+        if (!base) break;
+        const cut = base.lastIndexOf('/node_modules/');
+        base = cut >= 0 ? base.slice(0, cut) : '';
+      }
+      if (!found) throw Error('Unresolved production dependency: ' + dep + ' from ' + location);
+      if (!seen.has(found)) { seen.add(found); stack.push(found); }
+    }
+  }
+  return seen;
+}
+const webPackages=webProductionPackages(lock);
 let notices='Production dependency licenses\n';
 for (const [name,info] of Object.entries(lock.packages)) {
-  if (!name.split('/').includes('node_modules') || info.dev || info.link) continue;
+  if (!name.split('/').includes('node_modules') || info.dev || info.link || !webPackages.has(name)) continue;
   const directory=path.join(root,name);
   const license=(await readdir(directory)).find(file=>/^(LICENSE|LICENCE|COPYING)(\.|$)/i.test(file));
   const text=license?await readFile(path.join(directory,license),'utf8'):name==='node_modules/@pixi/colord'?await readFile(path.join(root,'references/licenses/colord-LICENSE.md'),'utf8'):null;

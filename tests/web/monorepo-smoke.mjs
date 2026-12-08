@@ -290,11 +290,33 @@ try {
   const baseline = readFileSync(path.join(root, 'demo/ustc-danmaku.html'));
   check('packaged standalone preserves the verified game bytes', standalone.equals(baseline));
   const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
-  const dependencies = Object.entries(lock.packages).filter(([name, info]) => name.split('/').includes('node_modules') && !info.dev && !info.link);
+  function webProductionPackages(lock, workspace = 'apps/web') {
+    // 只收网页工作区可达的运行时依赖闭包；服务器依赖（如 ws）不随网页分发，不入许可证清单。
+    const seen = new Set(), stack = [workspace];
+    while (stack.length) {
+      const location = stack.pop(), info = lock.packages[location];
+      for (const dep of Object.keys({ ...info.dependencies, ...info.optionalDependencies })) {
+        let base = location, found = null;
+        for (;;) {
+          const candidate = (base ? base + '/' : '') + 'node_modules/' + dep;
+          if (lock.packages[candidate]) { found = candidate; break; }
+          if (!base) break;
+          const cut = base.lastIndexOf('/node_modules/');
+          base = cut >= 0 ? base.slice(0, cut) : '';
+        }
+        if (!found) throw Error('Unresolved production dependency: ' + dep + ' from ' + location);
+        if (!seen.has(found)) { seen.add(found); stack.push(found); }
+      }
+    }
+    return seen;
+  }
+  const webPackages = webProductionPackages(lock);
+  const dependencies = Object.entries(lock.packages).filter(([name, info]) => name.split('/').includes('node_modules') && !info.dev && !info.link && webPackages.has(name));
   const notices = readFileSync(path.join(packageRoot, 'THIRD-PARTY-NOTICES.txt'), 'utf8');
   check('all production dependency licenses are included without workspace links', dependencies.some(([name]) => name === 'node_modules/pixi.js')
     && dependencies.every(([name, info]) => notices.includes(`=== ${name} ${info.version} (${info.license}) ===`))
-    && !notices.includes('=== node_modules/@ustc-danmaku/'));
+    && !notices.includes('=== node_modules/@ustc-danmaku/')
+    && !notices.includes('=== node_modules/ws '));
   check('download preserves its web/dist layout and both startup branches', existsSync(path.join(packageRoot, 'web/dist/index.html'))
     && !existsSync(path.join(packageRoot, 'apps/web/dist/index.html'))
     && readFileSync(path.join(packageRoot, 'Start-Web-Demo.bat'), 'utf8').includes('apps\\web\\dist')

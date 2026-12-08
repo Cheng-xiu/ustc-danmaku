@@ -14,11 +14,12 @@
 - 2026-10-08 用户要求四招恢复原科大主题名称：桃李苑·绿色圆圈好辣、选课系统·课表华容道、一教金矿·绩点淘金、期末总评·绩点淋浴。菜单和提示使用主题名，局内紧凑按钮与转盘用“桃李苑、课表、金矿、淋浴”简称；这是名称恢复，招式效果、能量、CD和输入规则不变。不得把“环震、封路、速攻、弹雨”等用途词重新当作技能名称。
 - 首次承担项目任务时通读完整 PDF 和上述当前规划；网页任务同时阅读桥接、时钟、输入和任务所有权约定。修改玩法、物理、计分、AI 或交付要求前，核对相关章节及其相互约定。
 - README、聊天摘要、精简版 PDF 和 demo 图仅作索引或说明，不能替代完整规范。原规范中的 demo 图是设计示意，不能当作已运行或实测证据；已提供的 Windows Demo 源码及运行记录另按实际修订核对。
+- 2026-12-08 用户批准最终冲刺范围，接口与交接细节见 `docs/final-sprint/CONTRACT.md` 与 `docs/final-sprint/HANDOFF.md`。批准内容概述：三重自迭代（AI 自博弈训练；按 AI 表现自动平衡四招；按真人隐式行为识别倾向并迭代，不使用问卷）；GPA 排行榜、每日挑战、内卷对决（实时非对称视余力）；肉鸽式波间三选一强化；荷兰 VPS 作游戏服务器但不占用过多性能，本机作训练实验室与备用服务器；可玩性优先，不得难上手；并交付全套报告材料。经典模式（`?baseline=1`）保持现有配置 v6／ABI v5 行为，新能力全部以默认关闭的方式附加。本冲刺实际由 Claude Code 母代理调度 Claude Sonnet／Haiku 子代理（最多母→子两层），以此取代上文旧 deepseek 路由说明对本冲刺的适用。
 
 ## Monorepo 目录与构建约定
 
 - 当前仓库按应用和共享包组织：`apps/web/` 为 PixiJS 网页，`apps/sim/` 为原生无界面仿真，`apps/desktop/` 为原 Windows/EasyX 入口及平台、渲染代码；`packages/core/` 内的 `core/` 和 `ai/` 是唯一游戏逻辑实现，`packages/wasm/` 为薄桥接。职责与旧路径映射见 `docs/monorepo.md`。
-- 根 `package.json` 是 npm workspace 和用户命令入口；当前唯一 JavaScript workspace 为 `apps/web`，名为 `@ustc-danmaku/web`。`apps/sim`、`apps/desktop` 和 C 包由 CMake 管理，不为它们制造空 npm 包。
+- 根 `package.json` 是 npm workspace 和用户命令入口；当前有两个 JavaScript workspace：`apps/web`（`@ustc-danmaku/web`）与 `apps/server`（`@ustc-danmaku/server`）。`apps/sim`、`apps/desktop` 和 C 包由 CMake 管理，不为它们制造空 npm 包。
 - 只在仓库根运行 `npm ci`，使用唯一根 `package-lock.json` 和根 `node_modules/`。依赖或脚本变更由母代理统一处理，不在 `apps/web` 另建锁文件、不另行安装，不引入未授权的 Turbo/Nx 等调度层。
 - `packages/core/sources.txt` 是 16 个共享 C/AI 源文件的唯一权威清单；相对路径以 `packages/core/` 为根。CMake 与 PowerShell 构建/打包脚本读取它，禁止另放一套完整清单，禁止让 Web 与仿真使用不同核心实现。
 - 根构建命令为 `npm run build`（Wasm → Web → 单文件）和 `npm run build:native`；根 `npm test` 执行构建、原生测试、输入、Native/Wasm 对照、浏览器、无尽回放及手机识别/输入/多指交互。分步入口见 `docs/monorepo.md`，脚本行为与本轮实际日志为最终依据。

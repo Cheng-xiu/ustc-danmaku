@@ -30,3 +30,9 @@ apps/web/node_modules/
 apps/web/dist/
 apps/web/public/wasm/
 test-results/
+
+# 最终冲刺：本地日志、训练环境与运行数据
+.sprint-logs/
+.venv/
+tools/train/runs/
+apps/server/data/

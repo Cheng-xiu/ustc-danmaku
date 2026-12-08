@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/server"
   ],
   "packageManager": "npm@11.17.0",
   "engines": {

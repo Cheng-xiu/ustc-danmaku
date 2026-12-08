@@ -43,8 +43,29 @@ Copy-Item -LiteralPath (Join-Path $taskRoot 'docs/web-package-readme.md') -Desti
 # Preserve the licenses of the production dependency tree distributed in the bundle.
 $taskLicenseReader = @'
 const data = require(process.argv[2]);
+function webProductionPackages(lock, workspace = 'apps/web') {
+  // Only the runtime closure of the web workspace is distributed; server-only deps such as ws are excluded.
+  const seen = new Set(), stack = [workspace];
+  while (stack.length) {
+    const location = stack.pop(), info = lock.packages[location];
+    for (const dep of Object.keys({ ...info.dependencies, ...info.optionalDependencies })) {
+      let base = location, found = null;
+      for (;;) {
+        const candidate = (base ? base + '/' : '') + 'node_modules/' + dep;
+        if (lock.packages[candidate]) { found = candidate; break; }
+        if (!base) break;
+        const cut = base.lastIndexOf('/node_modules/');
+        base = cut >= 0 ? base.slice(0, cut) : '';
+      }
+      if (!found) throw Error('Unresolved production dependency: ' + dep + ' from ' + location);
+      if (!seen.has(found)) { seen.add(found); stack.push(found); }
+    }
+  }
+  return seen;
+}
+const webPackages = webProductionPackages(data);
 const packages = Object.entries(data.packages)
-    .filter(([name, value]) => name.split('/').includes('node_modules') && !value.dev && !value.link)
+    .filter(([name, value]) => name.split('/').includes('node_modules') && !value.dev && !value.link && webPackages.has(name))
     .map(([name, value]) => ({ name, version: value.version, license: value.license }));
 process.stdout.write(JSON.stringify(packages));
 '@
