@@ -1,37 +1,45 @@
-# systemd 单元模板：科大弹幕录联机服务器
-# 安装位置：/etc/systemd/system/danmaku.service（由有权限的管理员放置；服务本身以独立用户运行）
+# systemd 单元：科大弹幕录联机服务器（荷兰 VPS 实际部署版，2026-12-09）
+# 安装位置：/etc/systemd/system/danmaku.service（root:root 0644）
 # 目录约定（详见 DEPLOY.md）：
-#   /opt/danmaku/node/            Node 官方二进制解压目录
-#   /opt/danmaku/current          指向 /opt/danmaku/releases/<版本> 的符号链接（应用代码 + node_modules/ws + 单文件网页）
-#   /opt/danmaku/data/            数据库与模型文件，唯一可写目录
-#   /opt/danmaku/danmaku.env      环境变量（ADMIN_TOKEN 等，权限 0640 root:danmaku）
+#   /opt/danmaku/node/            Node 官方 linux-x64 二进制（root 只读）
+#   /opt/danmaku/releases/<ts>/   发布包解压目录（root 只读）
+#   /opt/danmaku/current          → releases/<ts> 的符号链接（升级/回滚只切这个链接）
+#   /opt/danmaku/data/            数据库等，唯一可写目录（danmaku:danmaku 0750）
+#   /etc/danmaku/danmaku.env      环境变量（含 ADMIN_TOKEN；root:root 0600，由 systemd 以 root 读取后传给进程）
+# 这台机器还跑着别的服务（pmrec 等），本服务必须低优先级、限资源、看不到别的目录。
 [Unit]
 Description=USTC Danmaku game server (Node, sqlite)
 Documentation=file:///opt/danmaku/current/apps/server/deploy/DEPLOY.md
 After=network-online.target
 Wants=network-online.target
+# 连续崩溃 5 次（10 分钟内）就不再重启，避免拖累整机
+StartLimitIntervalSec=600
+StartLimitBurst=5
 
 [Service]
 Type=simple
 User=danmaku
 Group=danmaku
-WorkingDirectory=/opt/danmaku
-EnvironmentFile=/opt/danmaku/danmaku.env
-Environment=NODE_ENV=production
-# --max-old-space-size 限制 V8 堆；Wasm 复算在 worker 里另有上限，总内存由 MemoryMax 兜底
-ExecStart=/opt/danmaku/node/bin/node --max-old-space-size=128 /opt/danmaku/current/apps/server/src/index.mjs
-# 优雅退出：SIGTERM → 服务器关闭 WS 与数据库，最多等 10 秒
+WorkingDirectory=/opt/danmaku/data
+EnvironmentFile=/etc/danmaku/danmaku.env
+# --max-old-space-size 限制 V8 堆；Wasm 复算在 worker 里，整体内存由 MemoryHigh/MemoryMax 兜底
+ExecStart=/opt/danmaku/node/bin/node --max-old-space-size=160 /opt/danmaku/current/apps/server/src/index.mjs
 KillSignal=SIGTERM
-TimeoutStopSec=10
+TimeoutStopSec=15
 Restart=on-failure
 RestartSec=3
 
-# ---- 资源限制：这台机器还承担其他任务，游戏服务器不能抢资源 ----
+# ---- 资源限制 ----
 MemoryHigh=400M
 MemoryMax=512M
+MemorySwapMax=64M
 CPUQuota=60%
+CPUWeight=50
 Nice=10
-TasksMax=128
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+IOWeight=50
+TasksMax=64
 LimitNOFILE=4096
 
 # ---- 沙箱 ----
@@ -42,17 +50,26 @@ PrivateTmp=true
 PrivateDevices=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
+ProtectKernelLogs=true
 ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
 RestrictSUIDSGID=true
 RestrictRealtime=true
 LockPersonality=true
+SystemCallArchitectures=native
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 UMask=0077
 # 只有数据目录可写（其余整个文件系统只读）
 ReadWritePaths=/opt/danmaku/data
+# 其他服务的目录与密钥目录对本服务不可见（“-”前缀：路径不存在时忽略）
+InaccessiblePaths=-/opt/sbot -/opt/pmrec -/etc/danmaku -/root -/home
 # 监听 80 端口所需的唯一能力（非 root 绑定低端口）
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# 注意：不能开 MemoryDenyWriteExecute（V8 JIT 需要）；不能开 PrivateUsers（会让 CAP_NET_BIND_SERVICE 失效）
 
 [Install]
 WantedBy=multi-user.target

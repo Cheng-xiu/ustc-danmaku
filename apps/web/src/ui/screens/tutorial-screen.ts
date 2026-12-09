@@ -65,18 +65,19 @@ if (baseMenu) {
       // 本页已经玩过一局（结束或弃局）后不再显示。
       if (promptedThisPage && !dismissed && !context.app.lastRun()) {
         const callout = element('aside', { className: 'w4-tutorial-callout', attrs: { 'data-ui': 'tutorial-callout', role: 'region', 'aria-label': '新手引导提示' } });
-        const go = element('button', { className: 'w4-primary', text: '开始 30 秒引导', attrs: { type: 'button', 'data-ui': 'tutorial-callout-start' } });
+        const go = element('button', { className: 'w4-primary w4-callout-go', text: '先学 30 秒', attrs: { type: 'button', 'data-ui': 'tutorial-callout-start' } });
         go.addEventListener('click', () => { dismissed = true; startTutorial(context.app); });
         const no = element('button', { className: 'w4-ghost', text: '不用了', attrs: { type: 'button', 'data-ui': 'tutorial-callout-skip' } });
         no.addEventListener('click', () => { dismissed = true; callout.remove(); });
         callout.append(
-          element('div', {}, element('strong', { text: '第一次来？' }),
+          element('div', {}, element('strong', { text: '第一次玩？' }),
             element('span', { text: context.app.controlMode() === 'touch'
-              ? '花 30 秒学会摇杆走位、转盘预瞄、松手释放和取消。'
-              : '花 30 秒学会走位、按住预瞄、松手发射和空格取消。' })),
+              ? '可以直接点“开始游戏”；也可以先花 30 秒练习摇杆走位、转盘预瞄、松手释放和取消。'
+              : '可以直接点“开始游戏”；也可以先花 30 秒练习走位、按住预瞄、松手发射和空格取消。' })),
           element('div', { className: 'w4-actions' }, go, no));
+        // 放在模式按钮之后：第一眼先看到“开始游戏”，引导提示紧随其后（仍在首屏）。
         const grid = host.querySelector('.ustc-menu-grid');
-        if (grid) grid.before(callout); else host.prepend(callout);
+        if (grid) grid.after(callout); else host.prepend(callout);
       }
       return cleanup;
     },

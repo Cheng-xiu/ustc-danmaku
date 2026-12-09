@@ -5,6 +5,7 @@ import { element, registerWidget, type WidgetFrame } from './registry';
 import { duel } from '../../duel/controller';
 import * as bridge from '../../duel/bridge';
 import { formatTicks } from '../../duel/rules';
+import { placeField } from '../../render/fieldLayout';
 import '../../duel/duel.css';
 
 const PANEL_GAP_MS = 200;
@@ -93,11 +94,10 @@ registerWidget({
         banner.hidden = false;
         banner.classList.add('urgent');
         banner.textContent = `增援来袭！对手派来的学生 ${left.toFixed(1)} 秒后在闪烁标记处出场${reinforce.queue > 1 ? `（还有 ${reinforce.queue - 1} 名排队）` : ''}`;
-        // 场内标记：与战场同样的等比缩放、居中留边（只读 C 核心公开的预告点）。
-        const width = host.clientWidth, height = host.clientHeight;
-        const scale = Math.min(width / snapshot.fieldW, height / snapshot.fieldH);
-        const x = (width - snapshot.fieldW * scale) / 2 + reinforce.pointX * scale;
-        const y = (height - snapshot.fieldH * scale) / 2 + reinforce.pointY * scale;
+        // 场内标记：与战场同一摆放函数（等比缩放、左右居中，触屏纵向贴顶；只读 C 核心公开的预告点）。
+        const place = placeField(host.clientWidth, host.clientHeight, snapshot.fieldW, snapshot.fieldH, actions.app.controlMode() === 'touch');
+        const x = place.x + reinforce.pointX * place.scale;
+        const y = place.y + reinforce.pointY * place.scale;
         marker.hidden = false;
         marker.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         markerText.textContent = left.toFixed(1);
@@ -124,9 +124,33 @@ registerWidget({
       if (!visible) { lastPanelAt = -Infinity; return; }
       panel.hidden = false;
       const t = performance.now();
-      if (t - lastPanelAt >= PANEL_GAP_MS) { lastPanelAt = t; renderPanel(frame); }
+      if (t - lastPanelAt >= PANEL_GAP_MS) { lastPanelAt = t; renderPanel(frame); placeBelowField(frame); }
       renderReinforce(frame);
     };
-    return { update, dispose: () => { host.replaceChildren(); host.classList.remove('duel-hud-host'); } };
+
+    /**
+     * 触屏竖屏：固定场地贴顶后，下方到摇杆/转盘之间有空档时，把提示条、横幅与对手面板挪到场地下沿之下，
+     * 不再盖住场地右上角（学生出生处）。空档不够（矮屏）或键鼠模式时用 duel.css 的默认位置。只改显示位置。
+     */
+    const placeBelowField = (frame: WidgetFrame) => {
+      const snapshot = frame.snapshot;
+      let fits = false;
+      if (snapshot && actions.app.controlMode() === 'touch') {
+        const hostBox = host.getBoundingClientRect();
+        const place = placeField(hostBox.width, hostBox.height, snapshot.fieldW, snapshot.fieldH, true);
+        const fieldBottom = place.y + snapshot.fieldH * place.scale;
+        const top = (selector: string) => {
+          const box = document.querySelector(selector)?.getBoundingClientRect();
+          return box && box.height > 0 ? box.top - hostBox.top : hostBox.height;
+        };
+        const rightTop = Math.min(top('[data-touch="skill-wheel"]'), top('[data-touch="cancel-zone"]'));
+        const leftTop = top('[data-touch="joystick-base"]');
+        // 横幅、提示两行占场地下方约 70px（居中通栏）；对手面板靠左，从 +76px 起。
+        fits = fieldBottom + 72 <= rightTop && fieldBottom + 76 + panel.offsetHeight + 6 <= leftTop;
+        if (fits) host.style.setProperty('--field-bottom', `${fieldBottom.toFixed(1)}px`);
+      }
+      host.classList.toggle('below-field', fits);
+    };
+    return { update, dispose: () => { host.replaceChildren(); host.classList.remove('duel-hud-host', 'below-field'); host.style.removeProperty('--field-bottom'); } };
   },
 });

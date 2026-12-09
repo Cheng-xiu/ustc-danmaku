@@ -73,6 +73,8 @@ function setControlMode(mode: ControlMode, automatic = false) {
   input?.setTouchMode(mode === 'touch');
   touchControls?.setEnabled(mode === 'touch');
   hud.setTouchMode(mode === 'touch');
+  // 触屏时纵向留白的战场贴顶，别压在摇杆/转盘下面；音效提示不提 M 键（只改显示；?baseline=1 保持原样）。
+  if (!baseline) scene?.setTouchLayout(mode === 'touch');
   // Changing controls cancels outstanding gestures and edges, keeping the
   // current round and accepted C attack intact. Resize is display-only.
   changePhase(phase);

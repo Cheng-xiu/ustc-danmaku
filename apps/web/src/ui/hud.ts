@@ -12,8 +12,8 @@ const formatTime = (tick: number) => {
 const patterns = [
   { name: '绿色圆圈好辣', short: '桃李苑', source: '桃李苑', purpose: '近中距宽弧', color: 'green', description: '按住后确定朝向，松开释放两波前向宽弧。靠近敌人寻找进攻机会，范围以场内预瞄为准。' },
   { name: '课表华容道', short: '课表', source: '选课系统', purpose: '分列封路', color: 'purple', description: '沿所选方向压下分列弹墙，封住两带、留出一带。适合持续封锁路线，压制分散敌人。' },
-  { name: '绩点淘金', short: '金矿', source: '一教金矿', purpose: '单目标速攻', color: 'gold', description: '从角色位置向所选方向打出窄扇三连。消耗低，适合追击与收尾；距任一学生不足 120 时无法释放。' },
-  { name: '绩点淋浴', short: '淋浴', source: '期末总评', purpose: '满能量全场弹雨', color: 'blue', description: '攒满能量后沿所选方向释放大范围弹雨，保留公开的扫描缝隙。适合学生较多时集中压制。' },
+  { name: '绩点淘金', short: '金矿', source: '一教金矿', purpose: '单目标速攻', color: 'gold', description: '从角色位置向所选方向打出窄扇三连。消耗低，适合追击与收尾；离任一学生太近（不足 120 场地单位）时无法释放。' },
+  { name: '绩点淋浴', short: '淋浴', source: '期末总评', purpose: '满能量全场弹雨', color: 'blue', description: '能量攒够后沿所选方向释放大范围弹雨，保留公开的扫描缝隙。适合学生较多时集中压制。' },
 ];
 const patternTitle = (index: number): string => patterns[index] ? `${patterns[index].source}·${patterns[index].name}` : '技能';
 /** 四招介绍（主菜单屏幕复用，避免两处文案分叉）。 */
@@ -100,7 +100,7 @@ export class HUD {
     this.overlay = document.createElement('section');
     this.overlay.className = 'demo-status-overlay';
     this.overlay.setAttribute('aria-label', '游戏状态');
-    this.overlay.innerHTML = `<div class="demo-status-card"><span class="demo-eyebrow" data-overlay="tag">科大弹幕录 · 无尽 Boss</span><h2 data-overlay="title">四招，撑到最后。</h2><p class="demo-overlay-description" data-overlay="description"></p><div class="demo-overlay-skills" data-overlay="skills">${patterns.map((pattern, index) => `<article class="demo-skill-guide ${pattern.color}"><div><kbd>${index + 1}</kbd><strong>${pattern.purpose}</strong><span data-guide-cost="${index}">— 能量</span></div><h3>${pattern.source} · ${pattern.name}</h3><p>${pattern.description}</p></article>`).join('')}</div><div class="demo-overlay-controls"><span><kbd>WASD / ↑↓←→</kbd>八方向走位，不改变瞄准方向</span><span><kbd>鼠标</kbd>只负责瞄准，不移动 Boss</span><span><kbd>按住 1 — 4</kbd>预瞄，松开释放；也可拖动技能按钮后松手</span><span><kbd>空格</kbd>取消预瞄 <kbd>Esc / 右键</kbd>暂停 <kbd>R</kbd>重开</span></div><dl class="demo-report" data-overlay="report" hidden><div><dt>最终 GPA</dt><dd data-report="gpa">0.00</dd></div><div><dt>存活时间</dt><dd data-report="time">00:00</dd></div><div><dt>到达波次 / 清空波次</dt><dd data-report="waves">1 / 0</dd></div><div><dt>累计击倒 / 累计派出</dt><dd data-report="kills">0 / 3</dd></div></dl><button type="button" class="demo-primary-action" data-overlay="action">开始试玩 <span>→</span></button><p class="demo-overlay-footnote">清波后增加 1 人，最多同时 8 人；生命耗尽时结算，无胜利终点。<br>GPA 只由累计击倒数决定；学生当前使用脚本 AI。</p></div>`;
+    this.overlay.innerHTML = `<div class="demo-status-card"><span class="demo-eyebrow" data-overlay="tag">科大弹幕录 · 无尽 Boss</span><h2 data-overlay="title">四招，撑到最后。</h2><p class="demo-overlay-description" data-overlay="description"></p><div class="demo-overlay-skills" data-overlay="skills">${patterns.map((pattern, index) => `<article class="demo-skill-guide ${pattern.color}"><div><kbd>${index + 1}</kbd><strong>${pattern.source}·${pattern.name}</strong><span data-guide-cost="${index}">— 能量</span></div><h3>${pattern.purpose}</h3><p>${pattern.description}</p></article>`).join('')}</div><div class="demo-overlay-controls"><span><kbd>WASD / ↑↓←→</kbd>八方向走位，不改变瞄准方向</span><span><kbd>鼠标</kbd>只负责瞄准，不移动 Boss</span><span><kbd>按住 1 — 4</kbd>预瞄，松开释放；也可拖动技能按钮后松手</span><span><kbd>空格</kbd>取消预瞄 <kbd>Esc / 右键</kbd>暂停 <kbd>R</kbd>重开</span></div><dl class="demo-report" data-overlay="report" hidden><div><dt>最终 GPA</dt><dd data-report="gpa">0.00</dd></div><div><dt>存活时间</dt><dd data-report="time">00:00</dd></div><div><dt>到达波次 / 清空波次</dt><dd data-report="waves">1 / 0</dd></div><div><dt>累计击倒 / 累计派出</dt><dd data-report="kills">0 / 3</dd></div></dl><button type="button" class="demo-primary-action" data-overlay="action">开始试玩 <span>→</span></button><p class="demo-overlay-footnote">清波后增加 1 人，最多同时 8 人；生命耗尽时结算，无胜利终点。<br>GPA 只由累计击倒数决定；学生当前使用脚本 AI。</p></div>`;
     const overlayModeButton = document.createElement('button');
     overlayModeButton.type = 'button';
     overlayModeButton.className = 'demo-overlay-mode';
@@ -129,6 +129,23 @@ export class HUD {
   /** 在状态卡主按钮之后挂额外内容（如“返回主菜单”）；由调用方控制其显隐。 */
   mountOverlayExtra(node: HTMLElement): void {
     this.overlay.querySelector('[data-overlay="action"]')!.after(node);
+  }
+  /** 顶部栏系统按钮区最前面挂额外按钮（如声音开关）；?baseline=1 从不调用。 */
+  mountSystemExtra(node: HTMLElement): void {
+    this.panel.querySelector('.demo-system-buttons')!.prepend(node);
+  }
+  /** 状态卡右上角（操作方式按钮旁）挂额外按钮（如声音开关）；?baseline=1 从不调用。 */
+  mountOverlayCorner(node: HTMLElement): void {
+    this.overlay.querySelector('[data-overlay="controls-toggle"]')!.after(node);
+  }
+  private modeLabel: string | null = null;
+  /** 对局中顶部栏阶段标签显示的模式名（如“每日一考”）；null 恢复“无尽对局”。?baseline=1 从不调用。 */
+  setModeLabel(label: string | null): void {
+    if (label === this.modeLabel) return;
+    this.modeLabel = label;
+    const snapshot = this.previousSnapshot ?? null;
+    this.previousSnapshot = undefined;
+    this.render(snapshot, this.currentPhase, this.previousReason);
   }
   /**
    * 成绩单统计表之后的具名插槽（按调用顺序依次排在统计表与已有插槽之后）。插槽本身 display: contents，
@@ -286,7 +303,7 @@ export class HUD {
       this.aimSelection = null;
       this.aimPreview = null;
     }
-    const stateText: Record<Phase, string> = { menu: '准备开始', playing: '无尽对局', paused: '已暂停', over: 'Boss 已倒下', error: '加载失败' };
+    const stateText: Record<Phase, string> = { menu: '准备开始', playing: this.modeLabel ?? '无尽对局', paused: '已暂停', over: 'Boss 已倒下', error: '加载失败' };
     this.ui('phase').textContent = phase === 'playing' && snapshot?.wavePhase === 1 ? '下一波准备中' : stateText[phase];
     this.ui('phase').dataset.phase = phase;
     this.ui('pause').textContent = phase === 'paused' ? this.touchMode ? '继续' : '继续  Esc' : this.touchMode ? '暂停' : '暂停  Esc';
@@ -412,6 +429,7 @@ export class HUD {
     }
     this.paintAim();
     this.overlay.hidden = phase === 'playing' || this.overlaySuppressed;
+    this.overlay.dataset.phase = phase;
     const tag = this.overlay.querySelector<HTMLElement>('[data-overlay="tag"]')!;
     const title = this.overlay.querySelector<HTMLElement>('[data-overlay="title"]')!;
     const description = this.overlay.querySelector<HTMLElement>('[data-overlay="description"]')!;
@@ -429,11 +447,11 @@ export class HUD {
         : '你操控校徽 Boss，躲开学生反击。WASD 或方向键走位，鼠标只负责瞄准；按住 1—4 或技能按钮预瞄，松开释放，空格取消。四招共享能量与出招 CD；击倒学生提升 GPA，逐渐趋近 4.30。第四招需要 100 能量。';
       action.innerHTML = '开始试玩 <span>→</span>';
     } else if (phase === 'paused') {
-      tag.textContent = 'PAUSED'; title.textContent = '喘口气，再继续。';
+      tag.textContent = '已暂停'; title.textContent = '喘口气，再继续。';
       description.textContent = reason || '对局已暂停，生命、能量和弹幕都停在这一刻。';
       action.innerHTML = '继续对局 <span>→</span>';
     } else if (phase === 'over') {
-      tag.textContent = 'BOSS DOWN · 本局成绩单';
+      tag.textContent = 'Boss 倒下 · 本局成绩单';
       title.textContent = '这一局，到此为止。';
       description.textContent = '生命已耗尽。你的击倒记录和 GPA 已结算，再开一局可以尝试不同出招节奏。';
       if (snapshot) {
@@ -444,7 +462,7 @@ export class HUD {
       }
       action.innerHTML = '再来一局 <span>↻</span>';
     } else if (phase === 'error') {
-      tag.textContent = 'LOAD ERROR'; title.textContent = '暂时无法开始。';
+      tag.textContent = '加载失败'; title.textContent = '暂时无法开始。';
       description.textContent = reason || '核心或 WebGL 初始化失败，请查看浏览器控制台。';
       action.textContent = '无法开始';
     }

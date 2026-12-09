@@ -5,8 +5,8 @@ import { AUTO_TIER, recommendationWhy } from '../../app/tiers';
 import { MAIN_MENU } from './host';
 import { element, menuEntriesFor, registerMenuEntry, registerScreen, type ScreenAppApi } from './registry';
 
-registerMenuEntry({ id: 'standard', label: '开始游戏', hint: '标准模式：当前平衡补丁 + 波间强化三选一', order: 10, primary: true, startMode: 'standard' });
-registerMenuEntry({ id: 'daily', label: '每日一考', hint: '当日固定种子与固定档位、固定 960×720 场地', order: 20, startMode: 'daily' });
+registerMenuEntry({ id: 'standard', label: '开始游戏', hint: '标准模式：击倒学生涨 GPA，每清一波三选一强化', order: 10, primary: true, startMode: 'standard' });
+registerMenuEntry({ id: 'daily', label: '每日一考', hint: '每天固定同一张“卷子”；离线时成绩只留在本机', order: 20, startMode: 'daily' });
 registerMenuEntry({ id: 'duel', label: '内卷对决', hint: '同种子比拼击倒数，清波给对手派增援', order: 30 });
 registerMenuEntry({ id: 'tutorial', label: '新手引导', hint: '30 秒学会预瞄、松手释放与取消', order: 40 });
 registerMenuEntry({ id: 'gallery', label: 'AI 图鉴', hint: '观看各代 AI 对打与幽灵回放', order: 50 });
@@ -19,26 +19,29 @@ function tierPanel(app: ScreenAppApi): HTMLElement {
   const rec = app.recommendation();
   const tiers = app.tiers();
   const recTier = tiers.find((tier) => tier.id === rec.tierId);
-  select.append(element('option', { text: `系统推荐（${recTier?.label ?? rec.tierId}）`, attrs: { value: AUTO_TIER } }));
+  select.append(element('option', { text: `系统推荐 · ${recTier?.label ?? rec.tierId}`, attrs: { value: AUTO_TIER } }));
   for (const tier of tiers) select.append(element('option', { text: tier.label, attrs: { value: tier.id } }));
   select.value = app.getTierChoice();
   const note = element('p', { className: 'ustc-note', attrs: { 'data-ui': 'tier-note' } });
   const warn = element('p', { className: 'ustc-note warn', attrs: { 'data-ui': 'tier-warn' } });
   const paint = () => {
     const resolved = app.resolvedTier('standard');
+    // 离线默认理由以“离线默认：”开头：挪到句末括注，避免“推荐原因：离线默认：…”两个冒号。
+    const why = recommendationWhy(rec.reason);
+    const offline = /^离线默认[:：]\s*/.test(why);
     note.textContent = app.getTierChoice() === AUTO_TIER
       // 服务器理由常以“系统推荐：某某班。”开头，去掉以免出现“推荐原因：系统推荐：…”。
-      ? `推荐原因：${recommendationWhy(rec.reason)}`
+      ? `推荐原因：${offline ? `${why.replace(/^离线默认[:：]\s*/, '')}（离线默认）` : why}`
       : `已手动选择「${resolved.tier.name}」，可随时改回系统推荐。`;
     warn.textContent = resolved.note;
     warn.hidden = resolved.nn;
   };
   select.addEventListener('change', () => { app.setTierChoice(select.value); paint(); });
   paint();
-  panel.append(element('label', {}, '标准模式学生 AI：', select), note, warn);
+  panel.append(element('label', {}, '对手强度（学生 AI）：', select), note, warn);
   const patch = app.patchInfo();
   panel.append(element('p', { className: 'ustc-note', attrs: { 'data-ui': 'patch-info' },
-    text: patch.version >= 7 ? `平衡补丁 v${patch.version}「${patch.name}」，共调整 ${patch.paramCount} 项参数。` : '当前使用配置 v6 默认规则（尚无平衡补丁）。' }));
+    text: patch.version >= 7 ? `平衡补丁 v${patch.version}「${patch.name}」，共调整 ${patch.paramCount} 项参数。` : '规则：默认数值（尚未应用平衡补丁）。' }));
   return panel;
 }
 
@@ -63,6 +66,7 @@ registerScreen({
       const button = element('button', { className: `ustc-menu-button${entry.primary ? ' primary' : ''}`,
         attrs: { type: 'button', role: 'menuitem', 'data-menu': entry.id } },
       element('strong', { text: entry.label }), element('small', { text: entry.hint ?? '' }));
+      if (entry.primary) button.append(element('span', { className: 'ustc-menu-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }));
       button.addEventListener('click', () => {
         if (entry.startMode) app.startMode(entry.startMode);
         else app.openScreen(entry.screen ?? entry.id);
@@ -70,14 +74,17 @@ registerScreen({
       grid.append(button);
     }
     const skills = element('div', { className: 'demo-overlay-skills' });
-    skills.innerHTML = SKILL_GUIDES.map((pattern, index) => `<article class="demo-skill-guide ${pattern.color}"><div><kbd>${index + 1}</kbd><strong>${pattern.purpose}</strong></div><h3>${pattern.source} · ${pattern.name}</h3><p>${pattern.description}</p></article>`).join('');
+    // 招式标题用科大主题名（AGENTS：不把“近中距宽弧”等用途词当技能名），用途作副标题。
+    skills.innerHTML = SKILL_GUIDES.map((pattern, index) => `<article class="demo-skill-guide ${pattern.color}"><div><kbd>${index + 1}</kbd><strong>${pattern.source}·${pattern.name}</strong></div><h3>${pattern.purpose}</h3><p>${pattern.description}</p></article>`).join('');
     host.append(toggle,
       element('span', { className: 'ustc-eyebrow', text: '科大弹幕录 · 绩点保卫战' }),
       element('h2', { text: '四招，撑到最后。' }),
       element('p', { className: 'demo-overlay-description', text: touch
-        ? '你操控校徽 Boss，躲开学生反击。左手摇杆移动并瞄准，右手转盘选招、松手释放。四招共享能量与出招 CD；击倒学生提升 GPA，逐渐趋近 4.30。'
-        : '你操控校徽 Boss，躲开学生反击。WASD 走位，鼠标只负责瞄准；按住 1—4 预瞄、松开释放。四招共享能量与出招 CD；击倒学生提升 GPA，逐渐趋近 4.30。' }),
-      grid, tierPanel(app), skills, controlsHint(touch),
+        ? '你是校徽 Boss：躲开学生的反击，用四招弹幕击倒他们。左手摇杆走位并瞄准，右手按住转盘滑向一招、松手释放。击倒越多，GPA 越接近 4.30。'
+        : '你是校徽 Boss：躲开学生的反击，用四招弹幕击倒他们。WASD 走位，鼠标只负责瞄准，按住 1—4 预瞄、松开释放。击倒越多，GPA 越接近 4.30。' }),
+      grid, tierPanel(app),
+      element('h3', { className: 'ustc-section-title', text: '四招速览（四招共用能量与出招冷却）' }),
+      skills, controlsHint(touch),
       element('p', { className: 'demo-overlay-footnote', text: app.isOnline()
         ? '已连接服务器：排行榜与每日一考按服务器规则计分。'
         : '离线单文件：成绩只保存在本局，联网功能已隐藏。界面中的“AI”均为虚拟玩家，与真人数据分开统计。' }));

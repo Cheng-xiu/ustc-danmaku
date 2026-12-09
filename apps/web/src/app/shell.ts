@@ -9,8 +9,14 @@ import { MAIN_MENU, ScreenHost, WidgetHost, type ReportSlotName, type ScreenAppA
 import { attachNetApp, markUnloading } from '../net';
 import { GameApp } from './app';
 import { onOnlineChange } from './online';
+import { getMuted, onAudioChange, setMuted } from '../audio';
 import { bytesToBase64 } from '../../../../packages/shared/replay.mjs';
 import type { GameMode } from './modes';
+
+/** 顶部栏阶段标签里的模式名（对局中显示）。 */
+const MODE_LABELS: Partial<Record<GameMode, string>> = {
+  standard: '标准模式', daily: '每日一考', duel: '内卷对决', tutorial: '新手引导', classic: '经典模式',
+};
 
 export type ShellHost = {
   /** 用当前模式开新一局（main.ts 的 restart）。 */
@@ -76,6 +82,24 @@ export class AppShell {
     this.menuButton.hidden = true;
     this.menuButton.addEventListener('click', () => this.toMenu());
     hud.mountOverlayExtra(this.menuButton);
+    // 声音开关：顶部栏（键鼠）与暂停卡/成绩单右上角（键鼠、触屏都有）各一个，和 M 键、设置屏共用同一个静音状态。
+    const soundButtons = [this.soundButton('sound-toggle', 'ustc-sound-toggle'), this.soundButton('sound-toggle', 'demo-overlay-mode ustc-sound-toggle')];
+    soundButtons[1].dataset.overlay = 'sound-toggle';
+    delete soundButtons[1].dataset.ui;
+    hud.mountSystemExtra(soundButtons[0]);
+    hud.mountOverlayCorner(soundButtons[1]);
+    const paintSound = () => {
+      const muted = getMuted();
+      for (const [index, button] of soundButtons.entries()) {
+        button.replaceChildren(index === 0 ? `声音${muted ? '关' : '开'}` : `声音：${muted ? '关' : '开'}`);
+        if (index === 0) button.append(Object.assign(document.createElement('kbd'), { textContent: 'M' }));
+        button.setAttribute('aria-pressed', String(muted));
+        button.setAttribute('aria-label', muted ? '声音已关闭，点按打开声音（M 键）' : '声音已打开，点按静音（M 键）');
+        button.classList.toggle('muted', muted);
+      }
+    };
+    paintSound();
+    this.disposers.push(onAudioChange(paintSound), () => soundButtons.forEach((button) => button.remove()));
     this.disposers.push(onOnlineChange(() => this.screens.refresh()));
     // 联网接线（W2）：对局结束自动上传、服务器推荐写回应用、每日一考按服务器声明开局。没有服务器时这些都不触发。
     this.disposers.push(attachNetApp({
@@ -86,6 +110,19 @@ export class AppShell {
   }
 
   get menuVisible(): boolean { return this.screens.visible; }
+
+  private soundButton(ui: string, className: string): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.dataset.ui = ui;
+    button.addEventListener('click', () => {
+      setMuted(!getMuted());
+      // 点完把焦点还给页面：否则之后按空格（取消预瞄）会再次触发这个按钮。
+      button.blur();
+    });
+    return button;
+  }
 
   startMode(mode: GameMode, options: StartModeOptions = {}): void {
     this.app.selectMode(mode, options);
@@ -102,6 +139,8 @@ export class AppShell {
     // 状态卡脚注写明本局学生实际用的是脚本还是 NN（未训练档位回退脚本时也照实写）。
     const tier = this.app.currentSession?.config?.tier;
     this.hud.setStudentAiNote(tier ? `本局学生档位「${tier.tier.name}」：${tier.note}` : '学生使用脚本 AI。');
+    const mode = this.app.mode;
+    this.hud.setModeLabel(mode ? MODE_LABELS[mode] ?? null : null);
     return snapshot;
   }
   step(input: TickInput): void { this.app.step(input); }

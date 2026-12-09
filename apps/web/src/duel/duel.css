@@ -74,3 +74,7 @@
   .duel-banner { bottom:30%; font-size:12px; }
   .duel-toast { bottom:calc(30% + 42px); font-size:11px; }
 }
+/* 触屏竖屏且场地贴顶、下方有空档时（duel-hud.ts 的 placeBelowField 判定）：横幅、提示放在场地下沿之下，对手面板靠左，不盖住场地。 */
+.duel-hud-host.below-field .duel-banner { top:calc(var(--field-bottom) + 6px); bottom:auto; }
+.duel-hud-host.below-field .duel-toast { top:calc(var(--field-bottom) + 44px); bottom:auto; }
+.duel-hud-host.below-field .duel-peer-panel { top:calc(var(--field-bottom) + 76px); left:6px; right:auto; }

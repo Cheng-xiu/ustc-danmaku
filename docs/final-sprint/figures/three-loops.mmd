@@ -1,0 +1,44 @@
+%% 三重自迭代示意图（mermaid 源；与 tools/report/three_loops.py 画的 PNG/SVG 内容一致）
+%% 状态截至 2026-12-09：学生阶段一、二训练已完成，Boss 阶段一训练中；第二环只做过演练，v7/v8 未运行；第三环只有 AI 虚拟玩家演练，真人数据 0 局。
+flowchart LR
+    subgraph L1["第一环 · AI 自博弈训练（学生阶段一、二已完成；Boss 阶段一训练中）"]
+        direction TB
+        A1["学生 PPO<br/>学会躲弹、反击"] --> A2["检查点入对手池<br/>（第 N 届学生）"]
+        A2 --> A3["Boss PPO<br/>对学生池训练"]
+        A3 --> A4["留出种子评估<br/>导出 UDNN1 模型"]
+        A4 --> A1
+    end
+
+    subgraph L2["第二环 · AI 驱动自动平衡（工具已实现，仅演练；v7/v8 未运行）"]
+        direction TB
+        B1["AI 对局统计<br/>四招占比、单位能量击倒"] --> B2["目标函数<br/>占比·离散度·难度·正则·人类项"]
+        B2 --> B3["CMA-ES 搜索<br/>留出种子自助法复评"]
+        B3 --> B4["平衡补丁 v7、v8…<br/>“教学改革第 N 版”"]
+        B4 --> B1
+    end
+
+    subgraph L3["第三环 · 隐式反馈识别玩家倾向（仅 AI 虚拟玩家演练；真人数据 0 局）"]
+        direction TB
+        C1["服务器复算回放<br/>（成绩不信客户端）"] --> C2["13 维行为特征<br/>（不用问卷）"]
+        C2 --> C3["k-means 教授画像<br/>隐式 ALS 先验"]
+        C3 --> C4["汤普森采样推荐档位<br/>（界面写明、可手动改）"]
+        C4 --> C1
+    end
+
+    CORE[("同一份纯 C 核心 packages/core<br/>原生训练环境 · Wasm 网页 · 服务器复算<br/>默认路径逐位不变")]
+
+    A4 -. 各届学生、Boss 模型进入评估对手池 .-> B1
+    B4 -. 补丁上线：玩家在新版规则下对局 .-> C1
+    C2 -. 真人选招占比 → 人类项（只收可确认的真人数据） .-> B2
+    C4 -. 推荐选用哪一届 AI 学生 .-> A2
+    A3 -. 脚本人格 Boss 当 AI 虚拟玩家灌数（单独标注；NN 人格未做） .-> C1
+    CORE --- L1
+    CORE --- L2
+    CORE --- L3
+
+    classDef l1 fill:#eaf2fc,stroke:#257de0,color:#191919
+    classDef l2 fill:#fdeee6,stroke:#f47230,color:#191919
+    classDef l3 fill:#e5f7f3,stroke:#00b894,color:#191919
+    class A1,A2,A3,A4 l1
+    class B1,B2,B3,B4 l2
+    class C1,C2,C3,C4 l3

@@ -54,6 +54,8 @@ export class EffectsLayer extends Container {
   private readonly audioToast = new Text({ text: '', style: { fontFamily: FONT, fontSize: 16, fill: 0xe8f1fa, fontWeight: '700', stroke: { color: 0x0b1020, width: 3 } } });
   private toastUntil = 0;
   private toastPending = false;
+  /** 键鼠模式才在提示里写“M 键”；触屏没有 M 键，只写状态。 */
+  keyHints = true;
   // 粒子画布是否需要重画：tick 未推进（暂停或高刷新率的空帧）时不重建 Graphics 指令。
   private particlesDirty = false;
   /** 当前震屏偏移（屏幕像素）；静止时严格为 0。 */
@@ -130,7 +132,7 @@ export class EffectsLayer extends Container {
     if (muted) this.muteBadge.position.set(fieldW - 24, fieldH - 20);
     if (this.toastPending) {
       this.toastPending = false;
-      this.audioToast.text = muted ? '音效已关闭（M 键开启）' : `音效已开启 · 音量 ${Math.round(getVolume() * 100)}%（M 键关闭）`;
+      this.audioToast.text = muted ? `音效已关闭${this.keyHints ? '（M 键开启）' : ''}` : `音效已开启 · 音量 ${Math.round(getVolume() * 100)}%${this.keyHints ? '（M 键关闭）' : ''}`;
       this.toastUntil = now + 1600;
     }
     const remaining = this.toastUntil - now;

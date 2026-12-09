@@ -1,0 +1,292 @@
+# 部署日志：游戏服务器上线荷兰 VPS（任务 D）
+
+- 执行时间：2026-12-08 22:46–23:10 UTC（北京时间 12-09 06:46–07:10）。执行者：最终冲刺子代理（任务 D）。
+- 依据：`VPS_HANDOFF.md`（本机 `C:\Users\jhsly\OneDrive\Desktop\LighterBot\sbot_docs\two_venue\`）、`docs/final-sprint/HANDOFF.md` §10、
+  `docs/final-sprint/CONTRACT.md` 第 4 条与服务器章节。用户 2026-12-08 批准 VPS 兼作游戏服务器（不占用太多性能），只放宽这一件事。
+- 结论标注：下文“已验证”均指本次实际运行并看到输出；冒烟产生的数据**全部是 AI 虚拟玩家（isBot）数据，没有任何真人数据**。
+- 秘密：管理令牌在本机生成，未出现在任何输出、日志或仓库文件里（下文只写“已生成，长度 64”）。私钥只通过 `ssh -i` 使用，未读取内容。
+- 没有碰：`/opt/sbot`、`/opt/pmrec`、`pmrec.service`、22 端口规则、任何密钥/钱包/`.env` 文件；没有装系统软件包；没有在 VPS 上改代码。
+- 正在运行的训练 `tools/train/runs/boss-b1`（本机）未触碰。
+
+## 0. 主机指纹核对（已验证）
+
+```
+$ ssh-keyscan -t ed25519 82.47.146.198 | ssh-keygen -lf -
+256 SHA256:tSNvH9cjzd32L3QhEXdJWLYZMWSPUvZcfG/Oh2/33kI 82.47.146.198 (ED25519)
+$ ssh-keygen -F 82.47.146.198 -f ~/.ssh/known_hosts | grep ed25519 | ssh-keygen -lf -
+256 SHA256:tSNvH9cjzd32L3QhEXdJWLYZMWSPUvZcfG/Oh2/33kI 82.47.146.198 (ED25519)
+```
+
+与交接文档一致，继续。此后所有脚本都用 `-o BatchMode=yes -o StrictHostKeyChecking=yes`。
+
+## 1. 只读侦察（已验证，部署前状态）
+
+命令：`ssh ... 'uname -a; df -h /; free -m; nproc; systemctl is-active pmrec; systemctl show pmrec ...; sudo ufw status verbose; sudo ss -ltnp; ls -la /opt; id danmaku; ...'`
+
+| 项 | 部署前 |
+|---|---|
+| 内核/架构 | Linux 56627 6.8.0-142-generic x86_64（Ubuntu 24.04） |
+| CPU | 2 × Xeon E5-2680 v2 @ 2.80GHz |
+| 磁盘 `/` | 58G，已用 4.7G（9%） |
+| 内存 | 1967 MiB，used 476，available 1491；swap 1023，used 42 |
+| 负载 | 0.39 / 0.23 / 0.19 |
+| pmrec | `active`，MainPID 27020，自 2026-12-08 15:29:05 UTC 起，NRestarts=0，MemoryCurrent≈300 MiB（314167296） |
+| pmrec CPU | 60 秒窗口 18%（单核=100%）；累计 CPUUsageNSec/运行时长 ≈ 15.7% |
+| ufw | active；默认 deny incoming；只有 22/tcp（OpenSSH，v4+v6） |
+| 监听端口 | 只有 22（sshd）与 127.0.0.53/54:53（resolved）；**80 端口无人占用** |
+| `/opt` | 只有 `pmrec`（pmrec:pmrec 750）与 `sbot`（sbot:sbot 750） |
+| `danmaku` 用户、`/etc/danmaku`、`danmaku.service` | 均不存在 |
+| 工具 | curl、xz、tar、sha256sum、openssl、gpg、pidstat、mpstat 均为系统自带 |
+
+回滚：只读，无需回滚。
+
+## 2. 本机打包（已验证）
+
+新增 `apps/server/deploy/make-release.mjs`。**没有运行 `npm run build`**，只收集现有产物；发现仓库里并不存在名为“构建锁”的机制，
+脚本改为自带只读快照校验：打包前后各算一次来源哈希，期间被重建即失败。
+
+使用的产物（打包时刻的最新产物）：
+
+| 产物 | 修改时间（UTC） | 字节 | sha256 |
+|---|---|---|---|
+| `build/release/ustc-danmaku-endless.html` | 2026-12-08 22:35:50 | 1454064 | `752e971c4da6c24f77b00cfc746dd0a81e79a01e62854a14699f3c78f315c0f5` |
+| `apps/web/public/wasm/demo-core.wasm` | 2026-12-08 22:35:41 | 101056 | `f369f7f87a6f6e28d720460d651aa7058128c1db347cc74f7c5c8718ba6a5003` |
+| `apps/web/public/wasm/demo-core.mjs` | 2026-12-08 22:35:42 | 9645 | `145af9b5fa4e15e2d23b2c31d3478072dc07e7f96b35a06765302d9e1752e20f` |
+
+- 一致性：网页单文件里内嵌的 Wasm（`bytesBase64`）sha256 = `f369f7f8…`，与独立 Wasm 相同（同一次构建）。
+- `node_modules/ws` 8.23.1 = `apps/server/package.json` 锁定版本。git 提交 `1305d70`，`apps/server/deploy/` 有未提交改动（本任务的文件），已记进各 release 的 `RELEASE.json`。
+- 本机先用发布目录起了一个临时服务器（127.0.0.1:18089，临时数据目录），`/api/health` 200、首页 1454064 字节、1 个 AI 虚拟玩家上传复算通过、
+  `smoke.mjs` 全部 11 项通过，然后停掉并删除临时目录。
+
+产出的发布包：
+
+| stamp | tar.gz sha256 | 说明 |
+|---|---|---|
+| `20261208-225730Z` | `263cc45dde89d03218c4bcdd8ff56033861e544be397d6a032de95e9045c56e2` | 第一个上线版本 |
+| `20261208-230433Z` | `5d168047a61e2c66ab8829a54ec9b6e36c951ef4ecbf66391e24a6ff25b486b8` | 同一份网页/Wasm（`--html/--wasm-dir` 复用 225730Z），只更新部署脚本；用于验证 `--unit` 与回滚 |
+| `20261208-230722Z` | `edca4a38db2ce8dc988ab3e92f4d8cfcedfa8ca349db6ee127e77faec5d0d599` | 同一份网页/Wasm，部署脚本终版；**当前线上版本** |
+
+注意：22:57:50 UTC（我打完第一个包 20 秒后）别的任务重建了 `build/release/ustc-danmaku-endless.html`（变为 2217636 字节，sha256 `fc076077…`）；
+`demo-core.wasm` sha256 不变。线上仍是 22:35 那次构建的网页（已核对线上首页 sha256 = `752e971c…`），没有部署这份新网页，见“未决事项”。
+
+回滚：本机产物在 `build/release-server/`，删除即可，不影响仓库。
+
+## 3. Node（已验证）
+
+```
+# VPS 上：
+curl -fsSO https://nodejs.org/dist/v24.19.0/SHASUMS256.txt
+curl -fsSO https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz
+sha256sum -c --ignore-missing SHASUMS256.txt   → node-v24.19.0-linux-x64.tar.xz: OK
+# 本机另取 SHASUMS256.txt 交叉核对同一行：
+14b342e71204f811bde6153be8e04b62aef63c236fef92b55f9c83154b409647  node-v24.19.0-linux-x64.tar.xz（两边一致）
+sudo tar -xJf ... -C /opt/danmaku/node --strip-components=1 --no-same-owner
+sudo chown -R root:root /opt/danmaku/node; sudo chmod -R u=rwX,go=rX /opt/danmaku/node; find bin -type f -exec chmod 0755
+/opt/danmaku/node/bin/node -v                 → v24.19.0（与本机相同）
+sudo -u danmaku node -e 'require("node:sqlite")' → v24.19.0 sqlite-ok
+rm -rf /tmp/danmaku-node
+```
+
+VPS 直接下载成功，未走本机中转。未做 GPG 签名校验（只做了两地 SHASUMS 交叉核对）。
+
+回滚：`sudo rm -rf /opt/danmaku/node`。
+
+## 4. 隔离：用户、目录、管理令牌（已验证）
+
+```
+sudo useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin danmaku
+  → uid=995(danmaku) gid=986(danmaku)；getent: danmaku:x:995:986::/nonexistent:/usr/sbin/nologin
+sudo -l -U danmaku → User danmaku is not allowed to run sudo on 56627.
+sudo install -d -o root -g root -m 0755 /opt/danmaku /opt/danmaku/node /opt/danmaku/releases
+sudo install -d -o danmaku -g danmaku -m 0750 /opt/danmaku/data
+```
+
+管理令牌：本机 `node -e "crypto.randomBytes(32).toString('hex')"` 写入 `C:\Users\jhsly\.danmaku\admin_token`（`flag:'wx'`，不覆盖），**已生成，长度 64**；
+`icacls` 去掉继承，目录只给 jhsly 与 SYSTEM，文件只给 jhsly（完全控制）。
+环境文件由本机 node 组装后经 ssh 标准输入写入，未落地临时文件、未打印：
+
+```
+node -e "<组装 env>" | ssh ... 'sudo install -d -o root -g root -m 0700 /etc/danmaku;
+  sudo sh -c "umask 077; cat > /etc/danmaku/danmaku.env"; sudo chown root:root ...; sudo chmod 0600 ...'
+→ drwx------ root root /etc/danmaku；-rw------- root root 320 字节 danmaku.env，10 行；ADMIN_TOKEN=<len=64>
+```
+
+内容：`NODE_ENV=production PORT=80 HOST=0.0.0.0 DATA_DIR=/opt/danmaku/data STATIC_DIR=/opt/danmaku/current/web STATIC_INDEX=index.html
+WASM_PATH=/opt/danmaku/current/wasm/demo-core.wasm WASM_GLUE=/opt/danmaku/current/wasm/demo-core.mjs TRUST_PROXY=0 ADMIN_TOKEN=<64 位>`。
+Wasm 放在每个 release 内（不放数据目录），这样回滚时网页、Wasm、服务器代码一起回退。
+
+回滚：`sudo rm -rf /etc/danmaku /opt/danmaku; sudo userdel danmaku; sudo groupdel danmaku`。
+
+## 5. systemd（已验证）
+
+单元见 `apps/server/deploy/danmaku.service`：`User=danmaku`、`EnvironmentFile=/etc/danmaku/danmaku.env`、
+`AmbientCapabilities/CapabilityBoundingSet=CAP_NET_BIND_SERVICE`、`MemoryHigh=400M MemoryMax=512M MemorySwapMax=64M`、
+`CPUQuota=60% CPUWeight=50 Nice=10 IOSchedulingClass=best-effort IOSchedulingPriority=7 IOWeight=50 TasksMax=64`、
+`NoNewPrivileges ProtectSystem=strict ProtectHome PrivateTmp PrivateDevices ProtectProc=invisible ...`、`ReadWritePaths=/opt/danmaku/data`、
+`InaccessiblePaths=-/opt/sbot -/opt/pmrec -/etc/danmaku -/root -/home`、`RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX`、
+`Restart=on-failure`（`StartLimitBurst=5/600s`）。
+
+首次安装经 `deploy.sh ... --unit`。第一次运行时 `systemd-analyze verify /etc/systemd/system/danmaku.service.new` 报
+`Failed to prepare filename ...: Invalid argument`（文件名必须以 `.service` 结尾），当时脚本把它当警告继续了——**这是脚本缺陷，已修正**为在临时目录用
+`danmaku.service` 名校验、失败即中止。随后手动补做：
+
+```
+sudo systemd-analyze verify /etc/systemd/system/danmaku.service → 无输出，verify_rc=0
+sudo systemctl enable danmaku → Created symlink .../multi-user.target.wants/danmaku.service
+systemctl is-enabled / is-active → enabled / active
+sudo systemd-analyze security danmaku → Overall exposure level for danmaku.service: 3.0 OK
+systemctl show: User=danmaku MemoryHigh=419430400 MemoryMax=536870912 CPUQuotaPerSecUSec=600ms Nice=10 IOSchedulingClass=2 TasksMax=64
+               AmbientCapabilities=cap_net_bind_service ProtectSystem=strict
+ss -ltnp → 0.0.0.0:80 由 danmaku 的 node 监听
+```
+
+修正后的 `--unit` 路径在 release `20261208-230433Z` 上实际跑过：`已校验并更新 systemd 单元（已 enable）`。
+
+沙箱实测（`sudo nsenter -t <PID> -m setpriv --reuid=danmaku ...`，即服务自己的挂载命名空间 + 服务用户）：
+`/opt/pmrec`、`/opt/sbot`、`/etc/danmaku`、`/home`、`/root` 均 Permission denied；写 `current/` 与 `/etc` 为 Read-only file system；
+写 `/opt/danmaku/data` 成功；`/proc/<PID>/status`：`NoNewPrivs: 1`、`CapEff=CapAmb=0x400`（只有 CAP_NET_BIND_SERVICE）。
+
+实测时的一次失误：最初用 `sudo touch /proc/<PID>/root/opt/danmaku/current/x` 测只读，由于 `current` 是绝对路径符号链接，
+被解析到宿主文件系统，在 `releases/20261208-230722Z/` 里以 root 建了一个空文件 `x`。约 1 分钟内已删除，并用
+`sha256sum -c SHA256SUMS` 核对该 release 完整（`release-intact`），改用上面的 nsenter 方法复测。
+
+回滚：`sudo systemctl disable --now danmaku; sudo rm -f /etc/systemd/system/danmaku.service; sudo systemctl daemon-reload`。
+
+## 6. 防火墙（已验证）
+
+```
+sudo ufw allow 80/tcp → Rule added / Rule added (v6)
+sudo ufw status numbered →
+[1] OpenSSH ALLOW IN Anywhere   [2] 80/tcp ALLOW IN Anywhere   [3] OpenSSH (v6) ...   [4] 80/tcp (v6) ...
+```
+
+只新增这两条（v4/v6 同一命令），22 端口规则未改。为了让 `deploy.sh` 末尾的外网健康检查一次通过，这一步在第 5 步启动服务之前执行
+（当时 80 端口无人监听，开放无影响）。回滚：`sudo ufw delete allow 80/tcp`。
+
+## 7. 外网冒烟（从本机，已验证）
+
+| 检查 | 结果 |
+|---|---|
+| `GET /api/health` | 200 `{"ok":true,...}` |
+| `GET /api/meta` | 200；daily 2026-12-09，patch 无（v6），档位 t0..t4 |
+| `GET /` | 200，1454064 字节，sha256 `752e971c…` = 已部署 release 的 `web/index.html`；gzip 传输 609102 字节，约 2.0 s |
+| `run-bots.mjs --server http://82.47.146.198 --personas brute --bots-per-persona 1 --games-per-bot 2 --max-ticks 3600 --concurrency 1 --seed 20261210` | 1 个机器人 `AI·莽夫01`，2 局全部上传、`verified:true`、服务器复算击倒数 = 客户端（19 / 7）；标准模式局不入榜（设计如此） |
+| `smoke.mjs --server http://82.47.146.198 --token-file ...admin_token --tag V` | 10/11 项通过，见下 |
+| 计时上传（临时脚本 `build/release-server/smoke/time-uploads.mjs`，1 个机器人 `AI·计时T1`，3 局标准模式） | 3 局全部 200、verified，击倒数一致 |
+
+`smoke.mjs` 明细（全部 AI 虚拟玩家）：
+- 注册机器人 `AI·烟测V1`、`AI·烟测V2`（服务器昵称规则不收方括号，`[AI]` 自动退回 `AI·` 前缀；中途遇到一次 429 注册限流，自动等待后成功）。
+- 每日一考（种子 = 当日声明，脚本学生 t0，`brute` 人格）：7720 tick、41 击倒、outcome=dead → 上传 200，`verified:true`、服务器复算 41 击倒、`counted:true`。
+- 机器人每日榜（`isBot=1`）可见 `AI·烟测V1`，第 1 名；回放下载 `GET /api/runs/3` 200。
+- 对决 WebSocket：create → join → ready/peerReady → start（双方种子相同）→ progress→peer(kills=2) → waveClear→reinforce(count=1) →
+  dead→result（you/peer，reason=overtaken），全流程通过；机器人对决榜出现两名机器人。
+- 真人榜（每日总榜、当日榜、对决榜，`isBot` 未置位）冒烟前后完全相同（均为 0 条）。
+- 管理接口：无令牌 403、错误令牌 403、正确令牌 `GET /api/admin/export?since=0` 200（当时 3 行，全为 isBot）。
+- **唯一失败项 `index_html`**：比对对象是本机当时的 `build/release/ustc-danmaku-endless.html`，它已被别的任务重建（2217636 字节），
+  不是服务器问题；改与 release 的 `web/index.html` 比对，sha256 相同（见上表）。
+
+线上库里现有数据：4 个 AI 虚拟玩家账号、6 局上传、1 场对决，全部 `isBot`；**没有真人数据**。
+
+## 8. 资源（已验证）
+
+| 指标 | 数值 |
+|---|---|
+| 空载 cgroup `MemoryCurrent` | 19.6 MiB（刚启动）～ 21.2 MiB（最终版本运行约 2 分钟）；进程 RSS（含 node 二进制共享页）≈ 66–68 MiB |
+| 空载 CPU | 60 秒窗口 0.0%；最终版本 60 秒内 8 ms CPU |
+| 冒烟/复算期间（pidstat 每 2 秒，22:59:42–23:04:12，136 个样本） | 平均 2.0%，峰值 55.5%（2 秒均值，单核=100%，低于 60% 配额）；RSS 峰值 98 MiB；cgroup `MemoryPeak` 42.3 MiB（44392448） |
+| 单局复算耗时（上传往返 − 同期健康检查往返；复算线程已热） | 3858 tick ≈ 0.44 s；7200 tick ≈ 1.10 s（约 0.15 ms/tick）。冷启动（复算线程空闲 30 秒后退出）首局 6846 tick ≈ 1.86 s |
+| pmrec CPU（单核=100%） | 部署前 60 秒窗口 18%；服务空载时 15%；冒烟期间 pidstat 平均 16.4%；最终 60 秒窗口 16% —— **未见明显影响** |
+| pmrec 状态 | 全程 `active`，MainPID 27020 不变，NRestarts=0，MemoryCurrent ≈ 300 MiB 不变 |
+| 整机内存 | 部署前 available 1491 MiB → 部署后 1477 MiB |
+
+按 0.15 ms/tick 外推，20 分钟上限局（72000 tick）复算约 11 s，低于 `VERIFY_TIMEOUT_MS` 默认 20 s；这是外推，未实测。
+
+## 9. 部署/回滚脚本（已验证）
+
+新增 `deploy.sh`（本机）、`rollback.sh`（本机）、`remote.sh`（经 `ssh ... sudo bash -s` 在远端以 root 执行，不在 VPS 留存）、`smoke.mjs`；
+`DEPLOY.md` 改写为实际做法（含完全撤除步骤）。实际运行：
+
+| 操作 | 结果 |
+|---|---|
+| `deploy.sh danmaku-20261208-225730Z.tar.gz --unit` | 首次部署成功（暴露 verify 文件名缺陷，已修） |
+| `deploy.sh danmaku-20261208-230433Z.tar.gz --unit` | 校验单元、enable、`VACUUM INTO` 备份库（163840 字节）、切换、3 秒健康、外网健康 |
+| `rollback.sh` | current 230433Z → 225730Z，3 秒健康 |
+| `rollback.sh 20261208-230433Z` | 切回 230433Z，3 秒健康 |
+| `rollback.sh --status` | 列出 release、current、服务状态 |
+| 故意损坏的发布包 `20261208-231500Z`（入口 `process.exit(3)`，仅本地临时构造，已删除） | 服务连续崩溃触发 `Start request repeated too quickly`；30 秒健康检查失败后**自动回滚**到 230433Z，健康通过，`deploy.sh` 退出码 1。停机约 37 秒（23:05:51–23:06:42 UTC 含上传） |
+| `deploy.sh danmaku-20261208-230722Z.tar.gz` | 当前线上版本，备份库、切换、健康通过 |
+
+自动回滚演练之前补了两处缺陷：切换后先 `systemctl reset-failed`（否则触发启动限流后 restart 会被拒绝），失败的 release 改名为
+`.failed-<stamp>`（避免之后 `rollback.sh` 默认选中它）；演练后已删除 `.failed-20261208-231500Z` 与 `/tmp` 里的压缩包。
+数据库备份改为 0600（此前两份为 0644，位于 0750 的数据目录内，已改）。现存备份：`backup-20261208-230433Z.db`、`backup-20261208-231500Z.db`（演练时生成）、`backup-20261208-230722Z.db`。
+
+## 10. 部署后状态（23:10 UTC）
+
+- `/opt`：`danmaku`（root 755）、`pmrec`、`sbot`（后两者未动）。`/opt/danmaku/releases`：225730Z、230433Z、230722Z；`current → 230722Z`。
+- `danmaku.service`：enabled、active，NRestarts=0；`pmrec.service`：active。
+- ufw：22/tcp（v4/v6）+ 80/tcp（v4/v6）。
+- 公网入口：`http://82.47.146.198/`（HTTP，无域名、无 HTTPS）。
+
+## 完全撤除（未执行，供需要时使用）
+
+```
+sudo systemctl disable --now danmaku
+sudo rm -f /etc/systemd/system/danmaku.service && sudo systemctl daemon-reload
+sudo ufw delete allow 80/tcp
+sudo rm -rf /opt/danmaku /etc/danmaku
+sudo userdel danmaku; sudo groupdel danmaku 2>/dev/null || true
+```
+
+## 未决事项
+
+1. 线上网页是 22:35 UTC 那次构建；22:57 UTC 别的任务产生了新的 `build/release/ustc-danmaku-endless.html`（Wasm 未变）。新构建验收后用
+   `node apps/server/deploy/make-release.mjs && bash apps/server/deploy/deploy.sh build/release-server/danmaku-<stamp>.tar.gz` 更新。
+2. 没有 HTTPS/域名；GitHub Pages（HTTPS）版无法直接连这个 HTTP 服务器。
+3. 服务器昵称规则不接受 `[AI]`，机器人统一用 `AI·` 前缀（与 `run-bots.mjs` 的既有退回逻辑一致）。
+4. 长局复算耗时只做了外推；真人上线后应观察 `journalctl -u danmaku` 与 `/api/health` 的 `verifierPending`。
+5. Node 包只做了 SHASUMS256 两地交叉核对，没有做 GPG 签名校验。
+6. 没有真人试玩数据；浏览器端手动试玩（注册、玩一局、对决两窗口）未做，只做了脚本化的接口/WS 冒烟。
+
+## 11. 独立复核与修复（验证代理，2026-12-08 23:12–23:20 UTC）
+
+另一个子代理逐项复核了上面的结论，并重跑了下列检查。本节同样只有 AI 虚拟玩家数据，没有真人数据。
+
+| 复核项 | 实际结果 |
+|---|---|
+| 本机外网 `GET /api/health`、`/api/meta` | 200，`ok:true`，往返约 0.58–0.59 s；meta 为 2026-12-09，patch 无（v6），档位 t0..t4 |
+| 本机外网 `GET /` | 200，1454064 字节，sha256 `752e971c…` = `build/release-server/20261208-230722Z/web/index.html`；本机 `build/release/` 的单文件仍是别的任务 07:06（北京时间）重建的 `fc076077…`（2217636 字节），未部署 |
+| `systemctl status/show danmaku` | enabled、active，NRestarts=0；`User=danmaku`、`MemoryHigh=400M`、`MemoryMax=512M`、`CPUQuotaPerSecUSec=600ms`、`Nice=10`、`IOSchedulingClass=2`、`TasksMax=64`、`NoNewPrivileges=yes`、`ProtectSystem=strict`、`ProtectHome=yes`、`PrivateTmp/PrivateDevices=yes`、`ReadWritePaths=/opt/danmaku/data`、`InaccessiblePaths` 与单元一致；环境文件内容未打印 |
+| 进程实测 | `/proc/<PID>/status`：Uid 995、`NoNewPrivs: 1`、`CapEff=CapBnd=CapAmb=0x400`（只有 CAP_NET_BIND_SERVICE）；`systemd-analyze security` 3.0 OK；以服务挂载命名空间 + 服务用户访问 `/opt/sbot`、`/opt/pmrec`、`/etc/danmaku/danmaku.env` 均 Permission denied，写 `/opt/danmaku/node` 为 Read-only file system |
+| ufw | 只有 OpenSSH（v4/v6）与 80/tcp（v4/v6）四条 |
+| pmrec 与他人目录 | `pmrec` active，MainPID 27020、NRestarts=0 不变；`/opt/pmrec` 目录 mtime 15:29:29、`/opt/sbot` 13:08:46，均早于部署（`/opt/pmrec/state` 23:08 有更新，是 pmrec 自己在写）|
+| 用户 | `danmaku:x:995:986::/nonexistent:/usr/sbin/nologin`，`sudo -l -U danmaku` 不允许 |
+| 排行榜 | `mode=daily&scope=all` 真人榜 0 条；`&isBot=1` 1 条（`AI·烟测V1`）；对决真人榜 0 条、机器人榜 2 条（`AI·烟测V1/V2`） |
+| 管理接口 | 无令牌 403、错误令牌 403、正确令牌 `export?since=0` 200（6 行，全部 isBot） |
+| 令牌泄露检查 | 用令牌原文在 `docs/ apps/ tools/ tests/ build/release-server/` 全文搜索：0 处命中；本机 `C:\Users\jhsly\.danmaku`：目录只给 SYSTEM 与 jhsly，`admin_token` 只给 jhsly（icacls 核对） |
+
+### 复核中发现并修复的缺陷
+
+1. **“重新部署同一发布包”会直接失败**：`remote.sh activate` 遇到已存在的 `releases/<stamp>` 就 `die "release 已存在"`，
+   且已上传的 `/tmp/danmaku-<stamp>.tar.gz` 留在 VPS 上。改为：同一 stamp 已存在时，只有包内 `SHA256SUMS` 与现有目录一致、且现有目录逐文件校验通过才复用，
+   否则中止；并用 `trap ... EXIT` 保证成功或失败都删掉 `/tmp` 里的上传包。
+2. **重新部署当前版本若健康失败，会把正在用的目录改名**：原失败分支先把 `$dest` 改名为 `.failed-<stamp>`，再判断 `prev != dest`；
+   当 `dest` 就是 current 时 current 会变成悬空链接。改为 `prev == dest` 时不改名、不切换，直接报错。
+3. **健康检查只看 `/api/health`**：网页单文件缺失或损坏时仍会判定成功。现在还要求回环 `GET /` 成功。
+4. `.failed-*` 目录从不清理：现在只保留最近 2 个。
+5. `DEPLOY.md` 第 5 节恢复数据库的命令先 `systemctl stop` 再 `cd /opt/danmaku/data`：ubuntu 用户进不了 0750 的 data 目录，`cd` 失败会让服务停在 stopped。
+   改为绝对路径 + sudo，且无论 cp 成败都会 `start`（该命令本身未实际执行）。
+6. `smoke.mjs` 用法示例让 `--html` 指向 `build/release/` 的单文件，那里会被别的任务重建，导致 `index_html` 误报（上文唯一失败项的原因）。用法改为指向已部署 release 的 `web/index.html`。
+
+注意：`deploy.sh`/`rollback.sh` 每次从本机仓库读取 `remote.sh` 送到远端，所以修复立即生效；已部署 release 包内附带的 `apps/server/deploy/` 只是旧副本，供现场查阅。
+
+### 修复后的实际演练
+
+| 操作 | 结果 |
+|---|---|
+| `deploy.sh danmaku-20261208-230722Z.tar.gz`（重新部署同一发布包，23:15:11–23:15:30） | `release 已存在且内容一致，重新部署`；备份库、切换、第 3 秒回环健康（含首页）、外网健康通过；退出码 0；`/tmp` 无残留 |
+| 故意损坏的发布包 `20261208-231549Z`（230722Z 的副本删掉 `web/index.html` 并重算 `SHA256SUMS`，本机临时构造，用后已删） | 进程正常起来、`/api/health` 正常，但首页 404 → 30 秒后判失败，改名 `.failed-20261208-231549Z`，**自动回滚**到 230722Z，第 3 秒健康通过，`deploy.sh` 退出码 1；外网首页 200、1454064 字节。期间接口可用、首页约 30 秒不可用（23:16:11–23:16:41） |
+| 演练后 | `rollback.sh --status`：current → 230722Z，active，NRestarts=0；已删除 `.failed-20261208-231549Z`；`/tmp` 无 `danmaku-*` 包；pmrec active、MainPID 不变 |
+
+演练留下的数据库备份：`backup-20261208-231549Z.db`（与当前库同内容，属正常快照，可按保留 5 份规则自然淘汰）。
+
+补充未决：服务只监听 `0.0.0.0:80`（`HOST=0.0.0.0`），ufw 的 80/tcp (v6) 规则目前没有对应的 IPv6 监听，无害但无用；需要 IPv6 时再改 `HOST`。

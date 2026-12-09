@@ -1,7 +1,12 @@
 [
-  { "id": "t0", "name": "第0届·旁听生", "studentModelHash": null, "mixPermille": 0 },
-  { "id": "t1", "name": "大一新生", "studentModelHash": null, "mixPermille": 250 },
-  { "id": "t2", "name": "普通班", "studentModelHash": null, "mixPermille": 500 },
-  { "id": "t3", "name": "学霸班", "studentModelHash": null, "mixPermille": 750 },
-  { "id": "t4", "name": "卷王班", "studentModelHash": null, "mixPermille": 1000 }
+ { "id": "t0", "name": "第0届·旁听生", "studentModelHash": null, "mixPermille": 0,
+   "source": "核心脚本学生（无模型）" },
+ { "id": "t1", "name": "大一新生", "studentModelHash": 3885994504, "mixPermille": 1000,
+   "source": "student-s1 第 80 次更新（models/t1-s1_00080.udnn，sha256 12ea1bb2…5a27）", "trainUpdates": 80, "trainEnvSteps": 10485760 },
+ { "id": "t2", "name": "普通班", "studentModelHash": 3794427945, "mixPermille": 1000,
+   "source": "student-s1 第 960 次更新（models/t2-s1_00960.udnn，sha256 951b93ad…4b420）", "trainUpdates": 960, "trainEnvSteps": 125829120 },
+ { "id": "t3", "name": "学霸班", "studentModelHash": 3473735154, "mixPermille": 1000,
+   "source": "student-s2 第 400 次更新（自 s1 第 1960 次热启动；models/t3-s2_00400.udnn，sha256 8307804b…c113）", "trainUpdates": 2360, "trainEnvSteps": 309329920 },
+ { "id": "t4", "name": "卷王班", "studentModelHash": 3030007434, "mixPermille": 1000,
+   "source": "student-s2 第 2289 次更新＝阶段二最终（自 s1 第 1960 次热启动；models/t4-s2_02289.udnn，sha256 880624f6…8bb8）", "trainUpdates": 4249, "trainEnvSteps": 556924928 }
 ]

@@ -21,3 +21,8 @@
 .w4-persona-stats dd { margin:0; font-size:13px; color:#eef4fb; font-variant-numeric:tabular-nums; }
 .w4-persona-note { margin:8px 0 0; font-size:10px; color:#8fa9c2; }
 @media (max-width:560px) { .w4-persona-stats { grid-template-columns:1fr 1fr; } }
+/* 成绩单“本机最佳”一行（可重玩性提示；只读本机记录，不参与计分）。 */
+.w4-best { margin:12px 0 0; padding:8px 12px; border:1px solid #35506a; border-radius:6px; background:#0f2135; color:#c9d8e6;
+  font-family:Inter,"Microsoft YaHei",system-ui,sans-serif; font-size:12.5px; line-height:1.6; text-align:left; }
+.w4-best[hidden] { display:none; }
+.w4-best.record { border-color:#f4c283; background:#2a2216; color:#ffe2b8; font-weight:700; }

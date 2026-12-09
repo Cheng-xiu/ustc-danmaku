@@ -37,6 +37,51 @@
 `--env` 还接受 `模块:工厂函数`，工厂签名为 `make_env(role, num_envs, seed, **env_args) -> VecEnv`；
 `--env-arg key=value`（值按 JSON 解析）原样传给工厂。全部超参见 `python -m tools.train.ppo --help`。
 
+### 热启动：`--init-udnn` 与 `--init-from`
+
+| 参数 | 加载什么 | 不恢复什么 |
+|---|---|---|
+| `--init-udnn M.udnn` | 只有 Actor（UDNN1 不含价值网络），Critic 随机初始化 | 优化器、更新号、学习率/熵退火进度 |
+| `--init-from C.pt` | `ckpt/ckpt_XXXXX.pt`（或 `last.pt`、纯 `state_dict`）里的 `policy`：Actor **和** Critic | 同上：优化器重新初始化，更新号从 1 起，`--lr` 从头线性退火 |
+| `--resume` | `out_dir/ckpt/last.pt` 的全部（模型、优化器、更新号、随机数状态） | 环境状态 |
+
+- `--init-from` 要求网络结构完全一致（键集合与每个张量形状，即同 `obs_dim`、`--hidden`、动作头、`--shared-trunk`），不一致直接报错，不做部分加载。
+- 加载信息（路径、sha256、源检查点的更新号与环境步数）写进 `out_dir/init_from.json` 与 `summary.json` 的 `init_from`，启动时也打印一行 `[init-from] …`。
+- `--init-from` 与 `--init-udnn` 互斥；带 `--resume` 且 `last.pt` 已存在时以 `last.pt` 为准，`--init-from` 被忽略（中断后续训不会重新热启动）。
+- 热启动通常配合较小的 `--lr`（例如学生阶段二用 3e-4，阶段一为 6e-4）。测试：`tools/train/tests/test_init_from.py`（加载后前向与源检查点逐位一致、导出 UDNN1 逐字节相同、结构不符报错、`lr=0` 训练不改权重且优化器是新的）。
+
+### 任务 E2 新增的环境参数（`--env-arg`，仅学生角色；需 E2 之后构建的动态库）
+
+| 键 | 例 | 含义 |
+|---|---|---|
+| `boss_mix` | `{"novice":0.3,"casual":0.3,"skilled":0.2,"script":0.2}`、`"default"`、4 元列表 | 每局开始按权重从脚本 Boss 强度预设（script/skilled/casual/novice）抽一个；抽签用对局种子派生的独立流。默认关闭（每局原脚本 Boss） |
+| `boss_preset` | `"novice"` | 固定一个预设（评估用）；与 `boss_mix` 二选一 |
+| `reward` 里的 `s_approach` | `0.25` | 势能型接近塑形权重 w：每步加 `γΦ(s')−Φ(s)`，`Φ = −w·到 Boss 距离/场地对角线`。新库学生角色默认 0.25，Boss 角色 0；设 0 关闭 |
+| `shaping_gamma` | `0.99` | 塑形用的 γ，**必须等于 `--gamma`**（ppo.py 不会自动同步），否则不再是势能型塑形 |
+
+细节与取值理由见 `tools/train/env/README.md` §4.1–4.3。新库的默认 `s_hit_boss` 为 2.0（E2 之前 1.0）。
+每局指标多了 `boss_preset`（预设下标，装 Boss 模型的环境记 −1），内置评估的 `eval_boss_preset` 是 64 局的均值。
+内置评估只能用与训练相同的 `env_args`（开了 `boss_mix` 就是混合对手）；要分预设看命中，用
+`tools/train/env/eval_presets.py`（单个模型）或 `tools/train/scripts/eval_watch.py`（训练期间跟随新导出的模型；
+评编号为 `--every` 倍数的模型，训练进程结束后另评编号最大的最终导出，结果追加到 `<run>/eval_presets.csv`）。
+
+### 任务 TRI：学生档位定档与联赛续训
+
+- `tools/train/scripts/eval_tiers.py`：多个学生候选 × 多个 Boss 对手（预设名，或 `标签=Boss.udnn` 的 NN Boss）的统一口径评估
+  （默认留出种子 2000001–2000064、960×720、强化开、`randomize 0`、**3 分钟**截断）。训练环境路径给存活、每局命中、
+  Boss 每分钟击倒、Boss 3 分钟内被击倒、有效不同局数；`--c-eval` 另跑部署路径（含核心脚本学生对照）；
+  NN Boss 对手另跑 `--nn-variants rand0.25 sample` 两种分散口径；`--tiers t1=…,t2=…` 输出相邻档差异检验。
+  结果与本次定档见 `tools/train/runs/tiers/` 与 `docs/final-sprint/training-log.md`“定档与联赛”。
+- `eval_watch.py --boss-model 标签=路径.udnn`（可重复）：另对 NN Boss 对手评估，列名 `nn_<标签>_*`，多一列 `distinct_games`；
+  已有 CSV 表头与参数不一致时报错退出（不混写）。
+- 学生角色可以用 NN Boss 作对手：`--league-dir` 指向 Boss 的 `*.udnn` 目录即可（`OpponentPool` 按组 `set_opponent`）；
+  `script_prob` 的“脚本”组不装模型，若同时给了 `boss_mix` 就按预设混合每局抽签。示例配置 `configs/student-s3.json`。
+
+**评估样本量提醒（TR2 验证实测）**：`danmaku_eval` 默认配置（不随机化）下，NN Boss 对 NN 学生两边都是确定性
+argmax，局面只随强化抽签变化——关强化时 64 个种子是同一局（每档只有 1 种结果），开强化时每档也只有 13–16 种不同结果；
+原脚本 Boss（script 预设）对阶段一第 320/960/1960 次的 NN 学生开强化时每档 20/16/20 种（第 80 次为 61 种；世界种子 2000001–2000064）。
+对 Boss 模型做分档评估时，有效样本远少于种子数；需要分散时用训练环境路径并开参数随机化，或如实注明。
+
 ## 产物（`--out-dir`，默认 `tools/train/runs/<run-name>/`，已 gitignore）
 
 - `args.json`：本次参数；`summary.json`：训练前/后评估、导出误差、用时

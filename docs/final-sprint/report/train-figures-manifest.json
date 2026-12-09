@@ -1,0 +1,88 @@
+{
+ "generated_at": "2026-12-09T07:04:44+08:00",
+ "tool": "tools/report/training_curves.py",
+ "data_source": "AI virtual players (student / Boss policies vs script Boss or script students), not human data",
+ "font": "Microsoft YaHei",
+ "sources": {
+  "s1_log": {
+   "path": "tools/train/runs/student-s1/log.csv",
+   "sha256": "832135c3f3249c01cc4cd2a9b77343a5c05b51c8a5234c995e7ee18dc965acad",
+   "bytes": 559305
+  },
+  "s1_ckpt": {
+   "path": "tools/train/runs/student-s1/eval_checkpoints.json",
+   "sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
+   "bytes": 9821
+  },
+  "s2_log": {
+   "path": "tools/train/runs/student-s2/log.csv",
+   "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
+   "bytes": 768347
+  },
+  "s2_presets": {
+   "path": "tools/train/runs/student-s2/eval_presets.csv",
+   "sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
+   "bytes": 9664
+  },
+  "s2_init": {
+   "path": "tools/train/runs/student-s2/init_from.json",
+   "sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
+   "bytes": 201
+  },
+  "b1_log": {
+   "path": "tools/train/runs/boss-b1/log.csv",
+   "sha256": "0cca3462f7b4c0dad2fcf63e4e10f7ac99a3ca2c30b0270e8039b5defa68fe79",
+   "bytes": 1373537
+  }
+ },
+ "snapshots": {
+  "student-s1": {
+   "rows": 1976,
+   "skipped_rows": 0,
+   "last_update": 1975,
+   "last_env_steps": 258867200
+  },
+  "student-s2": {
+   "rows": 2290,
+   "skipped_rows": 0,
+   "last_update": 2289,
+   "last_env_steps": 300023808
+  },
+  "boss-b1": {
+   "rows": 3086,
+   "skipped_rows": 0,
+   "last_update": 3085,
+   "last_env_steps": 404357120
+  },
+  "student-s2_eval_presets_rows": 58,
+  "student-s1_checkpoints": [
+   "00080",
+   "00320",
+   "00960",
+   "01440",
+   "01960"
+  ]
+ },
+ "boss_b1_last_skill_share": {
+  "train": {
+   "桃李苑": 0.0,
+   "课表": 0.775,
+   "金矿": 0.0,
+   "淋浴": 0.225
+  },
+  "eval": {
+   "桃李苑": 0.0,
+   "课表": 0.39,
+   "金矿": 0.0,
+   "淋浴": 0.61
+  }
+ },
+ "figures": {
+  "train-student-return.png": "docs/final-sprint/figures/train-student-return.png",
+  "train-student-survival.png": "docs/final-sprint/figures/train-student-survival.png",
+  "train-student-hits.png": "docs/final-sprint/figures/train-student-hits.png",
+  "train-student-kpm.png": "docs/final-sprint/figures/train-student-kpm.png",
+  "train-boss-kills.png": "docs/final-sprint/figures/train-boss-kills.png",
+  "train-boss-skill-share.png": "docs/final-sprint/figures/train-boss-skill-share.png"
+ }
+}

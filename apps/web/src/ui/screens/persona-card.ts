@@ -10,6 +10,7 @@ import { createCoreInstance, type CoreInstance } from '../../wasm/ext';
 import { ReplayPlayer } from '../../gallery/replayPlayer';
 import { localPersona, PERSONA_BLURBS, PERSONA_NAMES, type PersonaId, type PersonaResult } from './persona-rules';
 import { recordRun } from './tier-recommend';
+import { readLocal, writeLocal } from '../../tutorial/appRef';
 import { getLastUpload, netOnline } from '../../net';
 import './persona-card.css';
 
@@ -39,6 +40,38 @@ function fallbackReason(run: RunEnd): string {
 
 const PATTERN_SHORT = ['桃李苑', '课表', '金矿', '淋浴'] as const;
 const SKIP_MODES = new Set(['tutorial', 'gallery']);
+/** 本机最佳纪录（只显示，不参与任何计分）：按模式记击倒数最多的一局。 */
+const BEST_MODES: Record<string, string> = { standard: '标准模式', daily: '每日一考' };
+const BEST_KEY = 'ustc-danmaku.ux.best';
+type BestRecord = { kills: number; ticks: number };
+
+function readBest(): Record<string, BestRecord> {
+  try {
+    const parsed: unknown = JSON.parse(readLocal(BEST_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' ? parsed as Record<string, BestRecord> : {};
+  } catch { return {}; }
+}
+const clock = (ticks: number) => {
+  const seconds = Math.floor(ticks / 60);
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
+/** 记入本局并给出一句“个人最佳”文案；不适用的模式返回空串。 */
+function updateBest(run: RunEnd): { text: string; record: boolean } {
+  const label = BEST_MODES[run.mode];
+  const header = run.replay.header;
+  if (!label || header.outcome !== 'dead') return { text: '', record: false };
+  const all = readBest();
+  const previous = all[run.mode];
+  const current = { kills: header.clientKills, ticks: header.ticks };
+  const valid = previous && Number.isInteger(previous.kills) && Number.isInteger(previous.ticks);
+  const better = !valid || current.kills > previous.kills || (current.kills === previous.kills && current.ticks > previous.ticks);
+  if (better) { all[run.mode] = current; writeLocal(BEST_KEY, JSON.stringify(all)); }
+  if (!valid) return { text: `${label}本机第一条纪录：击倒 ${current.kills} 人、坚持 ${clock(current.ticks)}。再来一局试试刷新它！`, record: false };
+  if (better) return { text: `新纪录！${label}本机最佳：击倒 ${current.kills} 人、坚持 ${clock(current.ticks)}（此前 ${previous.kills} 人）。`, record: true };
+  const gap = previous.kills - current.kills;
+  return { text: `${label}本机最佳：击倒 ${previous.kills} 人、坚持 ${clock(previous.ticks)}。${gap > 0 ? `本局还差 ${gap} 人，再来一局！` : '本局只差一点点，再来一局！'}`, record: false };
+}
 
 registerWidget({
   slot: 'persona-card',
@@ -47,7 +80,10 @@ registerWidget({
     const app = widget.app;
     const card = element('section', { className: 'w4-persona', attrs: { 'data-ui': 'persona-card', 'aria-label': '教授画像', 'aria-live': 'polite' } });
     card.hidden = true;
-    widget.reportSlot('persona').append(card);
+    // 个人最佳一行放在画像卡之前（同一插槽内，位置固定在统计表与上传结果之后）。
+    const best = element('p', { className: 'w4-best', attrs: { 'data-ui': 'personal-best', role: 'status' } });
+    best.hidden = true;
+    widget.reportSlot('persona').append(best, card);
     let handled: RunEnd | null = null;
     let instance: Promise<CoreInstance> | null = null;
     let generation = 0;
@@ -92,7 +128,7 @@ registerWidget({
         bars,
         element('dl', { className: 'w4-persona-stats' },
           stat('每分钟击倒', s.killsPerMinute.toFixed(1)),
-          stat('平均距最近学生', s.avgNearestPx > 0 ? `${Math.round(s.avgNearestPx)} px` : '—'),
+          stat('平均距最近学生', s.avgNearestPx > 0 ? `${Math.round(s.avgNearestPx)} 场地单位` : '—'),
           stat('满能量空转', `${Math.round(s.idleRatio * 100)}%`),
           stat('出招被拒率', `${Math.round(s.rejectRate * 100)}%`)),
         element('p', { className: 'w4-persona-note', text: note }));
@@ -124,9 +160,9 @@ registerWidget({
     };
 
     const update = (frame: WidgetFrame) => {
-      if (frame.phase !== 'over') { card.hidden = true; return; }
+      if (frame.phase !== 'over') { card.hidden = true; best.hidden = true; return; }
       const run = app.lastRun();
-      if (!run || SKIP_MODES.has(run.mode)) { card.hidden = true; return; }
+      if (!run || SKIP_MODES.has(run.mode)) { card.hidden = true; best.hidden = true; return; }
       card.hidden = false;
       if (run === handled) {
         // 上传复算完成后换成服务器画像；兜底原因变化（例如复算中 → 上传失败）时更新标注。
@@ -146,12 +182,17 @@ registerWidget({
       const header = run.replay.header;
       recordRun({ at: Date.now(), mode: run.mode, ticks: header.ticks, kills: header.clientKills,
         tierId: app.resolvedTier(run.mode).tier.id, outcome: header.outcome });
+      const bestLine = updateBest(run);
+      best.textContent = bestLine.text;
+      best.classList.toggle('record', bestLine.record);
+      best.hidden = !bestLine.text;
       void compute(run, generation);
     };
     return {
       update,
       dispose: () => {
         disposed = true;
+        best.remove();
         card.remove();
         void instance?.then((inst) => inst.dispose()).catch(() => undefined);
       },

@@ -14,19 +14,23 @@
 .ustc-menu-button { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-height:58px; padding:10px 14px; border:1px solid #3d5770; border-radius:6px;
   background:#132840; color:#e6eef7; cursor:pointer; text-align:left; }
 .ustc-menu-button:hover { background:#1b3653; border-color:#7fa6c8; }
-.ustc-menu-button strong { font-size:14px; }
-.ustc-menu-button small { font-size:10px; color:#9fb6cd; line-height:1.5; }
-.ustc-menu-button.primary { grid-column:1 / -1; border-color:#f4c283; background:#ffc580; color:#2b2421; min-height:56px; }
-.ustc-menu-button.primary small { color:#5b4636; }
+.ustc-menu-button strong { font-size:15px; }
+.ustc-menu-button small { font-size:11.5px; color:#a9bfd4; line-height:1.5; }
+.ustc-menu-button.primary { grid-column:1 / -1; position:relative; border-color:#f4c283; background:#ffc580; color:#2b2421; min-height:76px; padding:12px 56px 12px 20px;
+  justify-content:center; box-shadow:0 10px 30px #ffc5802e; }
+.ustc-menu-button.primary strong { font-size:22px; letter-spacing:.02em; }
+.ustc-menu-button.primary small { color:#4d3a2c; font-size:12.5px; }
 .ustc-menu-button.primary:hover { background:#ffd39d; }
+.ustc-menu-arrow { position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:28px; line-height:1; }
+.ustc-section-title { margin:18px 0 0; font-size:13px; font-weight:700; color:#c9d8e6; }
 .ustc-panel { margin:12px 0; padding:10px 14px; border:1px solid #2f4760; border-radius:6px; background:#0f2135; font-size:12px; line-height:1.7; color:#b9cadb; }
 .ustc-panel label { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.ustc-panel select { min-height:32px; padding:3px 6px; border:1px solid #4b6680; border-radius:4px; background:#18304a; color:#eaf2fb; max-width:100%; }
+.ustc-panel select { min-height:36px; padding:3px 6px; border:1px solid #4b6680; border-radius:4px; background:#18304a; color:#eaf2fb; max-width:100%; }
 .ustc-panel input[type="range"] { width:min(260px,100%); }
-.ustc-note { margin:4px 0 0; font-size:11px; color:#8fa9c2; line-height:1.6; }
+.ustc-note { margin:4px 0 0; font-size:11.5px; color:#9db4ca; line-height:1.6; }
 .ustc-note.warn { color:#ffd28e; }
-.ustc-controls { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin:12px 0; color:#9fb6cd; font-size:10px; line-height:1.7; }
-.ustc-controls kbd { display:inline-block; color:#c3d5e7; font:9px Consolas,"Microsoft YaHei",monospace; padding:3px 5px; background:#192c43; border:1px solid #39516a; border-radius:4px; margin-right:5px; white-space:nowrap; }
+.ustc-controls { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin:12px 0; color:#a9bfd4; font-size:11.5px; line-height:1.7; }
+.ustc-controls kbd { display:inline-block; color:#c3d5e7; font:10.5px Consolas,"Microsoft YaHei",monospace; padding:3px 5px; background:#192c43; border:1px solid #39516a; border-radius:4px; margin-right:5px; white-space:nowrap; }
 .ustc-back { min-height:40px; padding:6px 16px; border:1px solid #54718a; border-radius:6px; color:#c4d9e8; background:#172d43; cursor:pointer; margin-top:14px; }
 .ustc-mode-toggle { float:right; min-height:40px; min-width:96px; padding:6px 10px; margin:0 0 5px 10px; border:1px solid #54718a; border-radius:6px; color:#c4d9e8; background:#172d43; cursor:pointer; font-size:11px; }
 .ustc-screen-card h2 { font-size:clamp(24px,4vw,38px); letter-spacing:-.03em; line-height:1.3; margin:8px 0; font-weight:800; }
@@ -36,7 +40,17 @@
   .ustc-menu-grid { grid-template-columns:1fr 1fr; }
   .ustc-controls { grid-template-columns:1fr; }
   .ustc-screen-card .demo-overlay-skills { grid-template-columns:1fr; }
+  .ustc-menu-button.primary { min-height:68px; }
+  .ustc-menu-button.primary strong { font-size:20px; }
 }
+/* 触屏：功能屏里的下拉框、次要按钮至少 44px 高，便于手指点按。 */
+.ustc-screens.touch-mode select,.ustc-screens.touch-mode button,.ustc-screens.touch-mode input[type="text"] { min-height:44px; }
+.ustc-screens.touch-mode input[type="checkbox"] { width:24px; height:24px; }
+.ustc-screens.touch-mode input[type="range"] { min-height:32px; }
+
+/* 声音开关：顶部栏（键鼠）一枚、暂停卡/成绩单右上角一枚。触屏顶部栏空间有限，只保留状态卡上的那枚与设置屏。 */
+.demo-hud.touch-mode [data-ui="sound-toggle"] { display:none; }
+.ustc-sound-toggle.muted { color:#ffcf9a; border-color:#8a6a4b; }
 
 /* 对局小部件（战场内，低于 HUD 状态卡）。 */
 .ustc-widgets { position:absolute; inset:0; pointer-events:none; z-index:5; }
@@ -58,3 +72,8 @@
 .ustc-to-menu:hover { background:#1f3a56; }
 .ustc-to-menu[hidden] { display:none; }
 .demo-status-overlay .ustc-to-menu { font-size:13px; }
+/* 窄屏：状态卡右上角有“声音 + 操作方式”两枚按钮时不再浮动，改为卡片顶部一行，避免把标题挤成窄条。 */
+@media(max-width:540px) {
+  .demo-status-card:has(> .ustc-sound-toggle) > .demo-overlay-mode { float:none; display:inline-flex; align-items:center; justify-content:center; margin:0 8px 10px 0; }
+  .demo-status-card:has(> .ustc-sound-toggle) > .demo-eyebrow { display:block; }
+}

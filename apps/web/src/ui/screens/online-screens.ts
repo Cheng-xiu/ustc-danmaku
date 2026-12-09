@@ -26,7 +26,7 @@ function syncDailyEntry(online: boolean): void {
   if (!offlineDailyEntry) return;
   if (online) {
     const { startMode: _ignored, ...rest } = offlineDailyEntry;
-    registerMenuEntry({ ...rest, hint: '全服同一种子与档位，服务器复算后上榜', screen: 'online-daily' });
+    registerMenuEntry({ ...rest, hint: '全服每天同一张“卷子”，服务器复算后上榜', screen: 'online-daily' });
   } else registerMenuEntry(offlineDailyEntry);
 }
 // 先于 AppShell 的刷新监听器注册，菜单刷新时入口已切换。

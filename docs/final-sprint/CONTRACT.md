@@ -1,7 +1,7 @@
-# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1、2 次修订）
+# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1、2、3 次修订）
 
 本文件是最终冲刺期间所有代理与开发者的唯一接口依据。实现与本文不一致时，先改本文并通知母代理，不得各自发挥。
-状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分。原文写下时全部属于“规划”；修订中标注“第 1 波实测”的条目来自第 1 波已审查的实现与验证报告，其余新增内容（学生 AI 档位、网页内容嵌入、每日一考白名单等）在第 1 次修订时仍属“规划”。第 2 次修订中标注“第 2 次修订”的条目按当时工作区代码核对写入，均为**已实现**；是否已验证以各条注明的实测为准。
+状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分。原文写下时全部属于“规划”；修订中标注“第 1 波实测”的条目来自第 1 波已审查的实现与验证报告，其余新增内容（学生 AI 档位、网页内容嵌入、每日一考白名单等）在第 1 次修订时仍属“规划”。第 2 次修订中标注“第 2 次修订”的条目按当时工作区代码核对写入，均为**已实现**；是否已验证以各条注明的实测为准。第 3 次修订同样只写已落地内容。
 
 ## 修订记录
 
@@ -36,6 +36,15 @@
 7. **§7 服务器（任务 H3）**：去重口径改为“同一玩家”（`(player_id, fingerprint)` 唯一）；每日一考的“搬运局”入库但不入榜（`countedReason:'copied_replay'`）；`isBot` 玩家可附带 `botMeta`；`/favicon.ico` 无图标时回 204；`GET /api/admin/export` 字段表以 `apps/server/README.md` 为准。
 8. **§8 训练环境（任务 E/E2）**：模型句柄接口已实现；学生角色的脚本 Boss 对手可按权重混合强度预设；学生角色有势能型接近塑形。
 9. **新增 §8.1 第二环 / 第三环工具**：`tools/balance/`、`tools/insight/` 的位置与数据流；人类项只用真人数据。
+
+### 2026-12-09 第 3 次修订
+
+第 3 波 B 组（TRI 学生档位定档、D VPS 部署、UX 可玩性审查、R 报告骨架）完成后，按工作区代码、已审查的验证报告与母代理决定同步本文。只写已经落地的内容；逐条如下：
+
+1. **§7 搬运局（母代理确认保留）**：每日一考的“搬运局”规则（别的玩家已上传同指纹、且本局有实际操作时照常入库但 `counted:false`、`countedReason:'copied_replay'`）由母代理确认保留，目的是防止把 `GET /api/runs/:id` 公开的回放搬到自己名下上榜；去掉原“母代理待确认”字样，规则与副作用说明不变。
+2. **§6.1 学生档位已定档（已实现）**：t1–t4 已挂上训练出的学生模型，来源（训练运行与更新号）、模型文件与 FNV-1a 哈希以 `apps/web/src/content/tiers.json` 为准，模型文件在 `apps/web/src/content/models/`，构建时按 §6.2 以 base64 内嵌单文件；四档 `mixPermille` 均为 1000。选档口径与评估见 `docs/final-sprint/training-log.md`（全部为 AI 虚拟玩家对局数据）。`tiers.json` 每项另有只供人看的 `source`、`trainUpdates`、`trainEnvSteps` 键，网页与服务器的 `validateTiers` 忽略它们，对外下发的形状仍是 `{id,name,studentModelHash,mixPermille}`。“尚未训练则回退脚本学生并写明”的规则继续有效：服务器库里没有对应模型时，`/api/meta` 仍按 `studentModelHash: null` 下发（`apps/server/src/tiers.mjs` 的 `effectiveTiers`）；线上同步状态见 `docs/final-sprint/deploy-log.md`。
+3. **§6.3 两处行为变化（确认保留）**：离线本地估计经 `setRecommendation` 写入“系统推荐”，以及 `selectMode` 改选别的档位时不继承推荐档位的混合比例。二者只影响 standard 模式与人机对决的档位推荐和选择，界面写明“本地估计”及原因、玩家可手动改，不改变核心规则、计分或排行榜模式，按合理的界面行为调整确认保留。
+4. **§7 部署形态（已实现，已在 VPS 外网冒烟）**：服务器部署在荷兰 VPS，网页与接口同源托管于 `http://82.47.146.198`（只开 80/tcp，无域名、无 HTTPS；GitHub Pages 的 HTTPS 版连不了它，定位为离线版）。由 systemd 单元 `apps/server/deploy/danmaku.service` 以无登录、无 sudo 的 `danmaku` 用户运行，资源上限为 MemoryHigh 400M / MemoryMax 512M、CPUQuota 60%、Nice 10、低 IO 优先级、TasksMax 64，并带 `ProtectSystem=strict` 等沙箱；每个 release 自带网页单文件与复算 Wasm，`deploy.sh` 部署、健康检查失败自动回滚、`rollback.sh` 手动回滚。做法见 `apps/server/deploy/DEPLOY.md`，每次部署的真实记录见 `docs/final-sprint/deploy-log.md`。线上目前只有 AI 虚拟玩家（`isBot`）数据。
 
 ## 0. 用户已批准的范围（2026-12-08）
 
@@ -407,7 +416,7 @@ body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 
 `standard`、`daily`、`duel` 的强化开关与补丁参数一律按 §3.2 的补丁应用顺序施加（先在默认配置上写参数，再缩放到场地）。
 
-### 6.1 学生 AI 档位（第 1 次修订新增，规划）
+### 6.1 学生 AI 档位（第 1 次修订新增；第 3 次修订：t1–t4 已定档，已实现）
 
 档位表由服务器 `GET /api/meta` 的 `tiers` 下发；离线单文件内嵌同一份（§6.2 的 `tiers.json`）。每项为：
 
@@ -425,7 +434,8 @@ body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 | `t3` | 学霸班 | NN 学生 |
 | `t4` | 卷王班 | NN 学生（高混合比例） |
 
-- `t1`–`t4` 在对应模型训练出来之前回退为脚本学生，界面必须写明“尚未训练”，不得暗示已有 NN 对手。
+- 第 3 次修订：t1–t4 已挂上训练出的模型，来源与哈希以 `apps/web/src/content/tiers.json` 为准（四档 `mixPermille` 均为 1000；上表 t1“低混合比例”、t4“高混合比例”是原规划说明，实际难度差别来自不同训练阶段的模型）。
+- `t1`–`t4` 在对应模型训练出来之前（或服务器库里没有该模型时）回退为脚本学生，界面必须写明“尚未训练”，不得暗示已有 NN 对手。
 - 选择档位即决定 `flags` 的 bit2、学生模型槽装入的模型与参数 `student.nn_mix_permille`（写入回放头 `params` 与配置哈希）。
 - `standard` 默认“系统推荐”：界面写明推荐的档位与原因（来自服务器 `recommendation.reason` 或离线默认说明），玩家可手动改选。
 - `daily`：固定档位由服务器在 `meta.daily` 中声明（见 §7 每日一考白名单）。
@@ -449,11 +459,11 @@ body = 游程编码的逐 tick 记录：[u16 重复次数][20 字节记录]…
 - `WidgetActions`：`choosePerk(slot)`、只读的 `app`（与屏幕上下文同一个 `ScreenAppApi`）、`reportSlot(name)`。成绩单具名插槽 `ReportSlotName = 'net-result' | 'persona'`，顺序固定为统计表 → 上传结果 → 教授画像。
 - `AppShell` 自己调用 `attachNetApp`。成绩单只显示一个画像：本局上传已复算时用服务器画像，否则显示标明“本地估计”及原因的本地画像。
 - 弃局短于 60 tick（`MIN_ABANDON_TICKS`，`app/session.ts`）不产生回放、不更新 `lastRun`、不通知 `onRunEnd`；联网时页面关闭的弃局用 `fetch` `keepalive` 尽力上传（`/api/runs` 需要 Bearer 头，`sendBeacon` 不能带头），请求体上限 60 KiB；只在同源托管下验证过。
-- 行为变化（H1 验证报告记录，待母代理确认是否保留）：离线时本地估计经 `setRecommendation` 直接写入“系统推荐”（选择为自动时会改变 standard 模式的学生档位，对决 AI 跟随该档位）；`selectMode` 给定与推荐档位不同的 `tierId` 且未给 `mixPermille` 时不再继承推荐档位的混合比例。
+- 行为变化（H1 验证报告记录，第 3 次修订确认保留，属界面行为调整）：离线时本地估计经 `setRecommendation` 直接写入“系统推荐”（选择为自动时会改变 standard 模式的学生档位，对决 AI 跟随该档位）；`selectMode` 给定与推荐档位不同的 `tierId` 且未给 `mixPermille` 时不再继承推荐档位的混合比例。
 
 ## 7. 服务器（`apps/server/`，S）
 
-Node ≥ 22.13，纯 ESM JavaScript，依赖只允许 `ws`；数据库用内置 `node:sqlite`。单进程、单文件数据库，面向 2 核 2 GB 的 VPS（systemd 限制内存与 CPU）。同时负责托管构建好的网页（同源，避免混合内容问题）。
+Node ≥ 22.13，纯 ESM JavaScript，依赖只允许 `ws`；数据库用内置 `node:sqlite`。单进程、单文件数据库，面向 2 核 2 GB 的 VPS（systemd 限制内存与 CPU）。同时负责托管构建好的网页（同源，避免混合内容问题）。第 3 次修订：已部署在荷兰 VPS `http://82.47.146.198`（systemd 资源上限与做法见修订记录第 3 次第 4 条与 `apps/server/deploy/DEPLOY.md`）。
 
 ```
 GET  /api/health
@@ -483,7 +493,7 @@ WS   /ws
 - **在线推荐**（第三环的在线部分）：每名玩家维护行为特征滑动均值；按实验室下发的质心做最近质心画像；用汤普森采样在“学生档位 × NN 混合比例”的臂上选下一局配方，回报由隐式信号合成（是否 60 秒内再开一局、是否弃局、死亡时间是否落在目标区间）。推荐原因文案结尾固定为“可在主菜单的学生档位里手动更改；排行榜类模式不受个性化影响。”（第 2 次修订，任务 H3）。
 - 机器人数据：带 `isBot` 标记的玩家与对局在所有统计接口中单独计数，默认不进真人榜。
 - **去重口径（第 2 次修订，任务 H3，已实现）**：指纹按规范化后的逐 tick 输入计算（不含 `mode`、`outcome`、`clientKills`、`params` 与原始字节）；库里按 `(player_id, fingerprint)` 唯一。同一玩家重复上传同一局（含换编码）返回 409 `duplicate_run`；不同玩家的同指纹局都能入库（例如同一每日考题全程不操作的局）。旧库的列级 UNIQUE 由 `Store._migrate` 启动时重建 `runs` 表迁移（保留全部行、id 与自增计数，幂等）；已在第 2 波代码生成的本机旧库上验证，**未在 VPS 真实库上运行**，部署前须备份 `danmaku.db`。
-- **搬运局（第 2 次修订，任务 H3 实现代理追加，母代理待确认是否保留）**：当前规则下的每日一考局，若别的玩家已上传过同指纹、且本局规范化后有实际操作（移动、出招、强化选择或增援），照常入库（200）但 `counted:false`、`countedReason:'copied_replay'`；全程不操作的局不受影响。目的是防止把 `GET /api/runs/:id` 公开的回放搬到自己名下上榜。副作用：确定性的机器人在同一考题上产出相同的有操作回放时，只有第一个进机器人榜。`countedReason` 的全部取值：`patch_outdated`、`abandoned`、`no_leaderboard`、`copied_replay`。
+- **搬运局（第 2 次修订，任务 H3 实现代理追加；第 3 次修订母代理确认保留）**：当前规则下的每日一考局，若别的玩家已上传过同指纹、且本局规范化后有实际操作（移动、出招、强化选择或增援），照常入库（200）但 `counted:false`、`countedReason:'copied_replay'`；全程不操作的局不受影响。目的是防止把 `GET /api/runs/:id` 公开的回放搬到自己名下上榜。副作用：确定性的机器人在同一考题上产出相同的有操作回放时，只有第一个进机器人榜。`countedReason` 的全部取值：`patch_outdated`、`abandoned`、`no_leaderboard`、`copied_replay`。
 - **`botMeta`（第 2 次修订，任务 H3，已实现）**：`POST /api/runs` 请求体可选 `botMeta: { persona?, simulatedAt? }`，**只接受 `isBot` 玩家**（真人带了返回 400 `bot_meta_not_allowed`，格式错误或 `simulatedAt` 早于该机器人上一局结束时刻返回 400 `bad_bot_meta`）。`persona` 只记录与导出；`simulatedAt`（毫秒）只用于该机器人的会话特征，`createdAt`、`?since=` 过滤、复算、入榜、真人统计与推荐回报一律用服务器时间。真人玩家永远用服务器时间。
 - **`GET /api/admin/export`（第 2 次修订）**：每行字段以 `apps/server/README.md` 的字段表为准（含 `isBot`、`botMeta`、复算统计 `extStats`、13 维行为特征 `features`、配方 `recipe`、挂接的 `recommendation`、`persona`、本局会话快照 `session` 及其 `clock`/`source`）。真人与机器人在同一流中，下游必须按 `isBot` 分开。
 - **`/favicon.ico`**（第 2 次修订）：静态目录没有图标时回 204（空体，可缓存）。网页另在 `<head>` 用内联脚本插入空图标，不再请求它。

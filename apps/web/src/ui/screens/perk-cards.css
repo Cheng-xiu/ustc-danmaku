@@ -22,7 +22,7 @@
 .w4-perk-kind.kind-live { color:#8fe0a8; }
 .w4-perk-kind.kind-eco { color:#8fc9ff; }
 .w4-perk-card strong { font-size:16px; }
-.w4-perk-effect { font-size:12px; line-height:1.5; color:#c9d8e6; flex:1; }
+.w4-perk-effect { font-size:13px; line-height:1.5; color:#d6e3ef; flex:1; }
 .w4-perk-level { display:flex; align-items:center; gap:8px; font-size:10px; color:#9fb6cd; }
 .w4-perk-pips { display:inline-flex; gap:3px; }
 .w4-perk-pips i { width:10px; height:10px; border-radius:2px; background:#253f5a; border:1px solid #3d5a76; }
@@ -39,6 +39,6 @@
   .w4-perk-card { min-height:0; display:grid; grid-template-columns:auto 1fr; grid-template-areas:"top name" "top effect" "top level"; column-gap:10px; row-gap:2px; padding:8px 10px; }
   .w4-perk-top { grid-area:top; flex-direction:column; width:auto; gap:4px; }
   .w4-perk-card strong { grid-area:name; font-size:14px; }
-  .w4-perk-effect { grid-area:effect; font-size:11px; }
+  .w4-perk-effect { grid-area:effect; font-size:12.5px; }
   .w4-perk-level { grid-area:level; }
 }

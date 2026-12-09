@@ -13,11 +13,14 @@
   background:#ffc580; color:#2b2421; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:12px; }
 .w4-tutorial-steps strong { color:#eef4fb; font-size:13px; }
 
-.w4-tutorial-callout { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 4px; padding:12px 14px;
-  border:1px solid #f4c283; border-radius:8px; background:linear-gradient(90deg,#3a2a14,#132840); color:#ffe6c4; font-size:12px; line-height:1.6; }
-.w4-tutorial-callout > div:first-child { display:flex; flex-direction:column; gap:2px; }
+.w4-tutorial-callout { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:0 0 4px; padding:12px 14px;
+  border:1px solid #8a6a4b; border-radius:8px; background:linear-gradient(90deg,#2a2216,#122539); color:#ffe6c4; font-size:12.5px; line-height:1.6; }
+.w4-tutorial-callout > div:first-child { display:flex; flex-direction:column; gap:2px; flex:1 1 280px; }
 .w4-tutorial-callout strong { font-size:15px; color:#ffd39d; }
 .w4-tutorial-callout .w4-actions { margin-top:0; }
+/* 引导入口用描边样式：主菜单只保留“开始游戏”一个实心主按钮。 */
+.w4-primary.w4-callout-go { background:#2b2418; color:#ffd39d; border-color:#f4c283; }
+.w4-primary.w4-callout-go:hover { background:#3a2e1c; }
 
 /* 对局中的指引卡：与强化选择同在战场顶部中央（引导局不开强化，两者不会同时出现）。 */
 .ustc-widget[data-slot="tutorial-coach"] { top:12px; }
@@ -39,6 +42,7 @@
 .w4-coach-bar span { display:block; height:100%; width:0; background:#7fd39a; transition:width .2s ease-out; }
 .w4-coach .w4-actions { margin-top:8px; }
 .w4-coach .w4-primary,.w4-coach .w4-ghost { min-height:36px; font-size:12px; }
+@media (pointer:coarse) { .w4-coach .w4-primary,.w4-coach .w4-ghost { min-height:44px; font-size:13px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .w4-coach-dots span.current { animation:w4-pulse 1.4s ease-in-out infinite; }

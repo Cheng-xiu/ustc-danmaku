@@ -4,6 +4,7 @@ import { ProjectileLayer } from './projectiles';
 import { PATTERN_COLORS, WarningLayer } from './warnings';
 import { AimPreviewLayer } from './aimPreview';
 import { EffectsLayer } from './effects';
+import { placeField } from './fieldLayout';
 import emblemUrl from '../../assets/ustc-emblem.jpg?inline';
 
 type ActorDisplay = { container: Container; sprite: Sprite; mask: Graphics | null; label: Text; health: Graphics; outline: Graphics; hpKey: string };
@@ -31,6 +32,7 @@ export class GameScene {
   // Stage placement without the cosmetic shake; pointer projection must use this one.
   private baseX = 0;
   private baseY = 0;
+  private topAlign = false;
   private readonly aimHighlight = new Graphics();
   private currentPreview: AimPreview | null = null;
   private readonly attackLabel = new Text({ text: '', style: { fontFamily: 'Microsoft YaHei, Arial, sans-serif', fontSize: 12, fill: 0xc2d4e4, fontWeight: '500' } });
@@ -134,11 +136,21 @@ export class GameScene {
   /** Resize the display only. The accepted plan and this round's field stay frozen. */
   resize(width: number, height: number): void {
     this.app.renderer.resize(Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height)));
-    const scale = Math.min(this.app.screen.width / this.fieldW, this.app.screen.height / this.fieldH);
-    this.app.stage.scale.set(scale);
-    this.baseX = (this.app.screen.width - this.fieldW * scale) / 2;
-    this.baseY = (this.app.screen.height - this.fieldH * scale) / 2;
+    const placement = placeField(this.app.screen.width, this.app.screen.height, this.fieldW, this.fieldH, this.topAlign);
+    this.app.stage.scale.set(placement.scale);
+    this.baseX = placement.x;
+    this.baseY = placement.y;
     this.app.stage.position.set(this.baseX + this.effects.shakeX, this.baseY + this.effects.shakeY);
+  }
+
+  /**
+   * 触屏显示：纵向留白时战场贴顶（见 fieldLayout.ts），音效提示不写“M 键”。只改显示，指针换算随之一致。
+   */
+  setTouchLayout(enabled: boolean): void {
+    this.effects.keyHints = !enabled;
+    if (this.topAlign === enabled) return;
+    this.topAlign = enabled;
+    this.resize(this.app.screen.width, this.app.screen.height);
   }
 
   screenToWorld(clientX: number, clientY: number): { x: number; y: number } {

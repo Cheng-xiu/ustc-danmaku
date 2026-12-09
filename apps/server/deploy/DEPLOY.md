@@ -1,178 +1,158 @@
 # 部署说明：科大弹幕录联机服务器（荷兰 VPS，无域名，同源托管）
 
-状态标注：本文是**规划与模板**，没有在任何服务器上执行过。写本文时没有连接任何服务器；
-所有命令都未经实机验证，首次部署必须逐步执行并核对输出。
+状态：**已在荷兰 VPS（82.47.146.198）实际部署并做过外网冒烟**（2026-12-08 22:57 UTC 起运行，北京时间 12-09 06:57）。
+每一步的真实命令、输出与回滚办法见 `docs/final-sprint/deploy-log.md`；本文是整理后的做法与以后升级、回滚、撤除的手册。
 
 ## 0. 前置约束（必读）
 
-- 这台 VPS 的原有用途与规则以 `VPS_HANDOFF.md` 为准。用户在 2026-12-08 只对“游戏服务器”这一件事放宽了
-  “只跑交易程序、只开 22 端口”的限制；其余规则照旧：**不碰 `/opt/sbot`**、不读任何密钥或钱包文件、
-  不做与交易有关的操作、不在 VPS 上改代码（本机构建好再上传）。
-- 私钥只使用、不读取、不复制、不打印。
-- 机器只有 2 核 2 GB：服务受 systemd 限制（内存 512 MB 上限、CPU 60%、低优先级）。
-- 没有域名：只开 **80 端口（HTTP）**，由本服务同源托管网页，因此不存在混合内容问题。
-  GitHub Pages 那份是 HTTPS，浏览器不允许它连接 HTTP 服务器，定位为离线版。
+- 这台 VPS 的原有用途与规则以 `VPS_HANDOFF.md`（本机 `C:\Users\jhsly\OneDrive\Desktop\LighterBot\sbot_docs\two_venue\`）为准。
+  用户在 2026-12-08 只对“游戏服务器”这一件事放宽限制，前提是不占用太多性能；其余照旧：**不碰 `/opt/sbot`、`/opt/pmrec` 与
+  `pmrec.service`**，不读任何密钥/钱包/`.env` 文件，不做任何交易相关操作，不在 VPS 上改代码（本机打包后上传），不装系统软件包。
+- SSH：`ssh -i ~/.ssh/sbot_vps -o BatchMode=yes ubuntu@82.47.146.198`。主机指纹 `SHA256:tSNvH9cjzd32L3QhEXdJWLYZMWSPUvZcfG/Oh2/33kI`（ED25519）。
+  私钥只使用，不读取、不复制、不打印。脚本一律带 `StrictHostKeyChecking=yes`。
+- 只开 **80/tcp（HTTP）**；网页与接口同源，不存在混合内容问题。GitHub Pages 那份是 HTTPS，连不了 HTTP 服务器，定位为离线版。
+- 机器 2 vCPU（Xeon E5-2680 v2）/ 2 GB：服务受 systemd 限制（内存 400M 软限/512M 硬限、CPU 60%、Nice 10、IO 低优先级）。
 
-## 1. 本机准备发布包（不在 VPS 上编译）
+## 1. 布局
 
-在本机仓库根：
+| 位置 | 属主/权限 | 内容 |
+|---|---|---|
+| `/opt/danmaku/node/` | root，只读 | Node v24.19.0 官方 linux-x64 二进制（与本机同版本，按 SHASUMS256.txt 校验） |
+| `/opt/danmaku/releases/<YYYYMMDD-HHMMSSZ>/` | root，只读 | 发布包（见第 2 节），每个 release 自带网页与复算 Wasm，回滚时三者一起回退 |
+| `/opt/danmaku/current` | root | → 当前 release 的符号链接（升级/回滚只原子地切它） |
+| `/opt/danmaku/data/` | danmaku:danmaku 0750 | `danmaku.db`（sqlite WAL）、`backup-<stamp>.db`；服务唯一可写目录 |
+| `/etc/danmaku/danmaku.env` | root:root 0600（目录 0700） | 环境变量，含 `ADMIN_TOKEN`；systemd 以 root 读取。模板见 `danmaku.env.example` |
+| `/etc/systemd/system/danmaku.service` | root 0644 | 本目录的 `danmaku.service` |
+| 用户 `danmaku` | 系统用户，uid 995 | 无登录 shell（`/usr/sbin/nologin`）、无家目录（`/nonexistent`）、无 sudo |
+| ufw | — | 只新增 `80/tcp`（含 v6）；22 端口规则未动 |
 
-```bash
-npm.cmd run build                       # 生成 build/release/ustc-danmaku-endless.html
-# 下载与 VPS 同架构的 Node 官方二进制（先确认 VPS 架构：uname -m，一般为 x86_64 → linux-x64）
-# 例：https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz 以及同目录 SHASUMS256.txt
-sha256sum -c --ignore-missing SHASUMS256.txt   # 校验压缩包
-```
+管理令牌：本机 `C:\Users\jhsly\.danmaku\admin_token`（64 位十六进制，NTFS 权限只给当前用户），VPS 上只在 `/etc/danmaku/danmaku.env`。
+不要写进仓库、聊天或日志。
 
-打包目录结构（`<版本>` 用日期时间，如 `20261210-1530`）：
+## 2. 本机打包（不在 VPS 上编译）
 
-```
-release-<版本>/
-  apps/server/src/**          服务器源码
-  apps/server/package.json
-  apps/server/deploy/**       本目录（便于现场查阅）
-  packages/shared/**          回放/扩展状态/coreSetup 共用模块（服务器在启动与复算时按相对路径导入，缺了会启动失败）
-  build/release/ustc-danmaku-endless.html
-  node_modules/ws/**          从本机根 node_modules 拷贝（ws 是纯 JS，无原生依赖）
-```
-
-`node_modules/ws` 需与 `apps/server/package.json` 锁定的版本一致（当前 8.23.1）。
-`demo-core.wasm` 与同一次构建的胶水 `demo-core.mjs`（成绩复算用，与网页里内嵌的是同一份；本机构建产物在
-`apps/web/public/wasm/`）单独上传到数据目录，见第 4 步。两者必须与发布的网页同一次构建，否则所有上传都会因配置哈希或复算结果不符被拒。
-
-## 2. 在 VPS 上创建用户与目录（需要有 sudo 的管理员账号，仅此一次）
+本机已有构建产物时（`npm.cmd run build` 由构建任务负责；本脚本不构建）：
 
 ```bash
-sudo useradd --system --home-dir /opt/danmaku --shell /usr/sbin/nologin danmaku   # 无 sudo、无登录
-sudo mkdir -p /opt/danmaku/releases /opt/danmaku/data
-sudo chown -R root:root /opt/danmaku
-sudo chown danmaku:danmaku /opt/danmaku/data
-sudo chmod 750 /opt/danmaku/data
+node apps/server/deploy/make-release.mjs
+# 输出 build/release-server/<stamp>/ 与 build/release-server/danmaku-<stamp>.tar.gz(.sha256)
+# 只换服务器代码/脚本、保留已部署的网页与 Wasm：
+node apps/server/deploy/make-release.mjs --html build/release-server/<旧stamp>/web/index.html --wasm-dir build/release-server/<旧stamp>/wasm
 ```
 
-## 3. 安装 Node 官方二进制（不动系统包）
+发布包内容（相对路径与仓库一致，服务器按相对路径导入 `packages/shared`）：
+
+```
+apps/server/src/**  apps/server/package.json  apps/server/deploy/**
+packages/shared/*.mjs
+node_modules/ws/**                 唯一运行时依赖，版本须等于 apps/server/package.json（8.23.1）
+wasm/demo-core.wasm  wasm/demo-core.mjs    复算核心与胶水（来自 apps/web/public/wasm）
+web/index.html                     网页单文件（来自 build/release/ustc-danmaku-endless.html）
+RELEASE.json  SHA256SUMS           来源路径、修改时间、sha256、git 提交与未提交改动清单
+```
+
+脚本的一致性检查：网页里内嵌的 Wasm 必须与 `wasm/demo-core.wasm` 逐字节相同（同一次构建，否则所有上传都会因复算不符被拒）；
+打包前后各算一次来源哈希，期间被别的任务重建就报错；`ws` 版本与锁定一致。
+
+## 3. 首次部署（一次性，已于 2026-12-08 完成）
 
 ```bash
-cd /tmp && tar -xJf node-v24.19.0-linux-x64.tar.xz
-sudo mv node-v24.19.0-linux-x64 /opt/danmaku/node
-/opt/danmaku/node/bin/node -v          # 期望 v24.19.0；要求 ≥ 22.13（node:sqlite 无需实验标志）
+SSH="ssh -i ~/.ssh/sbot_vps -o BatchMode=yes -o StrictHostKeyChecking=yes ubuntu@82.47.146.198"
+# 3.1 Node：在 VPS 上从 nodejs.org 下载并校验（本机另取一份 SHASUMS256.txt 交叉核对同一行）
+$SSH 'mkdir -p /tmp/danmaku-node && cd /tmp/danmaku-node && curl -fsSO https://nodejs.org/dist/v24.19.0/SHASUMS256.txt \
+  && curl -fsSO https://nodejs.org/dist/v24.19.0/node-v24.19.0-linux-x64.tar.xz && sha256sum -c --ignore-missing SHASUMS256.txt'
+# 3.2 用户与目录、解压 Node
+$SSH 'sudo useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin danmaku
+  sudo install -d -o root -g root -m 0755 /opt/danmaku /opt/danmaku/node /opt/danmaku/releases
+  sudo install -d -o danmaku -g danmaku -m 0750 /opt/danmaku/data
+  sudo tar -xJf /tmp/danmaku-node/node-v24.19.0-linux-x64.tar.xz -C /opt/danmaku/node --strip-components=1 --no-same-owner
+  sudo chown -R root:root /opt/danmaku/node && sudo chmod -R u=rwX,go=rX /opt/danmaku/node && sudo find /opt/danmaku/node/bin -type f -exec chmod 0755 {} +
+  rm -rf /tmp/danmaku-node'
+# 3.3 管理令牌：本机生成（不打印），经 ssh 标准输入写入 /etc/danmaku/danmaku.env（root:root 600）
+node -e "require('fs').writeFileSync(process.env.USERPROFILE+'/.danmaku/admin_token', require('crypto').randomBytes(32).toString('hex'), {flag:'wx'})"
+node -e "<按 danmaku.env.example 组装内容并把 ADMIN_TOKEN= 填为本机令牌>" | $SSH 'sudo install -d -m 0700 /etc/danmaku; sudo sh -c "umask 077; cat > /etc/danmaku/danmaku.env"'
+# 3.4 防火墙：只新增 80/tcp
+$SSH 'sudo ufw allow 80/tcp && sudo ufw status numbered'
+# 3.5 第一个 release：带 --unit 安装并校验单元（systemd-analyze verify）、enable、启动
+bash apps/server/deploy/deploy.sh build/release-server/danmaku-<stamp>.tar.gz --unit
 ```
 
-## 4. 上传发布包并切换版本
+## 4. 升级（日常）
 
 ```bash
-# 上传（scp/rsync 均可）到 /tmp/release-<版本>.tar.gz，然后：
-sudo mkdir /opt/danmaku/releases/<版本>
-sudo tar -xzf /tmp/release-<版本>.tar.gz -C /opt/danmaku/releases/<版本>
-sudo chown -R root:root /opt/danmaku/releases/<版本>
-sudo ln -sfn /opt/danmaku/releases/<版本> /opt/danmaku/current
-# 成绩复算用的 Wasm 与胶水（与网页同一次构建的 demo-core.wasm / demo-core.mjs）放进数据目录：
-sudo install -o danmaku -g danmaku -m 0640 demo-core.wasm /opt/danmaku/data/demo-core.wasm
-sudo install -o danmaku -g danmaku -m 0640 demo-core.mjs  /opt/danmaku/data/demo-core.mjs
+node apps/server/deploy/make-release.mjs
+bash apps/server/deploy/deploy.sh build/release-server/danmaku-<stamp>.tar.gz          # 单元有改动时加 --unit
+node apps/server/deploy/smoke.mjs --server http://82.47.146.198 --html <该 release 的 web/index.html> \
+     --token-file "$USERPROFILE/.danmaku/admin_token" --tag <任意字母>                   # 外网冒烟（会注册 2 个 AI 虚拟玩家）
 ```
 
-环境变量文件：
+`deploy.sh` 的流程（远端动作在 `remote.sh`，经 `ssh ... sudo bash -s` 送达，不在 VPS 上留脚本或改代码）：
+本机核对 `.sha256` → scp 到 `/tmp` → 远端再核对 sha256 → 解压到 `releases/.partial-<stamp>`，按包内 `SHA256SUMS` 逐文件校验 →
+改为 root 只读后改名为 `releases/<stamp>`（同一 stamp 已存在时：包内清单与现有目录完全一致且现有目录逐文件校验通过才复用，
+即“重新部署同一发布包”；不一致则中止）→（`--unit` 时）在临时目录 `systemd-analyze verify` 后安装单元、daemon-reload、enable →
+`VACUUM INTO` 备份数据库为 `data/backup-<stamp>.db`（保留最近 5 份）→ 原子切 `current` → 重启 → 30 秒内回环健康检查
+（`systemctl is-active` 且 `GET /api/health` 与首页 `GET /` 都成功）→ 失败则把新 release 改名为 `.failed-<stamp>`（只留最近 2 个）并
+**自动切回上一个 release 并重启**（重新部署的正是当前版本时不改名、不切换，直接报错）→ 成功则只保留最近 5 个旧 release →
+本机再从外网查一次 `/api/health`。远端退出时（成功或失败）都会删掉 `/tmp` 里的上传包。
+
+数据库结构只做追加式变更（`CREATE TABLE IF NOT EXISTS`、`ALTER TABLE ... ADD COLUMN`、`Store._migrate` 的幂等重建），
+旧代码能打开新库；若某次升级不满足，发布说明里必须写明，回滚时同时恢复备份（见第 5 节）。
+
+## 5. 回滚
 
 ```bash
-sudo cp /opt/danmaku/current/apps/server/deploy/danmaku.env.example /opt/danmaku/danmaku.env
-sudo sh -c 'echo "ADMIN_TOKEN=$(openssl rand -hex 32)" >> /opt/danmaku/danmaku.env'   # 然后手动删去空的那一行
-sudo chown root:danmaku /opt/danmaku/danmaku.env && sudo chmod 0640 /opt/danmaku/danmaku.env
+bash apps/server/deploy/rollback.sh --status          # release 列表、current、服务状态、资源
+bash apps/server/deploy/rollback.sh                   # 切到 current 之前最新的 release，重启并健康检查（失败自动切回原版本）
+bash apps/server/deploy/rollback.sh 20261208-225730Z  # 切到指定 release
 ```
 
-管理令牌只在这台机器与实验室本机保存，不要写进仓库或聊天记录。
-
-## 5. 安装并启动服务
+需要连数据库一起回退时（只在库结构不兼容时）：
 
 ```bash
-sudo cp /opt/danmaku/current/apps/server/deploy/danmaku.service /etc/systemd/system/danmaku.service
-sudo systemctl daemon-reload
-sudo systemd-analyze verify /etc/systemd/system/danmaku.service    # 检查单元文件
-sudo systemctl enable --now danmaku
-sudo systemctl status danmaku --no-pager
-journalctl -u danmaku -n 50 --no-pager
+# ubuntu 用户进不了 0750 的 data 目录，所以全部用绝对路径并以 sudo 执行（不要先 cd，否则 cd 失败会让服务停在 stopped 状态）
+$SSH 'D=/opt/danmaku/data; sudo systemctl stop danmaku && sudo -u danmaku cp "$D/backup-<stamp>.db" "$D/danmaku.db" \
+  && sudo rm -f "$D/danmaku.db-wal" "$D/danmaku.db-shm"; sudo systemctl start danmaku; systemctl is-active danmaku'
 ```
 
-单元文件里的资源与沙箱：`MemoryMax=512M`、`CPUQuota=60%`、`Nice=10`、`NoNewPrivileges`、
-`ProtectSystem=strict`、`ProtectHome`、`PrivateTmp`、只有 `/opt/danmaku/data` 可写、
-仅保留 `CAP_NET_BIND_SERVICE`（非 root 绑定 80 端口）。
-
-## 6. 防火墙：只新增 80 端口
-
-先**查看**现有规则再追加，不要修改或删除任何已有规则（尤其是 22 端口）：
+## 6. 完全撤除（恢复部署前状态）
 
 ```bash
-sudo ufw status verbose                 # 或 sudo nft list ruleset / sudo iptables -S，视 VPS 实际使用的防火墙而定
-sudo ufw allow 80/tcp                   # 仅此一条；若不用 ufw，请按现有防火墙的写法只追加 80/tcp
+$SSH 'sudo systemctl disable --now danmaku
+  sudo rm -f /etc/systemd/system/danmaku.service && sudo systemctl daemon-reload && sudo systemctl reset-failed danmaku 2>/dev/null || true
+  sudo ufw delete allow 80/tcp          # 同时删除 v4 与 v6 两条
+  sudo rm -rf /opt/danmaku /etc/danmaku  # 先把 /opt/danmaku/data/danmaku.db 拷回本机留档（如需要）
+  sudo userdel danmaku; sudo groupdel danmaku 2>/dev/null || true
+  sudo ufw status numbered; ls /opt; systemctl is-active pmrec'
 ```
 
-云厂商控制台若另有安全组，也需放行 80/tcp。
+撤除只涉及上表列出的路径与规则；`/opt/sbot`、`/opt/pmrec`、`pmrec.service`、22 端口规则不在其中。本机令牌目录 `C:\Users\jhsly\.danmaku\` 可一并删除。
 
-## 7. 部署后冒烟（外网，从本机执行）
+## 7. 资源与观察
 
 ```bash
-IP=<VPS 的 IP>
-curl -s http://$IP/api/health            # {"ok":true,...,"rssBytes":...}
-curl -s http://$IP/api/meta
-curl -s -o /dev/null -w "%{http_code}\n" http://$IP/        # 200，网页
-curl -s -o /dev/null -w "%{http_code}\n" http://$IP/api/admin/export    # 403（无令牌）
+$SSH 'systemctl show danmaku -p MemoryCurrent -p MemoryPeak -p CPUUsageNSec -p TasksCurrent -p NRestarts; systemctl is-active pmrec'
+$SSH 'sudo journalctl -u danmaku -n 50 --no-pager'
+curl -s http://82.47.146.198/api/health     # rssBytes 为进程常驻内存（含共享的 node 二进制页，比 cgroup 的 MemoryCurrent 大）
 ```
 
-然后在浏览器打开 `http://<IP>/`：注册昵称、玩一局每日一考并上传、查榜；两个浏览器窗口测一次对决握手。
-数据目录里缺 `demo-core.wasm` / `demo-core.mjs` 时 `POST /api/runs` 返回 503 `verifier_unavailable`——这是有意的，
-不会信任客户端自报成绩；`journalctl` 里没有该错误的细节时，检查两个文件的路径与权限。
-
-记录给用户看的资源占用：
-
-```bash
-systemctl show danmaku -p MemoryCurrent -p CPUUsageNSec -p NRestarts
-sudo systemd-cgtop -n 1 --depth=1 | head
-curl -s http://$IP/api/health            # rssBytes 为进程常驻内存
-```
+首次部署时的实测（空载、复算时内存/CPU、单局复算耗时、pmrec 对照）记在 `docs/final-sprint/deploy-log.md`。
 
 ## 8. 实验室推送补丁、模型与画像（本机执行）
 
 ```bash
-TOKEN=<ADMIN_TOKEN>
+IP=82.47.146.198; TOKEN="$(cat "$USERPROFILE/.danmaku/admin_token")"   # 不要 echo
 curl -X POST http://$IP/api/admin/patches -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' -d @patch7.json
 curl -X POST "http://$IP/api/admin/models?role=student&gen=3&name=g3" -H "Authorization: Bearer $TOKEN" --data-binary @student_g3.udnn
 curl -X POST http://$IP/api/admin/insight -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' -d @insight.json
-# 把已上传的学生模型挂到档位（契约 §6.1）：{"tiers":[{"id":"t2","studentModelHash":<模型哈希>,"mixPermille":500}]}
 curl -X POST http://$IP/api/admin/tiers -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' -d @tiers.json
 curl -H "Authorization: Bearer $TOKEN" "http://$IP/api/admin/export?since=0" > export.ndjson
 ```
 
-补丁版本号不可重复使用、不可改写（需要修正就发新版本号）。
+补丁版本号不可重复使用、不可改写。线上库里已有冒烟留下的 AI 虚拟玩家数据（`isBot`，昵称前缀 `AI·`），分析时按 `isBot` 分开。
 
-## 9. 升级与回滚
+## 9. 禁止事项
 
-升级：重复第 1、4 步得到新版本目录，然后：
-
-```bash
-# 升级前备份数据库（服务运行中也安全，VACUUM INTO 产生一致快照）
-sudo -u danmaku /opt/danmaku/node/bin/node -e "const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync('/opt/danmaku/data/danmaku.db');d.exec(\"VACUUM INTO '/opt/danmaku/data/backup-$(date +%Y%m%d%H%M).db'\")"
-sudo ln -sfn /opt/danmaku/releases/<新版本> /opt/danmaku/current
-sudo systemctl restart danmaku
-curl -s http://$IP/api/health
-```
-
-**回滚**：
-
-```bash
-sudo ln -sfn /opt/danmaku/releases/<上一个版本> /opt/danmaku/current
-sudo systemctl restart danmaku
-curl -s http://$IP/api/health
-```
-
-数据库结构只做追加式变更（`CREATE TABLE IF NOT EXISTS`，以及 S2 新增的 `ALTER TABLE runs ADD COLUMN rules_key`），旧版本代码可以打开新版本写过的数据库；
-若某次升级不满足这一点，会在发布说明里明确写出，并要求回滚时同时恢复 `backup-*.db`
-（先 `systemctl stop danmaku`，把备份文件复制为 `danmaku.db` 并删除同目录的 `danmaku.db-wal`、`danmaku.db-shm`，再启动）。
-
-彻底停用：`sudo systemctl disable --now danmaku`；防火墙里把新增的 80/tcp 规则删掉即可恢复原状。
-
-## 10. 禁止事项
-
-- 不要碰 `/opt/sbot`，不读密钥或钱包文件，不做任何交易相关操作。
-- 不要给 `danmaku` 用户 sudo 或登录 shell；不要放宽单元文件的 `ReadWritePaths`。
-- 不要在 VPS 上改代码或 `npm install`；本机构建、校验后再上传。
-- 不要把 `ADMIN_TOKEN` 写进仓库、聊天或日志。
-- 不要为了“先让它跑起来”关闭复算（没有信任客户端的开关，也不应添加）。
+- 不碰 `/opt/sbot`、`/opt/pmrec`、`pmrec.service`，不读密钥或钱包文件，不做任何交易相关操作。
+- 不给 `danmaku` 用户 sudo 或登录 shell；不放宽单元文件的 `ReadWritePaths`、`InaccessiblePaths` 与资源上限。
+- 不在 VPS 上改代码或 `npm install`；本机打包、校验后再上传。不装系统软件包。
+- 不把 `ADMIN_TOKEN` 写进仓库、聊天或日志；不为了“先跑起来”关闭复算。
