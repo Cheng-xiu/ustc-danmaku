@@ -329,6 +329,16 @@ export class Store {
     return this._s('SELECT * FROM recs WHERE player_id=? AND run_id IS NULL ORDER BY id DESC LIMIT 1').get(playerId) ?? null;
   }
 
+  /**
+   * 该玩家最近一局已入库（即已复算）的 standard 局所用档位：没有则 null（冷启动）；
+   * 有但配方未匹配到档位时返回 { tier: null }。
+   */
+  lastStandardRun(playerId) {
+    const row = this._s("SELECT recipe_json FROM runs WHERE player_id=? AND mode='standard' ORDER BY id DESC LIMIT 1").get(playerId);
+    if (!row) return null;
+    try { return { tier: row.recipe_json ? (JSON.parse(row.recipe_json).tier ?? null) : null }; } catch { return { tier: null }; }
+  }
+
   recAttached(playerId) {
     return this._s('SELECT * FROM recs WHERE player_id=? AND run_id IS NOT NULL AND resolved=0 ORDER BY id DESC LIMIT 1').get(playerId) ?? null;
   }

@@ -10,8 +10,9 @@ import {
 import { fnv1a32, validateUdnn, validatePatchParams } from '../src/models.mjs';
 import { BetaBandit, createPrng, sampleBeta } from '../src/bandit.mjs';
 import {
-  bandScore, nearestPersona, synthesizeReward, validateInsightBody,
+  bandScore, nearestPersona, synthesizeReward, validateInsightBody, Recommender, EASY_PRIORS,
 } from '../src/recommend.mjs';
+import { DEFAULT_TIERS } from '../src/tiers.mjs';
 import { crossCheck, runFingerprint } from '../src/app.mjs';
 import { makeReplayBytes, makeRun, makeUdnn } from './support/harness.mjs';
 
@@ -401,4 +402,21 @@ test('画像包校验', () => {
   bad({ banditPriors: { 甲: { a: [0, 1] } } });
   bad({ patternWeights: { x: 'y' } });
   assert.equal(validateInsightBody({ centroids: [new Array(PERSONA_FEATURES.length).fill(1)] }).personaNames[0], '画像1');
+});
+
+test('推荐可选臂：冷启动只有 t0；其余相对上一局最多升一档；默认先验向易档倾斜', () => {
+  const tiers = DEFAULT_TIERS.map((t, i) => ({ ...t, studentModelHash: i === 0 ? null : 1000 + i }));
+  const make = (last) => new Recommender({
+    store: { lastStandardRun: () => last, kvGet: () => null, banditRows: () => [] },
+    config: {}, rng: createPrng(1), now: () => 0, getTiers: () => tiers,
+  });
+  const ids = (last) => make(last).armsFor('p').map((a) => a.tier);
+  assert.deepEqual(ids(null), ['t0']);
+  assert.deepEqual(ids({ tier: 't0' }), ['t0', 't1']);
+  assert.deepEqual(ids({ tier: null }), ['t0', 't1'], '配方未匹配档位按 t0 处理');
+  assert.deepEqual(ids({ tier: 't2' }), ['t0', 't1', 't2', 't3']);
+  assert.deepEqual(ids({ tier: 't4' }), ['t0', 't1', 't2', 't3', 't4']);
+  const post = make(null)._posteriors('new', make(null).arms());
+  assert.ok(post[0].alpha > post[2].alpha && post[1].alpha > post[3].alpha, 't0/t1 先验成功数更高');
+  assert.ok(EASY_PRIORS.t0[0] >= EASY_PRIORS.t1[0] && EASY_PRIORS.t1[0] >= EASY_PRIORS.t2[0]);
 });

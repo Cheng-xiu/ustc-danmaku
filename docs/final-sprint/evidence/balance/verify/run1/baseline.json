@@ -1,0 +1,459 @@
+{
+ "params_key": "97d170e1550eee4a",
+ "params": {},
+ "x": [
+  0.4,
+  0.428571,
+  0.5,
+  0.5,
+  0.4,
+  0.8,
+  0.428571,
+  0.5,
+  0.416667,
+  0.5,
+  0.4,
+  0.833333,
+  0.4,
+  0.307692,
+  0.5,
+  0.5,
+  0.5,
+  0.444444,
+  0.666667,
+  1.0,
+  0.6,
+  0.428571,
+  0.666667,
+  0.333333,
+  0.366667,
+  0.333333,
+  0.333333,
+  0.0,
+  0.4,
+  0.333333,
+  0.5,
+  0.5,
+  0.5,
+  0.333333,
+  0.333333,
+  0.428571,
+  0.428571
+ ],
+ "objective": {
+  "total": 0.9707098449788958,
+  "terms": {
+   "share": 0.5527233672376103,
+   "efficiency_cv": 0.6541547736643891,
+   "difficulty": 0.0909090909090909,
+   "reg_l1": 0.0,
+   "human": 0.0
+  },
+  "weighted": {
+   "share": 0.5527233672376103,
+   "efficiency_cv": 0.32707738683219456,
+   "difficulty": 0.0909090909090909,
+   "reg_l1": 0.0,
+   "human": 0.0
+  },
+  "details": {
+   "share_by_tier": {
+    "script": 0.0,
+    "s1_00080": 0.6995406600884654,
+    "s1_00320": 0.9586294416243655
+   },
+   "efficiency_cv_by_tier": {
+    "script": 0.27474894885148987,
+    "s1_00080": 0.706396868925835,
+    "s1_00320": 0.9813185032158426
+   },
+   "difficulty_by_tier": {
+    "script": {
+     "kills_3min_median": {
+      "value": 65.0,
+      "target": [
+       40,
+       80
+      ],
+      "penalty": 0.0
+     }
+    },
+    "s1_00080": {
+     "kills_3min_median": {
+      "value": 17.0,
+      "target": [
+       15,
+       40
+      ],
+      "penalty": 0.0
+     }
+    },
+    "s1_00320": {
+     "kills_3min_median": {
+      "value": 2.0,
+      "target": [
+       8,
+       30
+      ],
+      "penalty": 0.2727272727272727
+     },
+     "survival_median_sec": {
+      "value": 180.0,
+      "target": [
+       90,
+       180
+      ],
+      "penalty": 0.0
+     }
+    }
+   },
+   "ai_overall_shares": [
+    0.13211931637438637,
+    0.10027513748635021,
+    0.7174146023312983,
+    0.05019094380796508
+   ],
+   "share_metric": [
+    "energy_share"
+   ],
+   "share_band": [
+    0.15,
+    0.4
+   ],
+   "human": null
+  }
+ },
+ "metrics": {
+  "tiers": {
+   "script": {
+    "games": 8.0,
+    "boss_dead_rate": 0.0,
+    "survival_sec": {
+     "median": 180.0,
+     "p25": 180.0,
+     "p75": 180.0,
+     "mean": 180.0,
+     "censored_at": 180.0
+    },
+    "kills_per_min": 22.375,
+    "boss_hits_taken_mean": 2.0,
+    "energy_spent_total": 15275.0,
+    "kills_per_100_energy": 3.5155482815057284,
+    "reject_rate": 0.0,
+    "energy_full_idle_ratio": 0.036956,
+    "patterns": {
+     "ring": {
+      "accepted": 155.0,
+      "energy_spent": 3875.0,
+      "kills": 113.0,
+      "hits": 596.0,
+      "attempts": 155.0,
+      "use_share": 0.2919020715630885,
+      "energy_share": 0.25368248772504093,
+      "kills_per_100_energy": 2.9161290322580644,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "course": {
+      "accepted": 68.0,
+      "energy_spent": 3400.0,
+      "kills": 148.0,
+      "hits": 380.0,
+      "attempts": 68.0,
+      "use_share": 0.128060263653484,
+      "energy_share": 0.2225859247135843,
+      "kills_per_100_energy": 4.352941176470588,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "mine": {
+      "accepted": 285.0,
+      "energy_spent": 5700.0,
+      "kills": 155.0,
+      "hits": 365.0,
+      "attempts": 285.0,
+      "use_share": 0.536723163841808,
+      "energy_share": 0.37315875613747956,
+      "kills_per_100_energy": 2.719298245614035,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "shower": {
+      "accepted": 23.0,
+      "energy_spent": 2300.0,
+      "kills": 121.0,
+      "hits": 289.0,
+      "attempts": 23.0,
+      "use_share": 0.04331450094161959,
+      "energy_share": 0.15057283142389524,
+      "kills_per_100_energy": 5.260869565217392,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     }
+    },
+    "kills_3min": {
+     "median": 65.0,
+     "mean": 67.125,
+     "p25": 63.5,
+     "p75": 72.5
+    }
+   },
+   "s1_00080": {
+    "games": 8.0,
+    "boss_dead_rate": 0.0,
+    "survival_sec": {
+     "median": 180.0,
+     "p25": 180.0,
+     "p75": 180.0,
+     "mean": 180.0,
+     "censored_at": 180.0
+    },
+    "kills_per_min": 5.250000000000001,
+    "boss_hits_taken_mean": 1.375,
+    "energy_spent_total": 14695.0,
+    "kills_per_100_energy": 0.857434501531133,
+    "reject_rate": 0.0,
+    "energy_full_idle_ratio": 0.0,
+    "patterns": {
+     "ring": {
+      "accepted": 59.0,
+      "energy_spent": 1475.0,
+      "kills": 19.0,
+      "hits": 85.0,
+      "attempts": 59.0,
+      "use_share": 0.0858806404657933,
+      "energy_share": 0.10037427696495406,
+      "kills_per_100_energy": 1.2881355932203389,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "course": {
+      "accepted": 22.0,
+      "energy_spent": 1100.0,
+      "kills": 20.0,
+      "hits": 50.0,
+      "attempts": 22.0,
+      "use_share": 0.03202328966521106,
+      "energy_share": 0.0748553929908132,
+      "kills_per_100_energy": 1.8181818181818181,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "mine": {
+      "accepted": 606.0,
+      "energy_spent": 12120.0,
+      "kills": 87.0,
+      "hits": 259.0,
+      "attempts": 606.0,
+      "use_share": 0.8820960698689956,
+      "energy_share": 0.8247703300442327,
+      "kills_per_100_energy": 0.7178217821782178,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "shower": {
+      "accepted": 0.0,
+      "energy_spent": 0.0,
+      "kills": 0.0,
+      "hits": 0.0,
+      "attempts": 0.0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "kills_per_100_energy": 0.0,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     }
+    },
+    "kills_3min": {
+     "median": 17.0,
+     "mean": 15.75,
+     "p25": 11.5,
+     "p75": 18.5
+    }
+   },
+   "s1_00320": {
+    "games": 8.0,
+    "boss_dead_rate": 0.0,
+    "survival_sec": {
+     "median": 180.0,
+     "p25": 180.0,
+     "p75": 180.0,
+     "mean": 180.0,
+     "censored_at": 180.0
+    },
+    "kills_per_min": 1.0416666666666667,
+    "boss_hits_taken_mean": 1.375,
+    "energy_spent_total": 14775.0,
+    "kills_per_100_energy": 0.1692047377326565,
+    "reject_rate": 0.0,
+    "energy_full_idle_ratio": 0.0,
+    "patterns": {
+     "ring": {
+      "accepted": 25.0,
+      "energy_spent": 625.0,
+      "kills": 8.0,
+      "hits": 24.0,
+      "attempts": 25.0,
+      "use_share": 0.03419972640218878,
+      "energy_share": 0.04230118443316413,
+      "kills_per_100_energy": 1.28,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "course": {
+      "accepted": 1.0,
+      "energy_spent": 50.0,
+      "kills": 1.0,
+      "hits": 2.0,
+      "attempts": 1.0,
+      "use_share": 0.0013679890560875513,
+      "energy_share": 0.00338409475465313,
+      "kills_per_100_energy": 2.0,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "mine": {
+      "accepted": 705.0,
+      "energy_spent": 14100.0,
+      "kills": 16.0,
+      "hits": 64.0,
+      "attempts": 705.0,
+      "use_share": 0.9644322845417237,
+      "energy_share": 0.9543147208121827,
+      "kills_per_100_energy": 0.11347517730496454,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     },
+     "shower": {
+      "accepted": 0.0,
+      "energy_spent": 0.0,
+      "kills": 0.0,
+      "hits": 0.0,
+      "attempts": 0.0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "kills_per_100_energy": 0.0,
+      "reject_rate": 0.0,
+      "reject_by_reason": {
+       "no_energy": 0.0,
+       "busy": 0.0,
+       "geometry": 0.0,
+       "no_target": 0.0
+      }
+     }
+    },
+    "kills_3min": {
+     "median": 2.0,
+     "mean": 3.125,
+     "p25": 2.0,
+     "p75": 4.5
+    }
+   }
+  },
+  "overall": {
+   "patterns": {
+    "ring": {
+     "use_share": 0.1373274794770235,
+     "energy_share": 0.13211931637438637,
+     "kills_per_100_energy": 1.828088208492801,
+     "reject_rate": 0.0
+    },
+    "course": {
+     "use_share": 0.0538171807915942,
+     "energy_share": 0.10027513748635021,
+     "kills_per_100_energy": 2.723707664884135,
+     "reject_rate": 0.0
+    },
+    "mine": {
+     "use_share": 0.7944171727508423,
+     "energy_share": 0.7174146023312983,
+     "kills_per_100_energy": 1.183531735032406,
+     "reject_rate": 0.0
+    },
+    "shower": {
+     "use_share": 0.014438166980539862,
+     "energy_share": 0.05019094380796508,
+     "kills_per_100_energy": 1.7536231884057971,
+     "reject_rate": 0.0
+    }
+   },
+   "boss_dead_rate": 0.0,
+   "kills_per_min": 9.555555555555555,
+   "reject_rate": 0.0,
+   "kills_per_100_energy": 1.5140625069231723,
+   "energy_full_idle_ratio": 0.012318666666666667
+  }
+ },
+ "baseline_shares": [
+  0.13211931637438637,
+  0.10027513748635021,
+  0.7174146023312983,
+  0.05019094380796508
+ ],
+ "seeds": [
+  3100001,
+  3100002,
+  3100003,
+  3100004,
+  3100005,
+  3100006,
+  3100007,
+  3100008
+ ],
+ "data_source": "AI virtual players (danmaku_eval), not human data"
+}

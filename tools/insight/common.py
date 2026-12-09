@@ -123,7 +123,7 @@ def load_server_bandit_params() -> dict:
         if m:
             out["targetDeathSec"] = [float(m.group(1)), float(m.group(2))]
             out["source"]["targetDeathSec"] = "recommend.mjs"
-        m = re.search(r"priors\[a\.id\]\s*\?\?\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]", rec)
+        m = re.search(r"priors\[a\.id\]\s*\?\?\s*(?:EASY_PRIORS\[a\.tier\]\s*\?\?\s*)?\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]", rec)
         if m:
             out["prior"] = [float(m.group(1)), float(m.group(2))]
             out["source"]["prior"] = "recommend.mjs"

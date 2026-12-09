@@ -1,0 +1,67 @@
+{
+ "name": "student-s2-trial2-control",
+ "description": "学生阶段二（任务 E2 修正“只学会躲、打不到 Boss”）：从阶段一最新导出模型热启动 Actor（--init-udnn，Critic 重新初始化），脚本 Boss 对手混合（novice 0.3 / casual 0.3 / skilled 0.2 / script 0.2）+ 势能型接近塑形（w 0.25，γ 0.99）+ 命中 Boss 奖励 2.0；其余同 student-s1",
+ "out_dir": "tools/train/runs/student-s2",
+ "ppo": {
+  "env": "danmaku",
+  "role": "student",
+  "seed": 2,
+  "device": "cuda",
+  "torch_threads": 2,
+  "num_envs": 256,
+  "horizon": 128,
+  "total_steps": 20971520,
+  "hidden": [
+   128,
+   128
+  ],
+  "init_udnn": "tools/train/runs/e2/base_s1_00920.udnn",
+  "lr": 0.0006,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.01,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 0,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 8,
+  "boss_mix": "off",
+  "reward": {
+   "s_hit_boss": 1.0,
+   "s_approach": 0
+  },
+  "shaping_gamma": 0.99
+ },
+ "seeds": {
+  "train_reset_seed": 2,
+  "train_note": "训练环境 reset 种子 = ppo.seed（阶段一用 1，这里用 2 避免与阶段一的训练对局序列重合）；第 i 个环境第 k 局的对局种子 = mix3(seed, i, k)；本局 Boss 预设由对局种子派生的独立随机流按 boss_mix 权重抽取",
+  "ppo_eval_reset_seed": 1000000007,
+  "ppo_eval_note": "ppo.py 内置留出评估（EVAL_SEED_BASE，不可配置）：64 环境各 1 局、argmax，与训练相同 env_args（含对手混合，因此评估对手也是按权重抽取的预设，见 log.csv 的 eval_boss_preset 均值）",
+  "heldout_eval_world_seeds": {
+   "first": 2000001,
+   "count": 64
+  },
+  "heldout_note": "按预设分别评估：.venv/Scripts/python.exe tools/train/env/eval_presets.py --model M --presets novice casual skilled script --c-eval"
+ },
+ "requires": "build/train-env 动态库需为任务 E2 之后构建（有 dmk_set_boss_mix / dmk_set_shaping）；launch.py 会把它复制到 out_dir/bin/",
+ "notes": "热启动：ppo.py 现有的 --init-udnn 只装 Actor，Critic 随机初始化（奖励因塑形与 s_hit_boss 改变，旧 Critic 本来也不再准确）；若要连 Critic 一起热启动，需要给 ppo.py 加一个只加载 policy state_dict（不恢复优化器/更新号/学习率进度）的 --init-from 参数，本任务未改。正式运行前请把 init_udnn 换成阶段一最终导出的固定编号文件（student_last.udnn 会随阶段一继续写入），并记录其 sha256。total_steps 3 亿是占位预算（约 1.5 小时），由母代理按当时机器安排定。gamma 与 shaping_gamma 必须一致。"
+}

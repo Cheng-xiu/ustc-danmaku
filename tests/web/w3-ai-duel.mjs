@@ -225,12 +225,15 @@ try {
     const arena = await page.locator('#arena').boundingBox();
     const touchVisible = await page.locator('[data-touch="controls"]').isVisible();
     const phoneState = await page.evaluate(() => window.__demo.inspect());
-    const fieldTop = worldToPage(arena, phoneState.snapshot, 0, 0).y;
-    report.phone = { panel, arena, touchVisible, fieldTop, minimapVisible: await page.locator('[data-ui="duel-minimap"]').isVisible(),
+    // 触屏竖屏固定场地贴顶（render/fieldLayout.ts）：场地上沿 = 战场上沿；下沿 = 上沿 + 场高 × 缩放。
+    const fieldScale = Math.min(arena.width / phoneState.snapshot.fieldW, arena.height / phoneState.snapshot.fieldH);
+    const fieldTop = arena.y;
+    const fieldBottom = arena.y + phoneState.snapshot.fieldH * fieldScale;
+    report.phone = { panel, arena, touchVisible, fieldTop, fieldBottom, minimapVisible: await page.locator('[data-ui="duel-minimap"]').isVisible(),
       aiTagVisible: await page.locator('[data-ui="duel-ai-tag"]').isVisible() };
-    check('phone: opponent panel is inside the arena, compact, above the field (no overlap), AI label shown, touch controls stay visible', panel && touchVisible
+    check('phone: opponent panel is inside the arena, compact, clear of the field (above or below, no overlap), AI label shown, touch controls stay visible', panel && touchVisible
       && panel.x >= arena.x && panel.x + panel.width <= arena.x + arena.width + 1 && panel.y >= arena.y && panel.width <= 160
-      && panel.y + panel.height <= fieldTop + 1 && !report.phone.minimapVisible && report.phone.aiTagVisible, report.phone);
+      && (panel.y + panel.height <= fieldTop + 1 || panel.y >= fieldBottom - 1) && !report.phone.minimapVisible && report.phone.aiTagVisible, report.phone);
     const animation = await page.evaluate(() => getComputedStyle(document.querySelector('[data-ui="duel-marker"]'), '::before').animationName);
     check('prefers-reduced-motion disables the marker pulse', animation === 'none', animation);
     await page.screenshot({ path: path.join(output, 'w3-ai-duel-phone.png') });

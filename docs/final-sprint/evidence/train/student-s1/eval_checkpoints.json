@@ -1,0 +1,311 @@
+{
+ "data_source": "AI virtual players (student policy vs script Boss presets), not human data",
+ "tool": "tools/train/env/eval_presets.py --presets novice casual skilled script --first-seed 2000001 --count 64 --c-eval --threads 8",
+ "seeds": [
+  2000001,
+  2000064
+ ],
+ "randomize": 0.0,
+ "perks": true,
+ "max_ticks": 7200,
+ "note": "env_path = 训练环境路径（danmaku_vec，numpy 前向 argmax）；c_eval = danmaku_eval 部署路径（核心挂接点逐 tick 推理）。存活只在训练环境路径有。原始逐预设结果见 eval/presets_XXXXX.json",
+ "checkpoints": {
+  "00080": {
+   "update": 80,
+   "env_steps": 10485760,
+   "udnn_sha256": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "presets": {
+    "novice": {
+     "boss_hits_per_game_env": 5.140625,
+     "boss_hits_per_game_deploy": 5.04688,
+     "boss_hits_per_min_env": 2.9310229626495024,
+     "boss_dead_env": 31,
+     "boss_dead_deploy": 33,
+     "kills_per_min_env": 4.58807545825074,
+     "kills_per_min_deploy": 4.078563389540153,
+     "student_survival_s_mean_env": 23.445919778699864,
+     "games": 64
+    },
+    "casual": {
+     "boss_hits_per_game_env": 2.234375,
+     "boss_hits_per_game_deploy": 2.34375,
+     "boss_hits_per_min_env": 1.1198412905583544,
+     "boss_dead_env": 1,
+     "boss_dead_deploy": 2,
+     "kills_per_min_env": 5.677517032551098,
+     "kills_per_min_deploy": 5.350854759703343,
+     "student_survival_s_mean_env": 20.94109589041096,
+     "games": 64
+    },
+    "skilled": {
+     "boss_hits_per_game_env": 0.8125,
+     "boss_hits_per_game_deploy": 1,
+     "boss_hits_per_min_env": 0.40625,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 5.0078125,
+     "kills_per_min_deploy": 4.3125,
+     "student_survival_s_mean_env": 22.4986568986569,
+     "games": 64
+    },
+    "script": {
+     "boss_hits_per_game_env": 0.0,
+     "boss_hits_per_game_deploy": 0,
+     "boss_hits_per_min_env": 0.0,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 4.75,
+     "kills_per_min_deploy": 4.3125,
+     "student_survival_s_mean_env": 23.36228287841191,
+     "games": 64
+    }
+   }
+  },
+  "00320": {
+   "update": 320,
+   "env_steps": 41943040,
+   "udnn_sha256": "b622dedc8ba0869dc3e8e2c6423464a9d0090e3a59eaebdaa595790bc8e7f6e6",
+   "presets": {
+    "novice": {
+     "boss_hits_per_game_env": 5.125,
+     "boss_hits_per_game_deploy": 5.39062,
+     "boss_hits_per_min_env": 3.0292613097040006,
+     "boss_dead_env": 38,
+     "boss_dead_deploy": 43,
+     "kills_per_min_env": 2.4658925905212445,
+     "kills_per_min_deploy": 1.7819358698903967,
+     "student_survival_s_mean_env": 36.59955056179776,
+     "games": 64
+    },
+    "casual": {
+     "boss_hits_per_game_env": 2.171875,
+     "boss_hits_per_game_deploy": 2.28125,
+     "boss_hits_per_min_env": 1.0944115897400006,
+     "boss_dead_env": 3,
+     "boss_dead_deploy": 3,
+     "kills_per_min_env": 2.1573293207824475,
+     "kills_per_min_deploy": 1.7807378225710286,
+     "student_survival_s_mean_env": 40.87606635071089,
+     "games": 64
+    },
+    "skilled": {
+     "boss_hits_per_game_env": 0.875,
+     "boss_hits_per_game_deploy": 0.890625,
+     "boss_hits_per_min_env": 0.4375,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 1.3515625,
+     "kills_per_min_deploy": 0.9296875,
+     "student_survival_s_mean_env": 55.65471014492754,
+     "games": 64
+    },
+    "script": {
+     "boss_hits_per_game_env": 0.0,
+     "boss_hits_per_game_deploy": 0,
+     "boss_hits_per_min_env": 0.0,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 1.0703125,
+     "kills_per_min_deploy": 0.890625,
+     "student_survival_s_mean_env": 72.66090909090909,
+     "games": 64
+    }
+   }
+  },
+  "00960": {
+   "update": 960,
+   "env_steps": 125829120,
+   "udnn_sha256": "951b93ad16b8e2498ebe02a3e38c3e257cafe1742dcbccffd31d2a001d84b420",
+   "presets": {
+    "novice": {
+     "boss_hits_per_game_env": 5.28125,
+     "boss_hits_per_game_deploy": 5.5,
+     "boss_hits_per_min_env": 3.3649139690388097,
+     "boss_dead_env": 39,
+     "boss_dead_deploy": 48,
+     "kills_per_min_env": 1.1249564452703713,
+     "kills_per_min_deploy": 0.5451595457003786,
+     "student_survival_s_mean_env": 54.119485294117645,
+     "games": 64
+    },
+    "casual": {
+     "boss_hits_per_game_env": 2.5625,
+     "boss_hits_per_game_deploy": 2.67188,
+     "boss_hits_per_min_env": 1.2852860436309332,
+     "boss_dead_env": 2,
+     "boss_dead_deploy": 7,
+     "kills_per_min_env": 1.246100493520234,
+     "kills_per_min_deploy": 0.5700751277579081,
+     "student_survival_s_mean_env": 61.47812500000001,
+     "games": 64
+    },
+    "skilled": {
+     "boss_hits_per_game_env": 1.046875,
+     "boss_hits_per_game_deploy": 1.10938,
+     "boss_hits_per_min_env": 0.5234375,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 0.90625,
+     "kills_per_min_deploy": 0.4609375,
+     "student_survival_s_mean_env": 78.76944444444445,
+     "games": 64
+    },
+    "script": {
+     "boss_hits_per_game_env": 0.0,
+     "boss_hits_per_game_deploy": 0,
+     "boss_hits_per_min_env": 0.0,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 0.5625,
+     "kills_per_min_deploy": 0.359375,
+     "student_survival_s_mean_env": 93.23541666666667,
+     "games": 64
+    }
+   }
+  },
+  "01440": {
+   "update": 1440,
+   "env_steps": 188743680,
+   "udnn_sha256": "ce03b3f7a6296699a18d085c5be0a6c02f296fbe40e46e161f6c18e500d54a67",
+   "presets": {
+    "novice": {
+     "boss_hits_per_game_env": 5.15625,
+     "boss_hits_per_game_deploy": 5.46875,
+     "boss_hits_per_min_env": 3.2648664098011952,
+     "boss_dead_env": 35,
+     "boss_dead_deploy": 44,
+     "kills_per_min_env": 1.1377564761428407,
+     "kills_per_min_deploy": 0.5315129881972851,
+     "student_survival_s_mean_env": 60.09180327868853,
+     "games": 64
+    },
+    "casual": {
+     "boss_hits_per_game_env": 2.484375,
+     "boss_hits_per_game_deploy": 3.10938,
+     "boss_hits_per_min_env": 1.250803057518585,
+     "boss_dead_env": 3,
+     "boss_dead_deploy": 9,
+     "kills_per_min_env": 1.2114696280368684,
+     "kills_per_min_deploy": 0.5113417309413603,
+     "student_survival_s_mean_env": 66.3410447761194,
+     "games": 64
+    },
+    "skilled": {
+     "boss_hits_per_game_env": 0.921875,
+     "boss_hits_per_game_deploy": 1.39062,
+     "boss_hits_per_min_env": 0.4609375,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 0.8046875,
+     "kills_per_min_deploy": 0.3359375,
+     "student_survival_s_mean_env": 84.67592592592592,
+     "games": 64
+    },
+    "script": {
+     "boss_hits_per_game_env": 0.0,
+     "boss_hits_per_game_deploy": 0,
+     "boss_hits_per_min_env": 0.0,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 0.59375,
+     "kills_per_min_deploy": 0.203125,
+     "student_survival_s_mean_env": 93.33061224489795,
+     "games": 64
+    }
+   }
+  },
+  "01960": {
+   "update": 1960,
+   "env_steps": 256901120,
+   "udnn_sha256": "b479f1831e568b989a48a838ecff66823512c52302be93a8513659e88cb69285",
+   "presets": {
+    "novice": {
+     "boss_hits_per_game_env": 5.046875,
+     "boss_hits_per_game_deploy": 5.42188,
+     "boss_hits_per_min_env": 3.2829002905146543,
+     "boss_dead_env": 36,
+     "boss_dead_deploy": 46,
+     "kills_per_min_env": 1.046869132888574,
+     "kills_per_min_deploy": 0.35143873931706104,
+     "student_survival_s_mean_env": 56.622265625000004,
+     "games": 64
+    },
+    "casual": {
+     "boss_hits_per_game_env": 2.4375,
+     "boss_hits_per_game_deploy": 2.57812,
+     "boss_hits_per_min_env": 1.224329627207325,
+     "boss_dead_env": 4,
+     "boss_dead_deploy": 3,
+     "kills_per_min_env": 1.1144538914323086,
+     "kills_per_min_deploy": 0.4461006027668859,
+     "student_survival_s_mean_env": 63.119780219780225,
+     "games": 64
+    },
+    "skilled": {
+     "boss_hits_per_game_env": 1.03125,
+     "boss_hits_per_game_deploy": 1.29688,
+     "boss_hits_per_min_env": 0.515625,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 0.6796875,
+     "kills_per_min_deploy": 0.3515625,
+     "student_survival_s_mean_env": 87.45384615384616,
+     "games": 64
+    },
+    "script": {
+     "boss_hits_per_game_env": 0.0,
+     "boss_hits_per_game_deploy": 0,
+     "boss_hits_per_min_env": 0.0,
+     "boss_dead_env": 0,
+     "boss_dead_deploy": 0,
+     "kills_per_min_env": 0.828125,
+     "kills_per_min_deploy": 0.40625,
+     "student_survival_s_mean_env": 79.574,
+     "games": 64
+    }
+   }
+  }
+ },
+ "script_students_reference": {
+  "novice": {
+   "name": "script",
+   "student_policy": "script",
+   "games": 64,
+   "boss_dead": 56,
+   "kills_per_min": 13.138512081390418,
+   "boss_hits_taken_mean": 6.25,
+   "gpa_mean": 1.8703,
+   "ticks_mean": 4718.0
+  },
+  "casual": {
+   "name": "script",
+   "student_policy": "script",
+   "games": 64,
+   "boss_dead": 17,
+   "kills_per_min": 18.867804871419704,
+   "boss_hits_taken_mean": 4.48438,
+   "gpa_mean": 2.7398,
+   "ticks_mean": 6898.65625
+  },
+  "skilled": {
+   "name": "script",
+   "student_policy": "script",
+   "games": 64,
+   "boss_dead": 1,
+   "kills_per_min": 21.096640730194707,
+   "boss_hits_taken_mean": 2.15625,
+   "gpa_mean": 2.9017,
+   "ticks_mean": 7183.015625
+  },
+  "script": {
+   "name": "script",
+   "student_policy": "script",
+   "games": 64,
+   "boss_dead": 0,
+   "kills_per_min": 21.1953125,
+   "boss_hits_taken_mean": 0.03125,
+   "gpa_mean": 2.9067,
+   "ticks_mean": 7200.0
+  }
+ }
+}

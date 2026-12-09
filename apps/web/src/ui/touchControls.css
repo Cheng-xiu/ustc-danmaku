@@ -41,3 +41,7 @@
   .demo-joystick-zone { width:min(40%,320px); height:clamp(140px,65%,180px); }
 }
 @media(max-width:360px) { .demo-touch-actions { right:max(8px,env(safe-area-inset-right,0px)); } .demo-touch-sector { gap:1px; }.demo-touch-skill-name { font-size:10px; }.demo-touch-skill-status { font-size:7px; }.demo-joystick-zone { width:46%; } }
+/* 小屏竖屏手机（如 360×640、375×667）：固定 960×720 场地贴顶后下方空档有限，转盘按屏高再收一点，不盖住场地下沿。 */
+@media(max-width:539px) and (max-height:700px) {
+  .demo-touch-actions { width:min(180px,40vw,24vh); }
+}

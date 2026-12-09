@@ -46,6 +46,17 @@
 3. **§6.3 两处行为变化（确认保留）**：离线本地估计经 `setRecommendation` 写入“系统推荐”，以及 `selectMode` 改选别的档位时不继承推荐档位的混合比例。二者只影响 standard 模式与人机对决的档位推荐和选择，界面写明“本地估计”及原因、玩家可手动改，不改变核心规则、计分或排行榜模式，按合理的界面行为调整确认保留。
 4. **§7 部署形态（已实现，已在 VPS 外网冒烟）**：服务器部署在荷兰 VPS，网页与接口同源托管于 `http://82.47.146.198`（只开 80/tcp，无域名、无 HTTPS；GitHub Pages 的 HTTPS 版连不了它，定位为离线版）。由 systemd 单元 `apps/server/deploy/danmaku.service` 以无登录、无 sudo 的 `danmaku` 用户运行，资源上限为 MemoryHigh 400M / MemoryMax 512M、CPUQuota 60%、Nice 10、低 IO 优先级、TasksMax 64，并带 `ProtectSystem=strict` 等沙箱；每个 release 自带网页单文件与复算 Wasm，`deploy.sh` 部署、健康检查失败自动回滚、`rollback.sh` 手动回滚。做法见 `apps/server/deploy/DEPLOY.md`，每次部署的真实记录见 `docs/final-sprint/deploy-log.md`。线上目前只有 AI 虚拟玩家（`isBot`）数据。
 
+### 2026-12-09 第 4 次修订
+
+第 4 波 A 组（新手默认档位、过期测试修正、证据归档、线上 NN 档位复算与机器人灌数）完成后同步本文，只写已落地内容：
+
+1. **新手默认档位（已实现，已由本地单元、接口与浏览器测试验证；服务器侧规则部署状态见 `deploy-log.md`）**：这是母代理按“可玩性优先”作出的推荐默认值调整，不改核心规则、计分，排行榜模式不受影响。
+   - 离线：本机没有 standard 已结束局时，系统推荐 t0；之后按最近 3 局（同档位、Boss 倒下）的中位每分钟击倒与中位存活逐档升降，每次最多一档。升档：每分钟击倒中位 ≥ 8 且存活中位 ≥ 90 秒；降档：每分钟击倒中位 < 1.5 或存活中位 < 45 秒。依据是 `training-log.md` 中 AI 虚拟玩家对 casual Boss 的评估（每分钟击倒 t0 20.86、t1 6.04、t2 0.69、t3 0.54、t4 0.45），线上尚无真人数据，上线后需重新校准。仍经 §6.3 的 `setRecommendation` 注入，来源标注仍为 local。
+   - 服务器：冷启动只推 t0，相对上一局最多升一档；汤普森默认先验向易档倾斜（t0 [4,1]、t1 [3,1]、t2 [1.5,1]、t3 与 t4 [1,1]），实验室经 `/api/admin/insight` 下发的 `banditPriors` 优先；推荐原因固定句不变。
+2. **证据归档**：小型证据文件归档于 `docs/final-sprint/evidence/`（`train/`、`balance/`、`insight/`，含 `MANIFEST.json` 与 README），由 `tools/report/archive_evidence.py` 生成；全部是 AI 虚拟玩家数据。Boss 阶段一训练结束后需重跑。
+3. **线上验证与灌数（AI 虚拟玩家数据，无真人数据）**：t1–t4 四个 NN 档位在 VPS 上各至少 1 局完整局通过服务器复算；机器人灌数 80 局复算全部通过；第三环质心用线上同款档位重跑后推送（质量偏弱，只作起步先验）。详见 `deploy-log.md`。
+4. 测试按 v6 现状修正：`fullscreen-smoke` 改走 `?baseline=1`、配置 v6、ABI 5，按键鼠“只瞄准、按住预瞄、松手发射”重写。
+
 ## 0. 用户已批准的范围（2026-12-08）
 
 用户在 2026-12-08 明确要求并批准以下内容，优先于旧规划中的“未定”表述：

@@ -1,0 +1,99 @@
+{
+ "data_source": "AI virtual players (student policy vs script Boss presets), not human data",
+ "path": "env_path (danmaku_vec, numpy argmax, auto_reset off)",
+ "model": "D:/ustc-danmaku/tools/train/runs/student-s2/models/student_00400.udnn",
+ "update": 400,
+ "seeds": [
+  2000001,
+  2000064
+ ],
+ "randomize": 0.0,
+ "max_ticks": 7200,
+ "perks": true,
+ "presets": {
+  "novice": {
+   "env_path": {
+    "games": 64,
+    "decision_steps": 1200,
+    "boss_dead": 56,
+    "truncated": 8,
+    "student_lives": 236,
+    "student_lives_censored": 157,
+    "student_survival_s_mean_all": 48.13559322033898,
+    "student_survival_s_median_all": 43.900000000000006,
+    "student_survival_s_mean_knocked": 48.900000000000006,
+    "kills_per_min": 1.0518723994452148,
+    "kills_mean": 1.234375,
+    "boss_hits_mean": 5.78125,
+    "boss_hits_per_min": 4.9264909847434115,
+    "student_hits_mean": 5.375,
+    "deployed_mean": 3.6875,
+    "gpa_mean": 0.2343749979045242,
+    "ticks_mean": 4224.609375
+   }
+  },
+  "casual": {
+   "env_path": {
+    "games": 64,
+    "decision_steps": 1200,
+    "boss_dead": 9,
+    "truncated": 55,
+    "student_lives": 260,
+    "student_lives_censored": 120,
+    "student_survival_s_mean_all": 64.50692307692309,
+    "student_survival_s_median_all": 58.050000000000004,
+    "student_survival_s_mean_knocked": 58.73214285714287,
+    "kills_per_min": 1.1286327867824562,
+    "kills_mean": 2.1875,
+    "boss_hits_mean": 3.03125,
+    "boss_hits_per_min": 1.563962575969975,
+    "student_hits_mean": 8.5,
+    "deployed_mean": 4.125,
+    "gpa_mean": 0.41296874242834747,
+    "ticks_mean": 6977.46875
+   }
+  },
+  "skilled": {
+   "env_path": {
+    "games": 64,
+    "decision_steps": 1200,
+    "boss_dead": 1,
+    "truncated": 63,
+    "student_lives": 192,
+    "student_lives_censored": 92,
+    "student_survival_s_mean_all": 88.53333333333335,
+    "student_survival_s_median_all": 113.0,
+    "student_survival_s_mean_knocked": 59.839,
+    "kills_per_min": 0.7821156227595646,
+    "kills_mean": 1.5625,
+    "boss_hits_mean": 1.625,
+    "boss_hits_per_min": 0.8134002476699472,
+    "student_hits_mean": 6.796875,
+    "deployed_mean": 3.0,
+    "gpa_mean": 0.30578124336898327,
+    "ticks_mean": 7192.03125
+   }
+  },
+  "script": {
+   "env_path": {
+    "games": 64,
+    "decision_steps": 1200,
+    "boss_dead": 0,
+    "truncated": 64,
+    "student_lives": 192,
+    "student_lives_censored": 89,
+    "student_survival_s_mean_all": 80.43645833333333,
+    "student_survival_s_median_all": 100.05000000000001,
+    "student_survival_s_mean_knocked": 46.25048543689321,
+    "kills_per_min": 0.8046875,
+    "kills_mean": 1.609375,
+    "boss_hits_mean": 0.015625,
+    "boss_hits_per_min": 0.0078125,
+    "student_hits_mean": 7.015625,
+    "deployed_mean": 3.0,
+    "gpa_mean": 0.31484374054707587,
+    "ticks_mean": 7200.0
+   }
+  }
+ }
+}

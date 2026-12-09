@@ -62,15 +62,13 @@ export function resolveTier(tierId: string, mixOverride?: number, tiers: Tier[] 
     note: `学生使用训练出的 NN 策略（每次决策以 ${(mix / 10).toFixed(1)}% 概率用 NN，其余用脚本）。` };
 }
 
-/** 离线默认推荐：有训练好的“普通班”就推荐它，否则推荐脚本学生，并说明原因。 */
+/**
+ * 离线默认推荐（可玩性优先、不得难上手）：本机还没有 standard 已结束局时恒推荐 t0（脚本学生，经典体验）。
+ * 依据（training-log.md“定档与联赛”，casual 强度 Boss 的每分钟击倒）：t0 20.86、t1 6.04、t2 0.69、t3 0.54、t4 0.45；
+ * 新手若一上来对 NN 学生，几乎拿不到击倒、GPA 很低。有对局记录后由 tier-recommend 的本地估计逐档升降。
+ */
 export function offlineRecommendation(tiers: Tier[] = getTiers()): Recommendation {
-  for (const id of ['t2', 't1']) {
-    const tier = tiers.find((entry) => entry.id === id);
-    if (tier && tierHasModel(tier)) {
-      return { tierId: id, source: 'offline', reason: `离线默认：推荐已训练的「${tier.name}」，强度适中、适合大多数玩家。联网后按你的对局表现推荐。` };
-    }
-  }
   const base = tiers.find((entry) => entry.id === 't0') ?? tiers[0];
   return { tierId: base.id, source: 'offline',
-    reason: `离线默认：NN 学生尚未训练，推荐「${base.name}」（脚本学生）。联网后会按你的对局表现推荐。` };
+    reason: `离线默认：第一次玩先从「${base.name}」开始，打得顺手后会自动推荐更强的学生。` };
 }

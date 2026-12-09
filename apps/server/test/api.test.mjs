@@ -483,9 +483,11 @@ test('在线推荐：需要令牌；同一推荐在有效期内稳定；原因�
     const rec = (await s.req('GET', '/api/recommend', { token: q.token })).json;
     mixes.add(rec.mix);
     tiersSeen.add(rec.tier);
+    if (i === 0) assert.match(rec.reason, /第一次玩先从旁听生开始/);
   }
-  assert.ok(mixes.has(0) && mixes.has(500), `应出现 NN 混合臂：${[...mixes]}`);
-  assert.deepEqual([...tiersSeen].sort(), ['t0', 't2']);
+  // 冷启动（没有已复算的 standard 局）一律推荐 t0，即使 t2 已有模型
+  assert.deepEqual([...mixes], [0]);
+  assert.deepEqual([...tiersSeen], ['t0']);
   await s.req('POST', '/api/admin/insight', {
     token: ADMIN,
     body: { centroids: [new Array(13).fill(1)], personaNames: ['唯一画像'] },
@@ -493,6 +495,38 @@ test('在线推荐：需要令牌；同一推荐在有效期内稳定；原因�
   const q = await s.newPlayer('校准后');
   const r3 = await s.req('GET', '/api/recommend', { token: q.token });
   assert.doesNotMatch(r3.json.reason, /内置默认/);
+});
+
+test('新手保护：冷启动只推 t0；打过 t0 局后最多升到 t1，不跳档', async (t) => {
+  const s = await startServer();
+  t.after(() => s.close());
+  const setTiers = (tiers) => s.req('POST', '/api/admin/tiers', { body: { tiers }, token: ADMIN });
+  const hashes = {};
+  for (const [id, fill] of [['t1', 0.1], ['t2', 0.2], ['t3', 0.3]]) {
+    const bytes = makeUdnn({ role: 0, fill });
+    await s.req('POST', `/api/admin/models?role=student&gen=${id.slice(1)}`, { raw: bytes, token: ADMIN });
+    hashes[id] = fnv1a32(bytes);
+  }
+  const set = await setTiers(['t1', 't2', 't3'].map((id) => ({ id, studentModelHash: hashes[id] })));
+  assert.equal(set.status, 200, set.text);
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    const q = await s.newPlayer(`冷启动${i}`);
+    seen.add((await s.req('GET', '/api/recommend', { token: q.token })).json.tier);
+  }
+  assert.deepEqual([...seen], ['t0'], '没有已复算 standard 局的玩家恒推 t0');
+  const after = new Set();
+  for (let i = 0; i < 40; i++) {
+    const q = await s.newPlayer(`老手${i}`);
+    const run = makeRun({ ticks: 7200, kills: 6, seedLo: 500 + i }); // t0 脚本学生局
+    assert.equal((await post(s, { header: run.header, replay: run.replay }, q.token)).status, 200);
+    const rec = (await s.req('GET', '/api/recommend', { token: q.token })).json;
+    after.add(rec.tier);
+    assert.doesNotMatch(rec.reason, /第一次玩先从旁听生/);
+    assert.match(rec.reason, /手动更改/);
+  }
+  assert.ok([...after].every((x) => x === 't0' || x === 't1'), `上一局 t0 时最多推 t1：${[...after]}`);
+  assert.ok(after.has('t1'), '先验倾斜但不封死：应能探索到 t1');
 });
 
 test('第三环闭环：推荐挂到 standard 局，下一局 60 秒内再开 → 回报结算并更新汤普森计数', async (t) => {

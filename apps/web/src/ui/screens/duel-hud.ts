@@ -135,7 +135,9 @@ registerWidget({
     const placeBelowField = (frame: WidgetFrame) => {
       const snapshot = frame.snapshot;
       let fits = false;
+      let tinyFits = false;
       if (snapshot && actions.app.controlMode() === 'touch') {
+        panel.classList.remove('tiny'); // 先按完整面板的高度判断，避免精简/完整来回切换
         const hostBox = host.getBoundingClientRect();
         const place = placeField(hostBox.width, hostBox.height, snapshot.fieldW, snapshot.fieldH, true);
         const fieldBottom = place.y + snapshot.fieldH * place.scale;
@@ -147,10 +149,17 @@ registerWidget({
         const leftTop = top('[data-touch="joystick-base"]');
         // 横幅、提示两行占场地下方约 70px（居中通栏）；对手面板靠左，从 +76px 起。
         fits = fieldBottom + 72 <= rightTop && fieldBottom + 76 + panel.offsetHeight + 6 <= leftTop;
-        if (fits) host.style.setProperty('--field-bottom', `${fieldBottom.toFixed(1)}px`);
+        if (!fits) {
+          // 矮屏：试精简面板（只贴场地下沿左侧、摇杆之上）；放不下就退回默认位置。
+          panel.classList.add('tiny');
+          tinyFits = fieldBottom + 4 + panel.offsetHeight + 4 <= leftTop;
+        }
+        if (fits || tinyFits) host.style.setProperty('--field-bottom', `${fieldBottom.toFixed(1)}px`);
       }
+      if (!tinyFits) panel.classList.remove('tiny');
       host.classList.toggle('below-field', fits);
+      host.classList.toggle('panel-below', tinyFits);
     };
-    return { update, dispose: () => { host.replaceChildren(); host.classList.remove('duel-hud-host', 'below-field'); host.style.removeProperty('--field-bottom'); } };
+    return { update, dispose: () => { host.replaceChildren(); host.classList.remove('duel-hud-host', 'below-field', 'panel-below'); host.style.removeProperty('--field-bottom'); } };
   },
 });

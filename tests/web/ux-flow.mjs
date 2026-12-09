@@ -4,7 +4,7 @@
 //   强化三选一卡片、Boss 倒下后的成绩单与教授画像、醒目的“再来一局”）→ 每日一考（离线）→ 人机对决 → AI 图鉴 → 设置 → 新手引导屏。
 // 断言：关键元素可见、无控制台错误与页面异常、无横向滚动条、手机上关键按钮 ≥ 40px。截图存 build/ux/<tag>/。
 // 控制器是脚本（只读 window.__demo.inspect() 的公开状态与 DOM），不是真人试玩。
-// 用法：node tests/web/ux-flow.mjs [html] [--tag=after] [--only=desktop|phone] [--soft]（--soft：失败也走完，供截图审查）。
+// 用法：node tests/web/ux-flow.mjs [html] [--tag=after] [--only=desktop|phone|phone360|phone375] [--soft]（--soft：失败也走完，供截图审查）。
 import { chromium } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -41,6 +41,9 @@ const PHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWe
 const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 }, offline: true },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3, userAgent: PHONE_UA, offline: true },
+  // 小屏手机（紧凑走查：只走每日一考与人机对决开局，检查固定 960×720 场地、转盘、摇杆、对决面板不重叠）。
+  phone360: { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3, userAgent: PHONE_UA, offline: true, compact: true },
+  phone375: { viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: PHONE_UA, offline: true, compact: true },
 };
 
 const dirs = [[0, 0], [1, 0], [Math.SQRT1_2, Math.SQRT1_2], [0, 1], [-Math.SQRT1_2, Math.SQRT1_2],
@@ -80,9 +83,10 @@ function direction(snapshot) {
 
 /** 一个视口的一次完整走查。 */
 async function walk(kind) {
-  const phone = kind === 'phone';
+  const { compact = false, ...contextOptions } = VIEWPORTS[kind];
+  const phone = kind.startsWith('phone');
   const metrics = report.metrics[kind] = {};
-  const context = await browser.newContext(VIEWPORTS[kind]);
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   page.on('pageerror', (error) => report.errors.push({ kind, error: error.message }));
   page.on('console', (message) => { if (message.type() === 'error') report.consoleErrors.push({ kind, text: message.text() }); });
@@ -162,7 +166,60 @@ async function walk(kind) {
   };
 
   // ---------- 1. 首次打开 ----------
+  /** 每日一考与人机对决开局（完整走查接在暂停卡之后；紧凑走查直接从主菜单开始）。 */
+  async function dailyAndDuel(fromPause) {
+    let state;
+    if (!fromPause) state = await inspect();
+    state = await inspect();
+    check(`${kind} back to main menu`, state.phase === 'menu' && state.app.screen === 'main-menu', state.app.screen);
+    const dailyHint = await page.locator('[data-menu="daily"]').innerText();
+    check(`${kind} daily: offline entry explains it is local-only`, /离线|本机/.test(dailyHint), dailyHint);
+    await press(page.locator('[data-menu="daily"]'));
+    state = await frames(30);
+    check(`${kind} daily: offline daily starts a local round`, state.phase === 'playing' && state.app.config?.mode === 'daily', state.app.config?.mode);
+    check(`${kind} daily: top bar names the mode`, (await page.locator('#hud [data-ui="phase"]').innerText()).includes('每日一考'));
+    await noHorizontalScroll('daily');
+    await fixedFieldClear('daily', state.snapshot);
+    await shot('daily');
+    await press(page.locator('#hud [data-ui="pause"]'));
+    await frames(1);
+    await press(page.locator('.demo-status-overlay [data-overlay="to-menu"]'));
+
+    // ---------- 5. 人机对决 ----------
+    await press(page.locator('[data-menu="duel"]'));
+    check(`${kind} duel lobby: AI duel button visible`, await page.locator('[data-ui="duel-ai"]').isVisible());
+    await noHorizontalScroll('duel lobby');
+    await bigEnough('duel lobby', '.ustc-screens button');
+    await shot('duel-lobby');
+    await press(page.locator('[data-ui="duel-ai"]'));
+    await page.waitForFunction(() => window.__duel?.inspect().stage === 'playing', null, { timeout: 30000, polling: 50 });
+    state = await frames(90);
+    check(`${kind} duel: AI duel playing with the opponent panel`, state.phase === 'playing' && state.app.config?.mode === 'duel'
+      && await page.locator('[data-ui="duel-panel"]').isVisible());
+    await noHorizontalScroll('duel');
+    await fixedFieldClear('duel', state.snapshot);
+    if (phone) {
+      const arena = await page.locator('#arena').boundingBox();
+      const fieldBottom = arena.y + 720 * Math.min(arena.width / 960, arena.height / 720);
+      const panelBox = await page.locator('[data-ui="duel-panel"]').boundingBox();
+      const stick = await page.locator('[data-touch="joystick-base"]').boundingBox();
+      const wheel = await page.locator('[data-touch="skill-wheel"]').boundingBox();
+      const clearOf = (a, b) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      check(`${kind} duel: opponent panel sits below the field, clear of joystick and wheel`, panelBox.y >= fieldBottom - .5
+        && clearOf(panelBox, stick) && clearOf(panelBox, wheel), { panelBox, fieldBottom: Math.round(fieldBottom), stick, wheel });
+    }
+    await shot('duel-playing');
+  }
+
   await open();
+  if (compact) {
+    await press(page.locator('[data-ui="tutorial-callout-skip"]'));
+    await dailyAndDuel(false);
+    check(`${kind}: no page errors`, report.errors.filter((e) => e.kind === kind).length === 0, report.errors);
+    check(`${kind}: no console errors`, report.consoleErrors.filter((e) => e.kind === kind).length === 0, report.consoleErrors);
+    await context.close();
+    return;
+  }
   let state = await inspect();
   check(`${kind} first open: main menu with an auto tutorial callout`, state.phase === 'menu' && state.app.screen === 'main-menu'
     && await page.locator('[data-ui="tutorial-callout"]').isVisible());
@@ -332,46 +389,7 @@ async function walk(kind) {
   await shot('paused');
   await press(page.locator('.demo-status-overlay [data-overlay="to-menu"]'));
 
-  // ---------- 4. 每日一考（离线）----------
-  state = await inspect();
-  check(`${kind} back to main menu from pause`, state.phase === 'menu' && state.app.screen === 'main-menu', state.app.screen);
-  const dailyHint = await page.locator('[data-menu="daily"]').innerText();
-  check(`${kind} daily: offline entry explains it is local-only`, /离线|本机/.test(dailyHint), dailyHint);
-  await press(page.locator('[data-menu="daily"]'));
-  state = await frames(30);
-  check(`${kind} daily: offline daily starts a local round`, state.phase === 'playing' && state.app.config?.mode === 'daily', state.app.config?.mode);
-  check(`${kind} daily: top bar names the mode`, (await page.locator('#hud [data-ui="phase"]').innerText()).includes('每日一考'));
-  await noHorizontalScroll('daily');
-  await fixedFieldClear('daily', state.snapshot);
-  await shot('daily');
-  await press(page.locator('#hud [data-ui="pause"]'));
-  await frames(1);
-  await press(page.locator('.demo-status-overlay [data-overlay="to-menu"]'));
-
-  // ---------- 5. 人机对决 ----------
-  await press(page.locator('[data-menu="duel"]'));
-  check(`${kind} duel lobby: AI duel button visible`, await page.locator('[data-ui="duel-ai"]').isVisible());
-  await noHorizontalScroll('duel lobby');
-  await bigEnough('duel lobby', '.ustc-screens button');
-  await shot('duel-lobby');
-  await press(page.locator('[data-ui="duel-ai"]'));
-  await page.waitForFunction(() => window.__duel?.inspect().stage === 'playing', null, { timeout: 30000, polling: 50 });
-  state = await frames(90);
-  check(`${kind} duel: AI duel playing with the opponent panel`, state.phase === 'playing' && state.app.config?.mode === 'duel'
-    && await page.locator('[data-ui="duel-panel"]').isVisible());
-  await noHorizontalScroll('duel');
-  await fixedFieldClear('duel', state.snapshot);
-  if (phone) {
-    const arena = await page.locator('#arena').boundingBox();
-    const fieldBottom = arena.y + 720 * Math.min(arena.width / 960, arena.height / 720);
-    const panelBox = await page.locator('[data-ui="duel-panel"]').boundingBox();
-    const stick = await page.locator('[data-touch="joystick-base"]').boundingBox();
-    const wheel = await page.locator('[data-touch="skill-wheel"]').boundingBox();
-    const clearOf = (a, b) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
-    check(`${kind} duel: opponent panel sits below the field, clear of joystick and wheel`, panelBox.y >= fieldBottom - .5
-      && clearOf(panelBox, stick) && clearOf(panelBox, wheel), { panelBox, fieldBottom: Math.round(fieldBottom), stick, wheel });
-  }
-  await shot('duel-playing');
+  await dailyAndDuel(true);
 
   // ---------- 6. AI 图鉴、设置、引导屏（重新打开页面以离开对决；本机存储保留）----------
   await open();
@@ -415,7 +433,7 @@ try {
   check('single HTML has no external script or stylesheet references', !/<script[^>]*\bsrc=|<link[^>]*\bhref=/i.test(readFileSync(htmlPath, 'utf8')));
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   report.browser = await browser.version();
-  for (const kind of ['desktop', 'phone']) if (!only || only === kind) await walk(kind);
+  for (const kind of ['desktop', 'phone', 'phone360', 'phone375']) if (!only || only === kind) await walk(kind);
   check('no external network requests', report.externalRequests.length === 0, report.externalRequests);
   report.passed = report.checks.every((c) => c.pass);
 } catch (error) {

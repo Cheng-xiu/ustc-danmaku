@@ -1,0 +1,3 @@
+画像 ['金矿专精型', '控场型', '桃李专精型', '精算型', '养生型']，特征 11 维，先验画像 ['new', '养生型', '控场型', '桃李专精型', '精算型', '金矿专精型']；质心来源 bot
+HTTP 200 {"ok":true,"personas":["金矿专精型","控场型","桃李专精型","精算型","养生型"],"updatedAt":1796768208522}
+GET /api/insight → {"players": 0, "humanRuns": 0, "botRuns": 384, "humanAbandons": 0, "patternShare": {"skills": {"ring": null, "course": null, "mine": null, "shower": null}, "perks": {"attack": null, "survive": null, "economy": null}, "rejectRate": null, "runsUsed": 0}, "personaShare": {}, "updatedAt": 1796768208523, "bots": {"players": 32, "runs": 384, "abandons": 307, "patternShare": {"skills": {"ring": 0.296, "c

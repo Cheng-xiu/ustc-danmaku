@@ -78,3 +78,13 @@
 .duel-hud-host.below-field .duel-banner { top:calc(var(--field-bottom) + 6px); bottom:auto; }
 .duel-hud-host.below-field .duel-toast { top:calc(var(--field-bottom) + 44px); bottom:auto; }
 .duel-hud-host.below-field .duel-peer-panel { top:calc(var(--field-bottom) + 76px); left:6px; right:auto; }
+/* 小屏手机：场地下方的空档放不下“横幅 + 提示 + 完整面板”时，面板收成精简版（去掉进度行与状态行，保留 AI 标注），
+   单独贴在场地下沿左侧、摇杆之上；横幅与提示仍用默认位置。只改显示位置，不改场地尺寸与物理。 */
+.duel-peer-panel.tiny { width:148px; padding:3px 8px; line-height:1.3; }
+.duel-peer-panel.tiny .duel-score { margin:1px 0; }
+.duel-peer-panel.tiny .duel-hp { margin:2px 0; }
+.duel-peer-panel.tiny p:not(.duel-ai-tag) { display:none; }
+.duel-hud-host.panel-below .duel-peer-panel { top:calc(var(--field-bottom) + 4px); left:6px; right:auto; }
+/* 精简面板模式下横幅、提示改叠在场地下沿内侧（短暂显示），不再压到转盘与面板。 */
+.duel-hud-host.panel-below .duel-banner { top:calc(var(--field-bottom) - 46px); bottom:auto; }
+.duel-hud-host.panel-below .duel-toast { top:calc(var(--field-bottom) - 84px); bottom:auto; }

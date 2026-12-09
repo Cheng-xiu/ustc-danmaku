@@ -137,6 +137,14 @@ export function synthesizeReward({ abandoned, deathSec, continued }, band = DEFA
   return 0.6 * bandScore(deathSec, band) + 0.4 * (continued ? 1 : 0);
 }
 
+/**
+ * 汤普森臂的默认先验 [alpha, beta]，向易档倾斜。依据：AI 虚拟玩家评估中对 casual 强度 Boss，
+ * 部署路径每分钟击倒 t0 20.86、t1 6.04、t2 0.69、t3 0.54、t4 0.45（training-log.md“定档与联赛”），
+ * 高档对新手几乎拿不到击倒。
+ */
+export const EASY_PRIORS = Object.freeze({ t0: [4, 1], t1: [3, 1], t2: [1.5, 1], t3: [1, 1], t4: [1, 1] });
+const TIER_ORDER = ['t0', 't1', 't2', 't3', 't4'];
+
 export const armId = (tier, mix) => `${tier}:${mix}`;
 const REC_FRESH_MS = 30 * 60000;
 const REC_ATTACH_MS = 2 * 3600000;
@@ -182,17 +190,31 @@ export class Recommender {
       .map((t) => ({ tier: t.id, mix: t.mixPermille, id: armId(t.id, t.mixPermille) }));
   }
 
+  /**
+   * 该玩家本次允许推荐的臂（可玩性优先、不得难上手）：
+   * - 冷启动（没有已复算的 standard 局）只给 t0；
+   * - 否则相对上一局所用档位最多升一档（可降可平）。
+   */
+  armsFor(playerId) {
+    const arms = this.arms();
+    const last = this.store.lastStandardRun(playerId);
+    if (!last) return arms.filter((a) => a.tier === 't0');
+    const cap = Math.max(0, TIER_ORDER.indexOf(last.tier ?? 't0')) + 1;
+    return arms.filter((a) => TIER_ORDER.indexOf(a.tier) <= cap);
+  }
+
   _posteriors(personaKey, arms) {
     const rows = new Map(this.store.banditRows(personaKey).map((r) => [r.arm, r]));
     const priors = this.getInsight().banditPriors?.[personaKey] ?? {};
     return arms.map((a) => {
       const row = rows.get(a.id);
-      const [pa, pb] = priors[a.id] ?? [1, 1];
+      // 默认先验向易档倾斜；实验室下发的先验优先。
+      const [pa, pb] = priors[a.id] ?? EASY_PRIORS[a.tier] ?? [1, 1];
       return { alpha: pa + (row?.obs_a ?? 0), beta: pb + (row?.obs_b ?? 0), pulls: row?.pulls ?? 0 };
     });
   }
 
-  _describe(rec, persona, profile) {
+  _describe(rec, persona, profile, cold = false) {
     const insight = this.getInsight();
     const [tierId, mixText] = rec.arm.split(':');
     const mix = Number(mixText);
@@ -203,7 +225,9 @@ export class Recommender {
     const parts = [tier.studentModelHash
       ? `系统推荐：${tier.name}，学生 AI 混合 ${mix / 10}%。`
       : `系统推荐：${tier.name}（脚本学生）。`];
-    if (persona.id >= 0) {
+    if (cold) {
+      parts.push('依据：第一次玩先从旁听生开始，打得顺手后会自动推荐更强的学生。');
+    } else if (persona.id >= 0) {
       const trait = topTrait(profile, insight);
       parts.push(`依据：你近 ${persona.n} 局的操作更接近「${persona.name}」${trait ? `（${trait}）` : ''}${persona.provisional ? '，对局还少，判断仅供参考' : ''}。`);
     } else {
@@ -224,14 +248,15 @@ export class Recommender {
     const profile = player.profile;
     const persona = nearestPersona(profile, this.getInsight());
     const open = this.store.recOpen(player.id);
-    if (open && t - open.issued_at < REC_FRESH_MS && this.arms().some((a) => a.id === open.arm)) {
-      return { ...this._describe(open, persona, profile), persona };
+    const arms = this.armsFor(player.id);
+    const cold = !this.store.lastStandardRun(player.id);
+    if (open && t - open.issued_at < REC_FRESH_MS && arms.some((a) => a.id === open.arm)) {
+      return { ...this._describe(open, persona, profile, cold), persona };
     }
-    const arms = this.arms();
     const idx = thompsonSelect(this._posteriors(persona.key, arms), this.rng);
     const rec = { arm: arms[idx].id, persona: persona.key, issued_at: t };
     this.store.recInsert({ playerId: player.id, persona: persona.key, arm: rec.arm, issuedAt: t });
-    return { ...this._describe(rec, persona, profile), persona };
+    return { ...this._describe(rec, persona, profile, cold), persona };
   }
 
   /** 一局入库后调用：先结算上一条已挂接的推荐（是否 60 秒内再开一局），再把未用的推荐挂到本局。 */

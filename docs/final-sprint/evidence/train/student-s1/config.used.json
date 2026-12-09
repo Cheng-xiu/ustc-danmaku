@@ -1,0 +1,59 @@
+{
+ "name": "student-s1",
+ "description": "学生阶段一：共享策略 PPO，2x128 ReLU MLP，对手为脚本 Boss（kind 0），参数随机化 0.5（中等）+ 强化，960x720",
+ "out_dir": "tools/train/runs/student-s1",
+ "ppo": {
+  "env": "danmaku",
+  "role": "student",
+  "seed": 1,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 1200000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0006,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.01,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 0
+ },
+ "seeds": {
+  "train_reset_seed": 1,
+  "train_note": "训练环境 reset 种子 = ppo.seed；第 i 个环境第 k 局的对局种子 = mix3(seed, i, k)（danmaku_env.c），参数随机化用同一三元组派生的另一条流",
+  "ppo_eval_reset_seed": 1000000007,
+  "ppo_eval_note": "ppo.py 内置的留出评估 reset 种子（EVAL_SEED_BASE，不可配置）：64 个评估环境各 1 局、argmax、脚本 Boss，与训练使用相同 env_args（含随机化强度）",
+  "heldout_eval_world_seeds": {
+   "first": 2000001,
+   "count": 64
+  },
+  "heldout_note": "tools/train/scripts/eval_student.py 与 danmaku_eval 使用的对局种子（直接作为世界种子）；训练种子由 64 位哈希派生，与这段小整数不重叠的概率可忽略，且训练从不直接使用小整数世界种子"
+ },
+ "notes": "奖励权重用 danmaku_env 默认值（s_alive_tick 0.002 / s_hit_boss 1 / s_hit_taken -0.5 / s_knockdown -1 / s_boss_death 3）。总步数按 2026-12-09 实测约 5.3–5.8 万环境步/秒（含评估）、约 6 小时定；lr 与 minibatches 由试跑 trial1/trial2 对比确定（见 docs/final-sprint/training-log.md）。"
+}

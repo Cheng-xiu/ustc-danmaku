@@ -1,0 +1,6 @@
+{
+ "path": "tools/train/runs/student-s1/ckpt/ckpt_01960.pt",
+ "sha256": "dc017fc59eab2c2cf91920c90f63d0b40c62903d84194f7e503657998ee07bfc",
+ "source_update": 1960,
+ "source_env_steps": 256901120
+}

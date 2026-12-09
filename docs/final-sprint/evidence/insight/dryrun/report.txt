@@ -1,0 +1,6 @@
+字体 Microsoft YaHei；输出 5 张：
+  docs\final-sprint\figures\insight_bot_pca.png
+  docs\final-sprint\figures\insight_bot_share.png
+  docs\final-sprint\figures\insight_bot_confusion.png
+  docs\final-sprint\figures\insight_regret_continue.png
+  docs\final-sprint\figures\insight_regret_server.png

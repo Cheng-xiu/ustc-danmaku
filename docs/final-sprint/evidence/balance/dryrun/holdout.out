@@ -1,0 +1,5 @@
+baseline  留出 total=0.8618 terms={'share': 0.5355, 'efficiency_cv': 0.4707, 'difficulty': 0.0909, 'reg_l1': 0.0, 'human': 0.0}（6s）
+rank1     留出 total=0.2369 terms={'share': 0.0332, 'efficiency_cv': 0.1765, 'difficulty': 0.0083, 'reg_l1': 0.2143, 'human': 0.0}（12s）
+rank2     留出 total=0.2212 terms={'share': 0.0, 'efficiency_cv': 0.2635, 'difficulty': 0.0, 'reg_l1': 0.1789, 'human': 0.0}（19s）
+rank3     留出 total=0.2305 terms={'share': 0.0406, 'efficiency_cv': 0.1811, 'difficulty': 0.0, 'reg_l1': 0.1987, 'human': 0.0}（27s）
+选定：rank2 —— 留出目标值 0.2212（基线 0.8618，差值 -0.6406，95% 区间 [-0.7321, -0.6082]），区间不含 0

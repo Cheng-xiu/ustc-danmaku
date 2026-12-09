@@ -49,7 +49,12 @@ fi
 echo "服务器 $URL（数据目录 $TMP/data）"
 T0=$(date +%s)
 
-node tools/insight/bots/setup-lab.mjs --server "$URL" --model "$STUDENT_MODEL" --name student_00920 > "$OUT/setup.json"
+if [ "${LIVE_TIERS:-0}" = 1 ]; then
+  # 线上同款档位（t1..t4 各自的学生模型，混合比例 1000）：配方臂与线上一致，先验的臂名才对得上
+  node tools/insight/bots/setup-lab.mjs --server "$URL" --content-dir apps/web/src/content > "$OUT/setup.json"
+else
+  node tools/insight/bots/setup-lab.mjs --server "$URL" --model "$STUDENT_MODEL" --name student_00920 > "$OUT/setup.json"
+fi
 node tools/insight/bots/run-bots.mjs --server "$URL" --bots-per-persona "$BOTS_PER_PERSONA" --games-per-bot "$GAMES_PER_BOT" \
   --max-ticks "$BOT_MAX_TICKS" --concurrency "$CONCURRENCY" --seed "$SEED" --wasm-dir "$TMP/data" \
   --out "$OUT/bots.ndjson" --summary-out "$OUT/bots_summary.json" | tee "$OUT/bots_stdout.json"

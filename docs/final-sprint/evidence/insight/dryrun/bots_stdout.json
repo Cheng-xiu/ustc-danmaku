@@ -1,0 +1,22 @@
+{
+  "bots": 32,
+  "games": 384,
+  "uploaded": 384,
+  "failed": 0,
+  "verified": 384,
+  "dead": 77,
+  "quit": 36,
+  "truncated": 271,
+  "continuedRate": 0.515625,
+  "nicknameFallback": true,
+  "simSeconds": 60.062,
+  "wallSeconds": 68.754,
+  "armCounts": {
+    "t0:0": 84,
+    "t1:250": 96,
+    "t2:500": 109,
+    "t3:750": 47,
+    "t4:1000": 48
+  },
+  "note": "AI 虚拟玩家数据（isBot），不是真人数据"
+}

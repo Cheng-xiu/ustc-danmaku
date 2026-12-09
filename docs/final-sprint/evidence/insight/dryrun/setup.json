@@ -1,0 +1,41 @@
+{
+  "model": {
+    "id": 1,
+    "role": "student",
+    "hash": 3690015702,
+    "size": 142952,
+    "duplicate": false
+  },
+  "tiers": [
+    {
+      "id": "t0",
+      "name": "第0届·旁听生",
+      "studentModelHash": null,
+      "mixPermille": 0
+    },
+    {
+      "id": "t1",
+      "name": "大一新生",
+      "studentModelHash": 3690015702,
+      "mixPermille": 250
+    },
+    {
+      "id": "t2",
+      "name": "普通班",
+      "studentModelHash": 3690015702,
+      "mixPermille": 500
+    },
+    {
+      "id": "t3",
+      "name": "学霸班",
+      "studentModelHash": 3690015702,
+      "mixPermille": 750
+    },
+    {
+      "id": "t4",
+      "name": "卷王班",
+      "studentModelHash": 3690015702,
+      "mixPermille": 1000
+    }
+  ]
+}

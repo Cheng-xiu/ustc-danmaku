@@ -94,11 +94,15 @@ export class AppShell {
         button.replaceChildren(index === 0 ? `声音${muted ? '关' : '开'}` : `声音：${muted ? '关' : '开'}`);
         if (index === 0) button.append(Object.assign(document.createElement('kbd'), { textContent: 'M' }));
         button.setAttribute('aria-pressed', String(muted));
-        button.setAttribute('aria-label', muted ? '声音已关闭，点按打开声音（M 键）' : '声音已打开，点按静音（M 键）');
+        // 触屏没有 M 键：标签里不写“M 键”（只改显示文案）。
+        const keyHint = this.host.controlMode() === 'touch' ? '' : '（M 键）';
+        button.setAttribute('aria-label', muted ? `声音已关闭，点按打开声音${keyHint}` : `声音已打开，点按静音${keyHint}`);
         button.classList.toggle('muted', muted);
       }
     };
     paintSound();
+    // 控制模式（键鼠/触屏）可在运行中切换：聚焦或按下前刷新一次标签。
+    for (const button of soundButtons) for (const type of ['focus', 'pointerdown']) button.addEventListener(type, paintSound);
     this.disposers.push(onAudioChange(paintSound), () => soundButtons.forEach((button) => button.remove()));
     this.disposers.push(onOnlineChange(() => this.screens.refresh()));
     // 联网接线（W2）：对局结束自动上传、服务器推荐写回应用、每日一考按服务器声明开局。没有服务器时这些都不触发。

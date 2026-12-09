@@ -1,5 +1,5 @@
 // 学生 AI 档位的“系统推荐”数据源（契约 §6.1、HANDOFF §9 第三环的透明要求）。
-// 离线：按本机最近几局（标准模式、Boss 倒下）的存活时间用规则推荐升/降/保持一档，界面写明“本地估计”。
+// 离线：没有 standard 已结束局时推荐 t0；之后按最近几局（标准模式、Boss 倒下）的每分钟击倒与存活用规则逐档升降（每次最多一档），界面写明“本地估计”。
 // 联网：以服务器 /api/recommend 的推荐为准（net 模块经 AppShell 的联网接线写入应用层；也可经 setRecommendationSource 注入取数函数）；
 //       联网时本地估计不写入，避免覆盖服务器推荐。
 // 推荐只影响“系统推荐”这一选项；玩家随时可手动改选；每日一考、对决的档位固定，不受推荐影响。
@@ -10,11 +10,18 @@ export const TIER_ORDER = ['t0', 't1', 't2', 't3', 't4'] as const;
 export type RunRecord = { at: number; mode: string; ticks: number; kills: number; tierId: string; outcome: 'dead' | 'abandon' };
 export const HISTORY_KEY = 'ustc-danmaku.w4.runHistory';
 export const HISTORY_LIMIT = 12;
-/** 参与推荐的最近局数。 */
-export const RECOMMEND_WINDOW = 5;
-/** 目标存活区间（秒）：低于下限降一档、高于上限升一档（HANDOFF §8：中档中位存活 90–180 秒）。 */
-export const TARGET_MIN_SECONDS = 90;
-export const TARGET_MAX_SECONDS = 180;
+/** 参与推荐的最近局数（只取与最近一局同档位的连续局，换档后重新累计）。 */
+export const RECOMMEND_WINDOW = 3;
+/**
+ * 升档条件：近几局每分钟击倒（中位）不低于此值且 Boss 中位存活不低于 UP_MIN_SECONDS。
+ * 阈值依据 AI 虚拟玩家评估（training-log.md“定档与联赛”，casual 强度 Boss 的每分钟击倒）：
+ * t0 20.86、t1 6.04、t2 0.69、t3 0.54、t4 0.45；击倒 ≥ 8/分已高于 t1 档的基准水平，说明当前档位打得很顺。
+ */
+export const UP_MIN_KPM = 8;
+export const UP_MIN_SECONDS = 90;
+/** 降档条件：每分钟击倒（中位）低于此值（低于 t1 基准 6.04 的约 1/4），或 Boss 中位存活不足 DOWN_MAX_SECONDS（被很快打死）。 */
+export const DOWN_MAX_KPM = 1.5;
+export const DOWN_MAX_SECONDS = 45;
 
 function isRecord(value: unknown): value is RunRecord {
   const r = value as Partial<RunRecord> | null;
@@ -45,25 +52,33 @@ function median(values: number[]): number {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-/** 本地规则推荐；没有可用记录时返回 null。tierName 用于文案。 */
+/**
+ * 本地规则推荐；没有 standard 已结束局时返回 null（此时用离线默认 t0）。tierName 用于文案。
+ * 以最近一局的档位为基准，取同档位的连续最近 RECOMMEND_WINDOW 局的中位每分钟击倒与中位存活：
+ * 达到升档条件升一档，达到降档条件降一档，其余保持；每次最多动一档、不跳档。玩家手动选择永远优先（由应用层保证）。
+ */
 export function localRecommendation(history: RunRecord[], tierName: (id: string) => string = (id) => id): LocalRecommendation | null {
-  const runs = history.filter((run) => run.mode === 'standard' && run.outcome === 'dead').slice(-RECOMMEND_WINDOW);
-  if (runs.length === 0) return null;
+  const finished = history.filter((run) => run.mode === 'standard' && run.outcome === 'dead');
+  if (finished.length === 0) return null;
+  const base = finished[finished.length - 1].tierId;
+  const runs: RunRecord[] = [];
+  for (let i = finished.length - 1; i >= 0 && runs.length < RECOMMEND_WINDOW && finished[i].tierId === base; i--) runs.unshift(finished[i]);
   const seconds = median(runs.map((run) => run.ticks / 60));
-  const base = runs[runs.length - 1].tierId;
+  const kpm = median(runs.map((run) => (run.ticks > 0 ? run.kills / (run.ticks / 3600) : 0)));
   const baseIndex = Math.max(0, TIER_ORDER.indexOf(base as typeof TIER_ORDER[number]));
   let index = baseIndex;
   let direction: LocalRecommendation['direction'] = 'keep';
-  if (seconds < TARGET_MIN_SECONDS && baseIndex > 0) { index = baseIndex - 1; direction = 'down'; }
-  else if (seconds > TARGET_MAX_SECONDS && baseIndex < TIER_ORDER.length - 1) { index = baseIndex + 1; direction = 'up'; }
+  const wantDown = kpm < DOWN_MAX_KPM || seconds < DOWN_MAX_SECONDS;
+  const wantUp = !wantDown && kpm >= UP_MIN_KPM && seconds >= UP_MIN_SECONDS;
+  if (wantDown && baseIndex > 0) { index = baseIndex - 1; direction = 'down'; }
+  else if (wantUp && baseIndex < TIER_ORDER.length - 1) { index = baseIndex + 1; direction = 'up'; }
   const tierId = TIER_ORDER[index];
-  const s = Math.round(seconds);
-  const what = `最近 ${runs.length} 局中位存活 ${s} 秒`;
-  const reason = direction === 'down' ? `本地估计：${what}，低于 ${TARGET_MIN_SECONDS} 秒，降一档到「${tierName(tierId)}」`
-    : direction === 'up' ? `本地估计：${what}，超过 ${TARGET_MAX_SECONDS} 秒，升一档到「${tierName(tierId)}」`
-      : seconds < TARGET_MIN_SECONDS ? `本地估计：${what}，已是最低档「${tierName(tierId)}」`
-        : seconds > TARGET_MAX_SECONDS ? `本地估计：${what}，已是最高档「${tierName(tierId)}」`
-          : `本地估计：${what}，在 ${TARGET_MIN_SECONDS}–${TARGET_MAX_SECONDS} 秒目标区间内，保持「${tierName(tierId)}」`;
+  const what = `最近 ${runs.length} 局中位存活 ${Math.round(seconds)} 秒、中位每分钟击倒 ${kpm.toFixed(1)} 个`;
+  const reason = direction === 'down' ? `本地估计：${what}，有点吃力，降一档到「${tierName(tierId)}」`
+    : direction === 'up' ? `本地估计：${what}，打得很顺，升一档到「${tierName(tierId)}」`
+      : wantDown ? `本地估计：${what}，已是最低档「${tierName(tierId)}」`
+        : wantUp ? `本地估计：${what}，已是最高档「${tierName(tierId)}」`
+          : `本地估计：${what}，难度合适，保持「${tierName(tierId)}」`;
   return { tierId, reason, direction, medianSeconds: seconds, samples: runs.length, baseTierId: TIER_ORDER[baseIndex] };
 }
 

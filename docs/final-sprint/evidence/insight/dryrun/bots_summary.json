@@ -1,0 +1,282 @@
+{
+  "summary": {
+    "bots": 32,
+    "games": 384,
+    "uploaded": 384,
+    "failed": 0,
+    "verified": 384,
+    "dead": 77,
+    "quit": 36,
+    "truncated": 271,
+    "continuedRate": 0.515625,
+    "nicknameFallback": true,
+    "simSeconds": 60.062,
+    "wallSeconds": 68.754,
+    "armCounts": {
+      "t0:0": 84,
+      "t1:250": 96,
+      "t2:500": 109,
+      "t3:750": 47,
+      "t4:1000": 48
+    },
+    "note": "AI 虚拟玩家数据（isBot），不是真人数据"
+  },
+  "bots": [
+    {
+      "index": 0,
+      "persona": "brute",
+      "label": "莽夫",
+      "prefTier": "t4",
+      "playerId": "p_08dd10ae037b960f",
+      "nickname": "AI·莽夫01"
+    },
+    {
+      "index": 1,
+      "persona": "brute",
+      "label": "莽夫",
+      "prefTier": "t4",
+      "playerId": "p_cf1e1bb01de94ef5",
+      "nickname": "AI·莽夫02"
+    },
+    {
+      "index": 2,
+      "persona": "brute",
+      "label": "莽夫",
+      "prefTier": "t4",
+      "playerId": "p_2a339876de1322a9",
+      "nickname": "AI·莽夫03"
+    },
+    {
+      "index": 3,
+      "persona": "brute",
+      "label": "莽夫",
+      "prefTier": "t4",
+      "playerId": "p_44ede40ff71359d8",
+      "nickname": "AI·莽夫04"
+    },
+    {
+      "index": 4,
+      "persona": "control",
+      "label": "控场",
+      "prefTier": "t2",
+      "playerId": "p_6b547775b6f6f1ae",
+      "nickname": "AI·控场01"
+    },
+    {
+      "index": 5,
+      "persona": "control",
+      "label": "控场",
+      "prefTier": "t2",
+      "playerId": "p_ce85bc0d1576a886",
+      "nickname": "AI·控场02"
+    },
+    {
+      "index": 6,
+      "persona": "control",
+      "label": "控场",
+      "prefTier": "t2",
+      "playerId": "p_d7d5b238f8ebdc94",
+      "nickname": "AI·控场03"
+    },
+    {
+      "index": 7,
+      "persona": "control",
+      "label": "控场",
+      "prefTier": "t2",
+      "playerId": "p_66adb7ecef3bdf85",
+      "nickname": "AI·控场04"
+    },
+    {
+      "index": 8,
+      "persona": "accountant",
+      "label": "精算",
+      "prefTier": "t3",
+      "playerId": "p_1518b0dc1b2236c8",
+      "nickname": "AI·精算01"
+    },
+    {
+      "index": 9,
+      "persona": "accountant",
+      "label": "精算",
+      "prefTier": "t3",
+      "playerId": "p_fd487c335815ab9a",
+      "nickname": "AI·精算02"
+    },
+    {
+      "index": 10,
+      "persona": "accountant",
+      "label": "精算",
+      "prefTier": "t3",
+      "playerId": "p_99ec2bc4da60fd3b",
+      "nickname": "AI·精算03"
+    },
+    {
+      "index": 11,
+      "persona": "accountant",
+      "label": "精算",
+      "prefTier": "t3",
+      "playerId": "p_50518615a8c0f8ec",
+      "nickname": "AI·精算04"
+    },
+    {
+      "index": 12,
+      "persona": "wellness",
+      "label": "养生",
+      "prefTier": "t0",
+      "playerId": "p_1e4ee58d1230b34d",
+      "nickname": "AI·养生01"
+    },
+    {
+      "index": 13,
+      "persona": "wellness",
+      "label": "养生",
+      "prefTier": "t0",
+      "playerId": "p_92ab4ffb8436c646",
+      "nickname": "AI·养生02"
+    },
+    {
+      "index": 14,
+      "persona": "wellness",
+      "label": "养生",
+      "prefTier": "t0",
+      "playerId": "p_bf9036e574d01ff5",
+      "nickname": "AI·养生03"
+    },
+    {
+      "index": 15,
+      "persona": "wellness",
+      "label": "养生",
+      "prefTier": "t0",
+      "playerId": "p_6ecf7ebb93848256",
+      "nickname": "AI·养生04"
+    },
+    {
+      "index": 16,
+      "persona": "ring_fan",
+      "label": "桃李控",
+      "prefTier": "t3",
+      "playerId": "p_b6528300f82d4a55",
+      "nickname": "AI·桃李控01"
+    },
+    {
+      "index": 17,
+      "persona": "ring_fan",
+      "label": "桃李控",
+      "prefTier": "t3",
+      "playerId": "p_895dc5eb675e7693",
+      "nickname": "AI·桃李控02"
+    },
+    {
+      "index": 18,
+      "persona": "ring_fan",
+      "label": "桃李控",
+      "prefTier": "t3",
+      "playerId": "p_d18753d44419e24e",
+      "nickname": "AI·桃李控03"
+    },
+    {
+      "index": 19,
+      "persona": "ring_fan",
+      "label": "桃李控",
+      "prefTier": "t3",
+      "playerId": "p_dc4eb6fb96e689e6",
+      "nickname": "AI·桃李控04"
+    },
+    {
+      "index": 20,
+      "persona": "mine_fan",
+      "label": "金矿控",
+      "prefTier": "t1",
+      "playerId": "p_e81ad3b7508dce71",
+      "nickname": "AI·金矿控01"
+    },
+    {
+      "index": 21,
+      "persona": "mine_fan",
+      "label": "金矿控",
+      "prefTier": "t1",
+      "playerId": "p_246edf772f66355d",
+      "nickname": "AI·金矿控02"
+    },
+    {
+      "index": 22,
+      "persona": "mine_fan",
+      "label": "金矿控",
+      "prefTier": "t1",
+      "playerId": "p_0e7bf1a1448dd5f3",
+      "nickname": "AI·金矿控03"
+    },
+    {
+      "index": 23,
+      "persona": "mine_fan",
+      "label": "金矿控",
+      "prefTier": "t1",
+      "playerId": "p_dababf2566cb40fc",
+      "nickname": "AI·金矿控04"
+    },
+    {
+      "index": 24,
+      "persona": "masher",
+      "label": "乱按",
+      "prefTier": "t0",
+      "playerId": "p_098d27ee3382cd69",
+      "nickname": "AI·乱按01"
+    },
+    {
+      "index": 25,
+      "persona": "masher",
+      "label": "乱按",
+      "prefTier": "t0",
+      "playerId": "p_84c8f1d5b14337da",
+      "nickname": "AI·乱按02"
+    },
+    {
+      "index": 26,
+      "persona": "masher",
+      "label": "乱按",
+      "prefTier": "t0",
+      "playerId": "p_86626fbf3b28c279",
+      "nickname": "AI·乱按03"
+    },
+    {
+      "index": 27,
+      "persona": "masher",
+      "label": "乱按",
+      "prefTier": "t0",
+      "playerId": "p_40746b697247781d",
+      "nickname": "AI·乱按04"
+    },
+    {
+      "index": 28,
+      "persona": "balanced",
+      "label": "均衡",
+      "prefTier": "t2",
+      "playerId": "p_ddbac56fc2bc88fd",
+      "nickname": "AI·均衡01"
+    },
+    {
+      "index": 29,
+      "persona": "balanced",
+      "label": "均衡",
+      "prefTier": "t2",
+      "playerId": "p_20394e91cdbf977c",
+      "nickname": "AI·均衡02"
+    },
+    {
+      "index": 30,
+      "persona": "balanced",
+      "label": "均衡",
+      "prefTier": "t2",
+      "playerId": "p_4bd35ee88e083023",
+      "nickname": "AI·均衡03"
+    },
+    {
+      "index": 31,
+      "persona": "balanced",
+      "label": "均衡",
+      "prefTier": "t2",
+      "playerId": "p_309d9b1d9c322520",
+      "nickname": "AI·均衡04"
+    }
+  ]
+}

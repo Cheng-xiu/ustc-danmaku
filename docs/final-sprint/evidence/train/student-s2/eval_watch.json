@@ -1,0 +1,14 @@
+{
+ "pid": 39236,
+ "argv": [
+  "D:\\ustc-danmaku\\.venv\\Scripts\\python.exe",
+  "-u",
+  "D:\\ustc-danmaku\\tools\\train\\scripts\\eval_watch.py",
+  "tools/train/runs/student-s2",
+  "--every",
+  "40",
+  "--threads",
+  "4"
+ ],
+ "started_at": "2026-12-09T05:35:01+08:00"
+}

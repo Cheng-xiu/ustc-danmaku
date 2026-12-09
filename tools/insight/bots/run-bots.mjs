@@ -182,10 +182,23 @@ export async function runBots(o) {
   let simMs = 0;
   const nickPrefix = { requested: o.nickPrefix ?? '[AI]', current: o.nickPrefix ?? '[AI]' };
 
+  // 资源看门：--guard-file 指向的文件内容为 PAUSE 时暂停（由 vps-watch.sh 依据 VPS 资源写入），直到变回 OK
+  const guard = async () => {
+    if (!o.guardFile) return;
+    let warned = false;
+    for (;;) {
+      let st = 'OK';
+      try { st = readFileSync(o.guardFile, 'utf8').trim().split(/\s+/)[0] || 'OK'; } catch { /* 文件不存在视为 OK */ }
+      if (st !== 'PAUSE') return;
+      if (!warned) { log('看门文件要求暂停（VPS 资源/状态异常），等待恢复'); warned = true; }
+      await sleep(5000);
+    }
+  };
+
   async function runBot(bot) {
     const rng = prng((baseSeed ^ Math.imul(bot.index + 1, 0x9e3779b1)) >>> 0);
     // 服务器拒绝过“[AI]”后直接用退回前缀：线上每 IP 注册有限流，失败的注册请求同样消耗令牌
-    const reg = await registerBot(api, nickPrefix.current, `${bot.label}${String(bot.k + 1).padStart(2, '0')}`);
+    const reg = await registerBot(api, nickPrefix.current, `${bot.label}${o.nameTag ?? ''}${String(bot.k + 1).padStart(2, '0')}`);
     if (reg.nicknameFallback) nickPrefix.current = FALLBACK_NICK_PREFIX;
     bot.playerId = reg.playerId;
     bot.nickname = reg.nickname;
@@ -193,24 +206,40 @@ export async function runBots(o) {
     // 每个机器人的虚拟时钟错开，避免全部同一时刻开局
     let clock = simStart + Math.floor(uniform(rng, 0, 8 * 3600e3));
     for (let g = 0; g < (o.gamesPerBot ?? 1); g++) {
-      const rec = await api.request('GET', '/api/recommend', { token: reg.token });
-      if (rec.status !== 200) throw new Error(`推荐失败：${rec.status} ${rec.text}`);
-      const tier = await tierById(rec.json.tier);
-      if (tier.mixPermille !== rec.json.mix) throw new Error(`推荐 mix ${rec.json.mix} 与档位表 ${tier.mixPermille} 不一致`);
+      await guard();
+      // 每日一考：该人格的前 dailyBots 个机器人的第 0 局按 meta.daily 声明打（固定种子/档位/场地，服务器白名单校验）
+      const isDaily = g === 0 && bot.k < (o.dailyBots ?? 0);
+      let rec;
+      let tier;
+      if (isDaily) {
+        meta = (await api.request('GET', '/api/meta')).json;
+        tier = meta.daily.tier;
+        rec = { json: { arm: 'daily', tier: tier.id, mix: tier.mixPermille, persona: null } };
+      } else if (o.forceTier) {
+        // 强制档位（NN 档位复算验证用）：不调推荐，不挂接推荐
+        tier = await tierById(o.forceTier);
+        rec = { json: { arm: `forced:${tier.id}`, tier: tier.id, mix: tier.mixPermille, persona: null } };
+      } else {
+        rec = await api.request('GET', '/api/recommend', { token: reg.token });
+        if (rec.status !== 200) throw new Error(`推荐失败：${rec.status} ${rec.text}`);
+        tier = await tierById(rec.json.tier);
+        if (tier.mixPermille !== rec.json.mix) throw new Error(`推荐 mix ${rec.json.mix} 与档位表 ${tier.mixPermille} 不一致`);
+      }
       const patchVersion = meta.patch?.version ?? 6;
       const pParams = await patchParams(patchVersion);
       const model = await studentModel(tier.studentModelHash);
-      const seedLo = Math.floor(rng() * 0x100000000) >>> 0;
-      const seedHi = Math.floor(rng() * 0x100000000) >>> 0;
+      const seedLo = isDaily ? meta.daily.seedLo : Math.floor(rng() * 0x100000000) >>> 0;
+      const seedHi = isDaily ? meta.daily.seedHi : Math.floor(rng() * 0x100000000) >>> 0;
       const maxTicks = o.maxTicks ?? 10800;
-      const quit = rng() < abandonProb(prefs, bot.persona, tier.id);
+      const quit = !o.noQuit && rng() < abandonProb(prefs, bot.persona, tier.id);
       const quitTick = quit
         ? Math.floor(uniform(rng, prefs.abandonModel.minTick, Math.max(prefs.abandonModel.minTick + 1, maxTicks * prefs.abandonModel.maxFrac)))
         : undefined;
       const s0 = Date.now();
       const played = playGame(core, {
         persona: bot.persona, seedLo, seedHi, students: o.students ?? 3, fieldW: 960, fieldH: 720,
-        patchVersion, patchParams: pParams, tier, studentModel: model, maxTicks, quitTick, mode: 'standard',
+        patchVersion, patchParams: pParams, tier, studentModel: model, maxTicks, quitTick: isDaily ? undefined : quitTick,
+        mode: isDaily ? 'daily' : 'standard', ...(isDaily ? { students: meta.daily.students } : {}),
       });
       simMs += Date.now() - s0;
       const ticks = played.summary.tick;
@@ -221,7 +250,9 @@ export async function runBots(o) {
         replay: bytesToBase64(played.replay.body),
         botMeta: { persona: bot.persona, simulatedAt },
       };
+      const u0 = Date.now();
       const up = await api.request('POST', '/api/runs', { body, token: reg.token });
+      const uploadMs = Date.now() - u0;
       // 继续与否：已知答案（偏好档位 vs 实际配方）；弃局后同样按概率决定是否立刻再开
       const pCont = continueProb(prefs, bot.persona, tier.id);
       const continued = rng() < pCont;
@@ -236,6 +267,8 @@ export async function runBots(o) {
         recommendPersona: rec.json.persona?.name ?? null, seedLo, seedHi, ticks, kills: played.summary.kills,
         outcome: played.replay.header.outcome, quit: played.quit, truncated: played.truncated,
         pContinue: pCont, continued, lastGame: g === (o.gamesPerBot ?? 1) - 1, simulatedStart, simulatedAt, nextGapMs: gapMs,
+        mode: isDaily ? 'daily' : 'standard', uploadMs, counted: up.json?.counted ?? null, countedReason: up.json?.countedReason ?? null,
+        killsMatch: up.status === 200 ? up.json?.kills === played.summary.kills : null,
         status: up.status, runId: up.json?.runId ?? null, verified: up.json?.verified ?? false,
         serverKills: up.json?.kills ?? null, serverPersona: up.json?.persona?.name ?? null,
         error: up.status === 200 ? null : (up.json?.error ?? up.text),
@@ -243,6 +276,7 @@ export async function runBots(o) {
       games.push(row);
       emit(row);
       if (up.status !== 200) log(`上传失败 bot=${bot.index} game=${g}：${up.status} ${up.text}`);
+      if (o.paceMs) await sleep(o.paceMs);
     }
   }
 
@@ -289,6 +323,12 @@ export function parseCli(argv) {
       'summary-out': { type: 'string', default: '' },
       'nick-prefix': { type: 'string', default: '[AI]' },
       'sim-start': { type: 'string', default: '2026-12-01T10:00:00+08:00' },
+      tier: { type: 'string', default: '' },
+      'daily-bots': { type: 'string', default: '0' },
+      'pace-ms': { type: 'string', default: '0' },
+      'guard-file': { type: 'string', default: '' },
+      'no-quit': { type: 'boolean', default: false },
+      'name-tag': { type: 'string', default: '' },
       help: { type: 'boolean', default: false },
     },
   });
@@ -304,6 +344,7 @@ export function parseCli(argv) {
     maxTicks: int('max-ticks'), students: int('students'), seed: int('seed'), prefsPath: values.prefs,
     wasmDir: values['wasm-dir'], out: values.out || null, summaryOut: values['summary-out'] || null,
     nickPrefix: values['nick-prefix'], simStart: Date.parse(values['sim-start']),
+    forceTier: values.tier || null, dailyBots: int('daily-bots'), paceMs: int('pace-ms'), guardFile: values['guard-file'] || null, noQuit: values['no-quit'], nameTag: values['name-tag'],
   };
 }
 
@@ -315,6 +356,12 @@ if (isMain) {
   [--bots-per-persona N] [--games-per-bot N] [--concurrency N] [--max-ticks N] [--students N] [--seed N]
   [--prefs preferences.json] [--wasm-dir 目录] [--out bots.ndjson] [--summary-out summary.json] [--nick-prefix "[AI]"]
   [--sim-start ISO 时间]
+  [--tier t2]            强制档位（NN 档位复算验证；不调 /api/recommend）
+  [--daily-bots K]       每个人格前 K 个机器人的第 0 局打当日每日一考（meta.daily 声明；其余局为 standard）
+  [--pace-ms N]          每局上传后等待毫秒数（线上灌数建议 ≥ 2500，串行 --concurrency 1）
+  [--name-tag L]         昵称里人格标签后插入的标记（如 AI·莽夫L01，与别的批次的机器人区分）
+  [--no-quit]            关闭虚拟弃局（NN 复算验证要完整对局）
+  [--guard-file 路径]    内容为 PAUSE 时暂停（配合 vps-watch.sh）
 全部是 AI 虚拟玩家（isBot）数据。\n`);
     process.exit(0);
   }

@@ -1,0 +1,71 @@
+{
+ "name": "boss-b1",
+ "description": "Boss 阶段一（TR2）：共享策略 PPO（A=1，动作头 移动9 × 出招5 × 瞄准16，出招头带掩码），从头训练；对手学生池 = 核心脚本学生 + 学生阶段一的 4 个检查点（第 80/320/960/1960 次更新），按组逐环境装载模型句柄、等权混合；参数随机化 0.5 + 强化（Boss 侧按脚本偏好选）+ 960x720；奖励为任务 E 的 Boss 默认权重",
+ "out_dir": "tools/train/runs/boss-b1",
+ "ppo": {
+  "env": "danmaku",
+  "role": "boss",
+  "seed": 11,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 800000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0006,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.01,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10,
+  "league_dir": "tools/train/runs/boss-b1/league",
+  "script_prob": 0.2,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 12,
+  "student_mix": 1000
+ },
+ "league": {
+  "dir": "tools/train/runs/boss-b1/league",
+  "members": {
+   "s1_00080.udnn": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "s1_00320.udnn": "b622dedc8ba0869dc3e8e2c6423464a9d0090e3a59eaebdaa595790bc8e7f6e6",
+   "s1_00960.udnn": "951b93ad16b8e2498ebe02a3e38c3e257cafe1742dcbccffd31d2a001d84b420",
+   "s1_01960.udnn": "b479f1831e568b989a48a838ecff66823512c52302be93a8513659e88cb69285"
+  },
+  "note": "文件复制自 tools/train/runs/student-s1/models/student_XXXXX.udnn。ppo.py 的 OpponentPool：script_prob 0.2 给核心脚本学生，其余 0.8 在池内按 (i)^recency 分配，recency 0 = 均匀，即脚本与 4 个检查点各 0.2。每 opp_refresh=5 次更新重新抽签，1024 个环境平分 16 组（每组 64 个环境）各抽一个对手；student_mix 1000 = 装了学生模型的环境里每名学生每次决策都用该模型。内置评估环境不装对手，固定为核心脚本学生。"
+ },
+ "reward_note": "不传 reward：用 danmaku_env 默认的 Boss 权重（2026-12-09 04:58 构建的库，dmk_default_config 读出）：b_kill 1.0 / b_hit_student 0.2 / b_hit_taken -0.5 / b_death -3.0 / b_energy_waste -0.002 / b_use [0,0,0,0] / b_reject -0.01 / b_alive_tick 0；Boss 角色无接近塑形（s_approach 0）",
+ "seeds": {
+  "train_reset_seed": 11,
+  "ppo_eval_reset_seed": 1000000007,
+  "league_rng_seed": 12,
+  "note": "训练环境 reset 种子 = ppo.seed；联赛抽签 RandomState(seed+1)；内置评估种子 EVAL_SEED_BASE（64 环境各 1 局、argmax、核心脚本学生）"
+ },
+ "notes": "total_steps 8 亿（6,104 次更新）：短试跑与学生阶段二并行时实测约 6.1 万环境步/秒，学生阶段二约 1.4 小时后结束、之后本运行独占约 6.7 万，估计约 3.4 小时完成（目标 3–4 小时）。短试跑见 tools/train/runs/boss-b1-trial/ 与 training-log。"
+}

@@ -1,0 +1,87 @@
+{
+ "name": "student-s3",
+ "description": "学生阶段三 / 联赛续训（TRI，HANDOFF §7 第 3 点）：从阶段二最终检查点 ckpt_02289.pt 热启动 Actor+Critic（--init-from，优化器重新初始化），lr 2e-4 线性退火到 10%；对手 = 一半脚本 Boss 强度预设混合（novice 0.3 / casual 0.3 / skilled 0.2 / script 0.2，环境按局抽签）+ 一半 Boss 阶段一（boss-b1）的 4 个检查点（NN Boss，经 OpponentPool 按组逐环境装载，等权）；势能接近塑形 w 0.25（γ 0.99）+ 命中 Boss 奖励 2.0；环境 12 线程（Boss 阶段一同时用另外 12 个）；其余同 student-s2",
+ "out_dir": "tools/train/runs/student-s3",
+ "ppo": {
+  "env": "danmaku",
+  "role": "student",
+  "seed": 3,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 200000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "init_from": "tools/train/runs/student-s2/ckpt/ckpt_02289.pt",
+  "lr": 0.0002,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.005,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10,
+  "league_dir": "tools/train/runs/student-s3/league",
+  "script_prob": 0.5,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 12,
+  "boss_mix": {
+   "novice": 0.3,
+   "casual": 0.3,
+   "skilled": 0.2,
+   "script": 0.2
+  },
+  "reward": {
+   "s_hit_boss": 2.0,
+   "s_approach": 0.25
+  },
+  "shaping_gamma": 0.99
+ },
+ "league": {
+  "dir": "tools/train/runs/student-s3/league",
+  "members": {
+   "b1_00640.udnn": "56a0085b81355a30997aaad926f3f4525bf6826322bd0aa313d9da4a11bb8a95",
+   "b1_01280.udnn": "aacb2134b1f3a96471260d1d1da837d4805ad4e4401f9ef10ae3056baf02c6df",
+   "b1_01920.udnn": "d8dc0698fca6d96b3adebde5d1d577309e8483a995df2f404a3ff544f05f5015",
+   "b1_02560.udnn": "349962414cdf95d3cb884d3dbf1433c96125fe9745726f1f75cda070373aaa1a"
+  },
+  "note": "文件复制自 tools/train/runs/boss-b1/models/boss_XXXXX.udnn（boss-b1 训练中途的检查点，2026-12-09 06:5x 复制；boss-b1 运行目录未改动）。OpponentPool：script_prob 0.5 给“脚本”组——这些环境不装 Boss 模型，按 env_args.boss_mix 每局抽脚本强度预设；其余 0.5 在 4 个 NN Boss 间均匀（recency 0），即每个约 0.125。每 opp_refresh=5 次更新重抽，1024 个环境平分 16 组（每组 64 个）各抽一个。训练器每次刷新都重新扫描目录：之后往 league/ 里放新的 Boss 检查点会被自动加入（同内容去重），但这会改变对手分布，需在训练日志记一笔。内置评估环境不装对手，按 boss_mix 抽预设。"
+ },
+ "seeds": {
+  "train_reset_seed": 3,
+  "train_note": "训练环境 reset 种子 = ppo.seed（阶段一 1、阶段二 2、这里 3）；联赛抽签 RandomState(seed+1)",
+  "ppo_eval_reset_seed": 1000000007,
+  "heldout_eval_world_seeds": {
+   "first": 2000001,
+   "count": 64
+  },
+  "heldout_note": "旁路 tools/train/scripts/eval_watch.py：4 个预设 + NN Boss（--boss-model b1=tools/train/runs/tiers/boss_b1_02560.udnn），每 40 次更新一次，写 out_dir/eval_presets.csv"
+ },
+ "requires": "build/train-env 动态库需为任务 E2 之后构建（dmk_set_boss_mix / dmk_set_shaping / dmk_set_opponent）；launch.py 复制到 out_dir/bin/",
+ "notes": "ent_coef 起点由 0.01 降到 0.005（热启动续训，阶段二末已退火到 0.003，从 0.01 重新起会先把策略打散）。total_steps 2 亿（1,526 次更新）。",
+ "init_from_sha256": "509e04d62a16c5521bd4ab1203ab07fc141f8ef93c5bc45497f48665f660b623"
+}

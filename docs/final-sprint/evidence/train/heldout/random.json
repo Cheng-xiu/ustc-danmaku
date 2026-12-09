@@ -1,0 +1,53 @@
+{
+ "data_source": "AI virtual players (student policy vs script Boss kind 0), not human data",
+ "policy": {
+  "policy": "random"
+ },
+ "seeds": [
+  2000001,
+  2000064
+ ],
+ "randomize": 0.0,
+ "max_ticks": 7200,
+ "perks": true,
+ "env_path": {
+  "games": 64,
+  "decision_steps": 1040,
+  "boss_dead": 0,
+  "truncated": 64,
+  "student_lives": 4342,
+  "student_lives_censored": 271,
+  "student_survival_s_mean_all": 6.166513127590972,
+  "student_survival_s_median_all": 5.300000000000001,
+  "student_survival_s_mean_knocked": 6.329501351019406,
+  "kills_per_min": 31.8046875,
+  "kills_mean": 63.609375,
+  "boss_hits_mean": 0.109375,
+  "boss_hits_per_min": 0.0546875,
+  "student_hits_mean": 194.640625,
+  "deployed_mean": 67.875,
+  "gpa_mean": 3.262499988079071,
+  "ticks_mean": 7200.0
+ },
+ "env_path_wall_s": 5.11,
+ "c_eval": {
+  "wall_s": 0.421,
+  "data_source": "AI virtual players (script/model vs script/model), not human data",
+  "tiers": [
+   {
+    "name": "script",
+    "student_policy": "script",
+    "student_model_hash": 0,
+    "config_hash": 3449426293,
+    "games": 64,
+    "boss_dead": 0,
+    "truncated": 64,
+    "kills_total": 2713,
+    "kills_per_min": 21.1953125,
+    "boss_hits_taken_mean": 0.03125,
+    "gpa_mean": 2.9067,
+    "boss_survival_ticks_mean": 7200
+   }
+  ]
+ }
+}

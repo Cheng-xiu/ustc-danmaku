@@ -1,0 +1,112 @@
+{
+ "_note": "小规模演练配置（非正式补丁）：脚本 skilled Boss × 脚本学生 + 2 个阶段一学生模型。难度目标是演练用占位值，正式 v7 的档位目标由母代理定。全部为 AI 虚拟玩家对局。",
+ "eval": {
+  "bosses": [
+   {
+    "name": "skilled",
+    "kind": "script",
+    "preset": "skilled",
+    "weight": 1.0
+   }
+  ],
+  "tiers": [
+   {
+    "name": "script",
+    "model": null,
+    "weight": 1.0,
+    "target": {
+     "kills_3min_median": [
+      40,
+      80
+     ]
+    }
+   },
+   {
+    "name": "s1_00080",
+    "model": "tools/train/runs/student-s1/models/student_00080.udnn",
+    "mix": 1000,
+    "weight": 1.0,
+    "target": {
+     "kills_3min_median": [
+      15,
+      40
+     ]
+    }
+   },
+   {
+    "name": "s1_00320",
+    "model": "tools/train/runs/student-s1/models/student_00320.udnn",
+    "mix": 1000,
+    "weight": 1.0,
+    "target": {
+     "kills_3min_median": [
+      8,
+      30
+     ],
+     "survival_median_sec": [
+      90,
+      180
+     ]
+    }
+   }
+  ],
+  "max_ticks": 10800,
+  "perks": true,
+  "students": 3,
+  "field": [
+   960,
+   720
+  ],
+  "threads": 4
+ },
+ "seeds": {
+  "search": {
+   "first": 3100001,
+   "count": 16
+  },
+  "holdout": {
+   "first": 3900001,
+   "count": 48
+  }
+ },
+ "space": {
+  "keys": null,
+  "deadzone": 0.08
+ },
+ "objective": {
+  "share_metric": "energy_share",
+  "share_band": [
+   0.15,
+   0.4
+  ],
+  "weights": {
+   "share": 1.0,
+   "efficiency_cv": 0.5,
+   "difficulty": 1.0,
+   "reg_l1": 0.5,
+   "human": 1.0
+  },
+  "human_n_full": 200
+ },
+ "search": {
+  "popsize": 12,
+  "generations": 10,
+  "sigma0": 0.2,
+  "seed": 20261209
+ },
+ "holdout": {
+  "top": 3,
+  "bootstrap": 1000,
+  "workers": 4,
+  "bootstrap_seed": 7
+ },
+ "_base_patch": {
+  "version": 6,
+  "name": "cfg6 默认规则",
+  "params": [],
+  "path": "apps/web/src/content/patch.json"
+ },
+ "_human": null,
+ "_config_source": "tools/balance/configs/dryrun.json",
+ "_cma_version": "4.6.0"
+}

@@ -1,0 +1,16 @@
+{
+ "pid": 41872,
+ "argv": [
+  "D:\\ustc-danmaku\\.venv\\Scripts\\python.exe",
+  "-u",
+  "D:\\ustc-danmaku\\tools\\train\\scripts\\eval_watch.py",
+  "tools/train/runs/student-s3",
+  "--every",
+  "40",
+  "--threads",
+  "4",
+  "--boss-model",
+  "b1=tools/train/runs/tiers/boss_b1_02560.udnn"
+ ],
+ "started_at": "2026-12-09T06:52:02+08:00"
+}

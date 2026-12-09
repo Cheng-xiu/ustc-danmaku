@@ -1,0 +1,2021 @@
+{
+ "data_source": "AI virtual players (danmaku_eval: script/model Boss x script/model students), not human data",
+ "patch_version": 7,
+ "patch_name": "【演练】教学改革第 1 版",
+ "dryrun": true,
+ "candidate": "rank1",
+ "selection": {
+  "label": "rank1",
+  "significant": true,
+  "reason": "留出目标值 0.4202（基线 0.9136，差值 -0.4935，95% 区间 [-0.5776, -0.4352]），区间不含 0"
+ },
+ "param_table": {
+  "config_version": 6,
+  "default_config_hash": 759189668,
+  "count": 62
+ },
+ "search": {
+  "method": "CMA-ES (cma 4.6.0)",
+  "space_keys": [
+   "ring.cost",
+   "ring.windup_ticks",
+   "ring.bullet_speed",
+   "ring.wave_count",
+   "ring.manual_shots_per_wave",
+   "ring.manual_arc_span_deg",
+   "course.cost",
+   "course.windup_ticks",
+   "course.bullet_speed",
+   "course.wave_count",
+   "course.manual_shots_per_wave",
+   "course.lane_spread_px",
+   "mine.cost",
+   "mine.windup_ticks",
+   "mine.bullet_speed",
+   "mine.wave_count",
+   "mine.manual_shots_per_wave",
+   "mine.manual_arc_span_deg",
+   "mine.spawn_safety_radius",
+   "shower.cost",
+   "shower.windup_ticks",
+   "shower.bullet_speed",
+   "shower.wave_count",
+   "shower.corridor_width",
+   "shower.manual_density_pitch_px",
+   "perk.energy_regen.magnitude",
+   "perk.energy_max.magnitude",
+   "perk.boss_heal.magnitude",
+   "perk.quick_windup.magnitude",
+   "perk.ring_density.magnitude",
+   "perk.course_tight.magnitude",
+   "perk.mine_wave.magnitude",
+   "perk.shower_wave.magnitude",
+   "perk.bullet_speed.magnitude",
+   "perk.boss_speed.magnitude",
+   "perk.boss_invuln.magnitude",
+   "perk.kill_refund.magnitude"
+  ],
+  "settings": {
+   "popsize": 4,
+   "generations": 3,
+   "sigma0": 0.2,
+   "seed": 777
+  },
+  "search_seeds": [
+   3100001,
+   3100002,
+   3100003,
+   3100004,
+   3100005,
+   3100006,
+   3100007,
+   3100008
+  ],
+  "generations_done": 3,
+  "search_objective": 0.4335466427398604
+ },
+ "holdout": {
+  "seeds": {
+   "first": 3900001,
+   "count": 16
+  },
+  "bootstrap": {
+   "B": 300,
+   "unit": "seed (paired across candidates)",
+   "seed": 7
+  }
+ },
+ "eval": {
+  "bosses": [
+   {
+    "name": "skilled",
+    "kind": "script",
+    "preset": "skilled",
+    "tuning": null,
+    "model": null,
+    "weight": 1.0
+   }
+  ],
+  "tiers": [
+   {
+    "name": "script",
+    "model": null,
+    "mix": 0,
+    "weight": 1.0,
+    "target": {
+     "kills_3min_median": [
+      40,
+      80
+     ]
+    }
+   },
+   {
+    "name": "s1_00080",
+    "model": "tools/train/runs/student-s1/models/student_00080.udnn",
+    "mix": 1000,
+    "weight": 1.0,
+    "target": {
+     "kills_3min_median": [
+      15,
+      40
+     ]
+    }
+   },
+   {
+    "name": "s1_00320",
+    "model": "tools/train/runs/student-s1/models/student_00320.udnn",
+    "mix": 1000,
+    "weight": 1.0,
+    "target": {
+     "kills_3min_median": [
+      8,
+      30
+     ],
+     "survival_median_sec": [
+      90,
+      180
+     ]
+    }
+   }
+  ],
+  "max_ticks": 10800,
+  "perks": true,
+  "students": 3,
+  "field": [
+   960,
+   720
+  ],
+  "threads": 4,
+  "eval_exe": "build/train-env/danmaku_eval.exe",
+  "eval_exe_sha256": "0a42b0b664bd7045664e8c185123932a77269f16c49893f315c7d15e2370fc6c",
+  "model_sha256": {
+   "tools/train/runs/student-s1/models/student_00080.udnn": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "tools/train/runs/student-s1/models/student_00320.udnn": "b622dedc8ba0869dc3e8e2c6423464a9d0090e3a59eaebdaa595790bc8e7f6e6"
+  }
+ },
+ "objective_config": {
+  "share_metric": "energy_share",
+  "share_band": [
+   0.15,
+   0.4
+  ],
+  "weights": {
+   "share": 1.0,
+   "efficiency_cv": 0.5,
+   "difficulty": 1.0,
+   "reg_l1": 0.5,
+   "human": 1.0
+  },
+  "human_n_full": 200
+ },
+ "objective_before": {
+  "total": 0.9136428919716549,
+  "share": 0.5263112310926605,
+  "efficiency_cv": 0.592844962167439,
+  "difficulty": 0.0909090909090909,
+  "reg_l1": 1.7777236791647453e-07,
+  "human": 0.0
+ },
+ "objective_after": {
+  "total": 0.4201722180718729,
+  "share": 0.14171943523951674,
+  "efficiency_cv": 0.14076136052898103,
+  "difficulty": 0.11666666666666665,
+  "reg_l1": 0.1828108718023979,
+  "human": 0.0
+ },
+ "objective_delta_ci95": [
+  -0.5776262574665428,
+  -0.4352008449031544
+ ],
+ "metrics": [
+  {
+   "metric": "objective.difficulty",
+   "before": 0.0909090909090909,
+   "before_ci95": [
+    0.07575757575757575,
+    0.10424242424242423
+   ],
+   "after": 0.11666666666666665,
+   "after_ci95": [
+    0.075,
+    0.14166666666666666
+   ],
+   "delta": 0.025757575757575757,
+   "delta_ci95": [
+    -0.0159090909090909,
+    0.050757575757575765
+   ]
+  },
+  {
+   "metric": "objective.efficiency_cv",
+   "before": 0.592844962167439,
+   "before_ci95": [
+    0.5331847711687002,
+    0.7743986585756967
+   ],
+   "after": 0.14076136052898103,
+   "after_ci95": [
+    0.11569320348077744,
+    0.19286984691851694
+   ],
+   "delta": -0.45208360163845795,
+   "delta_ci95": [
+    -0.6190749170201872,
+    -0.34542237713169854
+   ]
+  },
+  {
+   "metric": "objective.human",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "objective.reg_l1",
+   "before": 1.7777236791647453e-07,
+   "before_ci95": [
+    1.7777236791647453e-07,
+    1.7777236791647453e-07
+   ],
+   "after": 0.1828108718023979,
+   "after_ci95": [
+    0.1828108718023979,
+    0.1828108718023979
+   ],
+   "delta": 0.18281069403003,
+   "delta_ci95": [
+    0.18281069403003,
+    0.18281069403003
+   ]
+  },
+  {
+   "metric": "objective.share",
+   "before": 0.5263112310926605,
+   "before_ci95": [
+    0.4875731921612817,
+    0.5664587546566263
+   ],
+   "after": 0.14171943523951674,
+   "after_ci95": [
+    0.11022111095341083,
+    0.17092271009814172
+   ],
+   "delta": -0.3845917958531438,
+   "delta_ci95": [
+    -0.42327338113351454,
+    -0.35585240003903795
+   ]
+  },
+  {
+   "metric": "objective.total",
+   "before": 0.9136428919716549,
+   "before_ci95": [
+    0.8651057014889776,
+    1.0238060030804443
+   ],
+   "after": 0.4201722180718729,
+   "after_ci95": [
+    0.36860305337342014,
+    0.4786199348527908
+   ],
+   "delta": -0.49347067389978205,
+   "delta_ci95": [
+    -0.5776262574665428,
+    -0.4352008449031544
+   ]
+  },
+  {
+   "metric": "overall.course.energy_share",
+   "before": 0.11621212290884617,
+   "before_ci95": [
+    0.10148657903863643,
+    0.13058048894350427
+   ],
+   "after": 0.06956796029221296,
+   "after_ci95": [
+    0.05334958095728306,
+    0.08900145076670783
+   ],
+   "delta": -0.046644162616633206,
+   "delta_ci95": [
+    -0.06983110557571083,
+    -0.023990762312131413
+   ]
+  },
+  {
+   "metric": "overall.course.kills_per_100_energy",
+   "before": 2.640088071085948,
+   "before_ci95": [
+    1.938701279306118,
+    2.7326493354972308
+   ],
+   "after": 2.6907334211682037,
+   "after_ci95": [
+    2.329836356055868,
+    3.0886450477626943
+   ],
+   "delta": 0.0506453500822559,
+   "delta_ci95": [
+    -0.3613915504578025,
+    0.920348904815182
+   ]
+  },
+  {
+   "metric": "overall.mine.energy_share",
+   "before": 0.6947274312644874,
+   "before_ci95": [
+    0.6706418036358607,
+    0.7200322462887928
+   ],
+   "after": 0.32906609749090787,
+   "after_ci95": [
+    0.30884707060297706,
+    0.3486747221722806
+   ],
+   "delta": -0.36566133377357957,
+   "delta_ci95": [
+    -0.39663179957747396,
+    -0.3370525002938252
+   ]
+  },
+  {
+   "metric": "overall.mine.kills_per_100_energy",
+   "before": 1.1963495167582658,
+   "before_ci95": [
+    1.1093293700313651,
+    1.300676169256505
+   ],
+   "after": 2.5473205513700687,
+   "after_ci95": [
+    2.3874838801659024,
+    2.700637818042993
+   ],
+   "delta": 1.350971034611803,
+   "delta_ci95": [
+    1.1689538004968025,
+    1.5419956343235919
+   ]
+  },
+  {
+   "metric": "overall.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "overall.ring.energy_share",
+   "before": 0.12708471777215155,
+   "before_ci95": [
+    0.11728464261165643,
+    0.1363420182268307
+   ],
+   "after": 0.18134955176745843,
+   "after_ci95": [
+    0.1732473469082449,
+    0.19001241446864464
+   ],
+   "delta": 0.05426483399530688,
+   "delta_ci95": [
+    0.04202545272892638,
+    0.0682008167240118
+   ]
+  },
+  {
+   "metric": "overall.ring.kills_per_100_energy",
+   "before": 1.5974518720200672,
+   "before_ci95": [
+    1.3556989207440486,
+    1.9496386113544075
+   ],
+   "after": 2.6924076798821375,
+   "after_ci95": [
+    2.4328154278845435,
+    2.9288159646839538
+   ],
+   "delta": 1.0949558078620703,
+   "delta_ci95": [
+    0.6640336455221852,
+    1.4783024652194632
+   ]
+  },
+  {
+   "metric": "overall.shower.energy_share",
+   "before": 0.061975728054514796,
+   "before_ci95": [
+    0.036761097921402835,
+    0.08832606690653677
+   ],
+   "after": 0.4200163904494207,
+   "after_ci95": [
+    0.39471181698792834,
+    0.4509483878681864
+   ],
+   "delta": 0.3580406623949059,
+   "delta_ci95": [
+    0.31714600675294086,
+    0.402593502592457
+   ]
+  },
+  {
+   "metric": "overall.shower.kills_per_100_energy",
+   "before": 2.668571428571428,
+   "before_ci95": [
+    1.898653846153846,
+    2.801205400192864
+   ],
+   "after": 2.9068598068598073,
+   "after_ci95": [
+    2.794796509475737,
+    3.05828647534226
+   ],
+   "delta": 0.23828837828837912,
+   "delta_ci95": [
+    0.0778715782783326,
+    0.9703438747310138
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.boss_dead_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.course.energy_share",
+   "before": 0.08997000999666778,
+   "before_ci95": [
+    0.06135296998988428,
+    0.1168626101267896
+   ],
+   "after": 0.07679955316623613,
+   "after_ci95": [
+    0.05114059403024734,
+    0.09674354131060142
+   ],
+   "delta": -0.013170456830431651,
+   "delta_ci95": [
+    -0.04831409611129228,
+    0.01952790591969
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.course.kills_per_100_energy",
+   "before": 1.7037037037037037,
+   "before_ci95": [
+    1.4960820895522389,
+    1.9059246954595792
+   ],
+   "after": 1.7272727272727273,
+   "after_ci95": [
+    1.347360248447205,
+    2.220999999999999
+   ],
+   "delta": 0.023569023569023573,
+   "delta_ci95": [
+    -0.5093506549714351,
+    0.6097132776783939
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.course.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.course.use_share",
+   "before": 0.039705882352941174,
+   "before_ci95": [
+    0.026191732702250295,
+    0.05313836204065689
+   ],
+   "after": 0.036605657237936774,
+   "after_ci95": [
+    0.024558302293178198,
+    0.04636891002255817
+   ],
+   "delta": -0.0031002251150044,
+   "delta_ci95": [
+    -0.0211041245703821,
+    0.012107192449647674
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.efficiency_cv",
+   "before": 0.3826999632637936,
+   "before_ci95": [
+    0.26876070437317173,
+    0.7232033795267336
+   ],
+   "after": 0.10258138838312804,
+   "after_ci95": [
+    0.036586281687490875,
+    0.21337585898342903
+   ],
+   "delta": -0.28011857488066555,
+   "delta_ci95": [
+    -0.6266508491539563,
+    -0.09075867629985349
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.kills_3min_mean",
+   "before": 16.875,
+   "before_ci95": [
+    14.5296875,
+    19.5
+   ],
+   "after": 35.5,
+   "after_ci95": [
+    33.871875,
+    37.440625
+   ],
+   "delta": 18.625,
+   "delta_ci95": [
+    15.49375,
+    21.6578125
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.kills_3min_median",
+   "before": 17.0,
+   "before_ci95": [
+    14.0,
+    18.0
+   ],
+   "after": 35.0,
+   "after_ci95": [
+    33.0,
+    38.0
+   ],
+   "delta": 18.0,
+   "delta_ci95": [
+    16.0,
+    22.26249999999999
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.kills_per_min",
+   "before": 5.625,
+   "before_ci95": [
+    4.843229166666666,
+    6.499999999999999
+   ],
+   "after": 11.833333333333332,
+   "after_ci95": [
+    11.290625,
+    12.48020833333333
+   ],
+   "delta": 6.208333333333332,
+   "delta_ci95": [
+    5.164583333333334,
+    7.219270833333333
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.mine.energy_share",
+   "before": 0.7817394201932689,
+   "before_ci95": [
+    0.7239384424634276,
+    0.8324521204633163
+   ],
+   "after": 0.3860922990993507,
+   "after_ci95": [
+    0.36443661346022427,
+    0.40442181418955514
+   ],
+   "delta": -0.3956471210939182,
+   "delta_ci95": [
+    -0.4495389453098647,
+    -0.34006605128790107
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.mine.kills_per_100_energy",
+   "before": 0.711849957374254,
+   "before_ci95": [
+    0.6098197540463556,
+    0.8175653043811965
+   ],
+   "after": 2.088607594936709,
+   "after_ci95": [
+    1.9683375961350598,
+    2.230133246183021
+   ],
+   "delta": 1.3767576375624548,
+   "delta_ci95": [
+    1.2073513590350138,
+    1.5444204686674987
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.mine.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.mine.use_share",
+   "before": 0.8625,
+   "before_ci95": [
+    0.8322362866622244,
+    0.8873360577225129
+   ],
+   "after": 0.6572379367720466,
+   "after_ci95": [
+    0.631342832482065,
+    0.6786304798125573
+   ],
+   "delta": -0.20526206322795348,
+   "delta_ci95": [
+    -0.2324075045552168,
+    -0.17721694256499448
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.ring.energy_share",
+   "before": 0.10496501166277908,
+   "before_ci95": [
+    0.08889447208421518,
+    0.12298423051929375
+   ],
+   "after": 0.15311038190323256,
+   "after_ci95": [
+    0.1385333655957439,
+    0.16799494687403352
+   ],
+   "delta": 0.04814537024045348,
+   "delta_ci95": [
+    0.031544175172872425,
+    0.06498287654094134
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.ring.kills_per_100_energy",
+   "before": 1.3015873015873016,
+   "before_ci95": [
+    1.024,
+    1.626190476190476
+   ],
+   "after": 2.2343821249430005,
+   "after_ci95": [
+    1.9155773420479303,
+    2.5511571130946336
+   ],
+   "delta": 0.9327948233556989,
+   "delta_ci95": [
+    0.5019743682989266,
+    1.3917656717859554
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.ring.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.ring.use_share",
+   "before": 0.09264705882352942,
+   "before_ci95": [
+    0.07781342573000423,
+    0.10909136223308462
+   ],
+   "after": 0.2146422628951747,
+   "after_ci95": [
+    0.19605914429530202,
+    0.23604667143387856
+   ],
+   "delta": 0.1219952040716453,
+   "delta_ci95": [
+    0.10306082886700917,
+    0.1396166071853508
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.share_penalty",
+   "before": 0.6134788403865378,
+   "before_ci95": [
+    0.4978768849268554,
+    0.7149042409266325
+   ],
+   "after": 0.07320044683376387,
+   "after_ci95": [
+    0.05397103690897837,
+    0.11185549893625332
+   ],
+   "delta": -0.540278393552774,
+   "delta_ci95": [
+    -0.6236148269821298,
+    -0.42534907411132683
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.shower.energy_share",
+   "before": 0.02332555814728424,
+   "before_ci95": [
+    0.0,
+    0.055847964006851734
+   ],
+   "after": 0.3839977658311806,
+   "after_ci95": [
+    0.357810000817251,
+    0.41515328594752154
+   ],
+   "delta": 0.36067220768389635,
+   "delta_ci95": [
+    0.3148721506536899,
+    0.40521644626798814
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.shower.kills_per_100_energy",
+   "before": 2.2857142857142856,
+   "before_ci95": [
+    0.0,
+    2.6
+   ],
+   "after": 1.8272727272727274,
+   "after_ci95": [
+    1.5525274294670846,
+    2.098783283371539
+   ],
+   "delta": -0.4584415584415582,
+   "delta_ci95": [
+    -0.8969495412844037,
+    1.8166304347826088
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.shower.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.shower.use_share",
+   "before": 0.005147058823529412,
+   "before_ci95": [
+    0.0,
+    0.01279982378305484
+   ],
+   "after": 0.09151414309484193,
+   "after_ci95": [
+    0.08422791081750619,
+    0.10090831635920043
+   ],
+   "delta": 0.08636708427131252,
+   "delta_ci95": [
+    0.07470145191849285,
+    0.09835625961905602
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.survival_mean_sec",
+   "before": 180.0,
+   "before_ci95": [
+    180.0,
+    180.0
+   ],
+   "after": 180.0,
+   "after_ci95": [
+    180.0,
+    180.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00080.survival_median_sec",
+   "before": 180.0,
+   "before_ci95": [
+    180.0,
+    180.0
+   ],
+   "after": 180.0,
+   "after_ci95": [
+    180.0,
+    180.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.boss_dead_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.course.energy_share",
+   "before": 0.0033818058843422386,
+   "before_ci95": [
+    0.0,
+    0.008446235137981711
+   ],
+   "after": 0.08162106533233969,
+   "after_ci95": [
+    0.0601328887935689,
+    0.11191372253470991
+   ],
+   "delta": 0.07823925944799745,
+   "delta_ci95": [
+    0.05824815296422642,
+    0.10428348826118872
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.course.kills_per_100_energy",
+   "before": 2.0,
+   "before_ci95": [
+    0.0,
+    2.0
+   ],
+   "after": 1.4782608695652173,
+   "after_ci95": [
+    0.9883333333333333,
+    1.9033333333333329
+   ],
+   "delta": -0.5217391304347827,
+   "delta_ci95": [
+    -1.0116666666666667,
+    1.729670329670329
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.course.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.course.use_share",
+   "before": 0.001366120218579235,
+   "before_ci95": [
+    0.0,
+    0.003419972640218878
+   ],
+   "after": 0.036021926389976505,
+   "after_ci95": [
+    0.026101237842617152,
+    0.04894884248590771
+   ],
+   "delta": 0.03465580617139727,
+   "delta_ci95": [
+    0.02562512385139045,
+    0.04632805906734134
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.efficiency_cv",
+   "before": 1.06237549778165,
+   "before_ci95": [
+    0.9721643488869303,
+    1.530992122462197
+   ],
+   "after": 0.18438711594615587,
+   "after_ci95": [
+    0.1339367833157241,
+    0.26311615106733294
+   ],
+   "delta": -0.8779883818354941,
+   "delta_ci95": [
+    -1.3301939338448732,
+    -0.7348427597330953
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.kills_3min_mean",
+   "before": 2.3125,
+   "before_ci95": [
+    1.8125,
+    2.9375
+   ],
+   "after": 24.8125,
+   "after_ci95": [
+    21.9375,
+    27.5328125
+   ],
+   "delta": 22.5,
+   "delta_ci95": [
+    19.25,
+    25.6875
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.kills_3min_median",
+   "before": 2.0,
+   "before_ci95": [
+    2.0,
+    3.0
+   ],
+   "after": 25.5,
+   "after_ci95": [
+    21.0,
+    28.0
+   ],
+   "delta": 23.5,
+   "delta_ci95": [
+    18.0,
+    26.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.kills_per_min",
+   "before": 0.7708333333333333,
+   "before_ci95": [
+    0.6041666666666666,
+    0.9791666666666665
+   ],
+   "after": 8.270833333333334,
+   "after_ci95": [
+    7.312500000000001,
+    9.177604166666667
+   ],
+   "delta": 7.500000000000001,
+   "delta_ci95": [
+    6.416666666666667,
+    8.5625
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.mine.energy_share",
+   "before": 0.9577274264457221,
+   "before_ci95": [
+    0.9420532326613847,
+    0.9704142011834319
+   ],
+   "after": 0.43074630043649526,
+   "after_ci95": [
+    0.3830049586270409,
+    0.47698277945764994
+   ],
+   "delta": -0.5269811260092268,
+   "delta_ci95": [
+    -0.5797939302052296,
+    -0.47132143088323086
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.mine.kills_per_100_energy",
+   "before": 0.0847457627118644,
+   "before_ci95": [
+    0.06689908594479566,
+    0.10673753605566011
+   ],
+   "after": 1.2440270225737353,
+   "after_ci95": [
+    1.0876585126641058,
+    1.4268020115477742
+   ],
+   "delta": 1.159281259861871,
+   "delta_ci95": [
+    0.9883125300486985,
+    1.3529769175724464
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.mine.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.mine.use_share",
+   "before": 0.9672131147540983,
+   "before_ci95": [
+    0.9551668038401072,
+    0.9768550034036759
+   ],
+   "after": 0.6789350039154268,
+   "after_ci95": [
+    0.6376499378084766,
+    0.7155763562960161
+   ],
+   "delta": -0.2882781108386715,
+   "delta_ci95": [
+    -0.3349643582455985,
+    -0.2448218976756736
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.ring.energy_share",
+   "before": 0.038890767669935745,
+   "before_ci95": [
+    0.026980239824353994,
+    0.05406550838863686
+   ],
+   "after": 0.1646971148727776,
+   "after_ci95": [
+    0.15139196217464326,
+    0.17839392988402106
+   ],
+   "delta": 0.12580634720284187,
+   "delta_ci95": [
+    0.10096401171910584,
+    0.14681654132332664
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.ring.kills_per_100_energy",
+   "before": 0.9565217391304348,
+   "before_ci95": [
+    0.4402020202020202,
+    1.6020833333333324
+   ],
+   "after": 1.9607843137254901,
+   "after_ci95": [
+    1.6568122744593332,
+    2.2190816342050046
+   ],
+   "delta": 1.0042625745950553,
+   "delta_ci95": [
+    0.3146278024568606,
+    1.5489077773604625
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.ring.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.ring.use_share",
+   "before": 0.031420765027322405,
+   "before_ci95": [
+    0.02175703642767977,
+    0.04379138026444043
+   ],
+   "after": 0.21378230227094752,
+   "after_ci95": [
+    0.1914816534040672,
+    0.2367566117180835
+   ],
+   "delta": 0.1823615372436251,
+   "delta_ci95": [
+    0.15230771587807582,
+    0.21291179388144357
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.share_penalty",
+   "before": 0.9654548528914441,
+   "before_ci95": [
+    0.9341064653227695,
+    0.9908284023668639
+   ],
+   "after": 0.09912523510415554,
+   "after_ci95": [
+    0.04546371834705135,
+    0.1604142573972464
+   ],
+   "delta": -0.8663296177872886,
+   "delta_ci95": [
+    -0.9333541277632832,
+    -0.7861583769693329
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.shower.energy_share",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.32293551935838744,
+   "after_ci95": [
+    0.2741300681667208,
+    0.36742623657748663
+   ],
+   "delta": 0.32293551935838744,
+   "delta_ci95": [
+    0.2741300681667208,
+    0.36742623657748663
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.shower.kills_per_100_energy",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 1.3296703296703296,
+   "after_ci95": [
+    1.1441453940066593,
+    1.6489192062367115
+   ],
+   "delta": 1.3296703296703296,
+   "delta_ci95": [
+    1.1441453940066593,
+    1.6489192062367115
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.shower.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.shower.use_share",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.07126076742364917,
+   "after_ci95": [
+    0.057728378526536624,
+    0.08567043618739903
+   ],
+   "delta": 0.07126076742364917,
+   "delta_ci95": [
+    0.057728378526536624,
+    0.08567043618739903
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.survival_mean_sec",
+   "before": 180.0,
+   "before_ci95": [
+    180.0,
+    180.0
+   ],
+   "after": 180.0,
+   "after_ci95": [
+    180.0,
+    180.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.s1_00320.survival_median_sec",
+   "before": 180.0,
+   "before_ci95": [
+    180.0,
+    180.0
+   ],
+   "after": 180.0,
+   "after_ci95": [
+    180.0,
+    180.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.script.boss_dead_rate",
+   "before": 0.0625,
+   "before_ci95": [
+    0.0,
+    0.1875
+   ],
+   "after": 0.0625,
+   "after_ci95": [
+    0.0,
+    0.1875
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    -0.1875,
+    0.1875
+   ]
+  },
+  {
+   "metric": "tier.script.course.energy_share",
+   "before": 0.2552845528455285,
+   "before_ci95": [
+    0.21884916200770033,
+    0.29583935074968076
+   ],
+   "after": 0.05028326237806309,
+   "after_ci95": [
+    0.027196839774294025,
+    0.07763472759730294
+   ],
+   "delta": -0.2050012904674654,
+   "delta_ci95": [
+    -0.25602079765695673,
+    -0.16079971968829412
+   ]
+  },
+  {
+   "metric": "tier.script.course.kills_per_100_energy",
+   "before": 4.2165605095541405,
+   "before_ci95": [
+    4.043303571428572,
+    4.395209580838324
+   ],
+   "after": 4.866666666666666,
+   "after_ci95": [
+    3.9691176470588236,
+    5.785823754789272
+   ],
+   "delta": 0.6501061571125257,
+   "delta_ci95": [
+    -0.30341956059532205,
+    1.6479503367003363
+   ]
+  },
+  {
+   "metric": "tier.script.course.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.script.course.use_share",
+   "before": 0.15257531584062195,
+   "before_ci95": [
+    0.12804319780819004,
+    0.17786551085272553
+   ],
+   "after": 0.031413612565445025,
+   "after_ci95": [
+    0.01702988693268076,
+    0.04912977297794528
+   ],
+   "delta": -0.12116170327517692,
+   "delta_ci95": [
+    -0.15190520051346193,
+    -0.09320013957326635
+   ]
+  },
+  {
+   "metric": "tier.script.efficiency_cv",
+   "before": 0.33345942545687346,
+   "before_ci95": [
+    0.2942847930126131,
+    0.38562397011922783
+   ],
+   "after": 0.13531557725765925,
+   "after_ci95": [
+    0.09471595402376391,
+    0.1983316731944833
+   ],
+   "delta": -0.1981438481992142,
+   "delta_ci95": [
+    -0.2752869531540366,
+    -0.11633351585129793
+   ]
+  },
+  {
+   "metric": "tier.script.kills_3min_mean",
+   "before": 68.625,
+   "before_ci95": [
+    65.2171875,
+    71.3453125
+   ],
+   "after": 92.0,
+   "after_ci95": [
+    84.5921875,
+    96.565625
+   ],
+   "delta": 23.375,
+   "delta_ci95": [
+    15.9046875,
+    30.13437499999999
+   ]
+  },
+  {
+   "metric": "tier.script.kills_3min_median",
+   "before": 69.0,
+   "before_ci95": [
+    65.2375,
+    72.0
+   ],
+   "after": 94.0,
+   "after_ci95": [
+    89.0,
+    97.0
+   ],
+   "delta": 25.0,
+   "delta_ci95": [
+    17.7375,
+    30.76249999999999
+   ]
+  },
+  {
+   "metric": "tier.script.kills_per_min",
+   "before": 23.02007442738089,
+   "before_ci95": [
+    21.7390625,
+    24.06802259928392
+   ],
+   "after": 31.49130886941019,
+   "after_ci95": [
+    30.60342191475827,
+    32.38359920517011
+   ],
+   "delta": 8.4712344420293,
+   "delta_ci95": [
+    6.910750469299707,
+    10.215489764308845
+   ]
+  },
+  {
+   "metric": "tier.script.mine.energy_share",
+   "before": 0.34471544715447155,
+   "before_ci95": [
+    0.3017503769505735,
+    0.3875819222413243
+   ],
+   "after": 0.17035969293687775,
+   "after_ci95": [
+    0.15527257641738235,
+    0.1888113780047055
+   ],
+   "delta": -0.1743557542175938,
+   "delta_ci95": [
+    -0.2170905269820266,
+    -0.13286722223569816
+   ]
+  },
+  {
+   "metric": "tier.script.mine.kills_per_100_energy",
+   "before": 2.792452830188679,
+   "before_ci95": [
+    2.5224680409567806,
+    3.0859401102572668
+   ],
+   "after": 4.309327036599764,
+   "after_ci95": [
+    3.9101346348686774,
+    4.640979046080675
+   ],
+   "delta": 1.5168742064110847,
+   "delta_ci95": [
+    1.0606321740710438,
+    2.0100885940108912
+   ]
+  },
+  {
+   "metric": "tier.script.mine.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.script.mine.use_share",
+   "before": 0.5150631681243926,
+   "before_ci95": [
+    0.4739760779572847,
+    0.5523439851579889
+   ],
+   "after": 0.38010471204188484,
+   "after_ci95": [
+    0.34863189086372565,
+    0.41503748059594603
+   ],
+   "delta": -0.13495845608250773,
+   "delta_ci95": [
+    -0.17623478790607483,
+    -0.0984515844453722
+   ]
+  },
+  {
+   "metric": "tier.script.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.script.ring.energy_share",
+   "before": 0.23739837398373984,
+   "before_ci95": [
+    0.21472037095299656,
+    0.26281960172634106
+   ],
+   "after": 0.2262411585263652,
+   "after_ci95": [
+    0.2075932859001719,
+    0.24636513302126398
+   ],
+   "delta": -0.011157215457374636,
+   "delta_ci95": [
+    -0.041873694877426926,
+    0.015932393366782666
+   ]
+  },
+  {
+   "metric": "tier.script.ring.kills_per_100_energy",
+   "before": 2.5342465753424657,
+   "before_ci95": [
+    2.0299299130922344,
+    3.0097504194630873
+   ],
+   "after": 3.8820566009779225,
+   "after_ci95": [
+    3.40032821639294,
+    4.39035942705741
+   ],
+   "delta": 1.3478100256354568,
+   "delta_ci95": [
+    0.7089966380390713,
+    2.1774096109456136
+   ]
+  },
+  {
+   "metric": "tier.script.ring.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.script.ring.use_share",
+   "before": 0.28377065111758987,
+   "before_ci95": [
+    0.25827841473323104,
+    0.3067308088459745
+   ],
+   "after": 0.4157068062827225,
+   "after_ci95": [
+    0.3840908595464445,
+    0.44956805172779307
+   ],
+   "delta": 0.13193615516513263,
+   "delta_ci95": [
+    0.1006334190879173,
+    0.1647099287632354
+   ]
+  },
+  {
+   "metric": "tier.script.share_penalty",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.043412745311479414
+   ],
+   "after": 0.25283262378063087,
+   "after_ci95": [
+    0.2027093328844816,
+    0.3002291389963232
+   ],
+   "delta": 0.25283262378063087,
+   "delta_ci95": [
+    0.19073196160643716,
+    0.2937928360044377
+   ]
+  },
+  {
+   "metric": "tier.script.shower.energy_share",
+   "before": 0.16260162601626016,
+   "before_ci95": [
+    0.10658725468852052,
+    0.21695594939161755
+   ],
+   "after": 0.553115886158694,
+   "after_ci95": [
+    0.5257218327211073,
+    0.5807335925078987
+   ],
+   "delta": 0.39051426014243384,
+   "delta_ci95": [
+    0.31787399159652174,
+    0.4621406142000357
+   ]
+  },
+  {
+   "metric": "tier.script.shower.kills_per_100_energy",
+   "before": 5.72,
+   "before_ci95": [
+    5.515537054409005,
+    5.9375
+   ],
+   "after": 5.5636363636363635,
+   "after_ci95": [
+    5.32896162672106,
+    5.767441860465116
+   ],
+   "delta": -0.15636363636363626,
+   "delta_ci95": [
+    -0.4107475256135815,
+    0.13321096137296876
+   ]
+  },
+  {
+   "metric": "tier.script.shower.reject_rate",
+   "before": 0.0,
+   "before_ci95": [
+    0.0,
+    0.0
+   ],
+   "after": 0.0,
+   "after_ci95": [
+    0.0,
+    0.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "metric": "tier.script.shower.use_share",
+   "before": 0.04859086491739553,
+   "before_ci95": [
+    0.03031416745493789,
+    0.0691440931256882
+   ],
+   "after": 0.17277486910994763,
+   "after_ci95": [
+    0.16049612226277374,
+    0.18603741042354532
+   ],
+   "delta": 0.1241840041925521,
+   "delta_ci95": [
+    0.09676616039843003,
+    0.14967192891555806
+   ]
+  },
+  {
+   "metric": "tier.script.survival_mean_sec",
+   "before": 178.865625,
+   "before_ci95": [
+    176.596875,
+    180.0
+   ],
+   "after": 175.28645833333331,
+   "after_ci95": [
+    165.859375,
+    180.0
+   ],
+   "delta": -3.57916666666668,
+   "delta_ci95": [
+    -14.140625,
+    2.8642968749999738
+   ]
+  },
+  {
+   "metric": "tier.script.survival_median_sec",
+   "before": 180.0,
+   "before_ci95": [
+    180.0,
+    180.0
+   ],
+   "after": 180.0,
+   "after_ci95": [
+    180.0,
+    180.0
+   ],
+   "delta": 0.0,
+   "delta_ci95": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "human": null,
+ "base_patch": {
+  "version": 6,
+  "name": "cfg6 默认规则",
+  "params": []
+ },
+ "diff": [
+  {
+   "key": "ring.cost",
+   "zh": "桃李苑费用",
+   "default": 25,
+   "from": 25,
+   "to": 17,
+   "changed": true
+  },
+  {
+   "key": "ring.windup_ticks",
+   "zh": "桃李苑预警时长",
+   "default": 24,
+   "from": 24,
+   "to": 16,
+   "changed": true
+  },
+  {
+   "key": "ring.bullet_speed",
+   "zh": "桃李苑弹速",
+   "default": 360.0,
+   "from": 360.0,
+   "to": 410.0,
+   "changed": true
+  },
+  {
+   "key": "ring.manual_arc_span_deg",
+   "zh": "桃李苑扇面角度",
+   "default": 160.0,
+   "from": 160.0,
+   "to": 167.0,
+   "changed": true
+  },
+  {
+   "key": "course.bullet_speed",
+   "zh": "课表弹速",
+   "default": 210.0,
+   "from": 210.0,
+   "to": 190.0,
+   "changed": true
+  },
+  {
+   "key": "course.manual_shots_per_wave",
+   "zh": "课表每波弹数",
+   "default": 24,
+   "from": 24,
+   "to": 22,
+   "changed": true
+  },
+  {
+   "key": "course.lane_spread_px",
+   "zh": "课表弹墙半宽",
+   "default": 140.0,
+   "from": 140.0,
+   "to": 146.0,
+   "changed": true
+  },
+  {
+   "key": "mine.cost",
+   "zh": "金矿费用",
+   "default": 20,
+   "from": 20,
+   "to": 14,
+   "changed": true
+  },
+  {
+   "key": "mine.windup_ticks",
+   "zh": "金矿预警时长",
+   "default": 18,
+   "from": 18,
+   "to": 10,
+   "changed": true
+  },
+  {
+   "key": "mine.bullet_speed",
+   "zh": "金矿弹速",
+   "default": 480.0,
+   "from": 480.0,
+   "to": 530.0,
+   "changed": true
+  },
+  {
+   "key": "mine.wave_count",
+   "zh": "金矿波数",
+   "default": 3,
+   "from": 3,
+   "to": 2,
+   "changed": true
+  },
+  {
+   "key": "mine.manual_arc_span_deg",
+   "zh": "金矿扇面角度",
+   "default": 40.0,
+   "from": 40.0,
+   "to": 33.0,
+   "changed": true
+  },
+  {
+   "key": "mine.spawn_safety_radius",
+   "zh": "金矿安全半径",
+   "default": 120.0,
+   "from": 120.0,
+   "to": 134.0,
+   "changed": true
+  },
+  {
+   "key": "shower.windup_ticks",
+   "zh": "淋浴预警时长",
+   "default": 90,
+   "from": 90,
+   "to": 46,
+   "changed": true
+  },
+  {
+   "key": "shower.bullet_speed",
+   "zh": "淋浴弹速",
+   "default": 240.0,
+   "from": 240.0,
+   "to": 190.0,
+   "changed": true
+  },
+  {
+   "key": "shower.wave_count",
+   "zh": "淋浴波数",
+   "default": 5,
+   "from": 5,
+   "to": 6,
+   "changed": true
+  },
+  {
+   "key": "shower.manual_density_pitch_px",
+   "zh": "淋浴弹间距",
+   "default": 51.0,
+   "from": 51.0,
+   "to": 63.0,
+   "changed": true
+  },
+  {
+   "key": "perk.energy_regen.magnitude",
+   "zh": "强化「加课」幅度",
+   "default": 0.2,
+   "from": 0.2,
+   "to": 0.1,
+   "changed": true
+  },
+  {
+   "key": "perk.energy_max.magnitude",
+   "zh": "强化「扩招」幅度",
+   "default": 20.0,
+   "from": 20.0,
+   "to": 24.0,
+   "changed": true
+  },
+  {
+   "key": "perk.course_tight.magnitude",
+   "zh": "强化「调课」幅度",
+   "default": 0.2,
+   "from": 0.2,
+   "to": 0.27,
+   "changed": true
+  },
+  {
+   "key": "perk.shower_wave.magnitude",
+   "zh": "强化「加时」幅度",
+   "default": 1.0,
+   "from": 1.0,
+   "to": 0.0,
+   "changed": true
+  },
+  {
+   "key": "perk.bullet_speed.magnitude",
+   "zh": "强化「快弹」幅度",
+   "default": 0.1,
+   "from": 0.1,
+   "to": 0.13,
+   "changed": true
+  },
+  {
+   "key": "perk.boss_speed.magnitude",
+   "zh": "强化「教授步伐」幅度",
+   "default": 0.1,
+   "from": 0.1,
+   "to": 0.13,
+   "changed": true
+  },
+  {
+   "key": "perk.boss_invuln.magnitude",
+   "zh": "强化「铁饭碗」幅度",
+   "default": 0.4,
+   "from": 0.4,
+   "to": 0.23,
+   "changed": true
+  },
+  {
+   "key": "perk.kill_refund.magnitude",
+   "zh": "强化「挂科返点」幅度",
+   "default": 4.0,
+   "from": 4.0,
+   "to": 3.5,
+   "changed": true
+  }
+ ]
+}

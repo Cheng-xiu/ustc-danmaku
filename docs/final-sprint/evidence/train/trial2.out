@@ -1,0 +1,24 @@
+[eval @0] return=-33.7316 length=1018.9 kills=60.812 ticks=7200.000 boss_dead=0.000 truncated=1.000 boss_hits=0.359 student_hits=185.734 gpa=3.221 deployed=64.500 perk_picks=4.828 use_ring=14.359 use_course=1.922 use_mine=27.562 use_shower=1.922 energy_ring=0.305 energy_course=0.080 energy_mine=0.476 energy_shower=0.138 kills_per_100_energy=5.050 reject_rate=0.000
+[upd 10/200] steps=1310720 ret=nan len=nan ent=1.817 kl=0.0052  sps=59111
+[upd 20/200] steps=2621440 ret=nan len=nan ent=1.697 kl=0.0035 eval=-15.6288 sps=58403
+[upd 30/200] steps=3932160 ret=nan len=nan ent=1.617 kl=0.0030  sps=55765
+[upd 40/200] steps=5242880 ret=nan len=nan ent=1.587 kl=0.0032 eval=-6.1318 sps=56370
+[upd 50/200] steps=6553600 ret=-9.3723 len=1097.7 ent=1.512 kl=0.0032  sps=55021
+[upd 60/200] steps=7864320 ret=-3.3131 len=1125.1 ent=1.423 kl=0.0028 eval=0.5153 sps=55267
+[upd 70/200] steps=9175040 ret=0.3225 len=1151.4 ent=1.348 kl=0.0023  sps=54776
+[upd 80/200] steps=10485760 ret=nan len=nan ent=1.293 kl=0.0030 eval=2.6972 sps=55652
+[upd 90/200] steps=11796480 ret=nan len=nan ent=1.240 kl=0.0027  sps=55414
+[upd 100/200] steps=13107200 ret=nan len=nan ent=1.200 kl=0.0027 eval=3.1645 sps=56219
+[upd 110/200] steps=14417920 ret=nan len=nan ent=1.139 kl=0.0023  sps=56181
+[upd 120/200] steps=15728640 ret=-1.0313 len=1120.0 ent=1.140 kl=0.0020 eval=3.3645 sps=56710
+[upd 130/200] steps=17039360 ret=1.6492 len=1152.4 ent=1.110 kl=0.0021  sps=56489
+[upd 140/200] steps=18350080 ret=2.2158 len=1158.4 ent=1.066 kl=0.0019 eval=4.1657 sps=56788
+[upd 150/200] steps=19660800 ret=3.4395 len=1169.8 ent=1.097 kl=0.0017  sps=56725
+[upd 160/200] steps=20971520 ret=3.9494 len=1174.5 ent=1.074 kl=0.0018 eval=4.9676 sps=57375
+[upd 170/200] steps=22282240 ret=5.8468 len=1191.4 ent=1.030 kl=0.0015  sps=57448
+[upd 180/200] steps=23592960 ret=nan len=nan ent=1.036 kl=0.0015 eval=4.6216 sps=57976
+[upd 190/200] steps=24903680 ret=nan len=nan ent=1.007 kl=0.0013  sps=58027
+[upd 200/200] steps=26214400 ret=nan len=nan ent=0.977 kl=0.0012 eval=5.2250 sps=58402
+警告：UDNN1 导出误差 1.14e-05 >= 1e-5
+评估回报 前 -33.7316 -> 后 5.2250；存活时间/指标：{'return': -33.7316, 'length': 1018.9375, 'episodes': 64.0, 'kills': 60.8125, 'ticks': 7200.0, 'boss_dead': 0.0, 'truncated': 1.0, 'boss_hits': 0.3594, 'student_hits': 185.7344, 'gpa': 3.2211, 'deployed': 64.5, 'perk_picks': 4.8281, 'use_ring': 14.3594, 'use_course': 1.9219, 'use_mine': 27.5625, 'use_shower': 1.9219, 'energy_ring': 0.3054, 'energy_course': 0.0801, 'energy_mine': 0.4763, 'energy_shower': 0.1382, 'kills_per_100_energy': 5.05, 'reject_rate': 0.0} -> {'return': 5.225, 'length': 1178.7344, 'episodes': 64.0, 'kills': 5.4688, 'ticks': 7200.0, 'boss_dead': 0.0, 'truncated': 1.0, 'boss_hits': 0.0, 'student_hits': 18.8281, 'gpa': 0.8397, 'deployed': 7.75, 'perk_picks': 0.7812, 'use_ring': 5.125, 'use_course': 0.6562, 'use_mine': 49.6719, 'use_shower': 0.4219, 'energy_ring': 0.1026, 'energy_course': 0.0254, 'energy_mine': 0.8435, 'energy_shower': 0.0285, 'kills_per_100_energy': 0.4417, 'reject_rate': 0.0}
+产物目录：tools/train/runs/student-s1-trial2

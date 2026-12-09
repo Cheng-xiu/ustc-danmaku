@@ -318,7 +318,7 @@ try {
     const tierNote = await page.locator('[data-ui="tier-note"]').innerText();
     report.tierNote = tierNote;
     check('main menu: “推荐原因：” shows the server reason without a repeated “系统推荐：” prefix',
-      /^推荐原因：/.test(tierNote) && !/推荐原因：\s*(系统推荐|依据)/.test(tierNote) && /局的操作更接近/.test(tierNote), tierNote);
+      /^推荐原因：/.test(tierNote) && !/推荐原因：\s*(系统推荐|依据)/.test(tierNote) && /(局的操作更接近|第一次玩先从旁听生开始)/.test(tierNote), tierNote);
 
     // 标准模式中途弃局：静默上传（不入榜，进入行为数据）
     await page.locator('[data-menu="standard"]').click();

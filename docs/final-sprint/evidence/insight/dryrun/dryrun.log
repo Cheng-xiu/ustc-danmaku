@@ -1,0 +1,61 @@
+服务器 http://127.0.0.1:62622（数据目录 /tmp/tmp.2wijjx8Gz7/data）
+{
+  "bots": 32,
+  "games": 384,
+  "uploaded": 384,
+  "failed": 0,
+  "verified": 384,
+  "dead": 77,
+  "quit": 36,
+  "truncated": 271,
+  "continuedRate": 0.515625,
+  "nicknameFallback": true,
+  "simSeconds": 60.062,
+  "wallSeconds": 68.754,
+  "armCounts": {
+    "t0:0": 84,
+    "t1:250": 96,
+    "t2:500": 109,
+    "t3:750": 47,
+    "t4:1000": 48
+  },
+  "note": "AI 虚拟玩家数据（isBot），不是真人数据"
+}
+导出 384 行 → 真人 0 局 / AI 虚拟玩家 384 局 → tools/insight/runs/dryrun/features.json
+[AI 虚拟玩家] n=384 特征 11 维；轮廓系数 k=3:0.268, k=4:0.310, k=5:0.323 → k=5
+  画像：金矿专精型 28%、控场型 20%、桃李专精型 27%、精算型 13%、养生型 12%
+  已知人格验证：匈牙利匹配准确率 0.599（k=5 时上限 0.625），纯度 0.599，ARI 0.520，NMI 0.695，命名一致率 0.599
+  诊断（强制 k=8）：匹配准确率 0.643，纯度 0.656，ARI 0.477，轮廓 0.277
+[真人] 真人局数 0 < 30，不建真人模型
+画像包质心来源：bot → tools/insight/runs/dryrun/cluster.json
+[AI 虚拟玩家] 玩家 32 × 配方 5，观测格 138/160，带标签局 352；ALS 50 轮，损失 201.294 → 40.375
+  已知答案对照：继续率 RMSE 0.183，最佳臂命中 5/8 个人格
+  画像先验：new, 养生型, 控场型, 桃李专精型, 精算型, 金矿专精型 → tools/insight/runs/dryrun/als.json
+画像 ['金矿专精型', '控场型', '桃李专精型', '精算型', '养生型']，特征 11 维，先验画像 ['new', '养生型', '控场型', '桃李专精型', '精算型', '金矿专精型']；质心来源 bot
+HTTP 200 {"ok":true,"personas":["金矿专精型","控场型","桃李专精型","精算型","养生型"],"updatedAt":1796768208522}
+GET /api/insight → {"players": 0, "humanRuns": 0, "botRuns": 384, "humanAbandons": 0, "patternShare": {"skills": {"ring": null, "course": null, "mine": null, "shower": null}, "perks": {"attack": null, "survive": null, "economy": null}, "rejectRate": null, "runsUsed": 0}, "personaShare": {}, "updatedAt": 1796768208523, "bots": {"players": 32, "runs": 384, "abandons": 307, "patternShare": {"skills": {"ring": 0.296, "c
+reward=continue，3000 轮 × 20 种子；服务器参数来源 {'targetDeathSec': 'config.mjs', 'prior': 'recommend.mjs', 'weights': 'recommend.mjs', 'restartWindowMs': 'features.mjs'}
+  random                 累计遗憾   1135.3  [1121.8, 1164.9]  末 1/5 斜率 0.3744/轮
+  epsilon_greedy_0.1     累计遗憾    474.1  [399.4, 593.3]  末 1/5 斜率 0.1396/轮
+  thompson_flat          累计遗憾    396.1  [368.9, 419.9]  末 1/5 斜率 0.1126/轮
+  fixed_best_per_key     累计遗憾    304.8  [284.2, 321.3]  末 1/5 斜率 0.1028/轮
+  thompson_als_prior     累计遗憾    354.3  [319.4, 378.7]  末 1/5 斜率 0.1103/轮
+→ tools/insight/runs/dryrun/bandit.json
+reward=server，3000 轮 × 20 种子；服务器参数来源 {'targetDeathSec': 'config.mjs', 'prior': 'recommend.mjs', 'weights': 'recommend.mjs', 'restartWindowMs': 'features.mjs'}
+  random                 累计遗憾    551.2  [542.9, 567.2]  末 1/5 斜率 0.1823/轮
+  epsilon_greedy_0.1     累计遗憾    207.2  [178.7, 245.8]  末 1/5 斜率 0.0622/轮
+  thompson_flat          累计遗憾    199.9  [179.5, 230.7]  末 1/5 斜率 0.0495/轮
+  fixed_best_per_key     累计遗憾    112.2  [104.4, 119.6]  末 1/5 斜率 0.0379/轮
+  thompson_als_prior     累计遗憾    147.4  [131.1, 161.9]  末 1/5 斜率 0.0439/轮
+→ tools/insight/runs/dryrun/bandit_server.json
+字体 Microsoft YaHei；输出 5 张：
+  docs\final-sprint\figures\insight_bot_pca.png
+  docs\final-sprint\figures\insight_bot_share.png
+  docs\final-sprint\figures\insight_bot_confusion.png
+  docs\final-sprint\figures\insight_regret_continue.png
+  docs\final-sprint\figures\insight_regret_server.png
+{"botsSeconds": 69, "totalSeconds": 88}
+
+real	1m29.165s
+user	0m0.425s
+sys	0m0.485s

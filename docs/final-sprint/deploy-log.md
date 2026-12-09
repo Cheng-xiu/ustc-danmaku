@@ -313,3 +313,76 @@ sudo userdel danmaku; sudo groupdel danmaku 2>/dev/null || true
 - 本次没有运行 `smoke.mjs`（避免再注册 AI 虚拟玩家账号），也没有在线上实际上传一局 NN 档位（flags 含 4）的回放；服务器对 NN 学生档位的复算只在本机测试中验证过（`apps/server` 77/77、`tier-models` 的 Node `runReplay` 复算一致），**未在 VPS 上验证**。
 - 线上数据仍只有 AI 虚拟玩家（`isBot`）数据，没有真人数据。
 - 回滚到上一版：`bash apps/server/deploy/rollback.sh`（会回到 `20261208-230722Z`，那一版网页内嵌的档位全为“尚未训练”；库里的模型与档位表不会随之回退，联网时 `/api/meta` 仍下发 NN 档位，需要时再 `POST /api/admin/tiers` 改回）。
+
+## 13. 线上 NN 档位复算验证、机器人灌数与第三环质心推送（2026-12-09，任务 ON；全部为 AI 虚拟玩家数据）
+
+对象：线上 `http://82.47.146.198/`，release `20261209-002852Z`（提交 286645c）。本任务只用公开 API 与管理 API（`/api/admin/export`、`/api/admin/insight`）写数据，没有部署任何东西，ssh 只做只读查看；管理令牌只从 `~/.danmaku/admin_token` 读入环境变量，不打印、不入库。线上至今没有任何真人数据。
+
+### 13.1 NN 档位（t2、t4）复算——已在 VPS 上验证
+
+用 `run-bots.mjs --tier <id> --no-quit` 强制档位（flags 含学生 NN 位，回放头 `studentModelHash` 与 `student.nn_mix_permille=1000` 来自线上 `/api/meta` 的档位表），机器人用同一份 Wasm 打完整局后走真实 `POST /api/runs`。结果（`tools/insight/runs/live/nn-*.ndjson`）：
+
+| 档位 | 人格 | 最大 tick | 实际 tick | 客户端击倒 | 服务器击倒 | 复算 | 上传往返 |
+|---|---|---|---|---|---|---|---|
+| t2 | brute | 10800 | 9154（Boss 死亡） | 5 | 5 | 通过 | 2202 ms |
+| t2 | control | 10800 | 10800（截断） | 17 | 17 | 通过 | 2709 ms |
+| t4 | brute | 10800 | 10008（Boss 死亡） | 3 | 3 | 通过 | 1704 ms |
+| t4 | control | 10800 | 10800（截断） | 8 | 8 | 通过 | 2212 ms |
+| t2 / t4 | balanced（短局探测） | 3600 / 虚拟弃局于 1582 | 3600 / 1582 | 0 / 0 | 0 / 0 | 通过 | 2095 / 625 ms |
+
+- 复算失败 0；击倒数全部一致（两局短局 0 击倒只能说明复算不报错）。没有出现模型未加载、哈希不符、配方不一致。
+- 单局复算含网络的上传往返约 0.6–2.7 s（10800 tick 的 NN 局约 1.7–2.7 s）；随后 80 局灌数里，全部 80 局上传往返中位数 2.33 s、最大 4.4 s，t1–t4 的 NN 局均值 2.34 s（`fill.ndjson` 的 `uploadMs`）。
+- VPS 资源（ssh 只读，6 s 采样）：danmaku 的 CPU 取 `CPUUsageNSec` 差分按配额 0.6 核折算，单次采样窗口最高 41%（灌数全程均值 15.4%），从未触及 80% 暂停线；`MemoryPeak` 70.3 MiB（部署后基线 25–30 MiB；`MemoryHigh` 400M）；load1 最高 1.16；MemAvailable 最低 1421 MiB；pmrec 全程 active、MainPID 27020、NRestarts 0；danmaku NRestarts 0。CPU 是窗口平均，更短的瞬时峰值没有测。
+
+### 13.2 灌数
+
+命令（Git Bash，仓库根；先开资源看门，再灌数）：
+
+```bash
+R=tools/insight/runs/live; mkdir -p $R
+nohup bash tools/insight/bots/vps-watch.sh $R/watch-fill.tsv $R/guard-fill.txt 6 >/dev/null 2>&1 &
+node tools/insight/bots/run-bots.mjs --server http://82.47.146.198 --bots-per-persona 2 --games-per-bot 5 --daily-bots 1 \
+  --max-ticks 10800 --concurrency 1 --pace-ms 2500 --guard-file $R/guard-fill.txt --nick-prefix "AI·" --name-tag L --seed 20261210 \
+  --out $R/fill.ndjson --summary-out $R/fill.summary.json
+```
+
+`vps-watch.sh` 在 danmaku CPU 连续 3 次采样超过配额的 80%、danmaku 或 pmrec 不是 active、pmrec 的 MainPID 或 NRestarts 变化时，把 guard 文件写成 `PAUSE`；`run-bots.mjs` 每局开始前读它并等待。本次全程 0 次 PAUSE。串行、每局上传后再等 2.5 s（线上上传限流本身每 5 s 一次，客户端遇 429 按 `retry-after` 重试），注册受每 IP 每分钟 1 次限制，总墙钟 783 s。
+
+结果：8 人格 × 2 机器人 × 5 局 = 80 局（每人格 10 局；每人格第 1 个机器人的第 0 局为每日一考，其余为 standard 且按 `/api/recommend` 配方）。上传 80、复算通过 80、失败 0、击倒数一致 80/80。结局：Boss 死亡 13、虚拟弃局 5、10800 tick 截断 62。配方：daily 8（t0:0）、t0:0 10、t1:1000 14、t2:1000 9、t3:1000 18、t4:1000 21。每日一考 8 局：入榜 1（乱按，16 击倒）、`copied_replay` 1（莽夫：脚本 AI 是确定性的，与此前冒烟账号 `AI·烟测V1` 的同种子同人格回放指纹相同，按设计入库不入榜）、`abandoned` 6（截断，不是 Boss 死亡）。
+
+- `banditLearnFromBots` 保持 false：用 `/api/admin/export` 核对，线上全部 92 条机器人局的 `recommendation` 均为 null（未挂接推荐，不进汤普森计数）；没有读 `/etc/danmaku/danmaku.env`，所以这是行为上的核对，不是读配置。
+- 榜单：`/api/leaderboard?mode=daily&scope=all`（真人）`entries` 为空；`isBot=1` 有 2 条（`AI·烟测V1`、`AI·乱按L01`）。
+- `/api/insight`：`humanRuns 0`、`botRuns 92`、机器人账号 25 个（本次 16 + NN 验证 6 + 此前冒烟 3）。`/api/admin/export` 共 92 行，全部 `isBot`、`botMeta.persona` 齐全。
+
+### 13.3 第三环质心推送
+
+此前 `tools/insight/runs/dryrun` 的先验臂名是旧阶梯（`t1:250` … `t4:1000`），与线上档位表（t1–t4 的 mix 都是 1000）对不上，推上去只有 `t0:0` 与 `t4:1000` 起作用。因此用线上同款档位重跑了本机实验室（临时 DATA_DIR，没有对 VPS 跑 lab 流程），再推：
+
+```bash
+LIVE_TIERS=1 FIG_OUT=tools/insight/runs/live-lab/figs bash tools/insight/dryrun.sh tools/insight/runs/live-lab
+PY=.venv/Scripts/python.exe; R=tools/insight/runs/live-lab
+$PY -m tools.insight.push --server http://82.47.146.198 --cluster $R/cluster.json --als $R/als.json --save $R/insight-live.json --dry-run
+ADMIN_TOKEN="$(cat ~/.danmaku/admin_token)" $PY -m tools.insight.push --server http://82.47.146.198 --cluster $R/cluster.json --als $R/als.json --save $R/insight-live.json
+curl -s http://82.47.146.198/api/insight     # personaSource 应为 lab，bots.personaShare 出现画像名
+```
+
+结果：HTTP 200，画像名为 桃李专精型、金矿专精型、精算型、养生型、控场型（k=5，轮廓系数 0.342，n=384 局机器人数据），先验含这 5 个画像与 `new`，臂为 `t0:0`、`t1:1000` … `t4:1000`；`/api/insight` 的 `personaSource` 变为 `lab`，机器人局的画像分布从“新玩家/莽夫型/精算型”变为“新玩家 0.68、桃李专精型 0.16、金矿专精型 0.16”。请求体存于 `tools/insight/runs/live-lab/insight-live.json`（sha256 前 16 位 `89c61c2a2d17ab27`）。`/api/meta` 没有画像字段，画像名在 `/api/insight` 与推荐接口的 `persona` 里。
+
+### 13.4 12-10 真人试玩前的重复检查（可直接复制）
+
+```bash
+# 1) 健康与元数据、首页比对、每日一考、对决等（会注册 2 个 AI· 机器人账号；--html 指向已部署 release 的 web/index.html）
+node apps/server/deploy/smoke.mjs --server http://82.47.146.198 --html build/release-server/<已部署stamp>/web/index.html --token-file "$HOME/.danmaku/admin_token"
+# 2) NN 档位复算（每档 1 局；verified、击倒数一致才算过）
+R=tools/insight/runs/live; for T in t1 t2 t3 t4; do
+  node tools/insight/bots/run-bots.mjs --server http://82.47.146.198 --personas control --games-per-bot 1 --max-ticks 10800 --concurrency 1 \
+    --tier $T --no-quit --nick-prefix "AI·" --name-tag R$T --out $R/recheck-$T.ndjson >/dev/null; sleep 8
+  node -e "const r=JSON.parse(require('fs').readFileSync('$R/recheck-$T.ndjson','utf8'));console.log('$T',r.status,r.verified,r.kills,r.serverKills,r.killsMatch,r.uploadMs+'ms')"
+done
+# 3) 资源与服务状态（只读）
+ssh -i ~/.ssh/sbot_vps -o BatchMode=yes ubuntu@82.47.146.198 'systemctl is-active danmaku pmrec; systemctl show -p MemoryCurrent,MemoryPeak,NRestarts danmaku; systemctl show -p MainPID,NRestarts pmrec; top -b -n1 | head -12'
+# 4) 真人榜应只含真人；机器人榜单独
+curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all&isBot=1"
+```
+
+已按第 2 步循环实跑一遍（`AI·控场Rt101` 等四个新账号，10800 tick）：t1 18/18 击倒、4036 ms；t2 17/17、2469 ms；t3 17/17、2704 ms；t4 14/14、2158 ms；四档均 200、`verified`、击倒数一致，所以 t1–t4 都已在 VPS 上逐档验证。机器人账号每次都是新注册，受每 IP 注册限流；真人试玩期间不要大量灌数。试玩开始前线上只有 AI 虚拟玩家数据，真人数据从试玩开始才有。

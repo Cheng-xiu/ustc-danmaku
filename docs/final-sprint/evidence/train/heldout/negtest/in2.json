@@ -1,0 +1,1 @@
+{"seeds":[2000001],"max_ticks":600,"student_tiers":[{"name":"good","model":"tools/train/runs/heldout/negtest/good.udnn"}]}

@@ -121,9 +121,16 @@ try {
     const menuText = await page.locator('.ustc-screens').innerText();
     check('menu copy: WASD movement, mouse aims only, M mutes', /WASD/.test(menuText) && /鼠标只负责瞄准/.test(menuText) && /M/.test(menuText) && !/鼠标移动/.test(menuText));
     const tierOptions = await page.locator('[data-ui="tier-select"] option').allTextContents();
-    check('tier selector falls back from a stale stored id to system recommendation and marks t1–t4 untrained',
-      await page.locator('[data-ui="tier-select"]').inputValue() === 'auto' && tierOptions.length === 6
-      && tierOptions.filter(text => /尚未训练/.test(text)).length === 4 && /推荐原因/.test(await page.locator('[data-ui="tier-note"]').innerText()), tierOptions);
+    // 档位表以 apps/web/src/content/tiers.json 为准：有模型就是 NN 学生，没有模型（非 t0）才是“尚未训练”。
+    const tiersTable = JSON.parse(readFileSync(new URL('../../apps/web/src/content/tiers.json', import.meta.url), 'utf8'));
+    const expectUntrained = tiersTable.filter(t => t.id !== 't0' && t.studentModelHash === null).length;
+    check('tier selector falls back from a stale stored id to system recommendation (new players: t0) and labels tiers by tiers.json',
+      await page.locator('[data-ui="tier-select"]').inputValue() === 'auto' && tierOptions.length === tiersTable.length + 1
+      && /系统推荐 · 第0届/.test(tierOptions[0])
+      && tiersTable.every((t, i) => tierOptions[i + 1].includes(t.name)
+        && (t.id === 't0' ? /脚本学生/.test(tierOptions[i + 1]) : (t.studentModelHash === null ? /尚未训练/ : /NN 学生/).test(tierOptions[i + 1])))
+      && tierOptions.filter(text => /尚未训练/.test(text)).length === expectUntrained
+      && /推荐原因/.test(await page.locator('[data-ui="tier-note"]').innerText()), tierOptions);
     report.tierOptions = tierOptions;
     await page.screenshot({ path: path.join(output, 'w1-main-menu.png') });
 

@@ -1,0 +1,7 @@
+reward=server，3000 轮 × 20 种子；服务器参数来源 {'targetDeathSec': 'config.mjs', 'prior': 'recommend.mjs', 'weights': 'recommend.mjs', 'restartWindowMs': 'features.mjs'}
+  random                 累计遗憾    551.2  [542.9, 567.2]  末 1/5 斜率 0.1823/轮
+  epsilon_greedy_0.1     累计遗憾    207.2  [178.7, 245.8]  末 1/5 斜率 0.0622/轮
+  thompson_flat          累计遗憾    199.9  [179.5, 230.7]  末 1/5 斜率 0.0495/轮
+  fixed_best_per_key     累计遗憾    112.2  [104.4, 119.6]  末 1/5 斜率 0.0379/轮
+  thompson_als_prior     累计遗憾    147.4  [131.1, 161.9]  末 1/5 斜率 0.0439/轮
+→ tools/insight/runs/dryrun/bandit_server.json

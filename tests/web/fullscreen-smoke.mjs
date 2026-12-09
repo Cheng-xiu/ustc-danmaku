@@ -10,13 +10,15 @@ mkdirSync(output, { recursive: true });
 const htmlPath = path.resolve(process.argv[2] ?? path.join(root, 'demo/ustc-danmaku.html'));
 const url = pathToFileURL(htmlPath);
 url.searchParams.set('qa', '1');
+// 本测试验证经典全窗口流程（开始菜单四招介绍、六个战斗按钮），新默认流程是主菜单，所以走 ?baseline=1。
+url.searchParams.set('baseline', '1');
 const startTime = performance.now();
 const deadline = startTime + 120000;
 const report = {
   method: 'Offline single HTML; real Playwright mouse and keyboard input with a clock paused before navigation. window.__demo is read only. Synthetic DOM lifecycle/pointerout checks are identified individually.',
-  configVersion: 5,
-  abiVersion: 4,
-  abiEvidence: 'The bundled client rejects any snapshot ABI other than v4; the browser successfully loads and advances that client and core.',
+  configVersion: 6,
+  abiVersion: 5,
+  abiEvidence: 'The bundled client rejects any snapshot ABI other than v5; the browser successfully loads and advances that client and core.',
   htmlPath, url: url.href, checks: [], attacks: [], viewports: [],
   htmlSha256: createHash('sha256').update(readFileSync(htmlPath)).digest('hex'),
   errors: [], externalRequests: [], syntheticEvents: [], passed: false,
@@ -55,7 +57,7 @@ try {
       const inspect = () => page.evaluate(() => window.__demo.inspect());
       const prefix = `${size.width}x${size.height}`;
       const menu = await inspect();
-      check(`${prefix}: real cfg5 core and current costs load offline`, menu.snapshot.configVersion === 5
+      check(`${prefix}: real cfg6 core and current costs load offline`, menu.snapshot.configVersion === 6
         && JSON.stringify(menu.snapshot.costs) === '[25,50,20,100]', menu.snapshot.costs);
       check(`${prefix}: four skill introductions appear before start`, await page.locator('.demo-skill-guide').count() === 4
         && await page.locator('[data-overlay="skills"]').isVisible());
@@ -104,7 +106,7 @@ try {
           && layout.cd.width >= 150 && layout.energy.height >= 10 && layout.cd.height >= 10
           && layout.cd.bottom < layout.arena.y && layout.energy.bottom < layout.arena.y
           && layout.cdText.height >= 19 && layout.energyText.height >= 19, layout);
-        check(`${prefix}: all six battle buttons remain visible`, layout.buttons.length === 6
+        check(`${prefix}: all seven HUD buttons (four skills, pause, restart, sound) remain visible`, layout.buttons.length === 7
           && layout.buttons.every(b => b.x >= -.05 && b.right <= size.width + .05 && b.y >= 0 && b.bottom <= layout.hud.bottom + .05), layout.buttons);
         report.viewports.push({ ...size, layout, fieldW: s.fieldW, fieldH: s.fieldH });
         initialArena = layout.arena;
@@ -138,18 +140,19 @@ try {
       const movement = { x: afterPointer.snapshot.actors[0].x - boss.x, y: afterPointer.snapshot.actors[0].y - boss.y };
       const directionError = Math.abs(movement.x * vector.y - movement.y * vector.x)
         / Math.max(1, Math.hypot(movement.x, movement.y) * Math.hypot(vector.x, vector.y));
-      check(`${prefix}: real pointer movement in top HUD still steers with correct world projection`,
-        afterPointer.phase === 'playing' && movement.x > 0 && movement.y < 0 && directionError < .002,
-        { movement, vector, directionError });
+      // v6 起桌面鼠标只瞄准、不再驱动 Boss 走位（browserInput.consume 的 pointerValid 恒为 false）；
+      // 顶部栏上的真实鼠标移动因此不得移动 Boss，移动只来自键盘。
+      check(`${prefix}: real pointer movement in top HUD aims only and does not move the Boss (v6)`,
+        afterPointer.phase === 'playing' && Math.hypot(movement.x, movement.y) < .002, { movement, vector });
       const keyboardBefore = afterPointer.snapshot.actors[0];
       await page.keyboard.down('a'); await page.clock.runFor(100); await page.keyboard.up('a');
       const keyboardAfter = (await inspect()).snapshot.actors[0];
-      check(`${prefix}: WASD overrides the opposite mouse direction`, keyboardAfter.x < keyboardBefore.x
+      check(`${prefix}: WASD moves the Boss regardless of the pointer position (v6)`, keyboardAfter.x < keyboardBefore.x
         && Math.abs(keyboardAfter.y - keyboardBefore.y) < .002, { before: keyboardBefore, after: keyboardAfter });
       const arrowBefore = keyboardAfter;
       await page.keyboard.down('ArrowDown'); await page.clock.runFor(100); await page.keyboard.up('ArrowDown');
       const arrowAfter = (await inspect()).snapshot.actors[0];
-      check(`${prefix}: arrow key also overrides mouse direction`, arrowAfter.y > arrowBefore.y
+      check(`${prefix}: arrow key also moves the Boss regardless of the pointer (v6)`, arrowAfter.y > arrowBefore.y
         && Math.abs(arrowAfter.x - arrowBefore.x) < .002, { before: arrowBefore, after: arrowAfter });
       report.syntheticEvents.push({ viewport: size.width, event: 'pointerout', purpose: 'Verify page-exit handler preserves the latest visible pointer direction. Actual OS cursor positions outside the browser cannot be observed by a web page.' });
       await page.evaluate(p => window.dispatchEvent(new PointerEvent('pointerout', {
@@ -157,7 +160,7 @@ try {
       })), pointer);
       const outBefore = (await inspect()).snapshot.actors[0];
       await page.clock.runFor(100); const outAfter = (await inspect()).snapshot.actors[0];
-      check(`${prefix}: synthetic page-exit pointerout retains movement`, outAfter.x > outBefore.x && outAfter.y < outBefore.y);
+      check(`${prefix}: synthetic page-exit pointerout does not start movement (v6: pointer only aims)`, Math.hypot(outAfter.x - outBefore.x, outAfter.y - outBefore.y) < .002);
 
       let held = new Set(); let leg = 0;
       async function releaseMovement() {
@@ -225,11 +228,16 @@ try {
         await page.keyboard.down(String(pattern + 1));
         const pending = await inspect();
         check(`${prefix}: skill ${pattern + 1} does not deduct before consumption`, pending.snapshot.energy === before.energy && pending.snapshot.accepted === before.accepted);
+        // v6：按住只预瞄，不扣费、不发射；松手才由 C 原子检查并接受。
+        await page.clock.runFor(200); const held6 = await inspect();
+        check(`${prefix}: skill ${pattern + 1} hold only aims (no charge, no fire)`, held6.snapshot.energy >= before.energy
+          && held6.snapshot.accepted === before.accepted && held6.snapshot.attackState === 0, { before: before.energy, after: held6.snapshot.energy });
+        await page.keyboard.up(String(pattern + 1));
         await page.clock.runFor(34); state = await inspect();
         assertPlaying(state, `skill ${pattern + 1} accept`);
         check(`${prefix}: skill ${pattern + 1} is accepted once with exact shared cost`, state.snapshot.pattern === pattern
-          && state.snapshot.accepted === before.accepted + 1 && state.snapshot.energy >= before.energy - before.costs[pattern]
-          && state.snapshot.energy <= before.energy - before.costs[pattern] + 1, { beforeEnergy: before.energy, afterEnergy: state.snapshot.energy, cost: before.costs[pattern], accepted: state.snapshot.accepted });
+          && state.snapshot.accepted === before.accepted + 1 && state.snapshot.energy >= held6.snapshot.energy - before.costs[pattern]
+          && state.snapshot.energy <= held6.snapshot.energy - before.costs[pattern] + 1, { beforeEnergy: before.energy, afterEnergy: state.snapshot.energy, cost: before.costs[pattern], accepted: state.snapshot.accepted });
         check(`${prefix}: skill ${pattern + 1} exposes warnings before any Boss bullet`, state.snapshot.attackState === 1
           && state.snapshot.warnings.length > 0 && state.snapshot.bossBullets === 0, { warnings: state.snapshot.warnings.length, tick: state.snapshot.tick });
         const accepted = state.snapshot;

@@ -15,6 +15,10 @@ import { loadCore } from './ext-common.mjs';
 import { base64ToBytes, decodeRecord, decodeReplay, expandBody, runReplay, RECORD_BYTES } from '../../packages/shared/replay.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+// 档位表以 apps/web/src/content/tiers.json 为准：有模型就是 NN 学生，没有模型（非 t0）才是“尚未训练”。
+const tiersTable = JSON.parse(readFileSync(new URL('../../apps/web/src/content/tiers.json', import.meta.url), 'utf8'));
+const tierTrained = id => tiersTable.find(t => t.id === id)?.studentModelHash != null;
+const expectUntrained = tiersTable.filter(t => t.id !== 't0' && t.studentModelHash === null).length;
 const output = path.join(root, 'build/web-validation');
 mkdirSync(output, { recursive: true });
 const htmlPath = path.resolve(process.argv[2] ?? path.join(root, 'build/release/ustc-danmaku-endless.html'));
@@ -327,15 +331,16 @@ try {
     await page.locator('[data-ui="gallery-tier"]').selectOption('t2');
     await page.locator('[data-ui="gallery-start"]').click();
     for (let i = 0; i < 100 && await galleryState() !== 'running'; i++) await d.frames(1);
-    check('gallery marks an untrained tier as script fallback', /尚未训练/.test(await page.locator('[data-ui="gallery-caption"]').innerText()));
+    check('gallery caption states the real tier (trained = NN student, untrained = script fallback)',
+      (tierTrained('t2') ? !/尚未训练/.test(await page.locator('[data-ui="gallery-caption"]').innerText()) : /尚未训练/.test(await page.locator('[data-ui="gallery-caption"]').innerText())), await page.locator('[data-ui="gallery-caption"]').innerText());
     await page.locator('[data-ui="back"]').click();
 
     // K：学生档位切换
     check('main menu tier panel links to the tier screen', await page.locator('[data-ui="tier-more"]').isVisible());
     await page.locator('[data-ui="tier-more"]').click();
-    check('tier screen lists 系统推荐 + t0–t4 with 4 untrained tiers marked', (await d.inspect()).app.screen === 'tier-select'
-      && await page.locator('[data-tier-card]').count() === 6
-      && (await page.locator('[data-tier-card]').allInnerTexts()).filter(text => /尚未训练/.test(text)).length === 4
+    check('tier screen lists 系统推荐 + t0–t4 with untrained tiers (per tiers.json) marked', (await d.inspect()).app.screen === 'tier-select'
+      && await page.locator('[data-tier-card]').count() === tiersTable.length + 1
+      && (await page.locator('[data-tier-card]').allInnerTexts()).filter(text => /尚未训练/.test(text)).length === expectUntrained
       && /系统推荐：/.test(await page.locator('[data-ui="tier-recommend"]').innerText()));
     const localText = await page.locator('[data-ui="tier-local"]').isVisible() ? await page.locator('[data-ui="tier-local"]').innerText() : '';
     const recText = await page.locator('[data-ui="tier-recommend"]').innerText();
@@ -345,13 +350,13 @@ try {
       [localText, recText].some(text => /本地估计/.test(text) && /中位存活/.test(text)), report.tierLocal);
     await page.locator('[data-tier-card="t3"]').click();
     const actual = await page.locator('[data-ui="tier-actual"]').innerText();
-    check('picking t3 is shown as selected and states the real fallback', await d.attr('[data-tier-card="t3"]', 'aria-checked') === 'true'
-      && /学霸班/.test(actual) && /尚未训练/.test(actual), actual);
+    check('picking t3 is shown as selected and states the real tier (per tiers.json)', await d.attr('[data-tier-card="t3"]', 'aria-checked') === 'true'
+      && /学霸班/.test(actual) && (tierTrained('t3') ? /NN/.test(actual) && !/尚未训练/.test(actual) : /尚未训练/.test(actual)), actual);
     await page.locator('[data-ui="tier-play"]').click();
     await d.inspect();
     report.tierRun = d.state.app.config;
-    check('standard run actually uses tier t3 (script fallback, no NN flag) and the choice is stored', d.state.phase === 'playing'
-      && d.state.app.config.tier?.id === 't3' && d.state.app.config.tier?.nn === false && (d.state.app.config.flags & 4) === 0
+    check('standard run actually uses tier t3 (trained = NN student flag 4, untrained = script) and the choice is stored', d.state.phase === 'playing'
+      && d.state.app.config.tier?.id === 't3' && d.state.app.config.tier?.nn === tierTrained('t3') && ((d.state.app.config.flags & 4) !== 0) === tierTrained('t3')
       && await page.evaluate(() => localStorage.getItem('ustc-danmaku.studentTier')) === 't3', d.state.app.config);
     await d.frames(5);
     await page.keyboard.press('Escape');
