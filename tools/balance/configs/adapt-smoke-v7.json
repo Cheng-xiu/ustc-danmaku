@@ -1,0 +1,27 @@
+{
+ "_note": "极小冒烟（以 v7 为起点，含 2 百万步真实适应训练）：起点补丁 = 正式 v7，第 1 轮真实热启动训练 Boss（boss-b1 的 ckpt_07630.pt，补丁参数经 env_args.params 写入），随后极小评估、2 代搜索、4 个留出种子。产物不是正式补丁，不推送。全部为 AI 虚拟玩家数据。",
+ "name": "smoke-v7",
+ "start_patch": "apps/web/src/content/patch.json",
+ "reuse_boss_run": null,
+ "initial_boss": {
+  "udnn": "tools/train/runs/boss-b1/models/boss_07630.udnn",
+  "pt": "tools/train/runs/boss-b1/ckpt/ckpt_07630.pt"
+ },
+ "max_rounds": 2,
+ "adapt": {
+  "enabled": true,
+  "steps": 2000000,
+  "poll_sec": 20,
+  "timeout_hours": 1.0,
+  "max_restarts": 1
+ },
+ "eval": {
+  "seeds": {"first": 4100001, "count": 2},
+  "threads": 4,
+  "env_rand": {"enabled": true, "randomize": 0.25, "count": 2, "tiers": ["t2"]}
+ },
+ "search": {"generations": 2, "popsize": 4, "seed_count": 2, "threads": 4},
+ "holdout": {"workers": 2, "threads": 4, "bootstrap": 100, "count": 4},
+ "ship": {"auto_ship": false},
+ "convergence": {"min_distinct": 0}
+}

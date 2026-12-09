@@ -107,3 +107,12 @@
 | 2026-12-09 | 第 2 波工作流脚本把验证代理的结构化输出参数放错了括号，W1–W4 验证代理的结果（含它们修掉的缺陷）没有被自动汇总 | 母代理事后发现汇总中缺少 W1–W4 验证结果 | 母代理从运行记录补录（`.sprint-logs/wave25-defects.json`），本次把 W1–W4 的 22 条缺陷逐条补入上表 |
 | 2026-12-09 | TR2 实现代理因 API 429 中途中断，验证代理在没有实现报告的情况下被启动 | 母代理发现验证代理缺少实现报告输入 | 停止该验证代理，工作流改为“失败重试、二次失败即停”，缺少实现报告时不再启动验证 |
 | 2026-12-09 | 子代理的 Write 被工具以“子代理不写报告文件”拒绝，R 任务验证代理的报告初稿只能以文本返回 | 母代理收到验证代理的文本输出 | 平台局限：报告类文件由子代理以文本返回、母代理机械落盘（`docs/final-sprint/report/report-draft.md`，原样保存，随第 4 波 A 提交入库） |
+
+### 第 5 波 INT7 审查纠错补记（2026-12-09）
+
+两路独立审查（自适应迭代 ITER）的结论与修复，全部是假实现下的单元测试结论，真实长训与多轮迭代未验证：
+
+- 审查发现 4 项 major、5 项 minor：收敛判定用加权 overall 占比会被“各档位互补失衡”骗过（已改逐档位 `tier_share_check`）；有效不同局数不参与判定（已加 `sample_check` 与 env_rand 闸门）；留出赢家诅咒与多重比较（迭代侧加 Bonferroni 校正并如实写入文档，`holdout.py` 未改）；对已完成运行 `--resume` 重复推送内嵌（已加 `final.json` 提前返回与 `SHIPPED.json`）；防循环偏弱（已加振荡检测、最佳轮回退、累计信赖域）；退化 Boss（0 次出招）指数反而更低（已标 degenerate）；冻结窗口可被配置 null 关闭（已回退默认窗口）；适应检查点无轮换（已加清理与磁盘检查）；`pid_alive` 只按 PID（已核对映像名与 train.log 停滞）。
+- 修复轮 `verifyDefects` 为空；`reviewFindings` 共 9 条，均有对应测试（`tools/balance/tests/test_iterate_review.py`）。
+- 未修（属第 4 波 B 文件）：`push.py` 无冻结检查、`holdout.choose_final` 选择偏差；跨轮累积假阳性只在文档说明；`min_distinct=16`、`cumulative_trust=0.5`、`stall_hours=2` 为经验默认值未标定；`test_iterate_review.py` 导入 `RunnerTests` 使继承用例重复运行（仅多耗时）。
+- 本轮另一次纠错：上一次 INT7 运行因 API 额度用尽中断，部分文件已被第 4 波 B 集成提交带走，本轮按现状继续并补齐冒烟（v7 起点）与文档。

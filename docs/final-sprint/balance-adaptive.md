@@ -123,7 +123,7 @@ $PY -m unittest discover tools/balance/tests                                    
 
 ## 9. 本轮实际验证（2026-12-09）
 
-**单元测试**：`.venv/Scripts/python.exe -m unittest discover tools/balance/tests`：60 项通过（原 28 + 新增 32，约 3 秒）。新增覆盖：失衡指数与 `objective.compute` 的 share 项逐位一致、收敛判定（能量/次数/难度三种不收敛各一）、停滞规则、接受规则、冻结窗口边界、FNV-1a 测试向量、**信赖域**（1500+ 随机向量解码后相对 P_k 的变化不超过调参区间宽度 25%，且在硬边界内；窗口裁到原区间、非搜索键不变；违规检测）、Boss 池权重与“上一轮 Boss”保留（第 2 轮的上一轮 Boss = 第 1 轮适应后的 Boss）、留出不显著时停止且不出补丁、版本号逐轮 +1（7、8）、补丁版本不符拒绝、最大轮数不再搜索、停滞第 3 轮停止、**中途中断后 `--resume` 不重做已完成步骤**（第 1 轮适应不重复）、已完成运行再 resume 为空操作、`auto_ship` 默认关闭、冻结窗口禁止推送与窗口后 `--ship-pending` 补发、推送失败不内嵌、`reuse_boss_run` 等待已有运行结束且**不启动训练**、训练进程死亡时的续训与超时、训练配置生成、图能渲染。
+**单元测试**：`.venv/Scripts/python.exe -m unittest discover tools/balance/tests`：60 项通过（当时；现 139 项含修复轮用例；原 28 + 新增 32，约 3 秒）。新增覆盖：失衡指数与 `objective.compute` 的 share 项逐位一致、收敛判定（能量/次数/难度三种不收敛各一）、停滞规则、接受规则、冻结窗口边界、FNV-1a 测试向量、**信赖域**（1500+ 随机向量解码后相对 P_k 的变化不超过调参区间宽度 25%，且在硬边界内；窗口裁到原区间、非搜索键不变；违规检测）、Boss 池权重与“上一轮 Boss”保留（第 2 轮的上一轮 Boss = 第 1 轮适应后的 Boss）、留出不显著时停止且不出补丁、版本号逐轮 +1（7、8）、补丁版本不符拒绝、最大轮数不再搜索、停滞第 3 轮停止、**中途中断后 `--resume` 不重做已完成步骤**（第 1 轮适应不重复）、已完成运行再 resume 为空操作、`auto_ship` 默认关闭、冻结窗口禁止推送与窗口后 `--ship-pending` 补发、推送失败不内嵌、`reuse_boss_run` 等待已有运行结束且**不启动训练**、训练进程死亡时的续训与超时、训练配置生成、图能渲染。
 
 **极小真实冒烟**（`--smoke`，`tools/balance/runs/adapt-smoke/`，2 线程，约 34 秒；与第 4 波 B 并行，没有启动训练）：适应跳过（沿用 boss-b1 的 `boss_07630`）；评估 2 个种子；搜索 2 代 popsize 4（2 个种子）；留出 4 个种子、自助法 100 次。结果：
 
@@ -149,3 +149,21 @@ $PY -m unittest discover tools/balance/tests                                    
 - **PID 复用**：`pid_alive` 同时核对映像名含 python，并以 `train.log` 超过 `adapt.stall_hours`（默认 2 小时）未更新作为卡死/PID 被复用的兜底；仍可能被另一个长时间活跃的 python 进程骗过，但不会无限等到 12 小时超时；
 - **ITER 修复轮（2026-12-09）**：上面各项来自两路独立审查的修复，对应测试在 `tools/balance/tests/test_iterate_review.py`；以上全是假实现下的单元测试结论，真实训练与评估路径（新增的样本闸门读 `eval.json` 的 `distinct_games`、检查点清理、停滞检测）未经真实长训验证；
 - 强化选择率没有进入目标（沿用 `balance.md` §11 的局限）；本闭环补上的是 balance.md §6/§11 记载的“前三名策略微调未实现”——现在不是对前三名做微调，而是每轮让 Boss 在**当前补丁**下整体续训，再对候选做留出复评。注意：候选补丁本身（搜索产出的 rank1–3）仍没有各自再续训一遍 Boss，而是在下一轮用该补丁适应后的 Boss 复评。
+
+## 11. 以正式 v7 为起点的真实冒烟（2026-12-09，第 5 波 INT7）
+
+第 4 波 B 集成提交（6fa6e52）之后补做；全部为 AI 虚拟玩家数据，真人数据为 0。配置 `tools/balance/configs/adapt-smoke-v7.json`，运行目录 `tools/balance/runs/adapt-smoke-v7/`（不入库），命令 `.venv/Scripts/python.exe -m tools.balance.iterate --config tools/balance/configs/adapt-smoke-v7.json`，总用时 1 分 32 秒。
+
+**与 B2 的接口核对（已验证）**：B2 在训练环境适配层加了 `env_args.patch`（补丁文件路径），本闭环的模板用 `env_args.params`（键值字典）。两者在 `danmaku_vec.merge_params` 合并后按契约 §3.2 顺序写入，同键以显式 `params` 为准；本次冒烟生成的 `boss-adapt.config.json` 里 `env_args.params` 的 30 个键值与 `patch_in.json`（v7，30 个参数）逐项相等，训练真实启动并跑完，所以无需改模板。`danmaku_vec.DanmakuVecEnv(role='boss', patch=<patch_in.json>)` 可加载冒烟补丁；`tools/train/tests/test_patch_params.py` 保证环境内配置哈希与网页同补丁（版本号除外）一致。
+
+**真实适应训练**：`ppo.init_from` = boss-b1 的 `ckpt_07630.pt`，2 百万步（16 次更新，约 61 秒，56618 步/秒），产物 `boss_00016.udnn`（sha256 前 12 位 `582c774cc147`，FNV-1a 3611130303）。这只验证“热启动、补丁参数写入、产物登记”路径；2 百万步远不足以让 Boss 适应，Boss 仍只用课表与淋浴（课表能量占比约 55.5%、淋浴约 44.5%，桃李苑与金矿 0），NN 失衡指数 0.7038，混合池 0.1499，难度在带内。评估只有 2 个种子，**数字不能当结论**。
+
+**NN Boss 权重确实生效（已验证）**：第 1 轮 `search/config.used.json` 的 Boss 池为 `nn_current`（本轮适应后 Boss，权重 0.4，`boss_00016.udnn`）、`nn_previous`（上一轮 Boss = 起点 boss-b1 `boss_07630.udnn`，权重 0.2）、`skilled` 0.2、`casual` 0.2，即 NN 合计 0.6。**母代理的诊断证据（未独立验证，独立评估由另一任务补做）**：在 v7 下从零训练（`boss-v7-fresh`，1.5 亿步）与加大熵系数续训（`boss-v7-explore`）的 Boss 最终都只用课表与淋浴，桃李苑与金矿为 0；b2 续训 3 亿步同样如此。初步判断不是热启动锁死，而是 NN Boss 在 v7 数值与当前奖励下认为这两招确实更划算，所以 v7 的均衡主要来自脚本 Boss，**闭环第 1 轮应以适应后的 NN Boss 为主要依据**——这也是池里 NN 权重取 0.6 的原因。
+
+**搜索与把关**：2 代 × popsize 4 × 2 个搜索种子，基线 0.4048、最好 0.4493（没有优于基线）；4 个留出种子：基线 0.2736，三候选 0.4351 / 0.5966 / 0.3489，没有候选优于基线，按规则 `holdout_not_significant` 停止，最终补丁保持 v7（30 个参数，路径在 `final.json`）。极小规模下这是预期行为，不代表真实搜索效果。
+
+**续跑与不重复（已验证）**：对已完成运行执行 `--resume` 0.4 秒返回，`tools/train/runs/` 下仍只有一个 `boss-adapt-smoke-v7-r01`，未重训、未重复发布（`auto_ship` 关闭，没有 push/embed）。
+
+**其余回归**：`bash .sprint-logs/check-golden.sh` 46/0；`unittest discover tools/balance/tests` 139 项通过；`tools/train/tests` 70 项通过。
+
+**仍未验证**：正式 `adapt-v7` 四轮（每轮 1.5 亿步适应）；`push.py`/`embed.py` 自动发布路径；多轮真实迭代与收敛；以 boss-b2 为 `reuse_boss_run` 的复用（b2 已训完，boss-b2 的 `summary.json` 存在，正式运行时第 1 轮会直接取其最终模型，但此路径本轮只在假实现下测过）。
