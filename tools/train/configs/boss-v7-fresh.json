@@ -1,0 +1,70 @@
+{
+ "name": "boss-v7-fresh",
+ "description": "任务 DIAG-A：v7 补丁下从零训练 Boss（b1 设置 + 补丁，无 init-from），1.5 亿步；对手池同 b1；不加 b_use",
+ "out_dir": "tools/train/runs/boss-v7-fresh",
+ "ppo": {
+  "env": "danmaku",
+  "role": "boss",
+  "seed": 31,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 150000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0006,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.01,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10,
+  "league_dir": "tools/train/runs/boss-v7-fresh/league",
+  "script_prob": 0.2,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 10,
+  "student_mix": 1000,
+  "patch": "tools/train/runs/boss-v7-fresh/patch_v7.json"
+ },
+ "league": {
+  "dir": "tools/train/runs/boss-v7-fresh/league",
+  "members": {
+   "s1_00080.udnn": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "s1_00320.udnn": "b622dedc8ba0869dc3e8e2c6423464a9d0090e3a59eaebdaa595790bc8e7f6e6",
+   "s1_00960.udnn": "951b93ad16b8e2498ebe02a3e38c3e257cafe1742dcbccffd31d2a001d84b420",
+   "s1_01960.udnn": "b479f1831e568b989a48a838ecff66823512c52302be93a8513659e88cb69285"
+  },
+  "note": "复制自 boss-b2 联赛目录（同 sha256）；AI 虚拟玩家数据"
+ },
+ "reward_note": "不传 reward：用 danmaku_env 默认的 Boss 权重（2026-12-09 04:58 构建的库经 dmk_default_config 读出；正式运行复制的是 05:11 由他人重建的同一源码库，sha256 24a05677…dabc）：b_kill 1.0 / b_hit_student 0.2 / b_hit_taken -0.5 / b_death -3.0 / b_energy_waste -0.002 / b_use [0,0,0,0] / b_reject -0.01 / b_alive_tick 0；Boss 角色无接近塑形（s_approach 0）",
+ "seeds": {
+  "train_reset_seed": 31,
+  "league_rng_seed": 32,
+  "ppo_eval_reset_seed": 1000000007
+ }
+}

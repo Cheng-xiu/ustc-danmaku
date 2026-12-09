@@ -1,0 +1,43 @@
+{
+ "_note": "极小冒烟（--smoke）：跳过适应训练（沿用 boss-b1 的 Boss），评估 2 个种子，搜索 2 代 popsize 4（2 个种子），留出 4 个种子，2 线程。不得与训练抢资源；产物不是正式补丁。",
+ "name": "smoke",
+ "start_patch": "none",
+ "reuse_boss_run": null,
+ "max_rounds": 2,
+ "adapt": {
+  "enabled": false
+ },
+ "eval": {
+  "seeds": {
+   "first": 4100001,
+   "count": 2
+  },
+  "threads": 2,
+  "env_rand": {
+   "enabled": true,
+   "randomize": 0.25,
+   "count": 2,
+   "tiers": [
+    "t2"
+   ]
+  }
+ },
+ "search": {
+  "generations": 2,
+  "popsize": 4,
+  "seed_count": 2,
+  "threads": 2
+ },
+ "holdout": {
+  "workers": 2,
+  "threads": 2,
+  "bootstrap": 100,
+  "count": 4
+ },
+ "ship": {
+  "auto_ship": false
+ },
+ "convergence": {
+  "min_distinct": 0
+ }
+}

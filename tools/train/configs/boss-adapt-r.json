@@ -1,0 +1,69 @@
+{
+ "name": "boss-adapt-r",
+ "description": "Boss 自适应迭代（ITER）模板：从上一轮 Boss 检查点热启动（ppo.init_from，运行时填入），在当前补丁 P_k 下续训；对手池同 boss-b1（脚本学生 + 学生阶段一检查点联赛）并加入网页 tiers 的 t1–t4 模型；补丁参数经 env_args.params 写入（先于参数随机化，960×720 参考值）。iterate_steps.make_adapt_config 填写 name/out_dir/init_from/total_steps/seed/params/league。",
+ "out_dir": "tools/train/runs/boss-adapt-r",
+ "ppo": {
+  "env": "danmaku",
+  "role": "boss",
+  "seed": 100,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 150000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0003,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.005,
+  "ent_coef_final": 0.002,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10,
+  "league_dir": "tools/train/runs/boss-adapt-r/league",
+  "script_prob": 0.2,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16,
+  "init_from": "RUNTIME"
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 12,
+  "student_mix": 1000,
+  "params": {}
+ },
+ "league": {
+  "dir": "tools/train/runs/boss-adapt-r/league",
+  "members": {},
+  "note": "运行时由 iterate_steps 复制 league_sources 到 <out_dir>/league 并填 members（sha256）。"
+ },
+ "reward_note": "不传 reward：沿用 danmaku_env 默认 Boss 权重（同 boss-b1）。奖励不含 b_use，不用强制均匀选招掩盖策略优势。",
+ "seeds": {
+  "train_reset_seed": "ppo.seed（每轮 100+k）",
+  "note": "热启动不恢复优化器与更新号，学习率从 lr 重新退火；总步数为本轮续训步数，默认 1.5 亿（约 1144 次更新）。"
+ },
+ "league_sources": [
+  "tools/train/runs/boss-b1/league/*.udnn",
+  "apps/web/src/content/models/t*.udnn"
+ ]
+}

@@ -4,7 +4,7 @@ import { element, registerMenuEntry, registerScreen, type ScreenAppApi } from '.
 import { duel } from '../../duel/controller';
 import * as bridge from '../../duel/bridge';
 import { REASON_TEXT, WINNER_TEXT, formatTicks } from '../../duel/rules';
-import { embeddedModels } from '../../content';
+import { bossModelTitle, embeddedModels } from '../../content';
 import '../../duel/duel.css';
 
 registerMenuEntry({ id: 'duel', label: '内卷对决', hint: '同种子比拼击倒数，清一波给对手派增援；可打 AI 或真人', order: 30 });
@@ -39,11 +39,11 @@ function leaveTo(app: ScreenAppApi, target: 'duel' | 'menu'): void {
 // ------------------------------------------------------------ 对决大厅
 function aiCard(app: ScreenAppApi): HTMLElement {
   const tier = app.resolvedTier('standard');
-  const bossModel = embeddedModels().some((model) => model.role === 1);
+  const bossModel = embeddedModels().find((model) => model.role === 1);
   const card = element('section', { className: 'duel-card', attrs: { 'data-ui': 'duel-ai-card' } },
     element('h3', { text: '人机对决（离线可玩）' }),
     element('p', { text: '对手是本机运行的 AI Boss —— AI 虚拟玩家，不是真人。它与你同种子、同规则、同步推进，你暂停时它也暂停。' }),
-    element('p', { className: 'ustc-note', text: bossModel ? 'AI Boss：内嵌的训练模型（NN）。' : 'AI Boss：脚本 Boss（尚未装入训练的 Boss 模型）。' }),
+    element('p', { className: 'ustc-note', text: bossModel ? `对手：${bossModelTitle(bossModel)}，由 AI 自博弈训练得到。` : '对手：脚本 AI 教授（没有可用的训练模型）。' }),
     element('p', { className: 'ustc-note', text: `学生档位：${tier.label}（沿用标准模式的设置，双方一致）。` }));
   card.append(button(duel.stage === 'preparing' ? '正在准备…' : '开始人机对决', 'duel-ai', () => { void duel.startAi(); },
     { primary: true, disabled: duel.stage === 'preparing' }));

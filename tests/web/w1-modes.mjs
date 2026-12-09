@@ -16,6 +16,9 @@ import { loadCore } from './ext-common.mjs';
 import { applySetup, readExtStateBytes } from '../../packages/shared/coreSetup.mjs';
 import { decodeExtState } from '../../packages/shared/extState.mjs';
 import { base64ToBytes, decodeReplay, runReplay } from '../../packages/shared/replay.mjs';
+// 当前内嵌补丁（服务器复算同样带补丁参数；补丁版本 >= 7 时回放头的 patchVersion 与之对应）。
+const embeddedPatch = JSON.parse(readFileSync(new URL('../../apps/web/src/content/patch.json', import.meta.url), 'utf8'));
+const patchParams = embeddedPatch.params ?? [];
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = path.join(root, 'build/web-validation');
@@ -162,8 +165,8 @@ try {
     await page.locator('[data-menu="standard"]').click();
     state = await inspect();
     const cfg = state.app.config;
-    check('standard starts playing with perks flag, patch v6, script tier and the QA seed', state.phase === 'playing'
-      && state.snapshot.tick === 0 && cfg.mode === 'standard' && cfg.flags === 1 && cfg.patchVersion === 6 && cfg.seedLo === SEED
+    check('standard starts playing with perks flag, patch v7, script tier and the QA seed', state.phase === 'playing'
+      && state.snapshot.tick === 0 && cfg.mode === 'standard' && cfg.flags === 1 && cfg.patchVersion === embeddedPatch.version && cfg.seedLo === SEED
       && cfg.tier?.id === 't0' && cfg.tier?.nn === false && state.app.screen === null && await page.locator('.ustc-screens').isHidden(), cfg);
     const arena = await page.locator('#arena').boundingBox();
     check('standard uses the window-aspect equal-area field', Math.abs(cfg.fieldW / cfg.fieldH - arena.width / arena.height) < .002
@@ -246,11 +249,11 @@ try {
     const replay = decodeReplay(base64ToBytes(await page.evaluate(() => window.__demo.lastReplayBase64())));
     // 服务器式复算：期望配置哈希由 Node 端自己按 §3.2 顺序（默认配置 → flags/补丁 → 缩放）算出，不信任回放头。
     const trusted = await loadCore();
-    applySetup(trusted, { flags: 1, patchVersion: 0, params: [] });
+    applySetup(trusted, { flags: 1, patchVersion: embeddedPatch.version, params: patchParams });
     check('Node core accepts the replay field size', trusted._demo_reset_sized(replay.header.seedLo, replay.header.seedHi, replay.header.students, replay.header.fieldW, replay.header.fieldH) === 1);
     const expectedConfigHash = decodeExtState(readExtStateBytes(trusted)).configHash;
     const core = await loadCore();
-    const result = runReplay(core, replay, { params: [], expectedConfigHash });
+    const result = runReplay(core, replay, { params: patchParams, expectedConfigHash });
     report.recompute = { ok: result.ok, ticks: result.ticks, kills: result.kills, status: result.status, gpaHundredths: result.gpaHundredths,
       perkPicks: result.state.perkPicks, mismatches: result.mismatches, expectedConfigHash, headerConfigHash: replay.header.configHash,
       bodyBytes: replay.body.length };
@@ -287,7 +290,7 @@ try {
     check('leaving a paused daily run records an abandon replay', state.phase === 'menu' && state.app.lastRun?.header.outcome === 'abandon'
       && state.app.lastRun.header.mode === 'daily' && state.app.lastRun.header.ticks === pausedTick && state.app.lastRun.header.fieldW === 960, state.app.lastRun);
     const abandoned = decodeReplay(base64ToBytes(await page.evaluate(() => window.__demo.lastReplayBase64())));
-    const abandonResult = runReplay(await loadCore(), abandoned, { params: [] });
+    const abandonResult = runReplay(await loadCore(), abandoned, { params: patchParams });
     check('abandon replay also recomputes', abandonResult.ok && abandonResult.ticks === pausedTick, { ok: abandonResult.ok, mismatches: abandonResult.mismatches });
     // 不足 60 tick 的弃局不产出回放：刚开局几帧就回菜单，最近一局仍是上面的每日一考弃局。
     await page.locator('[data-menu="standard"]').click();

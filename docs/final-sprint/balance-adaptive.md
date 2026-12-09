@@ -1,0 +1,151 @@
+# 招数强度自适应迭代（第二环完整形态，任务 ITER）
+
+状态说明（沿用 `AGENTS.md`，严格区分规划、已实现、已验证）：
+
+- **已实现**：`tools/balance/iterate.py`（可续跑状态机与全部决策逻辑）、`iterate_steps.py`（真实步骤：适应、评估、搜索、留出、出补丁、发布）、`iterate_plot.py`（画图）、配置 `tools/balance/configs/adapt-v7.json` 与 `adapt-smoke.json`、训练模板 `tools/train/configs/boss-adapt-r.json`、测试 `tools/balance/tests/test_iterate.py`。
+- **已验证**：32 项新增单元测试（假实现，不跑训练/评估）通过，连同原有 28 项共 60 项通过；2026-12-09 做了一次**极小真实冒烟**（§9）：跳过适应训练，真实 danmaku_eval 评估、真实 env 路径随机化评估、真实 search.py（信赖域收窄参数表）、真实 holdout.py 端到端跑通；另对冒烟搜索目录真实调用了 `make_patch` 步骤，信赖域核对通过。
+- **未运行**：真实适应训练（第 4 波 B 集成提交之前不启动任何会抢资源的训练）、正式 `adapt-v7` 运行、`push.py`/`embed.py` 的自动发布路径（只用假实现测过）、冒烟里没有出现“被接受”的补丁所以没有走到第 2 轮。
+- **数据口径**：所有对局都是 AI 虚拟玩家（danmaku_eval 与训练环境），**真人数据为 0**；给了真人占比文件时目标函数的 human 项自动参与（沿用 `objective.py`，来源校验不变）。
+
+依据：`docs/final-sprint/balance.md`（第二环工具）、`training-log.md`（Boss 阶段一与终评）、`CONTRACT.md` §3.2（补丁顺序）、AGENTS.md 平衡原则。
+
+## 1. 要解决的问题
+
+NN Boss 在默认配置上收敛到“课表 + 淋浴”（终评：对 t1–t3 学生，课表能量占比 84–93%，桃李苑与金矿 0 次）。只调一次补丁时，评估用的 NN Boss 是在旧数值上训出来的，不会对新数值重新适应，补丁效果会被高估或低估。闭环的做法：补丁每改一版，Boss 就在新数值下继续训练一段，再用适应后的 Boss 评估、再搜索。
+
+## 2. 闭环
+
+```mermaid
+flowchart TD
+  S[起点补丁 P_1<br/>正式 v7；没有则默认 v6] --> A
+  A["1 适应：Boss 从上一轮检查点热启动<br/>在 P_k 下续训 N 步"] --> E["2 评估：danmaku_eval 部署路径<br/>适应后 NN Boss + skilled/casual × t0/t2/t4<br/>(+ 训练环境路径 randomize 0.25)"]
+  E --> C{"3 收敛？<br/>NN Boss 四招能量/次数占比都在 15–40%<br/>且难度指标在目标带内"}
+  C -- 是 --> Z1[停止：converged]
+  C -- 否 --> M{"最大轮数？<br/>失衡指数连续两轮降幅 < 10%？"}
+  M -- 是 --> Z2[停止：max_rounds / stagnated]
+  M -- 否 --> Q["4 搜索：search.py，base = P_k<br/>Boss 池 = 本轮 NN 0.4 + 上轮 NN 0.2 + skilled 0.2 + casual 0.2<br/>信赖域 ±25%（收窄参数表）"]
+  Q --> H{"5 把关：holdout.py 成对自助法<br/>点估计优于 P_k 且差值 95% 区间上界 < 0？"}
+  H -- 否 --> Z3[停止：holdout_not_significant]
+  H -- 是 --> P["make_patch：P_(k+1)，version = P_k.version + 1"]
+  P --> R{"6 发布闸门<br/>auto_ship 且不在冻结窗口？"}
+  R -- 否 --> D[只落盘 / PENDING_RELEASE.json]
+  R -- 是 --> X[push.py + embed.py，写 TODO_REBUILD.txt]
+  P --> A
+```
+
+最终补丁 = 停止那一轮的 P_k（它一定已经用适应后的 Boss 评估过）。最后一轮（`max_rounds`）只适应与评估、不再搜索，所以不会出现“最后接受了一版却没有用适应后 Boss 评估过”的补丁。
+
+## 3. 每步命令与产物
+
+状态目录：`tools/balance/runs/adapt-<name>/`，每轮 `round-NN/`。
+
+```bash
+PY=.venv/Scripts/python.exe
+$PY -m tools.balance.iterate --config tools/balance/configs/adapt-v7.json            # 新运行
+$PY -m tools.balance.iterate --config tools/balance/configs/adapt-v7.json --resume   # 中断后续跑
+$PY -m tools.balance.iterate --smoke                                                 # 极小冒烟（跳过适应训练，2 线程）
+$PY -m tools.balance.iterate --config tools/balance/configs/adapt-v7.json --ship-pending   # 冻结窗口结束后补发
+$PY -m tools.balance.iterate_plot --run tools/balance/runs/adapt-v7 --tag v7         # 图 → docs/final-sprint/figures/balance-adaptive-*.png
+$PY -m unittest discover tools/balance/tests                                         # 60 项
+```
+
+| 步骤 | 做什么 | 产物（round-NN/） |
+|---|---|---|
+| 1 适应 | 第 1 轮若配置 `reuse_boss_run`（默认 `tools/train/runs/boss-b2`）：**不启动训练**，轮询该运行目录直到出现 `summary.json`，取编号最大的 `boss_*.udnn` 与同号 `ckpt_*.pt`。否则由模板 `tools/train/configs/boss-adapt-r.json` 生成 `boss-adapt.config.json`（`ppo.init_from` = 上一轮 Boss 的 `.pt`、`env_args.params` = P_k 的补丁参数、对手池 = boss-b1 联赛的脚本学生 + 4 个学生检查点 + 网页 tiers 的 t1–t4 模型，按 sha256 去重），用 `launch.py` 后台启动并轮询；进程消失而无 `summary.json` 时用 `--resume` 续训（最多 2 次） | `adapt.json`（模型路径、sha256、FNV-1a、更新号、来源）、`boss-adapt.config.json` |
+| 2 评估 | `evaluate.run_units` 跑 适应后 NN（0.4）/ skilled（0.3）/ casual（0.3）× t0/t2/t4（档位模型与难度目标取自 `base_config` 即 `v7.json`），种子 `4100001` 起 64 个（与搜索 3100001+、留出 3900001+、训练留出 2000001+ 都不重叠）。分别汇总 NN 单独、混合池、skilled、casual。另按 `eval.env_rand` 在训练环境路径用 `randomize=0.25` 跑 t2/t4（NN 对 NN 才有分散）。`distinct_games` 报告有效不同局数 | `eval.json`（含 `report`：四招能量/次数占比、每百能量击倒、每分钟击倒、存活中位、死亡率） |
+| 3 收敛判定 | 见 §5；算失衡指数 | `converge.json` |
+| 4 搜索 | 生成本轮配置（`search.config.json`）与收窄参数表（`param_table.narrow.json`），命令行调用 `tools.balance.search`（`--param-table`、`--base-patch round-NN/patch_in.json`），已有 `log.csv` 时自动 `--resume` | `search/`（search.py 全套产物）、`search.json` |
+| 5 把关 | 命令行调用 `tools.balance.holdout`，规整成 `{label, significant, point_delta, ci95}` | `holdout.json`、`search/holdout.json` |
+| 出补丁 | `make_patch --version P_k.version+1 --label <选定>`；再核对相对 P_k 没有越出信赖域、非搜索键未被改动；`source` 改为 `auto-balance:adaptive`。名称“教学改革第 n 版”，更新日志只写相对 P_k 的真实变化（`make_patch` 的模板） | `patch_out.json`、下一轮 `patch_in.json`、`search/patch/{patch,evidence,diff,changelog}_vN` |
+| 汇总 | 每轮 `summary.json`：P_k、适应后 Boss 的 sha256 与 FNV-1a（FNV-1a 同 danmaku_eval 的 `boss_model_hash`）、上一轮 Boss、评估指标、失衡指数、搜索与留出结果、是否接受、停止原因；总表 `iterations.csv`；`final.json` | `summary.json`、`../iterations.csv`、`../final.json` |
+
+## 4. 参数默认值与理由（`iterate.DEFAULT_CFG`，可被 `adapt-*.json` 覆盖）
+
+| 配置项 | 默认 | 理由 |
+|---|---|---|
+| `adapt.steps` | 1.5 亿步（约 1144 次更新） | boss-b1 共 10 亿步；续训只需让策略适应数值变化，约为从头训的 15%（约 30–40 分钟独占 GPU 量级，非实测，以 b2 实际速度为准）。学习率 3e-4 重新退火、熵系数 0.005→0.002，比从头训小，避免热启动被大步长冲掉 |
+| `max_rounds` | 4 | 每轮含一次训练与一次 30 代搜索，4 轮是时间预算上限；也是给“来回摆动”设的硬刹车 |
+| `search.pool` | 本轮 NN 0.4 / 上一轮 NN 0.2 / skilled 0.2 / casual 0.2 | 上一轮 Boss 留在池里，防止补丁只对最新对手过拟合、在两个对手之间来回摆动；脚本预设保证不被单一 NN 的口味带偏 |
+| `search.trust_region` | 0.25 | 每键相对 P_k 最多变化其调参区间宽度的 25%，一轮只做小步修正，让 Boss 有机会重新适应；累计 4 轮最多走 100% |
+| `search.generations/popsize` | 30 / 14，32 个搜索种子 | 与 v7 同量级，评估成本由 Boss 池 4 项决定 |
+| 难度目标 | 沿用 `v7.json` 各档位的基线 ±15% 带 | 防止靠整体变难/变易换均衡（占比好看但游戏变得太难或太水） |
+| `convergence.band` | [0.15, 0.40] | 与 `objective.py` 的 `share_band` 一致 |
+| `convergence.stagnation_*` | 降幅 < 10%，连续 2 轮 | 失衡指数基本不再下降就别再花训练时间 |
+| `eval.seeds` | 64 个，4100001 起 | 与其他种子集互斥；固定不随轮次变化，使各轮失衡指数可比（但对手 Boss 与补丁每轮都在变，不是严格的成对对照） |
+| `holdout` | 沿用 `v7.json`（留出种子 3900001 起 128 个，自助法 1000 次），所有轮固定 | 留出种子固定 = 各轮把关口径一致；搜索种子每轮换一组（`seed_first + (k−1)×1000`）避免对同一批种子过拟合 |
+| `ship.auto_ship` | **false** | 默认只落盘；见 §7 |
+| `ship.when` | `final` | 只发布最终补丁，避免连推多版让玩家的补丁版本反复变动（配置 `each` 可改为每轮接受即发布）。这是本实现的取舍，不是任务原文字面要求 |
+
+**reg_l1 的尺度修正**：收窄后搜索空间的归一化单位变小（窗口约为原区间的一半或更窄），`reg_l1`（归一化距离的平均）会被同比放大。迭代脚本把 `weights.reg_l1` 乘以窗口宽度比的平均值（记录在 `search.json` 的 `reg_l1_scale`），使正则的实际强度与 v7 搜索保持同一尺度。`reg_l1` 本身仍相对 P_k（search.py 的 x0）计算。
+
+**步长副作用**：`space.float_step` 按调参区间宽度取整步长，窗口收窄后步长随之变细（例如弹速由 10 变 1）。补丁数值可能出现不那么“整”的数字，但仍在硬边界内且整数键为整数；这是不改 `space.py` 的代价。
+
+## 5. 停止条件
+
+| 停止原因 | 判定 |
+|---|---|
+| `converged` | 评估后**同时满足**：(1) **每个**加权档位（t0/t2/t4，权重取自 `v7.json`）自己的四招能量占比与次数占比都在 [15%, 40%]（逐档位，与失衡指数同粒度；加权 overall 平均只作辅助记录，因为它会被互补失衡骗过，例如 t0 占比 .5/.5/0/0、t4 占比 0/0/.5/.5 时 overall 恰好均衡而失衡指数 0.5）；(2) 混合池（NN 0.4 / skilled 0.3 / casual 0.3）在各档位的难度目标（存活中位、每分钟击倒的 ±15% 带）全部在带内；(3) **样本闸门**：每个加权档位 NN 对 NN 评估的有效不同局数 ≥ `convergence.min_distinct`（默认 16 / 64 局），缺数据也算不足，summary 的 `eval.samples.insufficient` 列出不足档位；(4) 配置了参数随机化（`eval.env_rand`，真实分散）时，其各档位占比也须在带内且不同局数够（`require_env_rand` 可关为只记录）；(5) 没有退化档位（某档位能量或次数总量为 0，即 Boss 不出招；退化轮永不判收敛、不参与停滞比较、不会被选为最佳轮） |
+| `max_rounds` | 第 `max_rounds` 轮评估后仍未收敛：停止，不再搜索 |
+| `oscillating` | 第 3 轮起：最近三个补丁 P_{k-2}、P_{k-1}、P_k 中，被调整的键里至少 `oscillation_frac`（默认 60%，且至少 `oscillation_min_params`=3 个键）的调整方向相邻反转（A→B→A）；停止并回退到最佳轮 |
+| `stagnated` | 失衡指数（NN Boss）连续两轮相对上一轮降幅都 < 10%（上升也算）；第 3 轮评估后才可能触发 |
+| `holdout_not_significant` | 留出没有选定候选、点估计未优于 P_k、差值 95% 区间上界 ≥ 0，或（`holdout.bonferroni`，默认开）按候选数 m 做 Bonferroni 校正后的上界 ≥ 0；不出补丁 |
+
+**最终补丁取哪一轮**：`converged` 取收敛那一轮的 P_k；其余停止原因取各轮 NN 失衡指数最低的**非退化**轮（并列取靠后者）的 P_j，`final.json` 记录 `best_round`、`rolled_back_from_round` 与各轮指数。`ship.when=each` 时已逐轮发布，不回退。注意各轮 Boss 与补丁都不同，跨轮指数只是粗略可比。
+
+**失衡指数**与 `objective.py` 的 `share` 项同定义：各档位四招占比偏离 [15%, 40%] 的距离之和，多个口径（默认能量占比与次数占比）取平均，按档位权重平均（测试里与 `objective.compute` 的 share 项逐位对照）。`iterations.csv` 同时记录 NN 与混合池两列。
+
+## 6. 为什么能防循环（来回摆动）
+
+1. **信赖域**：每轮每键最多变 25%，补丁不会一步跳到另一个极端，Boss 有时间适应；
+2. **上一轮 Boss 留池**：候选补丁必须同时对付本轮与上一轮的 Boss，两个 Boss 偏好相反时不会为讨好最新者而推翻上一轮的修正；
+3. **显著性把关**：只有留出种子上成对自助法差值区间上界 < 0 才接受，噪声级的“改进”不会产生新版本；留出种子固定，各轮把关口径一致。**统计局限（如实记录）**：`holdout.choose_final` 在前 3 名里挑点估计最优者，区间本身是**未校正的 95% 区间，对被选中的赢家有乐观偏差（赢家诅咒）**；所有轮复用同一批留出种子，P_k 的基线值本身也是在这批种子上得出，**多轮顺序把关会累积假阳性**。缓解：迭代器按候选数 m（`holdout.json` 的 `n_candidates`，通常 3）做 Bonferroni 校正（正态近似，单侧 α=0.025/m，m=3 时 z 约 2.39，在 `summary.json` 的 `holdout.accept_reason` 写明）；**跨轮不校正**，也没有每轮换新留出种子（成本与口径可比的取舍）。需要更严格时把 `holdout.bonferroni` 保持为 true 并在最终补丁发布前用一批新的种子手工复核；
+4. **停机条件**：停滞（两轮降幅 < 10%）、振荡检测（调整方向相邻反转）与最大轮数是硬刹车，停止时回退到最佳轮而不是最后一轮；
+4b. **累计信赖域**：除每轮 25% 外，每键相对**起点补丁**的累计漂移不超过调参区间宽度的 `search.cumulative_trust`（默认 50%，窗口与 `make_patch` 后的核对都检查），不再“4 轮可漂 100%”；
+5. **难度带不变**：目标带始终来自 v7 基线 ±15%，不能靠整体变难/变易换均衡。
+
+## 7. 发布闸门与冻结窗口
+
+- `ship.auto_ship` 默认 `false`：补丁只落盘（`round-NN/patch_out.json`，最终补丁路径在 `final.json`），由人工决定是否推送；
+- **只发布一次**：成功发布后写 `SHIPPED.json`（版本与补丁 sha256）；同一补丁再次发布（`--resume`、`--ship-pending`）直接 `already_shipped`；`final.json` 已存在时 `--resume` 不再收尾也不再发布，冻结期间被推迟的补丁窗口后**不会**被 `--resume` 自动发布，只能 `--ship-pending`。推送失败也会写 `PENDING_RELEASE.json`，可修好后 `--ship-pending` 重试；
+- `auto_ship=true`：接受的补丁先 `push.py`（管理令牌只从环境变量 `ADMIN_TOKEN` 或 `~/.danmaku/admin_token` 读取，不打印、不写仓库）；推送失败（退出码非 0）不内嵌；成功后 `embed.py` 写 `apps/web/src/content/patch.json`，并写 `TODO_REBUILD.txt`。**迭代脚本不自己构建网页**；需要人工 `npm run build`、全套回归（含 `bash .sprint-logs/check-golden.sh` 保持 46/0）再发布；
+- **冻结窗口**：本地时间 2026-12-10 16:00（含）至 2026-12-11 02:00（不含）禁止推送——12-10 晚上真人试玩，新补丁会让旧补丁局 `patch_outdated` 不计榜。冻结期间接受的补丁只落盘并写 `PENDING_RELEASE.json`（连 embed 也不做），窗口结束后 `--ship-pending` 补发（仍在冻结则 `still_frozen`，`auto_ship` 关闭则 `disabled`）。窗口写在 `ship.freeze`；配置里把 `freeze` 置空**不会**关闭冻结（回退到默认窗口），只有显式 `ship.allow_ship_in_freeze=true` 才放行；测试覆盖边界与这两种情形；
+- 经典模式（`?baseline=1`）不受补丁影响，这由网页保证，本脚本不涉及。
+
+## 8. 与 AGENTS.md 平衡原则的对应
+
+| 原则 | 本闭环中的体现 |
+|---|---|
+| 离线 AI 高频选招是诊断线索，不用 b_use 奖励或强制均匀选招掩盖策略优势 | 适应训练沿用 boss-b1 的默认 Boss 奖励（`b_use` 全 0，模板 `reward_note` 写明）；占比越界是触发“改数值”的诊断，不是对 Boss 的惩罚；改的是招式参数而不是逼 Boss 均匀选招 |
+| 正式游戏不隐藏修改局内规则；补丁公开、有版本号与更新日志 | 产物是 `make_patch` 的公开补丁（版本 = P_k + 1、中文更新日志只写真实变化、证据文件）；**没有任何按单个玩家调招式强度的逻辑**，补丁对所有玩家相同 |
+| 严格区分规划/已实现/已验证；AI 与真人数据分开 | 每个输出文件带 `data_source`；真人数据为 0；human 项沿用 `objective.load_human` 的来源校验 |
+| NN 对 NN 评估是确定性的：必须随机化并报告有效不同局数 | `eval.json` 的 `distinct_games`（danmaku_eval 路径，分散只来自世界种子与强化抽签）与 `env_rand`（训练环境路径，`randomize=0.25`，每档位 `distinct_games`） |
+| 默认路径黄金轨迹保持 46/0；经典模式不受影响 | 本任务**没有修改任何 C 核心、网页或根配置文件**，只新增 Python/JSON/文档；未重新运行 `check-golden.sh`（无需要） |
+
+## 9. 本轮实际验证（2026-12-09）
+
+**单元测试**：`.venv/Scripts/python.exe -m unittest discover tools/balance/tests`：60 项通过（原 28 + 新增 32，约 3 秒）。新增覆盖：失衡指数与 `objective.compute` 的 share 项逐位一致、收敛判定（能量/次数/难度三种不收敛各一）、停滞规则、接受规则、冻结窗口边界、FNV-1a 测试向量、**信赖域**（1500+ 随机向量解码后相对 P_k 的变化不超过调参区间宽度 25%，且在硬边界内；窗口裁到原区间、非搜索键不变；违规检测）、Boss 池权重与“上一轮 Boss”保留（第 2 轮的上一轮 Boss = 第 1 轮适应后的 Boss）、留出不显著时停止且不出补丁、版本号逐轮 +1（7、8）、补丁版本不符拒绝、最大轮数不再搜索、停滞第 3 轮停止、**中途中断后 `--resume` 不重做已完成步骤**（第 1 轮适应不重复）、已完成运行再 resume 为空操作、`auto_ship` 默认关闭、冻结窗口禁止推送与窗口后 `--ship-pending` 补发、推送失败不内嵌、`reuse_boss_run` 等待已有运行结束且**不启动训练**、训练进程死亡时的续训与超时、训练配置生成、图能渲染。
+
+**极小真实冒烟**（`--smoke`，`tools/balance/runs/adapt-smoke/`，2 线程，约 34 秒；与第 4 波 B 并行，没有启动训练）：适应跳过（沿用 boss-b1 的 `boss_07630`）；评估 2 个种子；搜索 2 代 popsize 4（2 个种子）；留出 4 个种子、自助法 100 次。结果：
+
+- 评估（P_1 = 默认 v6，2 个种子，**样本太小，只验证管线**）：NN Boss 失衡指数 0.7396、混合池 0.3261；NN Boss 课表能量占比约 58%、淋浴约 42%、桃李苑与金矿 0（与终评一致）；有效不同局数 2/2；env 路径 t2 随机化 0.25 的不同局数 2/2；
+- 搜索：基线 2.2944 → 最好 0.7544（搜索种子上），留出复评：基线 0.9935，三个候选 1.0484 / 1.0444 / 1.2730，**没有候选优于基线**，按规则停止（`holdout_not_significant`），最终补丁保持 v6。这正是把关该有的行为：2 代 × 4 个体的搜索在留出种子上没有真实改进；
+- 因为没有被接受的补丁，对冒烟搜索目录**手工调用了真实的 make_patch 步骤**（`--label rank1`，仅验证管线）：生成 22 个参数的 v7 补丁，信赖域核对与非搜索键核对通过，`source` 为 `auto-balance:adaptive`。该补丁是冒烟产物，**不是正式补丁，也未推送/内嵌**；
+- 图：`tools/balance/runs/adapt-smoke/figures/balance-adaptive-{imbalance,shares}-smoke.png`（只有一个版本点）。没有写入 `docs/final-sprint/figures/`。
+
+**没有验证**：真实适应训练（热启动 `--init-from` 路径、`env_args.params` 的键名是否与第 4 波 B 的 B2 实现一致、参数随机化与固定 `params` 的叠加方式）；多轮真实迭代与收敛；`push.py`/`embed.py` 实际调用；以 boss-b2 为 `reuse_boss_run` 的真实复用。
+
+## 10. 局限
+
+- **适应步数有限**：每轮默认 1.5 亿步，远小于从头训练；热启动的 Boss 可能只适应了一部分，评估里的 NN Boss 仍是“部分适应”的对手；
+- **对手学生不随补丁重训**：学生档位模型（t0/t2/t4）是在旧数值上训练的，补丁变化大时它们的行为也会失真；Boss 池里没有对补丁重训过的学生；
+- **适应训练的对手池**：用学生联赛 + 脚本学生（含 t1–t4 模型），评估只看 t0/t2/t4，t1/t3 不参与目标；
+- **danmaku_eval 对 NN 对 NN 是确定的**：主评估的分散只来自世界种子与强化抽签，env 路径随机化是稳健性对照，两条路径的能量占比口径略有不同（总花费占比 vs 各局占比均值），收敛判定只用 danmaku_eval 路径；
+- **各轮评估不是严格成对对照**：每轮 Boss 与补丁都变了，失衡指数跨轮比较只是趋势；
+- **只有 AI 虚拟玩家数据**：真人数据到位后目标函数的 human 项（`--human`，配置项 `human`）会自动参与搜索与留出，但收敛判定（占比带、难度带）仍基于 AI 评估；
+- **信赖域副作用**：窗口收窄使整数键（例如波数）在窗口窄于 1 时本轮不能变；浮点步长变细；
+- **训练配置的补丁键名**：`env_args.params` 与 `launch.py`/`danmaku_vec` 的 `params` 关键字一致，集成时须与第 4 波 B 的 B2（boss-b2）实际用的键名核对；若 B2 另起了键名，改 `tools/train/configs/boss-adapt-r.json` 模板与 `iterate_steps.make_adapt_config` 一处即可；
+- **冻结窗口只拦截本脚本的推送与内嵌**，人工操作与直接调用 `tools.balance.push` 不受限（`push.py` 属第 4 波 B 的文件，其集成提交之后应再加窗口检查，本轮未改）；
+- **检查点与磁盘**：适应训练完成后迭代器清理自己的 `boss-adapt-*` 运行目录的 `ckpt/*.pt`，只留本轮采用的、`last.pt` 与最新 `adapt.keep_ckpts`（默认 2）个；启动前检查剩余磁盘 ≥ `adapt.min_free_gb`（默认 5 GB）；复用的外部运行（boss-b2）绝不清理；`models/`、`league/` 副本与每轮 `candidates.jsonl` 不轮换；
+- **PID 复用**：`pid_alive` 同时核对映像名含 python，并以 `train.log` 超过 `adapt.stall_hours`（默认 2 小时）未更新作为卡死/PID 被复用的兜底；仍可能被另一个长时间活跃的 python 进程骗过，但不会无限等到 12 小时超时；
+- **ITER 修复轮（2026-12-09）**：上面各项来自两路独立审查的修复，对应测试在 `tools/balance/tests/test_iterate_review.py`；以上全是假实现下的单元测试结论，真实训练与评估路径（新增的样本闸门读 `eval.json` 的 `distinct_games`、检查点清理、停滞检测）未经真实长训验证；
+- 强化选择率没有进入目标（沿用 `balance.md` §11 的局限）；本闭环补上的是 balance.md §6/§11 记载的“前三名策略微调未实现”——现在不是对前三名做微调，而是每轮让 Boss 在**当前补丁**下整体续训，再对候选做留出复评。注意：候选补丁本身（搜索产出的 rank1–3）仍没有各自再续训一遍 Boss，而是在下一轮用该补丁适应后的 Boss 复评。

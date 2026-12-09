@@ -2,8 +2,9 @@
 // 不需要服务器。AI 对手是 AI 虚拟玩家，不是真人；界面与 QA 状态都照此标注。
 import { createCoreInstance, MODEL_SLOT_BOSS, type CoreInstance } from '../wasm/ext';
 import { GameSession } from '../app/session';
-import { embeddedModels, modelBytes } from '../content';
+import { bossModelTitle, embeddedModels, modelBytes } from '../content';
 import type { Snapshot } from '../types';
+import { bytesToBase64 } from '../../../../packages/shared/replay.mjs';
 import { FIXED_FIELD } from '../app/modes';
 
 export type AiProgress = { tick: number; status: number; kills: number; wavesCleared: number; deployed: number; dead: boolean };
@@ -48,7 +49,11 @@ export class AiOpponent {
 
   get config() { return this.session.config; }
   get progress(): AiProgress { return this.lastSummary; }
-  get label(): string { return this.kind === 1 ? `NN Boss（模型 ${this.bossModelHash.toString(16).padStart(8, '0')}）` : '脚本 Boss（尚未装入训练的 Boss 模型）'; }
+  get label(): string {
+    if (this.kind !== 1) return '脚本 AI 教授（没有可用的训练模型）';
+    const model = embeddedModels().find((entry) => entry.role === 1 && entry.hash === this.bossModelHash);
+    return `${model ? bossModelTitle(model) : '训练的 AI 教授'}（模型 ${this.bossModelHash.toString(16).padStart(8, '0')}）`;
+  }
 
   /** 推进到 targetTick（最多 maxSteps 步）；Boss 倒下后不再推进。返回实际推进步数。 */
   advanceTo(targetTick: number, maxSteps: number): number {
@@ -62,6 +67,19 @@ export class AiOpponent {
     }
     if (steps > 0) this.refresh();
     return steps;
+  }
+
+  /** 核心扩展状态里实际装入的 Boss 模型哈希（只读，QA 与验收用；0 = 槽为空，即脚本 Boss）。 */
+  liveBossModelHash(): number | null {
+    if (this.disposed) return null;
+    try { return this.instance.ext.state().bossModelHash >>> 0; } catch { return null; }
+  }
+
+  /** 结束 AI 这一局并取回放（base64）；只给 ?qa=1 验收用，之后 AI 对手不再推进。 */
+  qaReplayBase64(): string | null {
+    if (this.disposed) return null;
+    const end = this.session.finish(this.lastSummary.dead ? 'dead' : 'abandon');
+    return end ? bytesToBase64(end.bytes) : null;
   }
 
   addReinforce(count: number): void {

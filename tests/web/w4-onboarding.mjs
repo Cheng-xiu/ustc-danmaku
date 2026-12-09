@@ -13,6 +13,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { loadCore } from './ext-common.mjs';
 import { base64ToBytes, decodeRecord, decodeReplay, expandBody, runReplay, RECORD_BYTES } from '../../packages/shared/replay.mjs';
+// 当前内嵌补丁（服务器复算同样带补丁参数；补丁版本 >= 7 时回放头的 patchVersion 与之对应）。
+const embeddedPatch = JSON.parse(readFileSync(new URL('../../apps/web/src/content/patch.json', import.meta.url), 'utf8'));
+const patchParams = embeddedPatch.params ?? [];
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 // 档位表以 apps/web/src/content/tiers.json 为准：有模型就是 NN 学生，没有模型（非 t0）才是“尚未训练”。
@@ -287,7 +290,7 @@ try {
     const flat = expandBody(replay.body);
     let perkTick = -1;
     for (let i = 0; i < flat.length / RECORD_BYTES; i++) if (decodeRecord(flat, i * RECORD_BYTES).perkChoice === pick.slot + 1) { perkTick = i; break; }
-    const result = runReplay(await loadCore(), replay, { params: [] });
+    const result = runReplay(await loadCore(), replay, { params: patchParams });
     report.replay = { perkTick, ok: result.ok, picks: result.state.perkPicks, kills: result.kills, ticks: result.ticks };
     check('the keyboard pick is recorded in the replay and recomputes in Node', perkTick > openTick && result.ok
       && result.state.perkPicks === d.state.app.extState.perkPicks && result.state.perkLevels[pick.id] >= 1 && result.ticks === final.tick, report.replay);

@@ -152,8 +152,8 @@ registerScreen({
       const boss = bosses[Number(bossSelect.value)] ?? bosses[0];
       const tier = app.tiers().find((entry) => entry.id === tierSelect.value);
       void begin('ai', (inst) => { match = new AiMatch(inst, boss, tierSelect.value); },
-        `${boss.trained ? 'NN Boss' : boss.kind === 1 ? 'NN Boss（回退脚本）' : '脚本 Boss'} 对 ${tier?.name ?? tierSelect.value}`,
-        `AI 虚拟玩家对局（非真人）：Boss 由核心内置 AI 操控${boss.kind === 1 && !boss.trained ? '（NN Boss 尚未训练，实际使用脚本 Boss）' : ''}；学生档位「${tier?.label ?? tierSelect.value}」。当前平衡补丁 + 强化，固定 960×720 场地，每局随机种子。`);
+        `${boss.trained ? '训练的 AI 教授' : boss.kind === 1 ? '训练的 AI 教授（回退脚本）' : '脚本 AI 教授'} 对 ${tier?.name ?? tierSelect.value}`,
+        `AI 虚拟玩家对局（非真人）：AI 教授由核心内置 AI 操控${boss.kind === 1 && !boss.trained ? '（训练的 AI 教授尚未装入，实际使用脚本 AI 教授）' : ''}；学生档位「${tier?.label ?? tierSelect.value}」。当前平衡补丁 + 强化，固定 960×720 场地，每局随机种子。`);
     });
     pauseButton.addEventListener('click', () => {
       if (status.dataset.state !== 'running') return;

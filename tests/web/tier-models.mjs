@@ -42,10 +42,13 @@ function fnv1a(bytes) {
   return h >>> 0;
 }
 
+/** 当前内嵌补丁的参数（服务器复算时同样按补丁版本取）；补丁为空时即 []。 */
+function patchParams() { return JSON.parse(readFileSync(path.join(contentDir, 'patch.json'), 'utf8')).params ?? []; }
+
 /** tiers.json 与 models/*.udnn：按哈希找到模型文件。 */
 function tierModels() {
   const tiers = JSON.parse(readFileSync(path.join(contentDir, 'tiers.json'), 'utf8'));
-  const files = readdirSync(path.join(contentDir, 'models')).filter((name) => name.endsWith('.udnn'));
+  const files = readdirSync(path.join(contentDir, 'models')).filter((name) => name.endsWith('.udnn') && !name.startsWith('boss-'));
   const byHash = new Map(files.map((file) => {
     const bytes = new Uint8Array(readFileSync(path.join(contentDir, 'models', file)));
     return [fnv1a(bytes), { file, bytes }];
@@ -117,7 +120,7 @@ async function playTier(tierId, tiers, byHash) {
     await page.screenshot({ path: path.join(output, `tier-models-${tierId}-over.png`) });
     const replay = decodeReplay(base64ToBytes(await page.evaluate(() => window.__demo.lastReplayBase64())));
     const core = await loadCore();
-    const result = runReplay(core, replay, { params: [], models: { student: model.bytes } });
+    const result = runReplay(core, replay, { params: patchParams(), models: { student: model.bytes } });
     const entry = {
       tier: tier.id, name: tier.name, model: model.file, modelBytes: model.bytes.length, studentModelHash: tier.studentModelHash,
       mixPermille: tier.mixPermille, web: { ticks: state.snapshot.tick, kills: state.snapshot.kills, status: state.snapshot.status,
@@ -133,7 +136,7 @@ async function playTier(tierId, tiers, byHash) {
     const other = [...byHash.values()].find((m) => fnv1a(m.bytes) !== tier.studentModelHash);
     if (other) {
       let rejected = false;
-      try { runReplay(await loadCore(), replay, { params: [], models: { student: other.bytes } }); } catch (error) { rejected = /哈希/.test(error.message); }
+      try { runReplay(await loadCore(), replay, { params: patchParams(), models: { student: other.bytes } }); } catch (error) { rejected = /哈希/.test(error.message); }
       check(`${tierId}: replay with a different tier's model is rejected by the hash check`, rejected, other.file);
     }
   } finally {

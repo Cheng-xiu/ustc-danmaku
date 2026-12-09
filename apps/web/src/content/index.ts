@@ -109,6 +109,12 @@ export function modelBytes(hash: number): Uint8Array | null {
   return embeddedModelBytes(hash);
 }
 
+/** 内嵌 Boss 模型的玩家可读名：“训练的 AI 教授（阶段一，第 N 次更新）”；N 取自文件名末尾的更新次数（如 boss-b1_07630.udnn）。 */
+export function bossModelTitle(model: EmbeddedModel): string {
+  const match = /(?:^|[-_])b(\d+)[-_](\d+)\.udnn$/i.exec(model.file);
+  return match ? `训练的 AI 教授（阶段${['', '一', '二', '三'][Number(match[1])] ?? match[1]}，第 ${Number(match[2])} 次更新）` : '训练的 AI 教授';
+}
+
 /** 档位是否已有可用模型（t0 恒为脚本，返回 false）。 */
 export function tierHasModel(tier: Tier): boolean {
   return tier.studentModelHash !== null && modelBytes(tier.studentModelHash) !== null;

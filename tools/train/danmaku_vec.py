@@ -21,6 +21,10 @@
     randomize     参数随机化强度 0..1（True = 1.0，False/0 = 默认配置）
     rand_keys     随机化的参数键名列表（默认：四招全部键 + boss/student 移速 + 学生弹速 + 回能）
     params        固定参数覆盖：{键: 值} 或 [[键, 值], …]（960x720 参考值，先于随机化写入）
+    patch         平衡补丁：补丁 JSON 路径（相对路径以仓库根为准）或已读入的字典 {version, params:[[键,值]…]}。
+                  其 params 与 params 合并后按契约 §3.2 顺序写入（默认 -> 补丁/覆盖参数 -> 随机化 -> 缩放场地）；
+                  同键时显式 params 优先。注意：本环境不写配置版本号（补丁 version），而版本号只进配置哈希、
+                  不影响玩法，所以环境里的配置哈希等于“网页同补丁、版本号未改”的哈希（见 tests/test_patch_params.py）。
     reward        奖励权重覆盖：{字段名: 值}，字段见 tools/train/env/README.md；b_use 可给 4 元列表；
                   另可给 s_approach（接近塑形权重 w，学生角色；不在 C 结构体里，经 dmk_set_shaping 传入）
     shaping_gamma 接近塑形 γΦ' − Φ 的 γ（应等于训练的 gamma；不给则用环境默认 0.99）
@@ -36,6 +40,7 @@ s_approach / shaping_gamma / boss_mix / boss_preset 需要任务 E2 之后构建
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import sys
 from typing import Any, Dict, Optional, Sequence, Tuple
@@ -259,6 +264,29 @@ def boss_mix_weights(boss_mix=None, boss_preset=None) -> Optional[np.ndarray]:
     return w
 
 
+def load_patch_pairs(patch) -> list:
+    """读补丁（路径或字典）并返回 [(键, 值)…]；路径相对仓库根。补丁文件为 UTF-8 JSON。"""
+    if patch is None:
+        return []
+    if isinstance(patch, (str, os.PathLike)):
+        path = os.fspath(patch)
+        if not os.path.isabs(path):
+            path = os.path.join(ROOT, path)
+        with open(path, "r", encoding="utf-8") as f:
+            patch = json.load(f)
+    if not isinstance(patch, dict) or "params" not in patch:
+        raise ValueError("补丁必须是含 params 的对象")
+    return list(_pairs(patch["params"]))
+
+
+def merge_params(patch, params) -> list:
+    """补丁参数在前、显式 params 在后；同键以后者为准（保持首次出现的位置）。"""
+    out: Dict[Any, float] = {}
+    for k, v in list(load_patch_pairs(patch)) + list(_pairs(params)):
+        out[k] = v
+    return list(out.items())
+
+
 def _pairs(params) -> Sequence[Tuple[Any, float]]:
     if params is None:
         return []
@@ -277,7 +305,7 @@ class DanmakuVecEnv:
                  perks: bool = False, perk_pick: str = "boss_ai", student_mix: int = 1000, randomize=0.0,
                  rand_keys: Optional[Sequence[Any]] = None, params=None, reward: Optional[Dict[str, Any]] = None,
                  opponent: Optional[str] = None, auto_reset: bool = True, lib_path: Optional[str] = None,
-                 boss_mix=None, boss_preset=None, shaping_gamma: Optional[float] = None):
+                 boss_mix=None, boss_preset=None, shaping_gamma: Optional[float] = None, patch=None):
         if role not in (ROLE_STUDENT, ROLE_BOSS):
             raise ValueError("role 必须是 student 或 boss：%r" % (role,))
         self._lib = lib = load_lib(lib_path)
@@ -307,7 +335,7 @@ class DanmakuVecEnv:
             cfg.rand_key_count = len(keys)
             for i, k in enumerate(keys):
                 cfg.rand_keys[i] = k
-        pairs = _pairs(params)
+        pairs = merge_params(patch, params)
         if len(pairs) > MAX_OVERRIDES:
             raise ValueError("params 至多 %d 项" % MAX_OVERRIDES)
         cfg.override_count = len(pairs)

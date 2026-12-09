@@ -1,0 +1,4826 @@
+{
+ "data_source": "AI virtual players, not human data",
+ "seeds": [
+  2000001,
+  2000064
+ ],
+ "field": [
+  960,
+  720
+ ],
+ "perks": true,
+ "max_ticks": 10800,
+ "sample_seed": 20261209,
+ "students": {
+  "t1": "apps/web/src/content/models/t1-s1_00080.udnn",
+  "t2": "apps/web/src/content/models/t2-s1_00960.udnn",
+  "t3": "apps/web/src/content/models/t3-s2_00400.udnn",
+  "t4": "apps/web/src/content/models/t4-s2_02289.udnn"
+ },
+ "bosses": {
+  "script": "script",
+  "skilled": "skilled",
+  "casual": "casual",
+  "b1_00640": "tools/train/runs/boss-b1/models/boss_00640.udnn",
+  "b1_01280": "tools/train/runs/boss-b1/models/boss_01280.udnn",
+  "b1_02560": "tools/train/runs/boss-b1/models/boss_02560.udnn",
+  "b1_03840": "tools/train/runs/boss-b1/models/boss_03840.udnn",
+  "b1_05120": "tools/train/runs/boss-b1/models/boss_05120.udnn",
+  "b1_06400": "tools/train/runs/boss-b1/models/boss_06400.udnn",
+  "b1_07630": "tools/train/runs/boss-b1/models/boss_07630.udnn"
+ },
+ "deploy": {
+  "script": {
+   "boss_model_hash": 0,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 31,
+     "kills_per_min": 23.65625,
+     "kills_median": 72.5,
+     "kills_mean": 70.96875,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.109375,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 21.25,
+      "course": 8.796875,
+      "mine": 35.78125,
+      "shower": 2.671875
+     },
+     "use_share": {
+      "ring": 0.3102189781021898,
+      "course": 0.12842153284671534,
+      "mine": 0.5223540145985401,
+      "shower": 0.03900547445255474
+     },
+     "energy_share": {
+      "ring": 0.27189124350259897,
+      "course": 0.22510995601759295,
+      "mine": 0.3662534986005598,
+      "shower": 0.1367453018792483
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 15,
+     "kills_per_min": 5.036458333333333,
+     "kills_median": 16.0,
+     "kills_mean": 15.109375,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.0,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 7.015625,
+      "course": 2.640625,
+      "mine": 78.3125,
+      "shower": 0.09375
+     },
+     "use_share": {
+      "ring": 0.07966643009226401,
+      "course": 0.02998580553584102,
+      "mine": 0.8892831795599716,
+      "shower": 0.0010645848119233499
+     },
+     "energy_share": {
+      "ring": 0.0931419325395179,
+      "course": 0.07011575322573954,
+      "mine": 0.8317636808696013,
+      "shower": 0.0049786333651412685
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 3,
+     "kills_per_min": 0.3854166666666667,
+     "kills_median": 1.0,
+     "kills_mean": 1.15625,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.0,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 2.546875,
+      "course": 0.296875,
+      "mine": 88.390625,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.027915738996403493,
+      "course": 0.0032539818462065423,
+      "mine": 0.96883027915739,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.03448567680785342,
+      "course": 0.008039605636186688,
+      "mine": 0.9574747175559599,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 4,
+     "kills_per_min": 0.4322916666666667,
+     "kills_median": 1.0,
+     "kills_mean": 1.296875,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.0,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 4.25,
+      "course": 0.609375,
+      "mine": 85.5,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.04703441120525679,
+      "course": 0.006743904547812554,
+      "mine": 0.9462216842469306,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.057534478382265844,
+      "course": 0.01649885777138506,
+      "mine": 0.9259666638463491,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 5,
+     "kills_per_min": 0.296875,
+     "kills_median": 1.0,
+     "kills_mean": 0.890625,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.25,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 3.328125,
+      "course": 0.65625,
+      "mine": 86.578125,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.03674948240165631,
+      "course": 0.007246376811594203,
+      "mine": 0.9560041407867494,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.04503361664340987,
+      "course": 0.01775973614106305,
+      "mine": 0.937206647215527,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "skilled": {
+   "boss_model_hash": 0,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 48,
+     "kills_per_min": 23.388917292065553,
+     "kills_median": 71.0,
+     "kills_mean": 69.296875,
+     "boss_dead": 4,
+     "boss_dead_frac": 0.0625,
+     "boss_hits_mean": 3.25,
+     "ticks_mean": 10666.109375,
+     "accepted": {
+      "ring": 18.53125,
+      "course": 9.53125,
+      "mine": 31.15625,
+      "shower": 3.390625
+     },
+     "use_share": {
+      "ring": 0.2959820314449713,
+      "course": 0.1522335912153731,
+      "mine": 0.4976291489892688,
+      "shower": 0.05415522835038682
+     },
+     "energy_share": {
+      "ring": 0.24357183931652016,
+      "course": 0.2505545058736548,
+      "mine": 0.32761028505709355,
+      "shower": 0.17826336975273147
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 37,
+     "kills_per_min": 5.015625,
+     "kills_median": 15.0,
+     "kills_mean": 15.046875,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 1.421875,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 7.359375,
+      "course": 2.75,
+      "mine": 76.34375,
+      "shower": 0.21875
+     },
+     "use_share": {
+      "ring": 0.08491076257436452,
+      "course": 0.031728862448170185,
+      "mine": 0.8808364881918154,
+      "shower": 0.002523886785649901
+     },
+     "energy_share": {
+      "ring": 0.09837503655123439,
+      "course": 0.07352019716780149,
+      "mine": 0.8164083712769957,
+      "shower": 0.01169639500396842
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 18,
+     "kills_per_min": 0.46875,
+     "kills_median": 2.0,
+     "kills_mean": 1.40625,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 1.578125,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 2.921875,
+      "course": 0.484375,
+      "mine": 87.4375,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.03216374269005848,
+      "course": 0.005331957344341246,
+      "mine": 0.9625042999656003,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.03957001989081214,
+      "course": 0.01311947183545643,
+      "mine": 0.9473105082737314,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 18,
+     "kills_per_min": 0.42562383960578704,
+     "kills_median": 1.0,
+     "kills_mean": 1.265625,
+     "boss_dead": 3,
+     "boss_dead_frac": 0.046875,
+     "boss_hits_mean": 2.234375,
+     "ticks_mean": 10704.875,
+     "accepted": {
+      "ring": 4.5,
+      "course": 0.234375,
+      "mine": 85.40625,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.0499219968798752,
+      "course": 0.0026001040041601664,
+      "mine": 0.9474778991159646,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.06139677666922486,
+      "course": 0.006395497569710923,
+      "mine": 0.9322077257610643,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 33,
+     "kills_per_min": 0.31928698796605476,
+     "kills_median": 1.0,
+     "kills_mean": 0.890625,
+     "boss_dead": 17,
+     "boss_dead_frac": 0.265625,
+     "boss_hits_mean": 3.734375,
+     "ticks_mean": 10041.90625,
+     "accepted": {
+      "ring": 4.953125,
+      "course": 0.25,
+      "mine": 79.203125,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.05868196964087375,
+      "course": 0.002961865975564606,
+      "mine": 0.9383561643835616,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.07197674946641842,
+      "course": 0.0072657917442441305,
+      "mine": 0.9207574587893375,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "casual": {
+   "boss_model_hash": 0,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 20.86244244927526,
+     "kills_median": 57.0,
+     "kills_mean": 52.0,
+     "boss_dead": 43,
+     "boss_dead_frac": 0.671875,
+     "boss_hits_mean": 6.296875,
+     "ticks_mean": 8973.0625,
+     "accepted": {
+      "ring": 13.21875,
+      "course": 6.65625,
+      "mine": 27.671875,
+      "shower": 2.96875
+     },
+     "use_share": {
+      "ring": 0.26167646149087537,
+      "course": 0.13176616145994433,
+      "mine": 0.5477884317970925,
+      "shower": 0.05876894525208785
+     },
+     "energy_share": {
+      "ring": 0.2183338494890059,
+      "course": 0.2198823165066584,
+      "mine": 0.365644678435016,
+      "shower": 0.1961391555693197
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 49,
+     "kills_per_min": 6.041703796114775,
+     "kills_median": 18.0,
+     "kills_mean": 17.65625,
+     "boss_dead": 7,
+     "boss_dead_frac": 0.109375,
+     "boss_hits_mean": 3.5625,
+     "ticks_mean": 10520.625,
+     "accepted": {
+      "ring": 7.71875,
+      "course": 5.75,
+      "mine": 58.734375,
+      "shower": 1.0625
+     },
+     "use_share": {
+      "ring": 0.1053529537214758,
+      "course": 0.07848155256984432,
+      "mine": 0.8016634676903391,
+      "shower": 0.014502026018340797
+     },
+     "energy_share": {
+      "ring": 0.1095538011177149,
+      "course": 0.16322185753570478,
+      "mine": 0.6669032200833851,
+      "shower": 0.06032112126319525
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 37,
+     "kills_per_min": 0.6879158329608965,
+     "kills_median": 2.0,
+     "kills_mean": 1.890625,
+     "boss_dead": 14,
+     "boss_dead_frac": 0.21875,
+     "boss_hits_mean": 3.6875,
+     "ticks_mean": 9894.015625,
+     "accepted": {
+      "ring": 3.015625,
+      "course": 0.40625,
+      "mine": 79.5,
+      "shower": 0.015625
+     },
+     "use_share": {
+      "ring": 0.03636021100226074,
+      "course": 0.0048982667671439335,
+      "mine": 0.9585531273549359,
+      "shower": 0.00018839487565938207
+     },
+     "energy_share": {
+      "ring": 0.044682131777561696,
+      "course": 0.01203870907996481,
+      "mine": 0.9423531045978608,
+      "shower": 0.0009260545446126777
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 37,
+     "kills_per_min": 0.5359172846857576,
+     "kills_median": 1.0,
+     "kills_mean": 1.375,
+     "boss_dead": 24,
+     "boss_dead_frac": 0.375,
+     "boss_hits_mean": 4.53125,
+     "ticks_mean": 9236.5,
+     "accepted": {
+      "ring": 6.84375,
+      "course": 0.640625,
+      "mine": 68.6875,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.08984615384615384,
+      "course": 0.00841025641025641,
+      "mine": 0.9017435897435897,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.10850178359096314,
+      "course": 0.020313119302417755,
+      "mine": 0.8711850971066191,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 55,
+     "kills_per_min": 0.4531541416400404,
+     "kills_median": 1.0,
+     "kills_mean": 0.9375,
+     "boss_dead": 47,
+     "boss_dead_frac": 0.734375,
+     "boss_hits_mean": 5.5,
+     "ticks_mean": 7447.796875,
+     "accepted": {
+      "ring": 6.3125,
+      "course": 0.34375,
+      "mine": 55.140625,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.10214917825537295,
+      "course": 0.005562579013906448,
+      "mine": 0.8922882427307206,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.12350207874786011,
+      "course": 0.013450721447786746,
+      "mine": 0.8630471998043532,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_00640": {
+   "boss_model_hash": 1010767186,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 20.80910787203548,
+     "kills_median": 55.5,
+     "kills_mean": 53.4375,
+     "boss_dead": 37,
+     "boss_dead_frac": 0.578125,
+     "boss_hits_mean": 5.5,
+     "ticks_mean": 9244.75,
+     "accepted": {
+      "ring": 0.0,
+      "course": 19.875,
+      "mine": 0.0,
+      "shower": 7.4375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7276887871853547,
+      "mine": 0.0,
+      "shower": 0.2723112128146453
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.5719424460431655,
+      "mine": 0.0,
+      "shower": 0.42805755395683454
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 43,
+     "kills_per_min": 11.39184022258711,
+     "kills_median": 33.0,
+     "kills_mean": 33.90625,
+     "boss_dead": 3,
+     "boss_dead_frac": 0.046875,
+     "boss_hits_mean": 2.609375,
+     "ticks_mean": 10714.90625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.34375,
+      "mine": 0.0,
+      "shower": 1.515625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9577342047930283,
+      "mine": 0.0,
+      "shower": 0.04226579520697168
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9188963210702341,
+      "mine": 0.0,
+      "shower": 0.08110367892976589
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 39,
+     "kills_per_min": 10.217523422870347,
+     "kills_median": 29.0,
+     "kills_mean": 28.75,
+     "boss_dead": 17,
+     "boss_dead_frac": 0.265625,
+     "boss_hits_mean": 4.703125,
+     "ticks_mean": 10129.65625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.25,
+      "mine": 0.0,
+      "shower": 0.921875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9730224051211706,
+      "mine": 0.0,
+      "shower": 0.026977594878829447
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9474621549421193,
+      "mine": 0.0,
+      "shower": 0.05253784505788068
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 26,
+     "kills_per_min": 7.386335684127365,
+     "kills_median": 22.0,
+     "kills_mean": 22.15625,
+     "boss_dead": 2,
+     "boss_dead_frac": 0.03125,
+     "boss_hits_mean": 3.59375,
+     "ticks_mean": 10798.65625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 35.75,
+      "mine": 0.0,
+      "shower": 0.546875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9849332759362893,
+      "mine": 0.0,
+      "shower": 0.015066724063710719
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9703138252756573,
+      "mine": 0.0,
+      "shower": 0.029686174724342665
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 22,
+     "kills_per_min": 5.812914126880691,
+     "kills_median": 14.0,
+     "kills_mean": 13.125,
+     "boss_dead": 48,
+     "boss_dead_frac": 0.75,
+     "boss_hits_mean": 5.953125,
+     "ticks_mean": 8128.453125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 26.3125,
+      "mine": 0.0,
+      "shower": 0.8125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9700460829493087,
+      "mine": 0.0,
+      "shower": 0.029953917050691243
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.941834451901566,
+      "mine": 0.0,
+      "shower": 0.058165548098434
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_01280": {
+   "boss_model_hash": 554555662,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 23.286066613389302,
+     "kills_median": 66.5,
+     "kills_mean": 64.625,
+     "boss_dead": 17,
+     "boss_dead_frac": 0.265625,
+     "boss_hits_mean": 4.59375,
+     "ticks_mean": 9990.953125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 17.703125,
+      "mine": 0.0,
+      "shower": 10.21875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.634023503077784,
+      "mine": 0.0,
+      "shower": 0.365976496922216
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.46415403523146254,
+      "mine": 0.0,
+      "shower": 0.5358459647685375
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 43,
+     "kills_per_min": 10.269123288405051,
+     "kills_median": 30.0,
+     "kills_mean": 29.953125,
+     "boss_dead": 7,
+     "boss_dead_frac": 0.109375,
+     "boss_hits_mean": 3.140625,
+     "ticks_mean": 10500.53125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.96875,
+      "mine": 0.0,
+      "shower": 1.1875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9662222222222222,
+      "mine": 0.0,
+      "shower": 0.033777777777777775
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9346517626827171,
+      "mine": 0.0,
+      "shower": 0.06534823731728288
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 44,
+     "kills_per_min": 10.35655130328655,
+     "kills_median": 29.0,
+     "kills_mean": 28.875,
+     "boss_dead": 23,
+     "boss_dead_frac": 0.359375,
+     "boss_hits_mean": 4.796875,
+     "ticks_mean": 10037.125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.109375,
+      "mine": 0.0,
+      "shower": 1.359375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9593837535014006,
+      "mine": 0.0,
+      "shower": 0.04061624649859944
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9219380888290714,
+      "mine": 0.0,
+      "shower": 0.07806191117092867
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 30,
+     "kills_per_min": 7.398311432225454,
+     "kills_median": 20.5,
+     "kills_mean": 18.90625,
+     "boss_dead": 32,
+     "boss_dead_frac": 0.5,
+     "boss_hits_mean": 4.890625,
+     "ticks_mean": 9199.734375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.109375,
+      "mine": 0.0,
+      "shower": 0.09375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9969954932398598,
+      "mine": 0.0,
+      "shower": 0.0030045067601402104
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9940089865202196,
+      "mine": 0.0,
+      "shower": 0.005991013479780329
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 27,
+     "kills_per_min": 6.6962454441295876,
+     "kills_median": 13.0,
+     "kills_mean": 12.328125,
+     "boss_dead": 63,
+     "boss_dead_frac": 0.984375,
+     "boss_hits_mean": 6.328125,
+     "ticks_mean": 6627.78125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 21.84375,
+      "mine": 0.0,
+      "shower": 0.515625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9769392033542977,
+      "mine": 0.0,
+      "shower": 0.023060796645702306
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9549180327868853,
+      "mine": 0.0,
+      "shower": 0.045081967213114756
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_02560": {
+   "boss_model_hash": 880866621,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 24.215259078178924,
+     "kills_median": 71.5,
+     "kills_mean": 68.1875,
+     "boss_dead": 12,
+     "boss_dead_frac": 0.1875,
+     "boss_hits_mean": 4.609375,
+     "ticks_mean": 10137.203125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 9.359375,
+      "mine": 0.0,
+      "shower": 14.921875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.38545688545688545,
+      "mine": 0.0,
+      "shower": 0.6145431145431145
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.23874053407732165,
+      "mine": 0.0,
+      "shower": 0.7612594659226783
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 41,
+     "kills_per_min": 11.90859265654227,
+     "kills_median": 34.0,
+     "kills_mean": 35.5625,
+     "boss_dead": 3,
+     "boss_dead_frac": 0.046875,
+     "boss_hits_mean": 3.3125,
+     "ticks_mean": 10750.640625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.984375,
+      "mine": 0.0,
+      "shower": 2.484375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9299559471365639,
+      "mine": 0.0,
+      "shower": 0.07004405286343612
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8690819267188143,
+      "mine": 0.0,
+      "shower": 0.13091807328118568
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 46,
+     "kills_per_min": 10.376706869985654,
+     "kills_median": 30.0,
+     "kills_mean": 30.515625,
+     "boss_dead": 11,
+     "boss_dead_frac": 0.171875,
+     "boss_hits_mean": 3.90625,
+     "ticks_mean": 10586.8125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.921875,
+      "mine": 0.0,
+      "shower": 1.609375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9547053649956024,
+      "mine": 0.0,
+      "shower": 0.04529463500439754
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9133361379890619,
+      "mine": 0.0,
+      "shower": 0.08666386201093816
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 33,
+     "kills_per_min": 7.975242817993698,
+     "kills_median": 23.5,
+     "kills_mean": 22.28125,
+     "boss_dead": 17,
+     "boss_dead_frac": 0.265625,
+     "boss_hits_mean": 4.625,
+     "ticks_mean": 10057.6875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.546875,
+      "mine": 0.0,
+      "shower": 1.09375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.967487227124942,
+      "mine": 0.0,
+      "shower": 0.032512772875058056
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9370220422852001,
+      "mine": 0.0,
+      "shower": 0.06297795771479982
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 23,
+     "kills_per_min": 4.791479049378854,
+     "kills_median": 13.0,
+     "kills_mean": 12.03125,
+     "boss_dead": 47,
+     "boss_dead_frac": 0.734375,
+     "boss_hits_mean": 5.609375,
+     "ticks_mean": 9039.484375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 23.609375,
+      "mine": 0.0,
+      "shower": 3.703125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.86441647597254,
+      "mine": 0.0,
+      "shower": 0.13558352402745996
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7612090680100756,
+      "mine": 0.0,
+      "shower": 0.23879093198992443
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_03840": {
+   "boss_model_hash": 1191955704,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 54,
+     "kills_per_min": 24.275608233991864,
+     "kills_median": 69.5,
+     "kills_mean": 69.390625,
+     "boss_dead": 13,
+     "boss_dead_frac": 0.203125,
+     "boss_hits_mean": 4.578125,
+     "ticks_mean": 10290.421875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 9.671875,
+      "mine": 0.0,
+      "shower": 15.09375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.3905362776025237,
+      "mine": 0.0,
+      "shower": 0.6094637223974764
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.2426499411995296,
+      "mine": 0.0,
+      "shower": 0.7573500588004703
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 41,
+     "kills_per_min": 11.062857672973113,
+     "kills_median": 33.0,
+     "kills_mean": 33.125,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.484375,
+     "ticks_mean": 10779.3125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.765625,
+      "mine": 0.0,
+      "shower": 1.53125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.95781317262161,
+      "mine": 0.0,
+      "shower": 0.04218682737839001
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9190417182982239,
+      "mine": 0.0,
+      "shower": 0.08095828170177613
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 45,
+     "kills_per_min": 11.005886795516119,
+     "kills_median": 32.0,
+     "kills_mean": 32.953125,
+     "boss_dead": 2,
+     "boss_dead_frac": 0.03125,
+     "boss_hits_mean": 3.640625,
+     "ticks_mean": 10778.890625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.515625,
+      "mine": 0.0,
+      "shower": 1.578125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9562770562770563,
+      "mine": 0.0,
+      "shower": 0.043722943722943726
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9162173372044795,
+      "mine": 0.0,
+      "shower": 0.08378266279552053
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 34,
+     "kills_per_min": 8.229214712895281,
+     "kills_median": 23.5,
+     "kills_mean": 22.84375,
+     "boss_dead": 20,
+     "boss_dead_frac": 0.3125,
+     "boss_hits_mean": 4.765625,
+     "ticks_mean": 9993.359375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.15625,
+      "mine": 0.0,
+      "shower": 1.140625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9657437822618489,
+      "mine": 0.0,
+      "shower": 0.0342562177381511
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9337568058076225,
+      "mine": 0.0,
+      "shower": 0.0662431941923775
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 14,
+     "kills_per_min": 4.212372687888657,
+     "kills_median": 8.0,
+     "kills_mean": 8.296875,
+     "boss_dead": 49,
+     "boss_dead_frac": 0.765625,
+     "boss_hits_mean": 6.0,
+     "ticks_mean": 7090.71875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 20.4375,
+      "mine": 0.0,
+      "shower": 1.59375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9276595744680851,
+      "mine": 0.0,
+      "shower": 0.07234042553191489
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8650793650793651,
+      "mine": 0.0,
+      "shower": 0.1349206349206349
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_05120": {
+   "boss_model_hash": 2876752740,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 57,
+     "kills_per_min": 24.374374449931086,
+     "kills_median": 73.0,
+     "kills_mean": 70.078125,
+     "boss_dead": 11,
+     "boss_dead_frac": 0.171875,
+     "boss_hits_mean": 4.421875,
+     "ticks_mean": 10350.265625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 8.625,
+      "mine": 0.0,
+      "shower": 15.734375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.354073123797306,
+      "mine": 0.0,
+      "shower": 0.6459268762026941
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.2151208106001559,
+      "mine": 0.0,
+      "shower": 0.7848791893998441
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 44,
+     "kills_per_min": 11.650384174112576,
+     "kills_median": 33.0,
+     "kills_mean": 34.90625,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.5625,
+     "ticks_mean": 10786.125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.234375,
+      "mine": 0.0,
+      "shower": 1.890625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9476643598615917,
+      "mine": 0.0,
+      "shower": 0.0523356401384083
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9005343197698314,
+      "mine": 0.0,
+      "shower": 0.09946568023016851
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 42,
+     "kills_per_min": 9.285895267781909,
+     "kills_median": 27.5,
+     "kills_mean": 27.359375,
+     "boss_dead": 4,
+     "boss_dead_frac": 0.0625,
+     "boss_hits_mean": 2.546875,
+     "ticks_mean": 10606.8125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.171875,
+      "mine": 0.0,
+      "shower": 1.734375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.950313339301701,
+      "mine": 0.0,
+      "shower": 0.049686660698299016
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9053304904051173,
+      "mine": 0.0,
+      "shower": 0.09466950959488273
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 39,
+     "kills_per_min": 8.856163376750207,
+     "kills_median": 24.0,
+     "kills_mean": 22.75,
+     "boss_dead": 29,
+     "boss_dead_frac": 0.453125,
+     "boss_hits_mean": 5.03125,
+     "ticks_mean": 9247.796875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.671875,
+      "mine": 0.0,
+      "shower": 1.171875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9620060790273556,
+      "mine": 0.0,
+      "shower": 0.037993920972644375
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9267935578330894,
+      "mine": 0.0,
+      "shower": 0.07320644216691069
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 22,
+     "kills_per_min": 5.122365515804274,
+     "kills_median": 12.0,
+     "kills_mean": 10.5625,
+     "boss_dead": 55,
+     "boss_dead_frac": 0.859375,
+     "boss_hits_mean": 6.140625,
+     "ticks_mean": 7423.328125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 22.6875,
+      "mine": 0.0,
+      "shower": 1.421875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9410239792611795,
+      "mine": 0.0,
+      "shower": 0.05897602073882048
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8886168910648715,
+      "mine": 0.0,
+      "shower": 0.11138310893512852
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_06400": {
+   "boss_model_hash": 2036913827,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 56,
+     "kills_per_min": 24.03683678226432,
+     "kills_median": 70.5,
+     "kills_mean": 67.359375,
+     "boss_dead": 17,
+     "boss_dead_frac": 0.265625,
+     "boss_hits_mean": 5.046875,
+     "ticks_mean": 10088.421875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 7.4375,
+      "mine": 0.0,
+      "shower": 15.796875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.3201075991930061,
+      "mine": 0.0,
+      "shower": 0.679892400806994
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.19055244195356286,
+      "mine": 0.0,
+      "shower": 0.8094475580464372
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 45,
+     "kills_per_min": 11.443411851440388,
+     "kills_median": 32.0,
+     "kills_mean": 34.15625,
+     "boss_dead": 2,
+     "boss_dead_frac": 0.03125,
+     "boss_hits_mean": 2.59375,
+     "ticks_mean": 10745.265625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.6875,
+      "mine": 0.0,
+      "shower": 2.21875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.938207136640557,
+      "mine": 0.0,
+      "shower": 0.06179286335944299
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8836065573770492,
+      "mine": 0.0,
+      "shower": 0.11639344262295082
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 39,
+     "kills_per_min": 9.918883827508546,
+     "kills_median": 29.0,
+     "kills_mean": 29.609375,
+     "boss_dead": 2,
+     "boss_dead_frac": 0.03125,
+     "boss_hits_mean": 3.171875,
+     "ticks_mean": 10746.546875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.28125,
+      "mine": 0.0,
+      "shower": 1.65625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9539130434782609,
+      "mine": 0.0,
+      "shower": 0.04608695652173913
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9118869492934331,
+      "mine": 0.0,
+      "shower": 0.08811305070656691
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 36,
+     "kills_per_min": 8.220735108178001,
+     "kills_median": 24.0,
+     "kills_mean": 24.296875,
+     "boss_dead": 8,
+     "boss_dead_frac": 0.125,
+     "boss_hits_mean": 3.828125,
+     "ticks_mean": 10640.015625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.625,
+      "mine": 0.0,
+      "shower": 1.015625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9715037264357738,
+      "mine": 0.0,
+      "shower": 0.028496273564226217
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9445865302642796,
+      "mine": 0.0,
+      "shower": 0.05541346973572037
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 25,
+     "kills_per_min": 4.927626617160759,
+     "kills_median": 13.0,
+     "kills_mean": 11.796875,
+     "boss_dead": 43,
+     "boss_dead_frac": 0.671875,
+     "boss_hits_mean": 5.84375,
+     "ticks_mean": 8618.5,
+     "accepted": {
+      "ring": 0.0,
+      "course": 23.296875,
+      "mine": 0.0,
+      "shower": 2.9375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8880285884455033,
+      "mine": 0.0,
+      "shower": 0.11197141155449672
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7986073915372255,
+      "mine": 0.0,
+      "shower": 0.20139260846277451
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  },
+  "b1_07630": {
+   "boss_model_hash": 3073173865,
+   "tiers": {
+    "t0": {
+     "games": 64,
+     "distinct_games": 56,
+     "kills_per_min": 24.296869345890237,
+     "kills_median": 69.5,
+     "kills_mean": 68.484375,
+     "boss_dead": 15,
+     "boss_dead_frac": 0.234375,
+     "boss_hits_mean": 4.890625,
+     "ticks_mean": 10147.140625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 6.671875,
+      "mine": 0.0,
+      "shower": 16.34375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.2898845892735913,
+      "mine": 0.0,
+      "shower": 0.7101154107264087
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.16951171099642715,
+      "mine": 0.0,
+      "shower": 0.8304882890035729
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 0
+    },
+    "t1": {
+     "games": 64,
+     "distinct_games": 46,
+     "kills_per_min": 12.892087673661742,
+     "kills_median": 35.5,
+     "kills_mean": 38.375,
+     "boss_dead": 3,
+     "boss_dead_frac": 0.046875,
+     "boss_hits_mean": 2.453125,
+     "ticks_mean": 10715.875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.34375,
+      "mine": 0.0,
+      "shower": 3.015625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9147149801148917,
+      "mine": 0.0,
+      "shower": 0.08528501988510827
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8428338762214984,
+      "mine": 0.0,
+      "shower": 0.15716612377850162
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3885994504
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 45,
+     "kills_per_min": 10.892329008020036,
+     "kills_median": 31.0,
+     "kills_mean": 31.9375,
+     "boss_dead": 12,
+     "boss_dead_frac": 0.1875,
+     "boss_hits_mean": 3.859375,
+     "ticks_mean": 10555.59375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.359375,
+      "mine": 0.0,
+      "shower": 1.21875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9657444005270093,
+      "mine": 0.0,
+      "shower": 0.034255599472990776
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9337579617834395,
+      "mine": 0.0,
+      "shower": 0.06624203821656051
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3794427945
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 32,
+     "kills_per_min": 7.893166616290306,
+     "kills_median": 23.0,
+     "kills_mean": 21.875,
+     "boss_dead": 19,
+     "boss_dead_frac": 0.296875,
+     "boss_hits_mean": 4.1875,
+     "ticks_mean": 9976.984375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.4375,
+      "mine": 0.0,
+      "shower": 1.40625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9571836346336822,
+      "mine": 0.0,
+      "shower": 0.04281636536631779
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9178832116788321,
+      "mine": 0.0,
+      "shower": 0.08211678832116788
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3473735154
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 24,
+     "kills_per_min": 5.886822883550703,
+     "kills_median": 16.0,
+     "kills_mean": 14.828125,
+     "boss_dead": 36,
+     "boss_dead_frac": 0.5625,
+     "boss_hits_mean": 5.75,
+     "ticks_mean": 9067.921875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 22.609375,
+      "mine": 0.0,
+      "shower": 4.328125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8393271461716937,
+      "mine": 0.0,
+      "shower": 0.16067285382830626
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7231384307846077,
+      "mine": 0.0,
+      "shower": 0.2768615692153923
+     },
+     "reject_rate": 0.0,
+     "energy_share_note": "总能量花费占比",
+     "student_model_hash": 3030007434
+    }
+   }
+  }
+ },
+ "env": {
+  "script": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 43,
+     "kills_per_min": 5.479166666666667,
+     "kills_median": 16.0,
+     "kills_mean": 16.4375,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.0,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 6.90625,
+      "course": 2.203125,
+      "mine": 80.0,
+      "shower": 0.078125
+     },
+     "use_share": {
+      "ring": 0.07743517869656623,
+      "course": 0.02470217238962859,
+      "mine": 0.8969866853538893,
+      "shower": 0.0008759635599159075
+     },
+     "energy_share": {
+      "ring": 0.09109471120264898,
+      "course": 0.05828091852846253,
+      "mine": 0.8466444102228632,
+      "shower": 0.003979960046025256
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 24.59539682539683,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 8,
+     "kills_per_min": 0.5364583333333334,
+     "kills_median": 2.0,
+     "kills_mean": 1.609375,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.0,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 2.921875,
+      "course": 0.4375,
+      "mine": 87.625,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.032114030568435516,
+      "course": 0.004808517946075906,
+      "mine": 0.9630774514854886,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.039562707635620135,
+      "course": 0.011853280156878558,
+      "mine": 0.9485840122075013,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 123.86224489795919,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 7,
+     "kills_per_min": 0.6197916666666666,
+     "kills_median": 2.0,
+     "kills_mean": 1.859375,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.015625,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 4.03125,
+      "course": 0.25,
+      "mine": 86.71875,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.04429945054945055,
+      "course": 0.0027472527472527475,
+      "mine": 0.9529532967032966,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.054553335279094076,
+      "course": 0.006772847132254184,
+      "mine": 0.9386738175886518,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 104.44132653061224,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 9,
+     "kills_per_min": 0.6145833333333334,
+     "kills_median": 2.0,
+     "kills_mean": 1.84375,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 0.078125,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 2.703125,
+      "course": 0.5625,
+      "mine": 87.625,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.02974041602200447,
+      "course": 0.006188757091284167,
+      "mine": 0.9640708268867114,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.03657759969242234,
+      "course": 0.015229111299187954,
+      "mine": 0.9481932890083897,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 111.746875,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "skilled": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 51,
+     "kills_per_min": 5.642190641086722,
+     "kills_median": 17.0,
+     "kills_mean": 16.859375,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 1.265625,
+     "ticks_mean": 10757.125,
+     "accepted": {
+      "ring": 7.96875,
+      "course": 2.90625,
+      "mine": 74.921875,
+      "shower": 0.171875
+     },
+     "use_share": {
+      "ring": 0.09269356597600872,
+      "course": 0.03380588876772083,
+      "mine": 0.871501272264631,
+      "shower": 0.0019992729916394037
+     },
+     "energy_share": {
+      "ring": 0.10680094316375408,
+      "course": 0.0775314600873178,
+      "mine": 0.8068189811065952,
+      "shower": 0.008848615642332936
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 23.356641221374048,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 27,
+     "kills_per_min": 0.8020833333333334,
+     "kills_median": 2.0,
+     "kills_mean": 2.40625,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 1.4375,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 3.328125,
+      "course": 0.40625,
+      "mine": 87.21875,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.03659165091908607,
+      "course": 0.004466586497165435,
+      "mine": 0.9589417625837485,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.04501966772994975,
+      "course": 0.011000484280708695,
+      "mine": 0.9439798479893415,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 88.831640625,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 21,
+     "kills_per_min": 0.6706544994105577,
+     "kills_median": 2.0,
+     "kills_mean": 2.0,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.0625,
+     "ticks_mean": 10735.78125,
+     "accepted": {
+      "ring": 4.4375,
+      "course": 0.515625,
+      "mine": 84.953125,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.049356969064998264,
+      "course": 0.005735140771637122,
+      "mine": 0.9449078901633646,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.06031174211725788,
+      "course": 0.013989868618404254,
+      "mine": 0.9256983892643379,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 103.84629629629629,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 30,
+     "kills_per_min": 0.7353016268548495,
+     "kills_median": 2.0,
+     "kills_mean": 2.1875,
+     "boss_dead": 3,
+     "boss_dead_frac": 0.046875,
+     "boss_hits_mean": 2.484375,
+     "ticks_mean": 10709.890625,
+     "accepted": {
+      "ring": 6.1875,
+      "course": 0.421875,
+      "mine": 82.828125,
+      "shower": 0.0
+     },
+     "use_share": {
+      "ring": 0.06918238993710692,
+      "course": 0.0047169811320754715,
+      "mine": 0.9261006289308176,
+      "shower": 0.0
+     },
+     "energy_share": {
+      "ring": 0.0843953449678026,
+      "course": 0.011493672631668433,
+      "mine": 0.904110982400529,
+      "shower": 0.0
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 92.8427966101695,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "casual": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 6.444888080137095,
+     "kills_median": 18.0,
+     "kills_mean": 19.0,
+     "boss_dead": 4,
+     "boss_dead_frac": 0.0625,
+     "boss_hits_mean": 3.328125,
+     "ticks_mean": 10613.0625,
+     "accepted": {
+      "ring": 7.828125,
+      "course": 5.859375,
+      "mine": 59.828125,
+      "shower": 0.921875
+     },
+     "use_share": {
+      "ring": 0.10516372795969774,
+      "course": 0.0787153652392947,
+      "mine": 0.8037363560033586,
+      "shower": 0.012384550797649035
+     },
+     "energy_share": {
+      "ring": 0.1112078659509353,
+      "course": 0.16381701945960722,
+      "mine": 0.6736075786191564,
+      "shower": 0.05136753597030106
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 21.734573748308527,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 52,
+     "kills_per_min": 1.3934220436856641,
+     "kills_median": 3.0,
+     "kills_mean": 4.046875,
+     "boss_dead": 11,
+     "boss_dead_frac": 0.171875,
+     "boss_hits_mean": 3.453125,
+     "ticks_mean": 10455.375,
+     "accepted": {
+      "ring": 5.09375,
+      "course": 1.015625,
+      "mine": 79.515625,
+      "shower": 0.0625
+     },
+     "use_share": {
+      "ring": 0.059445660102115244,
+      "course": 0.011852662290299052,
+      "mine": 0.9279722830051058,
+      "shower": 0.0007293946024799417
+     },
+     "energy_share": {
+      "ring": 0.07181387133782144,
+      "course": 0.029440147273083396,
+      "mine": 0.8953806851761473,
+      "shower": 0.003365296212947807
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 60.65178997613365,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 52,
+     "kills_per_min": 1.1980261093626692,
+     "kills_median": 3.0,
+     "kills_mean": 3.28125,
+     "boss_dead": 18,
+     "boss_dead_frac": 0.28125,
+     "boss_hits_mean": 4.09375,
+     "ticks_mean": 9859.96875,
+     "accepted": {
+      "ring": 7.234375,
+      "course": 1.265625,
+      "mine": 71.328125,
+      "shower": 0.0625
+     },
+     "use_share": {
+      "ring": 0.09055349110111481,
+      "course": 0.01584197144533542,
+      "mine": 0.8928222178760024,
+      "shower": 0.0007823195775474281
+     },
+     "energy_share": {
+      "ring": 0.10932929696920514,
+      "course": 0.03869343741894034,
+      "mine": 0.8486355953617584,
+      "shower": 0.003341670250096149
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 65.98400000000001,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 55,
+     "kills_per_min": 0.9438030628005191,
+     "kills_median": 2.0,
+     "kills_mean": 2.15625,
+     "boss_dead": 32,
+     "boss_dead_frac": 0.5,
+     "boss_hits_mean": 4.8125,
+     "ticks_mean": 8224.703125,
+     "accepted": {
+      "ring": 7.375,
+      "course": 0.46875,
+      "mine": 59.8125,
+      "shower": 0.015625
+     },
+     "use_share": {
+      "ring": 0.10898175940891248,
+      "course": 0.0069268067420918955,
+      "mine": 0.8838605402909259,
+      "shower": 0.00023089355806972986
+     },
+     "energy_share": {
+      "ring": 0.1317905806746597,
+      "course": 0.01431012335891801,
+      "mine": 0.8530681789301293,
+      "shower": 0.0008311170362929338
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 68.53455882352942,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_00640": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 53,
+     "kills_per_min": 12.473297007509027,
+     "kills_median": 36.0,
+     "kills_mean": 37.0,
+     "boss_dead": 5,
+     "boss_dead_frac": 0.078125,
+     "boss_hits_mean": 2.75,
+     "ticks_mean": 10678.8125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.890625,
+      "mine": 0.0,
+      "shower": 1.703125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9521510096575944,
+      "mine": 0.0,
+      "shower": 0.04784899034240562
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9123921995212908,
+      "mine": 0.0,
+      "shower": 0.08760780047870924
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 15.418526785714286,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 47,
+     "kills_per_min": 10.489182052539844,
+     "kills_median": 27.0,
+     "kills_mean": 26.171875,
+     "boss_dead": 23,
+     "boss_dead_frac": 0.359375,
+     "boss_hits_mean": 4.421875,
+     "ticks_mean": 8982.46875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.375,
+      "mine": 0.0,
+      "shower": 0.75
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.975103734439834,
+      "mine": 0.0,
+      "shower": 0.024896265560165973
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9421825161317409,
+      "mine": 0.0,
+      "shower": 0.05781748386825914
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.963370901639344,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 41,
+     "kills_per_min": 9.249280436309654,
+     "kills_median": 25.0,
+     "kills_mean": 25.203125,
+     "boss_dead": 15,
+     "boss_dead_frac": 0.234375,
+     "boss_hits_mean": 3.890625,
+     "ticks_mean": 9809.546875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.875,
+      "mine": 0.0,
+      "shower": 0.84375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9742120343839542,
+      "mine": 0.0,
+      "shower": 0.025787965616045846
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.94553929630037,
+      "mine": 0.0,
+      "shower": 0.05446070369962996
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.821128948731232,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 25,
+     "kills_per_min": 6.684171616488643,
+     "kills_median": 14.0,
+     "kills_mean": 13.65625,
+     "boss_dead": 55,
+     "boss_dead_frac": 0.859375,
+     "boss_hits_mean": 6.234375,
+     "ticks_mean": 7355.0625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 24.625,
+      "mine": 0.0,
+      "shower": 0.3125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9874686716791979,
+      "mine": 0.0,
+      "shower": 0.012531328320802004
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9775685277405176,
+      "mine": 0.0,
+      "shower": 0.02243147225948234
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.693813559322038,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 11.937715509418895,
+     "kills_median": 35.0,
+     "kills_mean": 35.6875,
+     "boss_dead": 2,
+     "boss_dead_frac": 0.03125,
+     "boss_hits_mean": 3.21875,
+     "ticks_mean": 10762.109375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.578125,
+      "mine": 0.0,
+      "shower": 2.84375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.917385383567862,
+      "mine": 0.0,
+      "shower": 0.082614616432138
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.859737244835001,
+      "mine": 0.0,
+      "shower": 0.14026275516499895
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.758938329430135,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 11.235352684383855,
+     "kills_median": 32.0,
+     "kills_mean": 30.5625,
+     "boss_dead": 21,
+     "boss_dead_frac": 0.328125,
+     "boss_hits_mean": 4.734375,
+     "ticks_mean": 9792.75,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.21875,
+      "mine": 0.0,
+      "shower": 2.90625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9066265060240963,
+      "mine": 0.0,
+      "shower": 0.09337349397590361
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8481021811758307,
+      "mine": 0.0,
+      "shower": 0.15189781882416928
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 15.020680272108846,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 8.467579620348081,
+     "kills_median": 24.0,
+     "kills_mean": 23.28125,
+     "boss_dead": 17,
+     "boss_dead_frac": 0.265625,
+     "boss_hits_mean": 4.375,
+     "ticks_mean": 9898.046875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.140625,
+      "mine": 0.0,
+      "shower": 2.515625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.920533070088845,
+      "mine": 0.0,
+      "shower": 0.07946692991115499
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8720589408990824,
+      "mine": 0.0,
+      "shower": 0.12794105910091758
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.32811428571429,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 6.702945877852118,
+     "kills_median": 12.0,
+     "kills_mean": 13.140625,
+     "boss_dead": 47,
+     "boss_dead_frac": 0.734375,
+     "boss_hits_mean": 5.765625,
+     "ticks_mean": 7057.53125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 20.796875,
+      "mine": 0.0,
+      "shower": 1.90625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9160357880247764,
+      "mine": 0.0,
+      "shower": 0.08396421197522368
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8772874244551933,
+      "mine": 0.0,
+      "shower": 0.12271257554480672
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.137828054298645,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 14.763264477126915,
+     "kills_median": 41.0,
+     "kills_mean": 42.90625,
+     "boss_dead": 9,
+     "boss_dead_frac": 0.140625,
+     "boss_hits_mean": 3.796875,
+     "ticks_mean": 10462.625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.46875,
+      "mine": 0.0,
+      "shower": 2.265625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9347728295096717,
+      "mine": 0.0,
+      "shower": 0.06522717049032839
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8850540857127823,
+      "mine": 0.0,
+      "shower": 0.11494591428721763
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.763943102877937,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 11.363826174104284,
+     "kills_median": 33.0,
+     "kills_mean": 31.890625,
+     "boss_dead": 14,
+     "boss_dead_frac": 0.21875,
+     "boss_hits_mean": 4.578125,
+     "ticks_mean": 10102.78125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.9375,
+      "mine": 0.0,
+      "shower": 1.75
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.948051948051948,
+      "mine": 0.0,
+      "shower": 0.05194805194805195
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9112194371589165,
+      "mine": 0.0,
+      "shower": 0.08878056284108347
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.993655589123868,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 9.650763457838607,
+     "kills_median": 26.0,
+     "kills_mean": 25.015625,
+     "boss_dead": 31,
+     "boss_dead_frac": 0.484375,
+     "boss_hits_mean": 5.15625,
+     "ticks_mean": 9331.515625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.140625,
+      "mine": 0.0,
+      "shower": 1.09375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9649824912456229,
+      "mine": 0.0,
+      "shower": 0.03501750875437719
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9387412911033506,
+      "mine": 0.0,
+      "shower": 0.06125870889664943
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.072071129707112,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 7.514180065922666,
+     "kills_median": 14.5,
+     "kills_mean": 15.59375,
+     "boss_dead": 48,
+     "boss_dead_frac": 0.75,
+     "boss_hits_mean": 5.828125,
+     "ticks_mean": 7470.875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 24.59375,
+      "mine": 0.0,
+      "shower": 0.6875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9728059332509271,
+      "mine": 0.0,
+      "shower": 0.027194066749072928
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9614599975377124,
+      "mine": 0.0,
+      "shower": 0.03854000246228766
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.460625,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_01280": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 58,
+     "kills_per_min": 12.411835429027791,
+     "kills_median": 37.0,
+     "kills_mean": 37.234375,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.609375,
+     "ticks_mean": 10799.671875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.65625,
+      "mine": 0.0,
+      "shower": 2.1875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9389712292938099,
+      "mine": 0.0,
+      "shower": 0.06102877070619006
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8890911218617122,
+      "mine": 0.0,
+      "shower": 0.11090887813828777
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 15.094494382022473,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 10.882517412906191,
+     "kills_median": 33.0,
+     "kills_mean": 32.265625,
+     "boss_dead": 8,
+     "boss_dead_frac": 0.125,
+     "boss_hits_mean": 3.90625,
+     "ticks_mean": 10673.65625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.09375,
+      "mine": 0.0,
+      "shower": 1.46875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9586994727592267,
+      "mine": 0.0,
+      "shower": 0.04130052724077329
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.921923792112571,
+      "mine": 0.0,
+      "shower": 0.07807620788742903
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.926815878378381,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 29,
+     "kills_per_min": 7.425747406161444,
+     "kills_median": 21.0,
+     "kills_mean": 19.8125,
+     "boss_dead": 20,
+     "boss_dead_frac": 0.3125,
+     "boss_hits_mean": 4.03125,
+     "ticks_mean": 9605.09375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.84375,
+      "mine": 0.0,
+      "shower": 1.0625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9666993143976493,
+      "mine": 0.0,
+      "shower": 0.03330068560235064
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9398858951470688,
+      "mine": 0.0,
+      "shower": 0.06011410485293123
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.740814963259854,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 17,
+     "kills_per_min": 5.730900168063818,
+     "kills_median": 8.0,
+     "kills_mean": 9.8125,
+     "boss_dead": 61,
+     "boss_dead_frac": 0.953125,
+     "boss_hits_mean": 6.265625,
+     "ticks_mean": 6163.953125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 20.578125,
+      "mine": 0.0,
+      "shower": 0.421875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9799107142857143,
+      "mine": 0.0,
+      "shower": 0.020089285714285716
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9633152177557349,
+      "mine": 0.0,
+      "shower": 0.03668478224426508
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.876053215077604,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 12.10505265964538,
+     "kills_median": 36.0,
+     "kills_mean": 35.46875,
+     "boss_dead": 6,
+     "boss_dead_frac": 0.09375,
+     "boss_hits_mean": 3.609375,
+     "ticks_mean": 10548.28125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.15625,
+      "mine": 0.0,
+      "shower": 3.28125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9018691588785047,
+      "mine": 0.0,
+      "shower": 0.09813084112149532
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8386352331782362,
+      "mine": 0.0,
+      "shower": 0.16136476682176382
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.924278370897587,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 11.436715884481535,
+     "kills_median": 32.5,
+     "kills_mean": 32.25,
+     "boss_dead": 14,
+     "boss_dead_frac": 0.21875,
+     "boss_hits_mean": 4.625,
+     "ticks_mean": 10151.515625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.578125,
+      "mine": 0.0,
+      "shower": 3.375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8943765281173595,
+      "mine": 0.0,
+      "shower": 0.10562347188264058
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8302484244450613,
+      "mine": 0.0,
+      "shower": 0.1697515755549387
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.480936170212768,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 8.679180299638368,
+     "kills_median": 24.5,
+     "kills_mean": 24.0625,
+     "boss_dead": 21,
+     "boss_dead_frac": 0.328125,
+     "boss_hits_mean": 4.59375,
+     "ticks_mean": 9980.78125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.078125,
+      "mine": 0.0,
+      "shower": 3.125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.899849774661993,
+      "mine": 0.0,
+      "shower": 0.100150225338007
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8305798950783093,
+      "mine": 0.0,
+      "shower": 0.1694201049216907
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.925506294471813,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 6.268780668580639,
+     "kills_median": 9.5,
+     "kills_mean": 12.1875,
+     "boss_dead": 51,
+     "boss_dead_frac": 0.796875,
+     "boss_hits_mean": 5.953125,
+     "ticks_mean": 6998.96875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 19.171875,
+      "mine": 0.0,
+      "shower": 2.640625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8789398280802292,
+      "mine": 0.0,
+      "shower": 0.12106017191977077
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8222603222367405,
+      "mine": 0.0,
+      "shower": 0.17773967776325947
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.771741198858233,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 14.470113589971422,
+     "kills_median": 41.0,
+     "kills_mean": 41.84375,
+     "boss_dead": 9,
+     "boss_dead_frac": 0.140625,
+     "boss_hits_mean": 3.234375,
+     "ticks_mean": 10410.25,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.375,
+      "mine": 0.0,
+      "shower": 2.765625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9189931350114416,
+      "mine": 0.0,
+      "shower": 0.08100686498855836
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8594714532845288,
+      "mine": 0.0,
+      "shower": 0.14052854671547127
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.698963903743316,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 11.518911897750254,
+     "kills_median": 33.0,
+     "kills_mean": 34.140625,
+     "boss_dead": 6,
+     "boss_dead_frac": 0.09375,
+     "boss_hits_mean": 3.84375,
+     "ticks_mean": 10669.953125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.046875,
+      "mine": 0.0,
+      "shower": 2.078125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9408362989323843,
+      "mine": 0.0,
+      "shower": 0.059163701067615655
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8927899747170205,
+      "mine": 0.0,
+      "shower": 0.10721002528297956
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.938762214983715,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 10.184919911446803,
+     "kills_median": 27.5,
+     "kills_mean": 27.15625,
+     "boss_dead": 22,
+     "boss_dead_frac": 0.34375,
+     "boss_hits_mean": 4.828125,
+     "ticks_mean": 9598.75,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.375,
+      "mine": 0.0,
+      "shower": 1.4375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9548133595284872,
+      "mine": 0.0,
+      "shower": 0.04518664047151277
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.920537418315827,
+      "mine": 0.0,
+      "shower": 0.079462581684173
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 16.810187409899086,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 7.4562081709901324,
+     "kills_median": 14.0,
+     "kills_mean": 14.859375,
+     "boss_dead": 57,
+     "boss_dead_frac": 0.890625,
+     "boss_hits_mean": 6.1875,
+     "ticks_mean": 7174.390625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 23.296875,
+      "mine": 0.0,
+      "shower": 0.8125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.966299416720674,
+      "mine": 0.0,
+      "shower": 0.033700583279325985
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9446661243819795,
+      "mine": 0.0,
+      "shower": 0.055333875618020494
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.689761904761905,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_02560": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 54,
+     "kills_per_min": 12.477080165109712,
+     "kills_median": 37.0,
+     "kills_mean": 37.390625,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.78125,
+     "ticks_mean": 10788.28125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.078125,
+      "mine": 0.0,
+      "shower": 2.453125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9309586631486367,
+      "mine": 0.0,
+      "shower": 0.06904133685136324
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8746995376211194,
+      "mine": 0.0,
+      "shower": 0.12530046237888065
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.921116863905327,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 55,
+     "kills_per_min": 10.803806604373763,
+     "kills_median": 31.0,
+     "kills_mean": 32.0625,
+     "boss_dead": 8,
+     "boss_dead_frac": 0.125,
+     "boss_hits_mean": 3.71875,
+     "ticks_mean": 10683.734375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.546875,
+      "mine": 0.0,
+      "shower": 1.859375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9474845542806708,
+      "mine": 0.0,
+      "shower": 0.052515445719329215
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9028784278840972,
+      "mine": 0.0,
+      "shower": 0.09712157211590276
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 15.003070934256055,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 42,
+     "kills_per_min": 8.579583970428644,
+     "kills_median": 25.0,
+     "kills_mean": 24.5,
+     "boss_dead": 11,
+     "boss_dead_frac": 0.171875,
+     "boss_hits_mean": 3.734375,
+     "ticks_mean": 10280.21875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.375,
+      "mine": 0.0,
+      "shower": 1.578125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9535204786010124,
+      "mine": 0.0,
+      "shower": 0.046479521398987575
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9128203335588269,
+      "mine": 0.0,
+      "shower": 0.0871796664411731
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.820321715817695,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 28,
+     "kills_per_min": 6.925918325466859,
+     "kills_median": 13.0,
+     "kills_mean": 15.234375,
+     "boss_dead": 42,
+     "boss_dead_frac": 0.65625,
+     "boss_hits_mean": 6.0,
+     "ticks_mean": 7918.625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 18.984375,
+      "mine": 0.0,
+      "shower": 4.328125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.814343163538874,
+      "mine": 0.0,
+      "shower": 0.18565683646112602
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.6930708961957681,
+      "mine": 0.0,
+      "shower": 0.30692910380423183
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 21.52240963855422,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 11.85987519054878,
+     "kills_median": 34.0,
+     "kills_mean": 34.578125,
+     "boss_dead": 6,
+     "boss_dead_frac": 0.09375,
+     "boss_hits_mean": 3.421875,
+     "ticks_mean": 10496.0,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.15625,
+      "mine": 0.0,
+      "shower": 3.78125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8851992409867173,
+      "mine": 0.0,
+      "shower": 0.11480075901328274
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8060278986986683,
+      "mine": 0.0,
+      "shower": 0.19397210130133166
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.817640000000003,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 11.727639876242886,
+     "kills_median": 34.0,
+     "kills_mean": 32.328125,
+     "boss_dead": 18,
+     "boss_dead_frac": 0.28125,
+     "boss_hits_mean": 4.578125,
+     "ticks_mean": 9923.671875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 26.734375,
+      "mine": 0.0,
+      "shower": 4.109375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8667679837892603,
+      "mine": 0.0,
+      "shower": 0.13323201621073963
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7845041261733344,
+      "mine": 0.0,
+      "shower": 0.2154958738266656
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.652153316106805,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 8.024060328607197,
+     "kills_median": 20.0,
+     "kills_mean": 21.15625,
+     "boss_dead": 26,
+     "boss_dead_frac": 0.40625,
+     "boss_hits_mean": 4.984375,
+     "ticks_mean": 9491.765625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 24.578125,
+      "mine": 0.0,
+      "shower": 4.265625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.852112676056338,
+      "mine": 0.0,
+      "shower": 0.14788732394366197
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7502556140093112,
+      "mine": 0.0,
+      "shower": 0.24974438599068877
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.557022809123648,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 5.7975296968264285,
+     "kills_median": 12.0,
+     "kills_mean": 11.921875,
+     "boss_dead": 59,
+     "boss_dead_frac": 0.921875,
+     "boss_hits_mean": 6.171875,
+     "ticks_mean": 7402.9375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 16.03125,
+      "mine": 0.0,
+      "shower": 5.109375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7583148558758315,
+      "mine": 0.0,
+      "shower": 0.24168514412416853
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.636745794013837,
+      "mine": 0.0,
+      "shower": 0.3632542059861629
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 21.939333333333334,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 14.50512712207134,
+     "kills_median": 43.0,
+     "kills_mean": 42.03125,
+     "boss_dead": 12,
+     "boss_dead_frac": 0.1875,
+     "boss_hits_mean": 4.3125,
+     "ticks_mean": 10431.65625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.625,
+      "mine": 0.0,
+      "shower": 3.203125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9053117782909931,
+      "mine": 0.0,
+      "shower": 0.09468822170900693
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.835554384932752,
+      "mine": 0.0,
+      "shower": 0.16444561506724803
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.682757452574526,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 11.139756990337458,
+     "kills_median": 32.0,
+     "kills_mean": 31.09375,
+     "boss_dead": 16,
+     "boss_dead_frac": 0.25,
+     "boss_hits_mean": 4.734375,
+     "ticks_mean": 10048.46875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.265625,
+      "mine": 0.0,
+      "shower": 2.40625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9263510282161646,
+      "mine": 0.0,
+      "shower": 0.07364897178383549
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8687562736391614,
+      "mine": 0.0,
+      "shower": 0.13124372636083861
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.594918966272447,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 10.201785655885141,
+     "kills_median": 28.5,
+     "kills_mean": 27.078125,
+     "boss_dead": 22,
+     "boss_dead_frac": 0.34375,
+     "boss_hits_mean": 5.03125,
+     "ticks_mean": 9555.3125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.796875,
+      "mine": 0.0,
+      "shower": 2.234375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9279959718026183,
+      "mine": 0.0,
+      "shower": 0.07200402819738168
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8737603196042035,
+      "mine": 0.0,
+      "shower": 0.12623968039579644
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.208337420304073,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 7.309804608012603,
+     "kills_median": 13.0,
+     "kills_mean": 14.5,
+     "boss_dead": 53,
+     "boss_dead_frac": 0.828125,
+     "boss_hits_mean": 6.1875,
+     "ticks_mean": 7141.09375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 19.53125,
+      "mine": 0.0,
+      "shower": 2.671875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8796622097114708,
+      "mine": 0.0,
+      "shower": 0.1203377902885292
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7941386970665835,
+      "mine": 0.0,
+      "shower": 0.20586130293341656
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.652282157676353,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_03840": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 53,
+     "kills_per_min": 12.784939492164026,
+     "kills_median": 37.0,
+     "kills_mean": 37.953125,
+     "boss_dead": 4,
+     "boss_dead_frac": 0.0625,
+     "boss_hits_mean": 2.0625,
+     "ticks_mean": 10686.890625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.875,
+      "mine": 0.0,
+      "shower": 2.328125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9338659565024412,
+      "mine": 0.0,
+      "shower": 0.06613404349755882
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8813054806562158,
+      "mine": 0.0,
+      "shower": 0.11869451934378411
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.10780325443787,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 51,
+     "kills_per_min": 11.432010362187789,
+     "kills_median": 32.0,
+     "kills_mean": 32.484375,
+     "boss_dead": 10,
+     "boss_dead_frac": 0.15625,
+     "boss_hits_mean": 3.4375,
+     "ticks_mean": 10229.5,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.484375,
+      "mine": 0.0,
+      "shower": 1.734375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9493150684931507,
+      "mine": 0.0,
+      "shower": 0.050684931506849315
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9117665439073716,
+      "mine": 0.0,
+      "shower": 0.08823345609262843
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.807827956989247,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 38,
+     "kills_per_min": 8.100815360850948,
+     "kills_median": 20.0,
+     "kills_mean": 21.578125,
+     "boss_dead": 38,
+     "boss_dead_frac": 0.59375,
+     "boss_hits_mean": 5.21875,
+     "ticks_mean": 9589.3125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.890625,
+      "mine": 0.0,
+      "shower": 2.109375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9319556451612904,
+      "mine": 0.0,
+      "shower": 0.06804435483870967
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8727834418585845,
+      "mine": 0.0,
+      "shower": 0.1272165581414155
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.563571850975755,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 19,
+     "kills_per_min": 5.14586019804871,
+     "kills_median": 8.0,
+     "kills_mean": 11.015625,
+     "boss_dead": 49,
+     "boss_dead_frac": 0.765625,
+     "boss_hits_mean": 5.90625,
+     "ticks_mean": 7706.4375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 21.578125,
+      "mine": 0.0,
+      "shower": 2.359375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9014360313315927,
+      "mine": 0.0,
+      "shower": 0.09856396866840732
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8218989523178662,
+      "mine": 0.0,
+      "shower": 0.17810104768213375
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 23.963570691434473,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 12.709489167445216,
+     "kills_median": 38.5,
+     "kills_mean": 37.375,
+     "boss_dead": 6,
+     "boss_dead_frac": 0.09375,
+     "boss_hits_mean": 2.78125,
+     "ticks_mean": 10586.578125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.78125,
+      "mine": 0.0,
+      "shower": 3.78125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8873370577281192,
+      "mine": 0.0,
+      "shower": 0.11266294227188083
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8159085603486427,
+      "mine": 0.0,
+      "shower": 0.18409143965135727
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.032323996971991,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 11.5451801976218,
+     "kills_median": 34.0,
+     "kills_mean": 33.90625,
+     "boss_dead": 8,
+     "boss_dead_frac": 0.125,
+     "boss_hits_mean": 3.921875,
+     "ticks_mean": 10572.59375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.671875,
+      "mine": 0.0,
+      "shower": 3.640625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8907129455909943,
+      "mine": 0.0,
+      "shower": 0.10928705440900563
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8218448056381654,
+      "mine": 0.0,
+      "shower": 0.1781551943618346
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.560505915952673,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 8.021211936378544,
+     "kills_median": 20.0,
+     "kills_mean": 19.40625,
+     "boss_dead": 32,
+     "boss_dead_frac": 0.5,
+     "boss_hits_mean": 5.1875,
+     "ticks_mean": 8709.71875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 23.09375,
+      "mine": 0.0,
+      "shower": 3.546875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8668621700879765,
+      "mine": 0.0,
+      "shower": 0.13313782991202347
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7653299383735367,
+      "mine": 0.0,
+      "shower": 0.23467006162646328
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.2,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 6.042387999636829,
+     "kills_median": 9.0,
+     "kills_mean": 10.6875,
+     "boss_dead": 58,
+     "boss_dead_frac": 0.90625,
+     "boss_hits_mean": 6.328125,
+     "ticks_mean": 6367.515625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 14.453125,
+      "mine": 0.0,
+      "shower": 4.046875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.78125,
+      "mine": 0.0,
+      "shower": 0.21875
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.6795244786338425,
+      "mine": 0.0,
+      "shower": 0.32047552136615753
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.00253164556962,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 14.463009724386183,
+     "kills_median": 41.0,
+     "kills_mean": 42.0625,
+     "boss_dead": 10,
+     "boss_dead_frac": 0.15625,
+     "boss_hits_mean": 3.9375,
+     "ticks_mean": 10469.8125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.34375,
+      "mine": 0.0,
+      "shower": 2.4375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9299191374663073,
+      "mine": 0.0,
+      "shower": 0.07008086253369272
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8757047739427776,
+      "mine": 0.0,
+      "shower": 0.12429522605722247
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.755146810664867,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 11.077805331205303,
+     "kills_median": 32.0,
+     "kills_mean": 31.390625,
+     "boss_dead": 14,
+     "boss_dead_frac": 0.21875,
+     "boss_hits_mean": 4.28125,
+     "ticks_mean": 10201.140625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.1875,
+      "mine": 0.0,
+      "shower": 1.796875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9471264367816092,
+      "mine": 0.0,
+      "shower": 0.052873563218390804
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9030310750660234,
+      "mine": 0.0,
+      "shower": 0.09696892493397657
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.78576419213974,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 10.202085559083317,
+     "kills_median": 28.0,
+     "kills_mean": 26.484375,
+     "boss_dead": 32,
+     "boss_dead_frac": 0.5,
+     "boss_hits_mean": 5.125,
+     "ticks_mean": 9345.515625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.53125,
+      "mine": 0.0,
+      "shower": 2.015625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9340153452685422,
+      "mine": 0.0,
+      "shower": 0.0659846547314578
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8808933897279014,
+      "mine": 0.0,
+      "shower": 0.11910661027209857
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 16.904615384615386,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 7.322206609314503,
+     "kills_median": 15.5,
+     "kills_mean": 15.71875,
+     "boss_dead": 54,
+     "boss_dead_frac": 0.84375,
+     "boss_hits_mean": 6.203125,
+     "ticks_mean": 7728.203125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 22.265625,
+      "mine": 0.0,
+      "shower": 2.296875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9064885496183206,
+      "mine": 0.0,
+      "shower": 0.09351145038167939
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8314618100699901,
+      "mine": 0.0,
+      "shower": 0.16853818993000988
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.848310291858677,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_05120": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 56,
+     "kills_per_min": 12.708333333333334,
+     "kills_median": 37.0,
+     "kills_mean": 38.125,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 2.375,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.875,
+      "mine": 0.0,
+      "shower": 2.21875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9385281385281385,
+      "mine": 0.0,
+      "shower": 0.06147186147186147
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8912702724312627,
+      "mine": 0.0,
+      "shower": 0.10872972756873728
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.332254464285716,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 53,
+     "kills_per_min": 10.766137907758228,
+     "kills_median": 31.0,
+     "kills_mean": 31.84375,
+     "boss_dead": 4,
+     "boss_dead_frac": 0.0625,
+     "boss_hits_mean": 2.765625,
+     "ticks_mean": 10647.96875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.9375,
+      "mine": 0.0,
+      "shower": 2.078125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9406514948683623,
+      "mine": 0.0,
+      "shower": 0.05934850513163766
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8899834404408177,
+      "mine": 0.0,
+      "shower": 0.11001655955918231
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.457080419580421,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 45,
+     "kills_per_min": 9.685196579479388,
+     "kills_median": 28.0,
+     "kills_mean": 26.78125,
+     "boss_dead": 18,
+     "boss_dead_frac": 0.28125,
+     "boss_hits_mean": 4.09375,
+     "ticks_mean": 9954.625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.4375,
+      "mine": 0.0,
+      "shower": 1.515625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9540066382171646,
+      "mine": 0.0,
+      "shower": 0.04599336178283547
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9041331883164827,
+      "mine": 0.0,
+      "shower": 0.09586681168351725
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.874936964195662,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 24,
+     "kills_per_min": 5.781925615892409,
+     "kills_median": 14.0,
+     "kills_mean": 13.046875,
+     "boss_dead": 50,
+     "boss_dead_frac": 0.78125,
+     "boss_hits_mean": 5.828125,
+     "ticks_mean": 8123.375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 22.109375,
+      "mine": 0.0,
+      "shower": 2.796875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8877038895859473,
+      "mine": 0.0,
+      "shower": 0.1122961104140527
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8074231631621767,
+      "mine": 0.0,
+      "shower": 0.19257683683782328
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 23.884967919340056,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 13.34375,
+     "kills_median": 41.0,
+     "kills_mean": 40.03125,
+     "boss_dead": 0,
+     "boss_dead_frac": 0.0,
+     "boss_hits_mean": 2.703125,
+     "ticks_mean": 10800.0,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.71875,
+      "mine": 0.0,
+      "shower": 4.359375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8720770288858322,
+      "mine": 0.0,
+      "shower": 0.1279229711141678
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7971920846079149,
+      "mine": 0.0,
+      "shower": 0.20280791539208512
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 13.940807017543861,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 11.500450306282703,
+     "kills_median": 33.5,
+     "kills_mean": 33.53125,
+     "boss_dead": 6,
+     "boss_dead_frac": 0.09375,
+     "boss_hits_mean": 3.453125,
+     "ticks_mean": 10496.328125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.796875,
+      "mine": 0.0,
+      "shower": 3.46875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8957256928135274,
+      "mine": 0.0,
+      "shower": 0.10427430718647253
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8270366204380379,
+      "mine": 0.0,
+      "shower": 0.1729633795619621
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 15.215988125530112,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 9.133209773415475,
+     "kills_median": 25.5,
+     "kills_mean": 24.296875,
+     "boss_dead": 22,
+     "boss_dead_frac": 0.34375,
+     "boss_hits_mean": 4.953125,
+     "ticks_mean": 9577.0,
+     "accepted": {
+      "ring": 0.0,
+      "course": 25.6875,
+      "mine": 0.0,
+      "shower": 3.796875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8712241653418124,
+      "mine": 0.0,
+      "shower": 0.1287758346581876
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7674815617948468,
+      "mine": 0.0,
+      "shower": 0.23251843820515314
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.11015752308528,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 6.576887336141483,
+     "kills_median": 12.5,
+     "kills_mean": 13.546875,
+     "boss_dead": 57,
+     "boss_dead_frac": 0.890625,
+     "boss_hits_mean": 6.21875,
+     "ticks_mean": 7415.171875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 17.375,
+      "mine": 0.0,
+      "shower": 4.359375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7994248741912293,
+      "mine": 0.0,
+      "shower": 0.20057512580877068
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.6860257259024101,
+      "mine": 0.0,
+      "shower": 0.31397427409758993
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.99249352890423,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 13.762219143970235,
+     "kills_median": 41.0,
+     "kills_mean": 40.921875,
+     "boss_dead": 5,
+     "boss_dead_frac": 0.078125,
+     "boss_hits_mean": 3.71875,
+     "ticks_mean": 10704.578125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 34.15625,
+      "mine": 0.0,
+      "shower": 1.796875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9500217296827467,
+      "mine": 0.0,
+      "shower": 0.04997827031725337
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9103906879169791,
+      "mine": 0.0,
+      "shower": 0.08960931208302095
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 13.17283779089962,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 11.327329535011947,
+     "kills_median": 32.0,
+     "kills_mean": 33.4375,
+     "boss_dead": 7,
+     "boss_dead_frac": 0.109375,
+     "boss_hits_mean": 3.59375,
+     "ticks_mean": 10626.953125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.96875,
+      "mine": 0.0,
+      "shower": 1.625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9543459174714662,
+      "mine": 0.0,
+      "shower": 0.0456540825285338
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9162954622674363,
+      "mine": 0.0,
+      "shower": 0.08370453773256367
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.778686440677967,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 10.758802456887084,
+     "kills_median": 31.5,
+     "kills_mean": 30.828125,
+     "boss_dead": 13,
+     "boss_dead_frac": 0.203125,
+     "boss_hits_mean": 4.453125,
+     "ticks_mean": 10315.390625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.234375,
+      "mine": 0.0,
+      "shower": 1.9375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9433013260173754,
+      "mine": 0.0,
+      "shower": 0.0566986739826246
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8949917813669737,
+      "mine": 0.0,
+      "shower": 0.1050082186330263
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 16.03378914865461,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 7.866858269558533,
+     "kills_median": 19.0,
+     "kills_mean": 18.390625,
+     "boss_dead": 46,
+     "boss_dead_frac": 0.71875,
+     "boss_hits_mean": 6.0,
+     "ticks_mean": 8415.84375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 24.703125,
+      "mine": 0.0,
+      "shower": 2.171875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9191860465116279,
+      "mine": 0.0,
+      "shower": 0.08081395348837209
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8528379977153088,
+      "mine": 0.0,
+      "shower": 0.1471620022846912
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 18.669425444596445,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_06400": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 58,
+     "kills_per_min": 13.445806364753688,
+     "kills_median": 38.0,
+     "kills_mean": 40.3125,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.0625,
+     "ticks_mean": 10793.328125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.875,
+      "mine": 0.0,
+      "shower": 3.78125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.890892696122633,
+      "mine": 0.0,
+      "shower": 0.109107303877367
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8140916878078647,
+      "mine": 0.0,
+      "shower": 0.18590831219213533
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 13.660691823899374,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 52,
+     "kills_per_min": 12.02414656402817,
+     "kills_median": 33.0,
+     "kills_mean": 35.6875,
+     "boss_dead": 5,
+     "boss_dead_frac": 0.078125,
+     "boss_hits_mean": 2.703125,
+     "ticks_mean": 10684.75,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.65625,
+      "mine": 0.0,
+      "shower": 1.984375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9443226654975888,
+      "mine": 0.0,
+      "shower": 0.055677334502411226
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8980840223894901,
+      "mine": 0.0,
+      "shower": 0.10191597761050991
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 13.742929489676667,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 43,
+     "kills_per_min": 9.063607423869302,
+     "kills_median": 24.5,
+     "kills_mean": 23.578125,
+     "boss_dead": 25,
+     "boss_dead_frac": 0.390625,
+     "boss_hits_mean": 5.078125,
+     "ticks_mean": 9365.0625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.5625,
+      "mine": 0.0,
+      "shower": 1.265625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9589457678661936,
+      "mine": 0.0,
+      "shower": 0.041054232133806386
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9026253608507459,
+      "mine": 0.0,
+      "shower": 0.09737463914925419
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.559527732015376,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 9,
+     "kills_per_min": 5.095179641267108,
+     "kills_median": 3.0,
+     "kills_mean": 4.828125,
+     "boss_dead": 64,
+     "boss_dead_frac": 1.0,
+     "boss_hits_mean": 6.203125,
+     "ticks_mean": 3411.3125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 9.734375,
+      "mine": 0.0,
+      "shower": 1.109375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8976945244956772,
+      "mine": 0.0,
+      "shower": 0.10230547550432277
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.807277009361795,
+      "mine": 0.0,
+      "shower": 0.19272299063820497
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.596654929577465,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 13.590760123404126,
+     "kills_median": 41.0,
+     "kills_mean": 40.515625,
+     "boss_dead": 2,
+     "boss_dead_frac": 0.03125,
+     "boss_hits_mean": 2.765625,
+     "ticks_mean": 10732.015625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 28.59375,
+      "mine": 0.0,
+      "shower": 4.921875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8531468531468531,
+      "mine": 0.0,
+      "shower": 0.14685314685314685
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7680091270729894,
+      "mine": 0.0,
+      "shower": 0.2319908729270106
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 13.655296610169492,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 11.815531407368141,
+     "kills_median": 34.5,
+     "kills_mean": 34.828125,
+     "boss_dead": 7,
+     "boss_dead_frac": 0.109375,
+     "boss_hits_mean": 3.421875,
+     "ticks_mean": 10611.5625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.0625,
+      "mine": 0.0,
+      "shower": 4.171875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8744710860366713,
+      "mine": 0.0,
+      "shower": 0.12552891396332863
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7960046177350351,
+      "mine": 0.0,
+      "shower": 0.20399538226496491
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.749598393574297,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 8.939100458218494,
+     "kills_median": 24.5,
+     "kills_mean": 22.734375,
+     "boss_dead": 33,
+     "boss_dead_frac": 0.515625,
+     "boss_hits_mean": 5.375,
+     "ticks_mean": 9155.703125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 24.375,
+      "mine": 0.0,
+      "shower": 3.6875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8685968819599109,
+      "mine": 0.0,
+      "shower": 0.13140311804008908
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7716550477047066,
+      "mine": 0.0,
+      "shower": 0.22834495229529336
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.981704545454548,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 6.448903254849092,
+     "kills_median": 12.0,
+     "kills_mean": 12.0625,
+     "boss_dead": 58,
+     "boss_dead_frac": 0.90625,
+     "boss_hits_mean": 6.1875,
+     "ticks_mean": 6733.703125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 14.734375,
+      "mine": 0.0,
+      "shower": 4.53125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.764801297648013,
+      "mine": 0.0,
+      "shower": 0.23519870235198703
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.6436744286229206,
+      "mine": 0.0,
+      "shower": 0.35632557137707943
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.915074906367042,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 13.67593723259447,
+     "kills_median": 39.5,
+     "kills_mean": 38.984375,
+     "boss_dead": 11,
+     "boss_dead_frac": 0.171875,
+     "boss_hits_mean": 4.171875,
+     "ticks_mean": 10262.09375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.1875,
+      "mine": 0.0,
+      "shower": 2.03125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9406392694063926,
+      "mine": 0.0,
+      "shower": 0.0593607305936073
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8931452257386429,
+      "mine": 0.0,
+      "shower": 0.1068547742613572
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.851408959537574,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 11.382072243488986,
+     "kills_median": 32.0,
+     "kills_mean": 32.84375,
+     "boss_dead": 7,
+     "boss_dead_frac": 0.109375,
+     "boss_hits_mean": 3.75,
+     "ticks_mean": 10388.046875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.46875,
+      "mine": 0.0,
+      "shower": 2.0625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9402714932126697,
+      "mine": 0.0,
+      "shower": 0.05972850678733032
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8935162357865204,
+      "mine": 0.0,
+      "shower": 0.10648376421347962
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.29261268781302,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 62,
+     "kills_per_min": 10.306591176156394,
+     "kills_median": 29.0,
+     "kills_mean": 27.21875,
+     "boss_dead": 28,
+     "boss_dead_frac": 0.4375,
+     "boss_hits_mean": 5.25,
+     "ticks_mean": 9507.265625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.75,
+      "mine": 0.0,
+      "shower": 1.5625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9500998003992016,
+      "mine": 0.0,
+      "shower": 0.0499001996007984
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9025625940985341,
+      "mine": 0.0,
+      "shower": 0.09743740590146586
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 16.50585585585586,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 7.498167515150544,
+     "kills_median": 14.5,
+     "kills_mean": 16.25,
+     "boss_dead": 49,
+     "boss_dead_frac": 0.765625,
+     "boss_hits_mean": 6.078125,
+     "ticks_mean": 7801.90625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 21.03125,
+      "mine": 0.0,
+      "shower": 3.0
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8751625487646294,
+      "mine": 0.0,
+      "shower": 0.12483745123537061
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7721634745711959,
+      "mine": 0.0,
+      "shower": 0.2278365254288041
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.148597422289612,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  },
+  "b1_07630": {
+   "argmax": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 57,
+     "kills_per_min": 13.621291815085806,
+     "kills_median": 41.0,
+     "kills_mean": 40.8125,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.109375,
+     "ticks_mean": 10786.421875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.953125,
+      "mine": 0.0,
+      "shower": 3.453125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9024713150926743,
+      "mine": 0.0,
+      "shower": 0.09752868490732568
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8340035461078971,
+      "mine": 0.0,
+      "shower": 0.16599645389210294
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 13.765211267605633,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 51,
+     "kills_per_min": 11.41330837187603,
+     "kills_median": 32.0,
+     "kills_mean": 33.234375,
+     "boss_dead": 11,
+     "boss_dead_frac": 0.171875,
+     "boss_hits_mean": 3.34375,
+     "ticks_mean": 10482.828125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 33.3125,
+      "mine": 0.0,
+      "shower": 1.734375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9505127061970575,
+      "mine": 0.0,
+      "shower": 0.049487293802942485
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9074292323009258,
+      "mine": 0.0,
+      "shower": 0.09257076769907421
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.995238095238097,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 51,
+     "kills_per_min": 9.652094514298126,
+     "kills_median": 28.0,
+     "kills_mean": 27.390625,
+     "boss_dead": 13,
+     "boss_dead_frac": 0.203125,
+     "boss_hits_mean": 4.453125,
+     "ticks_mean": 10216.046875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.421875,
+      "mine": 0.0,
+      "shower": 1.578125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9535845588235294,
+      "mine": 0.0,
+      "shower": 0.04641544117647059
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9084431177462537,
+      "mine": 0.0,
+      "shower": 0.09155688225374624
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.5592937714566,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 26,
+     "kills_per_min": 5.428004824893178,
+     "kills_median": 14.0,
+     "kills_mean": 13.828125,
+     "boss_dead": 41,
+     "boss_dead_frac": 0.640625,
+     "boss_hits_mean": 5.5,
+     "ticks_mean": 9171.1875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 23.390625,
+      "mine": 0.0,
+      "shower": 4.0625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8520204894706886,
+      "mine": 0.0,
+      "shower": 0.14797951052931133
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7494851794367432,
+      "mine": 0.0,
+      "shower": 0.25051482056325675
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 25.89178700361011,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "rand0.25": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 64,
+     "kills_per_min": 14.390018726537221,
+     "kills_median": 43.5,
+     "kills_mean": 42.890625,
+     "boss_dead": 1,
+     "boss_dead_frac": 0.015625,
+     "boss_hits_mean": 2.5625,
+     "ticks_mean": 10730.09375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 27.515625,
+      "mine": 0.0,
+      "shower": 5.703125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8283160865475071,
+      "mine": 0.0,
+      "shower": 0.17168391345249295
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7380393522559195,
+      "mine": 0.0,
+      "shower": 0.2619606477440804
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.79302479338843,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 11.810266805844895,
+     "kills_median": 35.0,
+     "kills_mean": 34.71875,
+     "boss_dead": 7,
+     "boss_dead_frac": 0.109375,
+     "boss_hits_mean": 3.53125,
+     "ticks_mean": 10582.953125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 29.171875,
+      "mine": 0.0,
+      "shower": 4.015625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8790018832391714,
+      "mine": 0.0,
+      "shower": 0.12099811676082863
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.801917534414902,
+      "mine": 0.0,
+      "shower": 0.19808246558509796
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.863479308959423,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 9.063917289649586,
+     "kills_median": 24.5,
+     "kills_mean": 23.359375,
+     "boss_dead": 28,
+     "boss_dead_frac": 0.4375,
+     "boss_hits_mean": 5.109375,
+     "ticks_mean": 9277.859375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 24.625,
+      "mine": 0.0,
+      "shower": 3.8125
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.865934065934066,
+      "mine": 0.0,
+      "shower": 0.13406593406593406
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7633254181661681,
+      "mine": 0.0,
+      "shower": 0.23667458183383194
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 17.987159090909092,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 63,
+     "kills_per_min": 6.548760410084636,
+     "kills_median": 12.0,
+     "kills_mean": 13.0,
+     "boss_dead": 55,
+     "boss_dead_frac": 0.859375,
+     "boss_hits_mean": 6.171875,
+     "ticks_mean": 7146.390625,
+     "accepted": {
+      "ring": 0.0,
+      "course": 15.921875,
+      "mine": 0.0,
+      "shower": 4.71875
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7713853141559425,
+      "mine": 0.0,
+      "shower": 0.22861468584405753
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.654072555189144,
+      "mine": 0.0,
+      "shower": 0.345927444810856
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 20.78865507776761,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   },
+   "sample": {
+    "t1": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 14.207731685369152,
+     "kills_median": 40.0,
+     "kills_mean": 41.390625,
+     "boss_dead": 12,
+     "boss_dead_frac": 0.1875,
+     "boss_hits_mean": 3.84375,
+     "ticks_mean": 10487.6875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 31.875,
+      "mine": 0.0,
+      "shower": 2.734375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9209932279909706,
+      "mine": 0.0,
+      "shower": 0.07900677200902935
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8577098447772791,
+      "mine": 0.0,
+      "shower": 0.14229015522272087
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 12.78399182561308,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t2": {
+     "games": 64,
+     "distinct_games": 59,
+     "kills_per_min": 11.116086827597474,
+     "kills_median": 32.0,
+     "kills_mean": 31.890625,
+     "boss_dead": 13,
+     "boss_dead_frac": 0.203125,
+     "boss_hits_mean": 4.140625,
+     "ticks_mean": 10327.9375,
+     "accepted": {
+      "ring": 0.0,
+      "course": 32.421875,
+      "mine": 0.0,
+      "shower": 1.890625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9448998178506375,
+      "mine": 0.0,
+      "shower": 0.05510018214936248
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.9008101938659551,
+      "mine": 0.0,
+      "shower": 0.09918980613404493
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 14.815648027741654,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t3": {
+     "games": 64,
+     "distinct_games": 60,
+     "kills_per_min": 10.464002592175506,
+     "kills_median": 30.0,
+     "kills_mean": 28.59375,
+     "boss_dead": 24,
+     "boss_dead_frac": 0.375,
+     "boss_hits_mean": 4.890625,
+     "ticks_mean": 9837.296875,
+     "accepted": {
+      "ring": 0.0,
+      "course": 30.34375,
+      "mine": 0.0,
+      "shower": 1.984375
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.9386176897051716,
+      "mine": 0.0,
+      "shower": 0.06138231029482842
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.8859378347242459,
+      "mine": 0.0,
+      "shower": 0.11406216527575413
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 16.454812707444287,
+     "energy_share_note": "各局能量占比的均值"
+    },
+    "t4": {
+     "games": 64,
+     "distinct_games": 61,
+     "kills_per_min": 7.1058386026067595,
+     "kills_median": 14.0,
+     "kills_mean": 15.359375,
+     "boss_dead": 46,
+     "boss_dead_frac": 0.71875,
+     "boss_hits_mean": 5.875,
+     "ticks_mean": 7781.453125,
+     "accepted": {
+      "ring": 0.0,
+      "course": 20.859375,
+      "mine": 0.0,
+      "shower": 2.890625
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8782894736842105,
+      "mine": 0.0,
+      "shower": 0.12171052631578948
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7706563655999903,
+      "mine": 0.0,
+      "shower": 0.2293436344000097
+     },
+     "reject_rate": 0.0,
+     "student_survival_s_mean": 19.566348448687354,
+     "energy_share_note": "各局能量占比的均值"
+    }
+   }
+  }
+ }
+}

@@ -14,6 +14,9 @@ import { applySetup, readExtStateBytes } from '../../packages/shared/coreSetup.m
 import { decodeExtState } from '../../packages/shared/extState.mjs';
 import { base64ToBytes, decodeRecord, decodeReplay, expandBody, runReplay } from '../../packages/shared/replay.mjs';
 import { ScriptedPlayer, output, root, watchPage, worldToPage } from './w3-common.mjs';
+// 当前内嵌补丁（服务器复算同样带补丁参数；补丁版本 >= 7 时回放头的 patchVersion 与之对应）。
+const embeddedPatch = JSON.parse(readFileSync(new URL('../../apps/web/src/content/patch.json', import.meta.url), 'utf8'));
+const patchParams = embeddedPatch.params ?? [];
 
 mkdirSync(output, { recursive: true });
 const htmlPath = path.resolve(process.argv[2] ?? path.join(root, 'build/release/ustc-danmaku-endless.html'));
@@ -186,10 +189,10 @@ try {
     let reinforceInReplay = 0;
     for (let at = 0; at < records.length; at += 20) reinforceInReplay += decodeRecord(records, at).reinforceAdd;
     const trusted = await loadCore();
-    applySetup(trusted, { flags: 3, patchVersion: 0, params: [] });
+    applySetup(trusted, { flags: 3, patchVersion: embeddedPatch.version, params: patchParams });
     trusted._demo_reset_sized(replay.header.seedLo, replay.header.seedHi, replay.header.students, 960, 720);
     const expectedConfigHash = decodeExtState(readExtStateBytes(trusted)).configHash;
-    const recompute = runReplay(await loadCore(), replay, { params: [], expectedConfigHash });
+    const recompute = runReplay(await loadCore(), replay, { params: patchParams, expectedConfigHash });
     report.replay = { header: replay.header, reinforceInReplay, received: round1.received, ok: recompute.ok, ticks: recompute.ticks,
       kills: recompute.kills, status: recompute.status, mismatches: recompute.mismatches, expectedConfigHash };
     check('player replay records every received reinforcement as reinforceAdd', replay.header.mode === 'duel' && replay.header.flags === 3

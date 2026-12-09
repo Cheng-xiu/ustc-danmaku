@@ -1,0 +1,73 @@
+{
+ "name": "boss-v7-explore",
+ "description": "任务 DIAG-B：从 b2 最终检查点热启动，v7 下续训 1.5 亿步，全局熵系数 0.03->0.005（ppo.py 无选招头单独熵系数），lr 3e-4；不加 b_use",
+ "out_dir": "tools/train/runs/boss-v7-explore",
+ "ppo": {
+  "env": "danmaku",
+  "role": "boss",
+  "seed": 41,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 150000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0003,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.03,
+  "ent_coef_final": 0.005,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10,
+  "league_dir": "tools/train/runs/boss-v7-explore/league",
+  "script_prob": 0.2,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16,
+  "init_from": "tools/train/runs/boss-b2/ckpt/last.pt"
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 10,
+  "student_mix": 1000,
+  "patch": "tools/train/runs/boss-v7-explore/patch_v7.json"
+ },
+ "league": {
+  "dir": "tools/train/runs/boss-v7-explore/league",
+  "members": {
+   "s1_00080.udnn": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "s1_00320.udnn": "b622dedc8ba0869dc3e8e2c6423464a9d0090e3a59eaebdaa595790bc8e7f6e6",
+   "s1_00960.udnn": "951b93ad16b8e2498ebe02a3e38c3e257cafe1742dcbccffd31d2a001d84b420",
+   "s1_01960.udnn": "b479f1831e568b989a48a838ecff66823512c52302be93a8513659e88cb69285",
+   "s2_00400.udnn": "8307804bbd79f75f852ed2857d5018e20102eb328159281817c7c7615e65c113",
+   "s2_02289.udnn": "880624f6954539e07cb00f424e4521e853365e083e12c9232be057fef8cb6bb8"
+  },
+  "note": "复制自 boss-b2 联赛目录（同 sha256）；AI 虚拟玩家数据"
+ },
+ "reward_note": "与 b1 相同：不传 reward，用库默认 Boss 权重（b_use 全 0、b_reject -0.01 等）；不用 b_use 或强制均匀选招掩盖策略偏好",
+ "seeds": {
+  "train_reset_seed": 41,
+  "league_rng_seed": 42,
+  "ppo_eval_reset_seed": 1000000007
+ }
+}

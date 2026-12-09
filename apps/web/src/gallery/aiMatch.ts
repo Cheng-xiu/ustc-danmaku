@@ -2,7 +2,7 @@
 // 规则全部在 C 核心；这里复用 W1 的 GameSession（gallery 模式：当前补丁 + 强化、固定 960×720），只决定用哪个 Boss AI。
 import type { CoreInstance } from '../wasm/ext';
 import { MODEL_SLOT_BOSS } from '../wasm/ext';
-import { embeddedModels, modelBytes } from '../content';
+import { bossModelTitle, embeddedModels, modelBytes } from '../content';
 import { GameSession } from '../app/session';
 import type { TickInput } from '../types';
 
@@ -10,10 +10,10 @@ export type BossChoice = { kind: 0 | 1; label: string; trained: boolean; modelHa
 
 /** 可选的 Boss：脚本 AI，以及内嵌的 Boss 模型（没有时照实标注“尚未训练，回退脚本”）。 */
 export function bossChoices(): BossChoice[] {
-  const choices: BossChoice[] = [{ kind: 0, label: '脚本 Boss（会走位躲弹、按能量选招）', trained: false, modelHash: null }];
+  const choices: BossChoice[] = [{ kind: 0, label: '脚本 AI 教授（会走位躲弹、按能量选招）', trained: false, modelHash: null }];
   const models = embeddedModels().filter((model) => model.role === 1);
-  if (models.length === 0) choices.push({ kind: 1, label: 'NN Boss（尚未训练，回退脚本）', trained: false, modelHash: null });
-  for (const model of models) choices.push({ kind: 1, label: `NN Boss · ${model.file}`, trained: true, modelHash: model.hash });
+  if (models.length === 0) choices.push({ kind: 1, label: '训练的 AI 教授（尚未装入，回退脚本）', trained: false, modelHash: null });
+  for (const model of models) choices.push({ kind: 1, label: bossModelTitle(model), trained: true, modelHash: model.hash });
   return choices;
 }
 

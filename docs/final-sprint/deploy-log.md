@@ -397,3 +397,32 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 - 新建一个 `isBot` 账号（`AI·冷启动核验`）请求 `/api/recommend`：返回 t0:0，原因为“第一次玩先从旁听生开始，打得顺手后会自动推荐更强的学生”，即冷启动只推 t0。
 - 服务器状态：danmaku 与 pmrec 均 active，danmaku `NRestarts=0`（部署后新 MainPID 98706）。
 - 数据说明：线上仍没有任何真人数据；新手保护规则的阈值与先验来自 AI 虚拟玩家评估，真人上线后需重新校准。本次新增 1 个机器人账号、0 局。
+
+## 15. 上传 Boss 阶段一模型（任务 BFS，2026-12-09）
+
+`POST /api/admin/models?role=boss&gen=7630&name=boss-b1_07630`（管理令牌只读取使用），请求体为 `boss-b1_07630.udnn`：HTTP 201，`{"id":5,"role":"boss","hash":3073173865,"size":200892,"duplicate":false}`。`GET /api/models/5` 返回 200、200,892 字节，sha256 `4e3179c7…45d4e` 与本机文件一致。`/api/meta` 的 `models.boss` 现有该条（gen 7630），学生模型四条不变。契约没有要求对决 AI 的 Boss 模型在 meta 里额外声明（回放头 `bossModelHash` 由服务器按库取字节复算）。**没有部署网页**，线上首页仍是旧版（2,225,801 字节），由集成代理重新部署。
+
+## 补丁 v7「教学改革第 1 版」推送与内嵌（任务 BAL7S，2026-12-09）
+
+数据口径：补丁来自 AI 虚拟玩家数据的自动平衡（见 balance.md §12），没有任何真人数据。
+
+- **推送（已实现并验证）**：`ADMIN_TOKEN=$(读 ~/.danmaku/admin_token) python -m tools.balance.push --server http://82.47.146.198 --patch tools/balance/runs/bal7/patch/patch_v7.json`，HTTP 201，`{"version":7,"params":30}`（补丁文件 sha256 前 16 位 `964672d63bb73a07`）。`/api/meta` 的 `patch` 现为 `{version:7,name:"教学改革第 1 版"}`，每日一考 `patchVersion` 随之变为 7（旧每日成绩按规则自动下榜，仍保存在服务器）。推送日志里 `validatedAgainstParamTable:false` 是服务器侧没有参数表校验的标记，本地推送前已按参数表校验。`/api/meta` 不含 configHash（契约没有要求），哈希由本地 Node 核心按 §3.2 顺序算出，并由下面的服务器复算间接印证。
+- **服务器复算（已验证）**：`run-bots.mjs --personas control --games-per-bot 1 --tier t2 --no-quit --name-tag B7`，账号 `AI·控场B701`（isBot）：HTTP 200、`verified=true`、击倒数 16/16 一致，runId 98；`GET /api/runs/98` 的回放头 `patchVersion=7`、`configHash=3097576795`（flags 5 含 t2 配方参数）。服务器按自己的 v7 补丁与配方复算并比对 expectedConfigHash，通过才入库。结果文件 `tools/insight/runs/bal7s/recheck-v7.ndjson`。
+- **内嵌**：`python -m tools.balance.embed --patch …/patch_v7.json` 写入 `apps/web/src/content/patch.json`（v7，30 个参数）。构建与浏览器验收结果见下一小节。
+- **默认路径**：`bash .sprint-logs/check-golden.sh` 46/0（补丁不进默认路径）。
+- **线上网页仍是旧版**（没有 v7 内嵌），联网时以服务器补丁为准；单文件部署由集成代理负责。
+- **构建与浏览器验收未运行（等待超时）**：按构建协调规则等待 90 分钟，“第 4 波 A”提交已存在，但 `apps/web/src/content/{index.ts,embedded.json,boss-b1_07630.udnn}`、`apps/web/src/duel/*`、`gallery/*`、`ui/screens/duel-lobby.ts`、`gallery-screen.ts`、`tests/web/{tier-models,boss-model}.mjs` 仍有别的工作流未提交的改动（Boss 模型接入），所以没有运行 `npm run build` 和 `tests/web/patch-v7.mjs`。`patch.json` 已是 v7，下一次构建会自动带上；构建后运行 `node tests/web/patch-v7.mjs`（已写好，**尚未运行**，不能写“通过”）。
+
+### 补丁 v7 构建与浏览器验收补记（任务 BAL7S 续，2026-12-09）
+
+上一小节因等待超时没有构建。本次复查：第 4 波 A 提交已存在，apps/、tests/ 下仍有 Boss 模型接入的未提交改动，但文件最后修改在数小时前、无任何进程在写，判断为遗留而非进行中，故未再等待直接构建（构建不修改源码）。构建产物因此包含这些未提交的 Boss 模型接入改动。
+- `npm.cmd run build` 成功，单文件 2,503,506 字节。
+- `node tests/web/patch-v7.mjs`（离线 file://，已运行）：9 项检查全过——内嵌补丁 v7/30 参数；主菜单显示“教学改革第 1 版”与 v7；离线时更新日志入口不显示（仅联网可见，日志内容离线不可测）；标准模式与每日一考配置哈希均等于 Node 按 §3.2 算出的 v7 哈希，且不同于无补丁哈希；经典模式（?baseline=1）无补丁界面，无补丁 960×720 默认哈希 759189668；无外部请求、无页面错误。
+- `bash .sprint-logs/check-golden.sh`：46/0。
+- 线上网页仍是旧版，未部署单文件；服务器侧补丁 v7 已生效。数据均来自 AI 虚拟玩家，无真人数据。
+
+### BAL7S 验证补记（AI 虚拟玩家数据，无真人数据）
+
+- 复核：外网 `/api/meta` 补丁 version 7「教学改革第 1 版」；重新 `npm.cmd run build`（2503506 字节）、`tests/web/patch-v7.mjs`（passed，9 项）、`tests/web/w2-online.mjs`（passed）、`npm.cmd run test:browser`（passed，282 项）、`check-golden.sh`（PASS=46 FAIL=0）。
+- 再次复算：`run-bots.mjs --personas control --games-per-bot 1 --tier t2 --no-quit --name-tag V7`，账号 `AI·控场V701`，HTTP 200、verified=true、击倒 16/16 一致、runId 100。结果 `tools/insight/runs/bal7s/recheck2-v7.ndjson`。
+- 线上网页文件仍为旧版，需集成代理重新部署单文件才会内嵌 v7；构建产物含 Boss 模型接入的未提交改动。

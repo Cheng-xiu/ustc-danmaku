@@ -503,7 +503,7 @@ export class DuelController {
       room: this.room, result: this.result, connectionLost: this.connectionLost, peerLeft: this.peerLeft,
       reinforce: { ...this.reinforce }, phase: this.phase, server: resolveDuelServer()?.wsUrl ?? null,
       socket: this.socket ? { open: this.socket.isOpen, sent: { ...this.socket.sentCounts }, received: { ...this.socket.receivedCounts } } : null,
-      ai: ai ? { kind: ai.kind, label: ai.label, bossModelHash: ai.bossModelHash, seed: ai.seed, progress: { ...ai.progress },
+      ai: ai ? { kind: ai.kind, label: ai.label, bossModelHash: ai.bossModelHash, liveBossModelHash: ai.liveBossModelHash(), seed: ai.seed, progress: { ...ai.progress },
         config: ai.config ? { seedLo: ai.config.seed.lo, seedHi: ai.config.seed.hi, flags: ai.config.flags, fieldW: ai.config.field.width,
           fieldH: ai.config.field.height, configHash: ai.config.configHash, tier: ai.config.tier?.tier.id ?? null } : null,
         reinforceState: ai.reinforceState() } : null,
@@ -515,5 +515,6 @@ export class DuelController {
 export const duel = new DuelController();
 
 if (new URLSearchParams(window.location.search).has('qa')) {
-  Object.assign(window, { __duel: { inspect: () => JSON.parse(JSON.stringify(duel.inspect())) as unknown } });
+  Object.assign(window, { __duel: { inspect: () => JSON.parse(JSON.stringify(duel.inspect())) as unknown,
+    aiReplayBase64: () => duel.aiOpponent?.qaReplayBase64() ?? null } });
 }

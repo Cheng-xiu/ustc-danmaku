@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-09T07:04:44+08:00",
+ "generated_at": "2026-12-09T09:46:42+08:00",
  "tool": "tools/report/training_curves.py",
  "data_source": "AI virtual players (student / Boss policies vs script Boss or script students), not human data",
  "font": "Microsoft YaHei",
@@ -31,8 +31,8 @@
   },
   "b1_log": {
    "path": "tools/train/runs/boss-b1/log.csv",
-   "sha256": "0cca3462f7b4c0dad2fcf63e4e10f7ac99a3ca2c30b0270e8039b5defa68fe79",
-   "bytes": 1373537
+   "sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
+   "bytes": 3368395
   }
  },
  "snapshots": {
@@ -49,10 +49,10 @@
    "last_env_steps": 300023808
   },
   "boss-b1": {
-   "rows": 3086,
+   "rows": 7631,
    "skipped_rows": 0,
-   "last_update": 3085,
-   "last_env_steps": 404357120
+   "last_update": 7630,
+   "last_env_steps": 1000079360
   },
   "student-s2_eval_presets_rows": 58,
   "student-s1_checkpoints": [
@@ -66,15 +66,15 @@
  "boss_b1_last_skill_share": {
   "train": {
    "桃李苑": 0.0,
-   "课表": 0.775,
+   "课表": 0.777,
    "金矿": 0.0,
-   "淋浴": 0.225
+   "淋浴": 0.223
   },
   "eval": {
    "桃李苑": 0.0,
-   "课表": 0.39,
+   "课表": 0.371,
    "金矿": 0.0,
-   "淋浴": 0.61
+   "淋浴": 0.629
   }
  },
  "figures": {
