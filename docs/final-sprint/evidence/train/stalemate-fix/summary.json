@@ -1,0 +1,384 @@
+{
+ "data_source": "AI virtual players (danmaku_eval deploy path), not human data",
+ "boss": {
+  "label": "r02",
+  "path": "tools/train/runs/boss-adapt-main-r02/models/boss_01145.udnn"
+ },
+ "tier": {
+  "label": "t4",
+  "model": "apps/web/src/content/models/t4-s2_02289.udnn"
+ },
+ "seeds": {
+  "first": 2000001,
+  "count": 64
+ },
+ "field": [
+  960,
+  720
+ ],
+ "perks": true,
+ "tool": "tools/train/scripts/eval_matrix.py (has deployed/stalemate fields from task B)",
+ "acceptance_thresholds": {
+  "distinct_ge": 8,
+  "kills_per_min_ge": 2.311,
+  "deployed_gt": 3
+ },
+ "neighborhood_3min": {
+  "139": {
+   "label": "r02 x t4, lane=139",
+   "patch": "tools/balance/runs/stalemate-fix/patch_lane139.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane139.json",
+   "games": 64,
+   "distinct_games": 27,
+   "kills_per_min": 5.2466,
+   "boss_dead_rate": 0.3125,
+   "deployed_min": 18,
+   "deployed_max": 25,
+   "deployed_values": [
+    18,
+    25
+   ],
+   "kills_min": 12,
+   "kills_max": 21,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 44,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "140": {
+   "label": "r02 x t4, lane=140",
+   "patch": "tools/balance/runs/stalemate-fix/patch_lane140.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane140.json",
+   "games": 64,
+   "distinct_games": 18,
+   "kills_per_min": 3.915,
+   "boss_dead_rate": 0.09375,
+   "deployed_min": 7,
+   "deployed_max": 18,
+   "deployed_values": [
+    7,
+    12,
+    18
+   ],
+   "kills_min": 6,
+   "kills_max": 17,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 58,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "141": {
+   "label": "r02 x t4, lane=141",
+   "patch": "tools/balance/runs/stalemate-fix/patch_v8b.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane141.json",
+   "games": 64,
+   "distinct_games": 18,
+   "kills_per_min": 4.5365,
+   "boss_dead_rate": 0.0,
+   "deployed_min": 12,
+   "deployed_max": 25,
+   "deployed_values": [
+    12,
+    18,
+    25
+   ],
+   "kills_min": 9,
+   "kills_max": 20,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 64,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "142": {
+   "label": "r02 x t4, lane=142",
+   "patch": "tools/balance/runs/stalemate-fix/patch_lane142.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane142.json",
+   "games": 64,
+   "distinct_games": 25,
+   "kills_per_min": 5.0484,
+   "boss_dead_rate": 0.078125,
+   "deployed_min": 12,
+   "deployed_max": 25,
+   "deployed_values": [
+    12,
+    18,
+    25
+   ],
+   "kills_min": 11,
+   "kills_max": 21,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 59,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "143": {
+   "label": "r02 x t4, lane=143",
+   "patch": "tools/balance/runs/stalemate-fix/patch_lane143.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane143.json",
+   "games": 64,
+   "distinct_games": 19,
+   "kills_per_min": 4.7426,
+   "boss_dead_rate": 0.03125,
+   "deployed_min": 12,
+   "deployed_max": 25,
+   "deployed_values": [
+    12,
+    18,
+    25
+   ],
+   "kills_min": 12,
+   "kills_max": 19,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 62,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  }
+ },
+ "thirty_minute": {
+  "r02_lane141": {
+   "label": "r02 x t4, lane=141",
+   "patch": "tools/balance/runs/stalemate-fix/patch_v8b.json",
+   "max_ticks": 108000,
+   "file": "tools/train/runs/stalemate-fix/lane141-30m.json",
+   "games": 64,
+   "distinct_games": 57,
+   "kills_per_min": 5.1012,
+   "boss_dead_rate": 1.0,
+   "deployed_min": 18,
+   "deployed_max": 97,
+   "deployed_values": [
+    18,
+    25,
+    33,
+    41,
+    49,
+    57,
+    65,
+    73,
+    81,
+    97
+   ],
+   "kills_min": 12,
+   "kills_max": 91,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 0,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "r02_v8_lane129_control": {
+   "label": "r02 x t4, lane=129 control",
+   "patch": "tools/balance/runs/adapt-main/round-01/patch_out.json",
+   "max_ticks": 108000,
+   "file": "tools/train/runs/stalemate-fix/control-r02-v8-30m.json",
+   "games": 64,
+   "distinct_games": 28,
+   "kills_per_min": 0.8653,
+   "boss_dead_rate": 0.65625,
+   "deployed_min": 7,
+   "deployed_max": 65,
+   "deployed_values": [
+    7,
+    12,
+    18,
+    25,
+    33,
+    41,
+    57,
+    65
+   ],
+   "kills_min": 6,
+   "kills_max": 59,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 22,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": false,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "b2_v7_control": {
+   "label": "b2 x t4, v7 control",
+   "patch": "tools/balance/runs/bal7/patch/patch_v7.json",
+   "max_ticks": 108000,
+   "file": "tools/train/runs/stalemate-fix/control-b2-v7-30m.json",
+   "games": 64,
+   "distinct_games": 54,
+   "kills_per_min": 5.3628,
+   "boss_dead_rate": 1.0,
+   "deployed_min": 18,
+   "deployed_max": 73,
+   "deployed_values": [
+    18,
+    25,
+    33,
+    41,
+    49,
+    57,
+    73
+   ],
+   "kills_min": 12,
+   "kills_max": 66,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 0,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  }
+ },
+ "three_minute_controls": {
+  "r02_v8_lane129": {
+   "label": "r02 x t4, lane=129 control",
+   "patch": "tools/balance/runs/adapt-main/round-01/patch_out.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/control-r02-v8-3m.json",
+   "games": 64,
+   "distinct_games": 1,
+   "kills_per_min": 0.6667,
+   "boss_dead_rate": 0.0,
+   "deployed_min": 3,
+   "deployed_max": 3,
+   "deployed_values": [
+    3
+   ],
+   "kills_min": 2,
+   "kills_max": 2,
+   "stalemate": true,
+   "hard_lock_strict": 64,
+   "truncated_ticks": 64,
+   "accept_distinct_ge8": false,
+   "accept_kpm_ge_2p311": false,
+   "accept_deployed_gt3": false,
+   "locked": true
+  },
+  "b2_v7": {
+   "label": "b2 x t4, v7 control",
+   "patch": "tools/balance/runs/bal7/patch/patch_v7.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/control-b2-v7-3m.json",
+   "games": 64,
+   "distinct_games": 20,
+   "kills_per_min": 4.9627,
+   "boss_dead_rate": 0.078125,
+   "deployed_min": 12,
+   "deployed_max": 25,
+   "deployed_values": [
+    12,
+    18,
+    25
+   ],
+   "kills_min": 9,
+   "kills_max": 22,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 59,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  }
+ },
+ "recommendation": {
+  "value": 141,
+  "reason": "141 passes all gates at 3min (distinct 18, kpm 4.54, deployed 12-25) and at 30min (0 truncated, 64/64 boss dead); neighbors 139/140/142/143 all pass at 3min, so 141 is not a knife-edge singleton.",
+  "caveat": "139/142 have better 3min headroom (distinct 27/25, kpm 5.25/5.05) but were not run at 30min."
+ },
+ "notes": [
+  "The cited baseline 'r02@v8 = 22/64 hard lock' reproduces as 22/64 games that ran to the full 108000 ticks; under the strict definition (kills<3 AND deployed==3 AND ticks==108000) it is 0/64, because at 30min the same pathology has shifted to later waves (deployed 7 or 12, kills 6 or 11).",
+  "At 3min the same r02@v8 run is a strict 64/64 first-wave lock (distinct 1, kpm 0.667, deployed all 3), matching tools/train/runs/stalemate-matrix/matrix.json.",
+  "b2@v7 control at 30min: 0/64 truncated, 64/64 boss dead, matching the cited 0/64."
+ ],
+ "provenance": {
+  "tool": "tools/train/scripts/eval_matrix.py",
+  "tool_sha256_16": "419c85b38f54b1af",
+  "eval_exe": "build/train-env/danmaku_eval.exe",
+  "eval_exe_sha256_16": "0a42b0b664bd7045",
+  "patches_sha256_16": {
+   "patch_v8b.json": "c762be55bb86513d",
+   "patch_lane139.json": "7b87d25b6cb7a319",
+   "patch_lane140.json": "248344c1b53c3f90",
+   "patch_lane142.json": "81d2483ddbebd818",
+   "patch_lane143.json": "5a81815fc7b9d59c"
+  }
+ },
+ "seed_family_check_lane141": {
+  "3000001": {
+   "label": "r02 x t4, lane=141, seeds 3000001-3000064",
+   "patch": "tools/balance/runs/stalemate-fix/patch_v8b.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane141-seeds3000001.json",
+   "seed_family": 3000001,
+   "games": 64,
+   "distinct_games": 18,
+   "kills_per_min": 4.7865,
+   "boss_dead_rate": 0.0,
+   "deployed_min": 12,
+   "deployed_max": 25,
+   "deployed_values": [
+    12,
+    18,
+    25
+   ],
+   "kills_min": 7,
+   "kills_max": 22,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 64,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  },
+  "4100001": {
+   "label": "r02 x t4, lane=141, seeds 4100001-4100064",
+   "patch": "tools/balance/runs/stalemate-fix/patch_v8b.json",
+   "max_ticks": 10800,
+   "file": "tools/train/runs/stalemate-fix/lane141-seeds4100001.json",
+   "seed_family": 4100001,
+   "games": 64,
+   "distinct_games": 14,
+   "kills_per_min": 4.5156,
+   "boss_dead_rate": 0.0,
+   "deployed_min": 12,
+   "deployed_max": 25,
+   "deployed_values": [
+    12,
+    18,
+    25
+   ],
+   "kills_min": 7,
+   "kills_max": 20,
+   "stalemate": false,
+   "hard_lock_strict": 0,
+   "truncated_ticks": 64,
+   "accept_distinct_ge8": true,
+   "accept_kpm_ge_2p311": true,
+   "accept_deployed_gt3": true,
+   "locked": false
+  }
+ }
+}

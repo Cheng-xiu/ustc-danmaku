@@ -197,6 +197,44 @@ def main() -> None:
         add("b2 NN（v7）课表 每百能量击倒", p, f"{pat['course']['kills_per_100_energy']:.2f}", "1.06", pending=True)
         add("b2 NN（v7）淋浴 每百能量击倒", p, f"{pat['shower']['kills_per_100_energy']:.2f}", "1.60", pending=True)
 
+    # 15 僵局诊断与修复（已归档：docs/final-sprint/evidence/train/stalemate-*）
+    p = EV / "train/stalemate-matrix/matrix.json"
+    if p.exists():
+        cell = next(c for c in J(p)["cells"]
+                    if (c["boss"], c["patch"], c["tier"], c["mode"]) == ("r02", "v8", "t4", "deploy"))
+        add("r02@v8@t4 部署 不同结果局数", p, cell["distinct_games"], 1)
+        add("r02@v8@t4 部署 击倒/分", p, f"{cell['kills_per_min']:.2f}", "0.67")
+    p = EV / "train/stalemate-matrix/verify-export.json"
+    if p.exists():
+        cell = next(c for c in J(p)["cells"]
+                    if (c["boss"], c["patch"], c["tier"], c["mode"]) == ("r02", "v8", "t4", "deploy"))
+        add("r02@v8@t4 部署 上场人数", p, sorted(set(cell["per_game"]["deployed"])) == [3], "True")
+        add("r02@v8@t4 部署/deploy 对 rand0.25 击倒比", p, f"{cell['path_ratio']:.3f}", "0.105")
+        add("r02@v8@t4 部署 满能量闲置", p, f"{100 * cell['energy_full_idle_ratio']:.1f}%", "0.5%")
+    p = EV / "train/stalemate-matrix/diag/out-slice-r02-v8-mt10800.json"
+    if p.exists():
+        o = J(p)["overall"]["patterns"]["course"]
+        add("僵局 课表每局弹丸（2 局合计/2）", p, o["bullets"] // 2, 1218)
+        add("僵局 课表命中率", p, f"{100 * o['hits'] / o['bullets']:.2f}%", "0.33%")
+    p = EV / "train/stalemate-matrix/diag/out-b2-v7.json"
+    if p.exists():
+        o = J(p)["overall"]["patterns"]["course"]
+        add("b2@v7 课表命中率", p, f"{100 * o['hits'] / o['bullets']:.2f}%", "2.93%")
+    p = EV / "train/stalemate-fix/summary.json"
+    if p.exists():
+        s = J(p)
+        n = s["neighborhood_3min"]["141"]
+        add("lane141 3 分钟 不同结果", p, n["distinct_games"], 18)
+        add("lane141 3 分钟 击倒/分", p, f"{n['kills_per_min']:.2f}", "4.54")
+        add("lane141 3 分钟 上场人数", p, "%d–%d" % (n["deployed_min"], n["deployed_max"]), "12–25")
+        t = s["thirty_minute"]["r02_lane141"]
+        add("lane141 30 分钟 不同结果", p, t["distinct_games"], 57)
+        add("lane141 30 分钟 击倒/分", p, f"{t['kills_per_min']:.2f}", "5.10")
+        add("lane141 30 分钟 Boss 死亡局", p, t["boss_dead_rate"], 1.0)
+        c = s["thirty_minute"]["r02_v8_lane129_control"]
+        add("v8 对照 30 分钟跑满局", p, c["truncated_ticks"], 22)
+        add("v8 对照 30 分钟严格首波锁", p, c["hard_lock_strict"], 0)
+
     # 14 文本类证据（部署日志、档位表）：数字在文件中出现
     p = REPO / "docs/final-sprint/deploy-log.md"
     dl = p.read_text(encoding="utf-8")

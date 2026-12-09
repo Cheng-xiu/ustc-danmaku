@@ -1,0 +1,581 @@
+{
+ "data_source": "AI virtual players (danmaku_eval), not human data",
+ "seeds": [
+  3101001,
+  3101002,
+  3101003,
+  3101004,
+  3101005,
+  3101006,
+  3101007,
+  3101008,
+  3101009,
+  3101010,
+  3101011,
+  3101012,
+  3101013,
+  3101014,
+  3101015,
+  3101016,
+  3101017,
+  3101018,
+  3101019,
+  3101020,
+  3101021,
+  3101022,
+  3101023,
+  3101024,
+  3101025,
+  3101026,
+  3101027,
+  3101028,
+  3101029,
+  3101030,
+  3101031,
+  3101032
+ ],
+ "generations_done": 30,
+ "baseline_total": 0.4588279300005615,
+ "candidates": [
+  {
+   "rank": 1,
+   "params_key": "32722bcd4d49ec74",
+   "params": {
+    "ring.cost": 30,
+    "ring.windup_ticks": 38,
+    "ring.wave_count": 3,
+    "ring.manual_shots_per_wave": 29,
+    "ring.manual_arc_span_deg": 169.0,
+    "course.cost": 49,
+    "course.windup_ticks": 90,
+    "course.bullet_speed": 165.0,
+    "course.manual_shots_per_wave": 21,
+    "course.lane_spread_px": 141.0,
+    "mine.cost": 12,
+    "mine.windup_ticks": 10,
+    "mine.bullet_speed": 388.0,
+    "mine.wave_count": 4,
+    "mine.manual_shots_per_wave": 12,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.spawn_safety_radius": 136.0,
+    "shower.cost": 92,
+    "shower.windup_ticks": 115,
+    "shower.bullet_speed": 200.0,
+    "shower.wave_count": 4,
+    "shower.corridor_width": 155.0,
+    "shower.manual_density_pitch_px": 53.0,
+    "perk.energy_regen.magnitude": 0.13,
+    "perk.energy_max.magnitude": 26.0,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.quick_windup.magnitude": 0.16,
+    "perk.course_tight.magnitude": 0.109,
+    "perk.shower_wave.magnitude": 2.0,
+    "perk.bullet_speed.magnitude": 0.099,
+    "perk.boss_invuln.magnitude": 0.16,
+    "perk.kill_refund.magnitude": 2.0,
+    "perk.boss_speed.magnitude": 0.109
+   },
+   "x": [
+    0.34,
+    0.777778,
+    0.125,
+    1.0,
+    0.7,
+    0.948718,
+    0.214286,
+    1.0,
+    0.05,
+    0.5,
+    0.5,
+    1.0,
+    0.275862,
+    0.0,
+    0.4,
+    1.0,
+    0.5,
+    0.785714,
+    0.508772,
+    1.0,
+    0.789474,
+    0.014286,
+    0.5,
+    0.75,
+    0.5,
+    0.285714,
+    0.034483,
+    0.5,
+    0.66,
+    0.5,
+    0.152542,
+    0.5,
+    1.0,
+    0.725926,
+    0.62,
+    0.324324,
+    0.571429
+   ],
+   "objective": {
+    "total": 0.23669771940303008,
+    "terms": {
+     "share": 0.11547076093017014,
+     "efficiency_cv": 0.16882739722266543,
+     "difficulty": 0.0,
+     "reg_l1": 0.1833643800298138,
+     "human": 0.0
+    },
+    "weighted": {
+     "share": 0.11547076093017014,
+     "efficiency_cv": 0.08441369861133272,
+     "difficulty": 0.0,
+     "reg_l1": 0.03681325986152721,
+     "human": 0.0
+    },
+    "details": {
+     "share_by_tier": {
+      "t0": 0.12031344166076749,
+      "t2": 0.1368281007857995,
+      "t4": 0.08215162705873368
+     },
+     "efficiency_cv_by_tier": {
+      "t0": 0.22428251119781073,
+      "t2": 0.22865804471843532,
+      "t4": 0.033598086586493575
+     },
+     "difficulty_by_tier": {
+      "t0": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         153.0,
+         207.0
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 20.22278373068267,
+        "target": [
+         19.304,
+         26.117
+        ],
+        "penalty": 0.0
+       }
+      },
+      "t2": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         153.0,
+         207.0
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 5.528861379263458,
+        "target": [
+         4.364,
+         5.904
+        ],
+        "penalty": 0.0
+       }
+      },
+      "t4": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         148.65,
+         201.12
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 3.1138721346482297,
+        "target": [
+         2.311,
+         3.127
+        ],
+        "penalty": 0.0
+       }
+      }
+     },
+     "ai_overall_shares": [
+      0.18301111310605,
+      0.3713861378008002,
+      0.15106309283885586,
+      0.29453965625429396
+     ],
+     "share_metric": [
+      "energy_share",
+      "use_share"
+     ],
+     "share_band": [
+      0.15,
+      0.4
+     ],
+     "human": null
+    }
+   },
+   "gen": 28,
+   "idx": 0
+  },
+  {
+   "rank": 2,
+   "params_key": "44b0e3263e2a2568",
+   "params": {
+    "ring.cost": 34,
+    "ring.windup_ticks": 38,
+    "ring.bullet_speed": 376.0,
+    "ring.wave_count": 3,
+    "ring.manual_shots_per_wave": 25,
+    "ring.manual_arc_span_deg": 169.0,
+    "course.windup_ticks": 90,
+    "course.bullet_speed": 163.0,
+    "course.manual_shots_per_wave": 21,
+    "mine.cost": 11,
+    "mine.windup_ticks": 12,
+    "mine.bullet_speed": 391.0,
+    "mine.wave_count": 4,
+    "mine.manual_shots_per_wave": 12,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.spawn_safety_radius": 128.0,
+    "shower.cost": 92,
+    "shower.windup_ticks": 115,
+    "shower.bullet_speed": 205.0,
+    "shower.wave_count": 4,
+    "shower.corridor_width": 155.0,
+    "shower.manual_density_pitch_px": 48.0,
+    "perk.energy_regen.magnitude": 0.14,
+    "perk.energy_max.magnitude": 26.0,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.quick_windup.magnitude": 0.19,
+    "perk.course_tight.magnitude": 0.109,
+    "perk.shower_wave.magnitude": 2.0,
+    "perk.bullet_speed.magnitude": 0.08,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.kill_refund.magnitude": 2.0,
+    "perk.ring_density.magnitude": 5.0,
+    "perk.boss_speed.magnitude": 0.092
+   },
+   "x": [
+    0.66,
+    0.777778,
+    0.325,
+    1.0,
+    0.3,
+    0.948718,
+    0.271429,
+    1.0,
+    0.016667,
+    0.5,
+    0.5,
+    0.958333,
+    0.137931,
+    0.210526,
+    0.442857,
+    1.0,
+    0.5,
+    0.785714,
+    0.22807,
+    1.0,
+    0.789474,
+    0.085714,
+    0.5,
+    0.75,
+    0.166667,
+    0.380952,
+    0.034483,
+    0.5,
+    0.9,
+    0.833333,
+    0.152542,
+    0.5,
+    1.0,
+    0.444444,
+    0.393333,
+    0.216216,
+    0.571429
+   ],
+   "objective": {
+    "total": 0.2609400344499652,
+    "terms": {
+     "share": 0.15649051773314165,
+     "efficiency_cv": 0.13269860494585206,
+     "difficulty": 0.0,
+     "reg_l1": 0.18977461355267022,
+     "human": 0.0
+    },
+    "weighted": {
+     "share": 0.15649051773314165,
+     "efficiency_cv": 0.06634930247292603,
+     "difficulty": 0.0,
+     "reg_l1": 0.038100214243897534,
+     "human": 0.0
+    },
+    "details": {
+     "share_by_tier": {
+      "t0": 0.13564931554605425,
+      "t2": 0.2179466798118066,
+      "t4": 0.0953901704820091
+     },
+     "efficiency_cv_by_tier": {
+      "t0": 0.2111086528615303,
+      "t2": 0.12156861810151237,
+      "t4": 0.06912853948929341
+     },
+     "difficulty_by_tier": {
+      "t0": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         153.0,
+         207.0
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 19.61577153587738,
+        "target": [
+         19.304,
+         26.117
+        ],
+        "penalty": 0.0
+       }
+      },
+      "t2": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         153.0,
+         207.0
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 5.110328995572441,
+        "target": [
+         4.364,
+         5.904
+        ],
+        "penalty": 0.0
+       }
+      },
+      "t4": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         148.65,
+         201.12
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 2.7034644120071256,
+        "target": [
+         2.311,
+         3.127
+        ],
+        "penalty": 0.0
+       }
+      }
+     },
+     "ai_overall_shares": [
+      0.15925192747810044,
+      0.3890948255371248,
+      0.15252148333888052,
+      0.2991317636458942
+     ],
+     "share_metric": [
+      "energy_share",
+      "use_share"
+     ],
+     "share_band": [
+      0.15,
+      0.4
+     ],
+     "human": null
+    }
+   },
+   "gen": 28,
+   "idx": 1
+  },
+  {
+   "rank": 3,
+   "params_key": "970d1fa869b9defb",
+   "params": {
+    "ring.cost": 33,
+    "ring.windup_ticks": 38,
+    "ring.bullet_speed": 377.0,
+    "ring.wave_count": 3,
+    "ring.manual_shots_per_wave": 27,
+    "ring.manual_arc_span_deg": 168.0,
+    "course.windup_ticks": 90,
+    "course.bullet_speed": 175.0,
+    "course.manual_shots_per_wave": 21,
+    "course.lane_spread_px": 139.0,
+    "mine.cost": 12,
+    "mine.windup_ticks": 13,
+    "mine.bullet_speed": 378.0,
+    "mine.wave_count": 4,
+    "mine.manual_shots_per_wave": 12,
+    "mine.manual_arc_span_deg": 55.0,
+    "mine.spawn_safety_radius": 134.0,
+    "shower.cost": 92,
+    "shower.windup_ticks": 115,
+    "shower.bullet_speed": 220.0,
+    "shower.wave_count": 4,
+    "shower.corridor_width": 157.0,
+    "shower.manual_density_pitch_px": 49.0,
+    "perk.energy_regen.magnitude": 0.16,
+    "perk.energy_max.magnitude": 30.0,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.course_tight.magnitude": 0.109,
+    "perk.shower_wave.magnitude": 2.0,
+    "perk.bullet_speed.magnitude": 0.101,
+    "perk.boss_invuln.magnitude": 0.15,
+    "perk.kill_refund.magnitude": 1.5,
+    "perk.boss_speed.magnitude": 0.09
+   },
+   "x": [
+    0.58,
+    0.777778,
+    0.3375,
+    1.0,
+    0.5,
+    0.897436,
+    0.271429,
+    1.0,
+    0.216667,
+    0.5,
+    0.5,
+    0.916667,
+    0.275862,
+    0.315789,
+    0.257143,
+    1.0,
+    0.5,
+    0.642857,
+    0.438596,
+    1.0,
+    0.789474,
+    0.3,
+    0.5,
+    0.85,
+    0.233333,
+    0.571429,
+    0.310345,
+    0.5,
+    0.98,
+    0.5,
+    0.152542,
+    0.5,
+    1.0,
+    0.755556,
+    0.366667,
+    0.27027,
+    0.285714
+   ],
+   "objective": {
+    "total": 0.26206992055313305,
+    "terms": {
+     "share": 0.13725885144762814,
+     "efficiency_cv": 0.18975895768500317,
+     "difficulty": 0.0,
+     "reg_l1": 0.1490872449907057,
+     "human": 0.0
+    },
+    "weighted": {
+     "share": 0.13725885144762814,
+     "efficiency_cv": 0.09487947884250159,
+     "difficulty": 0.0,
+     "reg_l1": 0.029931590263003346,
+     "human": 0.0
+    },
+    "details": {
+     "share_by_tier": {
+      "t0": 0.1324793033084266,
+      "t2": 0.15162210396630557,
+      "t4": 0.1228873962285931
+     },
+     "efficiency_cv_by_tier": {
+      "t0": 0.20600495601399013,
+      "t2": 0.23277820761741636,
+      "t4": 0.11615395944613192
+     },
+     "difficulty_by_tier": {
+      "t0": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         153.0,
+         207.0
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 20.640064728579326,
+        "target": [
+         19.304,
+         26.117
+        ],
+        "penalty": 0.0
+       }
+      },
+      "t2": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         153.0,
+         207.0
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 5.342298972823196,
+        "target": [
+         4.364,
+         5.904
+        ],
+        "penalty": 0.0
+       }
+      },
+      "t4": {
+       "survival_median_sec": {
+        "value": 180.0,
+        "target": [
+         148.65,
+         201.12
+        ],
+        "penalty": 0.0
+       },
+       "kills_per_min": {
+        "value": 2.7697630090521006,
+        "target": [
+         2.311,
+         3.127
+        ],
+        "penalty": 0.0
+       }
+      }
+     },
+     "ai_overall_shares": [
+      0.18425396216727263,
+      0.3967596795559015,
+      0.14568010115455104,
+      0.27330625712227485
+     ],
+     "share_metric": [
+      "energy_share",
+      "use_share"
+     ],
+     "share_band": [
+      0.15,
+      0.4
+     ],
+     "human": null
+    }
+   },
+   "gen": 24,
+   "idx": 1
+  }
+ ]
+}

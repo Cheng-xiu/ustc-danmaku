@@ -591,3 +591,13 @@ WS   /ws
 2. **首页静态预压缩（已实现）**：`make-release.mjs` 在发布包写入 `index.html.br`（brotli 11）与 `index.html.gz`（gzip 9）；`static.mjs` 按 `Accept-Encoding` 优先 br、其次 gzip、否则原文件；可压缩类型一律带 `Vary: Accept-Encoding`，ETag 按编码区分（`"<size>-<mtime>-br"`、`-gzip` 与原格式）——这改变了原 gzip 路径的 ETag（首次重新验证会多一次完整下载）。无 `.br` 时 br 请求退回 gzip；无 `.gz` 时仍按需压缩并缓存。本机实测首页 2,503,891 B，br 1,312,753 B，gzip 1,381,078 B（br 仅小约 5%，体积主要是内嵌 Wasm 的 base64）。
 3. **本机备用服务器（已实现；局域网外部设备连入未验证）**：`tools/playtest/local-server/`（`serve.mjs`、`start.sh`、`start.ps1`、`README.md`）用同一份 `apps/server` 与本机构建单文件启动，数据目录在仓库外，幂等写入 4 个学生模型、Boss 模型、档位与补丁 v7，使 `/api/meta` 与 VPS 一致；不改防火墙。本机预检 6 项通过，但只用本机自己的 IP 验证，本机唯一非回环地址属运营商级 NAT 段，同学能否连入未验证。
 4. **新增工具**：`tools/playtest/measure-static.mjs`（三种编码字节与耗时、304 耗时）、`tools/playtest/ipload.mjs`（同 IP 并发注册、对决房间、上传，不连 VPS）。真人数据仍为 0，上述验证全是 AI 虚拟玩家数据。
+
+### 2026-12-09 第 9 次修订
+
+僵局诊断与修复（STALEMATE）落地后同步，只写已落地内容；不改玩法、数值、C 代码与 `packages/core`，配置 v6 / Web ABI v5 / `?baseline=1` 不变；全部是 AI 虚拟玩家数据，真人数据为 0：
+
+1. **接受闸门（已实现，balance 测试 165 项通过）**：`iterate.accept_decision` 在留出判据之后增加有效样本闸门——每档不同结果局数 ≥ 8、t4 击倒 ≥ 1.0/分、t4 Boss 死亡率 ≤ 0.7；不通过则拒绝出补丁、不推进版本（`stop_reason="gate_rejected"`）。缺字段（旧评估或字段改名）仍放行但写日志，不再静默。真实回放：adapt-main 第 2 轮被拒（distinct=1、0.667 击倒/分），第 1、3 轮通过。闸门默认启用，只能拒绝出补丁，不改变游戏行为。
+2. **矩阵导出增强（已实现，63 项单元测试）**：`tools/train/scripts/eval_matrix.py` 的 deploy cell 增加 `deployed`、`waves_cleared`、逐招计数（接受/弹丸/命中/击倒/能量/拒绝）、`energy_full_idle_ratio`、`stalemate`、`path_ratio`；与旧 `matrix.json` 共有的 6 格逐字段一致。
+3. **修复候选 v8b（未发布，供试玩后决定）**：只把 `course.lane_spread_px` 129→141；3 分钟口径 18 种不同结果 / 4.54 击倒/分，30 分钟 57 种 / 5.10 / 64 局全部击倒 Boss / 0 局截断，另两个种子族也无锁死。是否采纳由试玩与第 3 天数据决定，不自动发布。
+4. **归档预算调整**：为容纳僵局证据（约 1.4 MB）与 adapt-main 三轮（约 1.4 MB），`archive_evidence.py` 默认预算 5 MB → 8 MB，并对 `stalemate-matrix/matrix.json` 允许 600 KB 单文件；现归档 483 个文件、7316 KB（另有人工放入的 v7 等证据，不入 MANIFEST）。第 7 次修订第 5 条的数字以本条为准。
+5. **未做（需批准）**：`packages/core/core/world.c` 给进行中的波加“超时强制推进”属核心玩法规则变更，未实施。

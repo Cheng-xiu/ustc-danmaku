@@ -1,0 +1,105 @@
+{
+ "data_source": "AI virtual players (danmaku_eval / training env), not human data",
+ "seeds": {
+  "first": 2000001,
+  "count": 4
+ },
+ "max_ticks": 10800,
+ "field": [
+  960,
+  720
+ ],
+ "perks": true,
+ "threads": 1,
+ "sample_seed": 20261209,
+ "patches": [
+  {
+   "label": "v7",
+   "version": 7,
+   "path": "tools/balance/runs/bal7/patch/patch_v7.json"
+  }
+ ],
+ "bosses": [
+  {
+   "label": "b2",
+   "path": "tools/train/runs/boss-b2/models/boss_02289.udnn"
+  }
+ ],
+ "cells": [
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 4,
+   "distinct_games": 4,
+   "kills_per_min": 5.353475746488847,
+   "boss_dead_rate": 0.25,
+   "kills_3min_median": 15.5,
+   "per_game": {
+    "kills": [
+     13,
+     21,
+     18,
+     11
+    ],
+    "ticks": [
+     10800,
+     9965,
+     10800,
+     10800
+    ],
+    "boss_dead": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "boss_hits_taken": [
+     0,
+     6,
+     5,
+     1
+    ],
+    "student_hits": [
+     44,
+     66,
+     58,
+     35
+    ],
+    "perk_picks": [
+     2,
+     2,
+     2,
+     1
+    ],
+    "accepted": [
+     [
+      0,
+      26,
+      0,
+      5
+     ],
+     [
+      0,
+      26,
+      0,
+      3
+     ],
+     [
+      0,
+      26,
+      0,
+      5
+     ],
+     [
+      0,
+      27,
+      0,
+      4
+     ]
+    ]
+   }
+  }
+ ]
+}

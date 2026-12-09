@@ -1,0 +1,173 @@
+{
+ "shares": {
+  "energy_share": {
+   "ring": 0.0,
+   "course": 0.6648746644223579,
+   "mine": 0.0,
+   "shower": 0.33512533557764207
+  },
+  "use_share": {
+   "ring": 0.0,
+   "course": 0.7090280383895331,
+   "mine": 0.0,
+   "shower": 0.2909719616104669
+  },
+  "energy_ok": false,
+  "use_ok": false,
+  "ok": false,
+  "by_tier": {
+   "t0": {
+    "energy_share": {
+     "ring": 0.0,
+     "course": 0.15346247535088736,
+     "mine": 0.0,
+     "shower": 0.8465375246491126
+    },
+    "use_share": {
+     "ring": 0.0,
+     "course": 0.21585903083700442,
+     "mine": 0.0,
+     "shower": 0.7841409691629956
+    },
+    "energy_ok": false,
+    "use_ok": false,
+    "degenerate": false,
+    "ok": false
+   },
+   "t2": {
+    "energy_share": {
+     "ring": 0.0,
+     "course": 0.8660359928835364,
+     "mine": 0.0,
+     "shower": 0.13396400711646367
+    },
+    "use_share": {
+     "ring": 0.0,
+     "course": 0.9075508228460794,
+     "mine": 0.0,
+     "shower": 0.09244917715392062
+    },
+    "energy_ok": false,
+    "use_ok": false,
+    "degenerate": false,
+    "ok": false
+   },
+   "t4": {
+    "energy_share": {
+     "ring": 0.0,
+     "course": 0.9080717488789237,
+     "mine": 0.0,
+     "shower": 0.09192825112107623
+    },
+    "use_share": {
+     "ring": 0.0,
+     "course": 0.9375,
+     "mine": 0.0,
+     "shower": 0.0625
+    },
+    "energy_ok": false,
+    "use_ok": false,
+    "degenerate": false,
+    "ok": false
+   }
+  },
+  "overall_ok": false,
+  "degenerate_tiers": []
+ },
+ "difficulty": {
+  "by_tier": {
+   "t0": {
+    "survival_median_sec": {
+     "value": 180.0,
+     "target": [
+      153.0,
+      207.0
+     ],
+     "penalty": 0.0
+    },
+    "kills_per_min": {
+     "value": 22.240742610310235,
+     "target": [
+      19.304,
+      26.117
+     ],
+     "penalty": 0.0
+    }
+   },
+   "t2": {
+    "survival_median_sec": {
+     "value": 180.0,
+     "target": [
+      153.0,
+      207.0
+     ],
+     "penalty": 0.0
+    },
+    "kills_per_min": {
+     "value": 4.622130920870699,
+     "target": [
+      4.364,
+      5.904
+     ],
+     "penalty": 0.0
+    }
+   },
+   "t4": {
+    "survival_median_sec": {
+     "value": 180.0,
+     "target": [
+      148.65,
+      201.12
+     ],
+     "penalty": 0.0
+    },
+    "kills_per_min": {
+     "value": 1.8588164661251019,
+     "target": [
+      2.311,
+      3.127
+     ],
+     "penalty": 0.554146487591787
+    }
+   }
+  },
+  "penalty_sum": 0.554146487591787,
+  "in_band": false
+ },
+ "samples": {
+  "min_distinct": 16,
+  "nn_by_tier": {
+   "t0": 64,
+   "t2": 25,
+   "t4": 1
+  },
+  "insufficient": [
+   "t4"
+  ],
+  "ok": false
+ },
+ "env_rand": {
+  "by_tier": {
+   "t2": {
+    "ok": false,
+    "distinct_games": 30,
+    "games": 32
+   },
+   "t4": {
+    "ok": false,
+    "distinct_games": 32,
+    "games": 32
+   }
+  },
+  "ok": false
+ },
+ "degenerate": false,
+ "converged": false,
+ "imbalance_nn": 0.8127080250273397,
+ "imbalance_pool": 0.1691047238105433,
+ "imbalance_energy_only_nn": 0.7966331010289172,
+ "share_metric": [
+  "energy_share",
+  "use_share"
+ ]
+}

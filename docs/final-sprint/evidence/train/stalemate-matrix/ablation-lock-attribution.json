@@ -1,0 +1,3597 @@
+{
+ "data_source": "AI virtual players (deploy path danmaku_eval, NN Boss x NN student), not human data",
+ "generated_at": "2026-12-09T22:01:44.668583+08:00",
+ "purpose": "Attribute the r02@v8 t4 deploy stalemate: Boss vs patch vs interaction; locate the trigger parameters.",
+ "method": {
+  "eval_exe": "build/train-env/danmaku_eval.exe",
+  "boss": "tools/train/runs/boss-adapt-main-r02/models/boss_01145.udnn",
+  "student": "apps/web/src/content/models/t4-s2_02289.udnn",
+  "seeds": "2000001-2000008 (8 per variant)",
+  "max_ticks": 10800,
+  "field": [
+   960,
+   720
+  ],
+  "perks": true,
+  "threads": 4,
+  "patch_sources": {
+   "v7": "tools/balance/runs/bal7/patch/patch_v7.json",
+   "v8": "tools/balance/runs/adapt-main/round-01/patch_out.json (identical params to round-02/patch_in.json)"
+  },
+  "note": "Deploy path is deterministic; distinct_games counts unique (ticks,kills,boss_hits_taken,boss_dead,perk_picks,deployed,accepted) signatures."
+ },
+ "matrix_cells": [
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t0",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 56,
+   "kills_per_min": 19.63642164218785,
+   "boss_dead_rate": 0.15625,
+   "kills_3min_median": 57.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t2",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 15,
+   "kills_per_min": 5.0625,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 17.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 20,
+   "kills_per_min": 4.962688813103472,
+   "boss_dead_rate": 0.078125,
+   "kills_3min_median": 15.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t2",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 64,
+   "kills_per_min": 8.09534872507463,
+   "boss_dead_rate": 0.078125,
+   "kills_3min_median": 25.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 64,
+   "kills_per_min": 6.284362809841202,
+   "boss_dead_rate": 0.546875,
+   "kills_3min_median": 16.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t2",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 56,
+   "kills_per_min": 8.654097096162435,
+   "boss_dead_rate": 0.03125,
+   "kills_3min_median": 25.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 64,
+   "kills_per_min": 6.872050775889206,
+   "boss_dead_rate": 0.28125,
+   "kills_3min_median": 20.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t0",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 56,
+   "kills_per_min": 19.99351887664511,
+   "boss_dead_rate": 0.171875,
+   "kills_3min_median": 58.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t2",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 24,
+   "kills_per_min": 5.744129144918019,
+   "boss_dead_rate": 0.0625,
+   "kills_3min_median": 16.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 25,
+   "kills_per_min": 4.872061712781695,
+   "boss_dead_rate": 0.234375,
+   "kills_3min_median": 15.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t2",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 62,
+   "kills_per_min": 7.916426089650268,
+   "boss_dead_rate": 0.046875,
+   "kills_3min_median": 24.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 64,
+   "kills_per_min": 6.545518932885642,
+   "boss_dead_rate": 0.46875,
+   "kills_3min_median": 18.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t2",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 54,
+   "kills_per_min": 9.014807055621487,
+   "boss_dead_rate": 0.015625,
+   "kills_3min_median": 26.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 57,
+   "kills_per_min": 6.934210308172053,
+   "boss_dead_rate": 0.203125,
+   "kills_3min_median": 20.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t0",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 52,
+   "kills_per_min": 18.632461115541755,
+   "boss_dead_rate": 0.140625,
+   "kills_3min_median": 56.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t2",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 24,
+   "kills_per_min": 6.651041666666667,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 18.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t4",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 8,
+   "kills_per_min": 2.7198025780368065,
+   "boss_dead_rate": 0.140625,
+   "kills_3min_median": 8.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t2",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 61,
+   "kills_per_min": 7.898435385828559,
+   "boss_dead_rate": 0.046875,
+   "kills_3min_median": 25.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t4",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 62,
+   "kills_per_min": 6.051495107418138,
+   "boss_dead_rate": 0.4375,
+   "kills_3min_median": 15.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t2",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 58,
+   "kills_per_min": 9.223533816114276,
+   "boss_dead_rate": 0.046875,
+   "kills_3min_median": 27.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 60,
+   "kills_per_min": 7.004601495716643,
+   "boss_dead_rate": 0.21875,
+   "kills_3min_median": 20.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t0",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 55,
+   "kills_per_min": 18.964066050644508,
+   "boss_dead_rate": 0.21875,
+   "kills_3min_median": 56.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t2",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 22,
+   "kills_per_min": 5.833333333333333,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 18.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t4",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 1,
+   "kills_per_min": 0.6666666666666666,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 2.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t2",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 59,
+   "kills_per_min": 8.119791666666666,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 24.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t4",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 61,
+   "kills_per_min": 6.337606283654301,
+   "boss_dead_rate": 0.453125,
+   "kills_3min_median": 16.5
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t2",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 58,
+   "kills_per_min": 9.903713892709765,
+   "boss_dead_rate": 0.015625,
+   "kills_3min_median": 29.5
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 58,
+   "kills_per_min": 7.1085150891271365,
+   "boss_dead_rate": 0.203125,
+   "kills_3min_median": 21.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t0",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 57,
+   "kills_per_min": 17.332774280152602,
+   "boss_dead_rate": 0.421875,
+   "kills_3min_median": 48.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t2",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 21,
+   "kills_per_min": 6.0,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 18.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t4",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 6,
+   "kills_per_min": 2.245246308652733,
+   "boss_dead_rate": 0.125,
+   "kills_3min_median": 7.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t2",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 57,
+   "kills_per_min": 7.355353991889298,
+   "boss_dead_rate": 0.078125,
+   "kills_3min_median": 22.5
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t4",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 63,
+   "kills_per_min": 5.680138386538764,
+   "boss_dead_rate": 0.5625,
+   "kills_3min_median": 14.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t2",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 53,
+   "kills_per_min": 8.808746323063922,
+   "boss_dead_rate": 0.046875,
+   "kills_3min_median": 25.0
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 63,
+   "kills_per_min": 6.366581590715485,
+   "boss_dead_rate": 0.421875,
+   "kills_3min_median": 18.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t0",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 62,
+   "kills_per_min": 17.284758461613965,
+   "boss_dead_rate": 0.46875,
+   "kills_3min_median": 48.5
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t2",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 24,
+   "kills_per_min": 6.791961456660445,
+   "boss_dead_rate": 0.046875,
+   "kills_3min_median": 20.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t4",
+   "mode": "deploy",
+   "games": 64,
+   "distinct_games": 14,
+   "kills_per_min": 3.6822196809363894,
+   "boss_dead_rate": 0.53125,
+   "kills_3min_median": 8.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t2",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 58,
+   "kills_per_min": 7.5,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 23.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t4",
+   "mode": "rand0.25",
+   "games": 64,
+   "distinct_games": 63,
+   "kills_per_min": 5.486398802096331,
+   "boss_dead_rate": 0.421875,
+   "kills_3min_median": 13.5
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t2",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 56,
+   "kills_per_min": 8.96875,
+   "boss_dead_rate": 0.0,
+   "kills_3min_median": 26.0
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "tier": "t4",
+   "mode": "sample",
+   "games": 64,
+   "distinct_games": 63,
+   "kills_per_min": 6.077510275983558,
+   "boss_dead_rate": 0.4375,
+   "kills_3min_median": 17.0
+  }
+ ],
+ "matrix_stalemate_signature": {
+  "r02_v8_t4_deploy": {
+   "games": 64,
+   "distinct_games": 1,
+   "kills": "2 x 64",
+   "ticks": "10800 x 64",
+   "boss_dead_rate": 0.0,
+   "perk_picks": "0 x 64",
+   "deployed_from_rerun": 3,
+   "accepted_from_rerun": [
+    0,
+    30,
+    0,
+    2
+   ]
+  },
+  "independent_seed_ranges_with_same_signature": [
+   "matrix 2000001-2000064 (64 games)",
+   "lockcheck 3000001-3000016 (16 games)",
+   "s410 4100001-4100064 (64 games)",
+   "total 144 games, all identical"
+  ]
+ },
+ "variants": [
+  {
+   "name": "v7",
+   "games": 8,
+   "distinct_games": 8,
+   "kills_per_min": 4.7236,
+   "boss_dead_rate": 0.25,
+   "kills_median": 15,
+   "kills": [
+    15,
+    12,
+    16,
+    17,
+    6,
+    14,
+    12,
+    16
+   ],
+   "ticks": [
+    10800,
+    7797,
+    10800,
+    10800,
+    10800,
+    10800,
+    9713,
+    10800
+   ],
+   "boss_hits_taken": [
+    3,
+    6,
+    5,
+    4,
+    2,
+    3,
+    6,
+    2
+   ],
+   "boss_dead": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2
+   ],
+   "deployed": [
+    18,
+    18,
+    18,
+    18,
+    7,
+    18,
+    18,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     32,
+     0,
+     1
+    ],
+    [
+     0,
+     23,
+     0,
+     1
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ],
+    [
+     0,
+     30,
+     0,
+     3
+    ],
+    [
+     0,
+     30,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ]
+   ],
+   "base_patch": "v7",
+   "overrides_vs_base": {
+    "ring.manual_arc_span_deg": [
+     160.0,
+     null
+    ],
+    "shower.bullet_speed": [
+     240.0,
+     null
+    ],
+    "shower.manual_density_pitch_px": [
+     51.0,
+     null
+    ]
+   }
+  },
+  {
+   "name": "v7_course_shower_v8",
+   "games": 8,
+   "distinct_games": 1,
+   "kills_per_min": 0.6667,
+   "boss_dead_rate": 0.0,
+   "kills_median": 2,
+   "kills": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "deployed": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "accepted": [
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ]
+   ],
+   "base_patch": "v7",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     200.0,
+     192.0
+    ],
+    "course.lane_spread_px": [
+     133.0,
+     129.0
+    ],
+    "ring.manual_arc_span_deg": [
+     160.0,
+     null
+    ],
+    "shower.bullet_speed": [
+     240.0,
+     234.0
+    ],
+    "shower.manual_density_pitch_px": [
+     51.0,
+     53.0
+    ],
+    "shower.windup_ticks": [
+     120,
+     115
+    ]
+   }
+  },
+  {
+   "name": "v7_course_v8",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.0134,
+   "boss_dead_rate": 0.375,
+   "kills_median": 8,
+   "kills": [
+    8,
+    11,
+    8,
+    11,
+    7,
+    8,
+    8,
+    7
+   ],
+   "ticks": [
+    10800,
+    10800,
+    9079,
+    10800,
+    10800,
+    9079,
+    9079,
+    10800
+   ],
+   "boss_hits_taken": [
+    3,
+    4,
+    6,
+    2,
+    1,
+    6,
+    6,
+    3
+   ],
+   "boss_dead": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    12,
+    12,
+    12,
+    12,
+    7,
+    12,
+    12,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     1
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     28,
+     0,
+     3
+    ],
+    [
+     0,
+     27,
+     0,
+     1
+    ],
+    [
+     0,
+     27,
+     0,
+     1
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ]
+   ],
+   "base_patch": "v7",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     200.0,
+     192.0
+    ],
+    "course.lane_spread_px": [
+     133.0,
+     129.0
+    ],
+    "ring.manual_arc_span_deg": [
+     160.0,
+     null
+    ],
+    "shower.bullet_speed": [
+     240.0,
+     null
+    ],
+    "shower.manual_density_pitch_px": [
+     51.0,
+     null
+    ]
+   }
+  },
+  {
+   "name": "v7_shower_v8",
+   "games": 8,
+   "distinct_games": 8,
+   "kills_per_min": 5.1241,
+   "boss_dead_rate": 0.125,
+   "kills_median": 15,
+   "kills": [
+    15,
+    15,
+    15,
+    17,
+    13,
+    16,
+    18,
+    13
+   ],
+   "ticks": [
+    10800,
+    10112,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    5,
+    6,
+    1,
+    3,
+    1,
+    4,
+    1,
+    1
+   ],
+   "boss_dead": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "deployed": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    25,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     25,
+     0,
+     4
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     23,
+     0,
+     7
+    ],
+    [
+     0,
+     21,
+     0,
+     9
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     25,
+     0,
+     6
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ]
+   ],
+   "base_patch": "v7",
+   "overrides_vs_base": {
+    "ring.manual_arc_span_deg": [
+     160.0,
+     null
+    ],
+    "shower.bullet_speed": [
+     240.0,
+     234.0
+    ],
+    "shower.manual_density_pitch_px": [
+     51.0,
+     53.0
+    ],
+    "shower.windup_ticks": [
+     120,
+     115
+    ]
+   }
+  },
+  {
+   "name": "v8",
+   "games": 8,
+   "distinct_games": 1,
+   "kills_per_min": 0.6667,
+   "boss_dead_rate": 0.0,
+   "kills_median": 2,
+   "kills": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "deployed": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "accepted": [
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {}
+  },
+  {
+   "name": "v8_course_lane128",
+   "games": 8,
+   "distinct_games": 4,
+   "kills_per_min": 3.049,
+   "boss_dead_rate": 0.125,
+   "kills_median": 11,
+   "kills": [
+    11,
+    11,
+    6,
+    6,
+    14,
+    6,
+    6,
+    12
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    9411,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    5,
+    5,
+    0,
+    0,
+    6,
+    0,
+    0,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2
+   ],
+   "deployed": [
+    12,
+    12,
+    7,
+    7,
+    18,
+    7,
+    7,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     14,
+     0,
+     11
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     25,
+     0,
+     6
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.lane_spread_px": [
+     129.0,
+     128.0
+    ]
+   }
+  },
+  {
+   "name": "v8_course_lane_v7",
+   "games": 8,
+   "distinct_games": 8,
+   "kills_per_min": 4.9167,
+   "boss_dead_rate": 0.0,
+   "kills_median": 15,
+   "kills": [
+    15,
+    15,
+    15,
+    11,
+    13,
+    17,
+    17,
+    15
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    4,
+    1,
+    4,
+    1,
+    4,
+    5,
+    3,
+    1
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2
+   ],
+   "deployed": [
+    18,
+    18,
+    18,
+    12,
+    18,
+    18,
+    18,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     23,
+     0,
+     7
+    ],
+    [
+     0,
+     28,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     20,
+     0,
+     10
+    ],
+    [
+     0,
+     23,
+     0,
+     7
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.lane_spread_px": [
+     129.0,
+     133.0
+    ]
+   }
+  },
+  {
+   "name": "v8_course_shower_v7",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 4.0417,
+   "boss_dead_rate": 0.0,
+   "kills_median": 14,
+   "kills": [
+    14,
+    16,
+    10,
+    16,
+    6,
+    10,
+    10,
+    15
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    4,
+    3,
+    0,
+    1,
+    1,
+    0,
+    0,
+    6
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "deployed": [
+    18,
+    18,
+    12,
+    18,
+    7,
+    12,
+    12,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     31,
+     0,
+     2
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     192.0,
+     200.0
+    ],
+    "course.lane_spread_px": [
+     129.0,
+     133.0
+    ],
+    "shower.bullet_speed": [
+     234.0,
+     240.0
+    ],
+    "shower.manual_density_pitch_px": [
+     53.0,
+     51.0
+    ],
+    "shower.windup_ticks": [
+     115,
+     120
+    ]
+   }
+  },
+  {
+   "name": "v8_course_speed191",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.5,
+   "boss_dead_rate": 0.0,
+   "kills_median": 10,
+   "kills": [
+    13,
+    10,
+    10,
+    6,
+    14,
+    10,
+    10,
+    11
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    1,
+    4,
+    0,
+    2,
+    5,
+    0,
+    0,
+    4
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    18,
+    12,
+    12,
+    7,
+    18,
+    12,
+    12,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     23,
+     0,
+     8
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     192.0,
+     191.0
+    ]
+   }
+  },
+  {
+   "name": "v8_course_speed193",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.4605,
+   "boss_dead_rate": 0.25,
+   "kills_median": 13,
+   "kills": [
+    14,
+    14,
+    6,
+    13,
+    4,
+    6,
+    6,
+    14
+   ],
+   "ticks": [
+    10800,
+    8657,
+    10800,
+    10800,
+    6646,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    6,
+    6,
+    2,
+    5,
+    6,
+    2,
+    2,
+    5
+   ],
+   "boss_dead": [
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2
+   ],
+   "deployed": [
+    18,
+    18,
+    7,
+    18,
+    7,
+    7,
+    7,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     28,
+     0,
+     4
+    ],
+    [
+     0,
+     21,
+     0,
+     4
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     16,
+     0,
+     3
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     192.0,
+     193.0
+    ]
+   }
+  },
+  {
+   "name": "v8_course_speed_v7",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.9106,
+   "boss_dead_rate": 0.125,
+   "kills_median": 11,
+   "kills": [
+    12,
+    15,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "ticks": [
+    10013,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    8,
+    5,
+    3,
+    3,
+    5,
+    3,
+    3,
+    3
+   ],
+   "boss_dead": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    18,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     3
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     32,
+     0,
+     1
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     33,
+     0,
+     0
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     192.0,
+     200.0
+    ]
+   }
+  },
+  {
+   "name": "v8_course_v7",
+   "games": 8,
+   "distinct_games": 8,
+   "kills_per_min": 4.1667,
+   "boss_dead_rate": 0.0,
+   "kills_median": 13,
+   "kills": [
+    19,
+    12,
+    15,
+    6,
+    11,
+    13,
+    13,
+    11
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    4,
+    2,
+    7,
+    0,
+    2,
+    5,
+    5,
+    1
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    2,
+    1,
+    1,
+    2,
+    2,
+    1
+   ],
+   "deployed": [
+    25,
+    18,
+    18,
+    7,
+    12,
+    18,
+    18,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     28,
+     0,
+     4
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     32,
+     0,
+     1
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "course.bullet_speed": [
+     192.0,
+     200.0
+    ],
+    "course.lane_spread_px": [
+     129.0,
+     133.0
+    ]
+   }
+  },
+  {
+   "name": "v8_mine_v7",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.7917,
+   "boss_dead_rate": 0.0,
+   "kills_median": 11,
+   "kills": [
+    11,
+    11,
+    11,
+    16,
+    11,
+    11,
+    11,
+    9
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    1,
+    4,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    12,
+    12,
+    12,
+    18,
+    12,
+    12,
+    12,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "mine.bullet_speed": [
+     370.0,
+     400.0
+    ],
+    "mine.cost": [
+     11,
+     13
+    ],
+    "mine.manual_arc_span_deg": [
+     55.0,
+     57.0
+    ],
+    "mine.manual_shots_per_wave": [
+     13,
+     12
+    ],
+    "mine.spawn_safety_radius": [
+     144.0,
+     150.0
+    ],
+    "mine.windup_ticks": [
+     13,
+     12
+    ]
+   }
+  },
+  {
+   "name": "v8_perks_v7",
+   "games": 8,
+   "distinct_games": 1,
+   "kills_per_min": 0.6667,
+   "boss_dead_rate": 0.0,
+   "kills_median": 2,
+   "kills": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "deployed": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "accepted": [
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "perk.boss_invuln.magnitude": [
+     0.11,
+     0.14
+    ],
+    "perk.bullet_speed.magnitude": [
+     0.08,
+     0.07
+    ],
+    "perk.course_tight.magnitude": [
+     0.109,
+     0.12
+    ],
+    "perk.energy_max.magnitude": [
+     33.0,
+     32.0
+    ],
+    "perk.energy_regen.magnitude": [
+     0.13,
+     0.17
+    ],
+    "perk.quick_windup.magnitude": [
+     0.14,
+     0.2
+    ]
+   }
+  },
+  {
+   "name": "v8_ring_v7",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 2.3333,
+   "boss_dead_rate": 0.0,
+   "kills_median": 7,
+   "kills": [
+    9,
+    8,
+    5,
+    7,
+    6,
+    5,
+    5,
+    11
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    12,
+    12,
+    7,
+    12,
+    7,
+    7,
+    7,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     28,
+     0,
+     4
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     23,
+     0,
+     7
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "ring.cost": [
+     32,
+     35
+    ],
+    "ring.manual_arc_span_deg": [
+     163.0,
+     160.0
+    ],
+    "ring.windup_ticks": [
+     38,
+     40
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_pitch52",
+   "games": 8,
+   "distinct_games": 1,
+   "kills_per_min": 0.6667,
+   "boss_dead_rate": 0.0,
+   "kills_median": 2,
+   "kills": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "deployed": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "accepted": [
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.manual_density_pitch_px": [
+     53.0,
+     52.0
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_pitch_v7",
+   "games": 8,
+   "distinct_games": 1,
+   "kills_per_min": 0.6667,
+   "boss_dead_rate": 0.0,
+   "kills_median": 2,
+   "kills": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "deployed": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "accepted": [
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ],
+    [
+     0,
+     30,
+     0,
+     2
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.manual_density_pitch_px": [
+     53.0,
+     51.0
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_speed235",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.6157,
+   "boss_dead_rate": 0.125,
+   "kills_median": 11,
+   "kills": [
+    6,
+    11,
+    10,
+    11,
+    13,
+    10,
+    10,
+    13
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    8035,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    4,
+    3,
+    2,
+    5,
+    6,
+    2,
+    2,
+    2
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2
+   ],
+   "deployed": [
+    7,
+    12,
+    12,
+    12,
+    18,
+    12,
+    12,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     28,
+     0,
+     3
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     32,
+     0,
+     1
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     15,
+     0,
+     7
+    ],
+    [
+     0,
+     32,
+     0,
+     1
+    ],
+    [
+     0,
+     32,
+     0,
+     1
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.bullet_speed": [
+     234.0,
+     235.0
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_speed_v7",
+   "games": 8,
+   "distinct_games": 5,
+   "kills_per_min": 3.5132,
+   "boss_dead_rate": 0.125,
+   "kills_median": 11,
+   "kills": [
+    13,
+    14,
+    11,
+    6,
+    6,
+    11,
+    11,
+    12
+   ],
+   "ticks": [
+    10800,
+    10476,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    7,
+    6,
+    2,
+    0,
+    0,
+    2,
+    2,
+    3
+   ],
+   "boss_dead": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "deployed": [
+    18,
+    18,
+    12,
+    7,
+    7,
+    12,
+    12,
+    18
+   ],
+   "accepted": [
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     26,
+     0,
+     4
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     28,
+     0,
+     4
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.bullet_speed": [
+     234.0,
+     240.0
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_v7",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 2.9583,
+   "boss_dead_rate": 0.0,
+   "kills_median": 9,
+   "kills": [
+    10,
+    11,
+    9,
+    11,
+    6,
+    9,
+    9,
+    6
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    3,
+    3,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    12,
+    12,
+    12,
+    12,
+    7,
+    12,
+    12,
+    7
+   ],
+   "accepted": [
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     29,
+     0,
+     3
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     31,
+     0,
+     1
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.bullet_speed": [
+     234.0,
+     240.0
+    ],
+    "shower.manual_density_pitch_px": [
+     53.0,
+     51.0
+    ],
+    "shower.windup_ticks": [
+     115,
+     120
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_windup114",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 3.5,
+   "boss_dead_rate": 0.0,
+   "kills_median": 11,
+   "kills": [
+    12,
+    11,
+    11,
+    6,
+    11,
+    11,
+    11,
+    11
+   ],
+   "ticks": [
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    2,
+    3,
+    4,
+    2,
+    4,
+    4,
+    4,
+    4
+   ],
+   "boss_dead": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    18,
+    12,
+    12,
+    7,
+    12,
+    12,
+    12,
+    12
+   ],
+   "accepted": [
+    [
+     0,
+     28,
+     0,
+     4
+    ],
+    [
+     0,
+     27,
+     0,
+     4
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     28,
+     0,
+     3
+    ],
+    [
+     0,
+     23,
+     0,
+     7
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.windup_ticks": [
+     115,
+     114.0
+    ]
+   }
+  },
+  {
+   "name": "v8_shower_windup_v7",
+   "games": 8,
+   "distinct_games": 6,
+   "kills_per_min": 2.3986,
+   "boss_dead_rate": 0.125,
+   "kills_median": 6,
+   "kills": [
+    8,
+    8,
+    6,
+    10,
+    6,
+    6,
+    6,
+    6
+   ],
+   "ticks": [
+    10800,
+    8448,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800,
+    10800
+   ],
+   "boss_hits_taken": [
+    4,
+    6,
+    3,
+    4,
+    4,
+    3,
+    3,
+    5
+   ],
+   "boss_dead": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "perk_picks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "deployed": [
+    12,
+    12,
+    7,
+    12,
+    7,
+    7,
+    7,
+    7
+   ],
+   "accepted": [
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     19,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     23,
+     0,
+     7
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     26,
+     0,
+     5
+    ],
+    [
+     0,
+     24,
+     0,
+     6
+    ]
+   ],
+   "base_patch": "v8",
+   "overrides_vs_base": {
+    "shower.windup_ticks": [
+     115,
+     120
+    ]
+   }
+  }
+ ],
+ "attribution": {
+  "r02_alone": "rejected: r02@v7 deploy 4.872 kpm / dead 0.234 / 25 distinct; r02@v9 3.682 / 0.531 / 14; r02@v8 rand0.25 6.338 / 0.453 / 61",
+  "v8_alone": "rejected: b2@v8 deploy 2.720 / 0.141 / 8 distinct and clears 1-2 waves (deployed 7-12); v7+only-v8-course 3.013 / 0.375; v7+only-v8-shower 5.124 / 0.125",
+  "interaction": "confirmed in the deploy path: only r02 x t4 x exact v8 locks; t0 18.964 / 0.219 / 55 and t2 5.833 / 0.0 / 22 under the same v8 deploy do not; rand0.25 6.338 / 0.453 / 61 does not",
+  "path_specificity": "deploy-only: same r02, t4 model, v8 params and seeds in the training env (numpy argmax, rand=0.0, boss_preset=-1) give 5.387 kpm / 7 distinct / deployed 18-25 (16 seeds) vs deploy 0.667 / 1 / 3. v7 paths are close (deploy 4.872 vs env 5.054, 3.7%); v8 paths diverge 8.1x",
+  "mechanism": "deploy-path first-wave deadlock: 3 students deployed, boss kills 2, last student survives; all_down never becomes true so no wave clear, no next wave (deployed stays 3) and no perks; truncates at 10800 ticks",
+  "knife_edge": "any one of course.bullet_speed +/-1, course.lane_spread_px -1, shower.bullet_speed +/-1, shower.windup_ticks -1 exits the lock (3.0-3.9 kpm, 4-6 distinct); shower pitch and perk reverts do not",
+  "cause_status": "The exact deploy-vs-env divergence is unresolved (no per-tick trace). The numbers support a bifurcation reading: v7 paths agree, v8 is knife-edge, and two slightly different NN implementations land on opposite sides. Treat as likely, not verified."
+ },
+ "b2_crosscheck": {
+  "data_source": "AI virtual players, deploy path, 8 seeds 2000001-2000008, r02 vs b2 under v7/v8, t4",
+  "b2_v7": {
+   "kills_per_min": 4.922,
+   "boss_dead_rate": 0.125,
+   "distinct_games": 8,
+   "deployed": [
+    12,
+    25,
+    18,
+    12,
+    18,
+    18,
+    18,
+    18
+   ],
+   "kills": [
+    9,
+    18,
+    16,
+    12,
+    16,
+    16,
+    14,
+    15
+   ]
+  },
+  "b2_v8": {
+   "kills_per_min": 2.476,
+   "boss_dead_rate": 0.125,
+   "distinct_games": 5,
+   "deployed": [
+    12,
+    12,
+    7,
+    12,
+    12,
+    7,
+    7,
+    12
+   ],
+   "kills": [
+    9,
+    7,
+    5,
+    10,
+    8,
+    5,
+    5,
+    10
+   ]
+  },
+  "reading": "b2@v8 is slower (2.476 vs 4.922 kpm) but still clears 1-2 waves (deployed 7-12) and has variable games (5 distinct); it is not the first-wave mutual-miss lock (deployed 3, 1 distinct) seen with r02@v8."
+ },
+ "v9_crosscheck": {
+  "data_source": "AI virtual players, deploy path, 8 seeds 2000001-2000008, r02 @ v9, t4",
+  "kills_per_min": 4.06,
+  "boss_dead_rate": 0.625,
+  "distinct_games": 6,
+  "deployed": [
+   25,
+   12,
+   12,
+   7,
+   12,
+   12,
+   12,
+   18
+  ],
+  "kills": [
+   19,
+   11,
+   7,
+   6,
+   8,
+   7,
+   7,
+   12
+  ],
+  "boss_hits_taken": [
+   6,
+   5,
+   6,
+   3,
+   6,
+   6,
+   6,
+   8
+  ],
+  "perk_picks": [
+   2,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "ticks": [
+   10800,
+   10800,
+   6977,
+   10800,
+   5480,
+   6977,
+   6977,
+   9465
+  ],
+  "matrix_64_seed": "3.682 kpm / 0.531 boss-dead / 14 distinct (matrix.json)",
+  "reading": "v9 clears 2-4 waves (deployed 7-25) and matches the matrix recovery; the same r02 checkpoint is not permanently broken."
+ },
+ "env_path_crosscheck": {
+  "data_source": "AI virtual players, training env (numpy student argmax, rand=0.0, no parameter randomization; UDNN boss_preset=-1), 16 seeds 2000001-2000016, t4",
+  "v7": {
+   "kills_per_min": 5.0542,
+   "boss_dead_rate": 0.1875,
+   "distinct_games": 9,
+   "deployed": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    25,
+    18,
+    25,
+    18,
+    18,
+    25,
+    18,
+    18,
+    18
+   ],
+   "kills": [
+    15,
+    14,
+    12,
+    12,
+    12,
+    12,
+    12,
+    20,
+    16,
+    22,
+    18,
+    12,
+    19,
+    12,
+    12,
+    12
+   ]
+  },
+  "v8": {
+   "kills_per_min": 5.3867,
+   "boss_dead_rate": 0.0625,
+   "distinct_games": 7,
+   "deployed": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    25,
+    18,
+    18,
+    18,
+    18,
+    25,
+    18,
+    18,
+    18,
+    18
+   ],
+   "kills": [
+    17,
+    14,
+    17,
+    15,
+    16,
+    16,
+    21,
+    15,
+    14,
+    15,
+    16,
+    18,
+    16,
+    16,
+    15,
+    16
+   ]
+  },
+  "same_inputs": "same boss (boss_01145.udnn), same student (t4-s2_02289.udnn), same v8 params, same seeds; deploy path gives 0.667 kpm / 1 distinct / deployed 3, training env gives 5.387 kpm / 7 distinct / deployed 18-25",
+  "reading": "The lock is deploy-path specific. The r02+v8+t4 policy pair does NOT stall in the training-env path. Training-env-only acceptance objectives cannot see this deploy stall; a deploy-path gate is required. The cause of the deploy-vs-env divergence is not localized in this diagnostic (no per-tick trace), so treat the cause as unresolved."
+ }
+}

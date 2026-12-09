@@ -1,0 +1,9 @@
+[r02 v8 t4 deploy]               games 64 distinct  1 kpm   0.67 dead 0.000 median   2.0  STALEMATE
+[r02 v8 t4 rand0.25]             games 64 distinct 61 kpm   6.34 dead 0.453 median  16.5
+[r02 v8 t4 sample]               games 64 distinct 58 kpm   7.11 dead 0.203 median  21.0
+-- r02 v8 完成 10s
+[r02 v7 t4 deploy]               games 64 distinct 25 kpm   4.87 dead 0.234 median  15.0
+[r02 v7 t4 rand0.25]             games 64 distinct 64 kpm   6.55 dead 0.469 median  18.0
+[r02 v7 t4 sample]               games 64 distinct 57 kpm   6.93 dead 0.203 median  20.0
+-- r02 v7 完成 11s
+写出 tools/train/runs/stalemate-matrix/verify-export.json（6 个 cell）

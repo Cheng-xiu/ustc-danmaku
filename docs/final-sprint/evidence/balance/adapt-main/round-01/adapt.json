@@ -1,0 +1,10 @@
+{
+ "udnn": "tools/train/runs/boss-b2/models/boss_02289.udnn",
+ "pt": "tools/train/runs/boss-b2/ckpt/ckpt_02289.pt",
+ "update": 2289,
+ "out_dir": "tools/train/runs/boss-b2",
+ "sha256": "421f3434fccfae6442f0e4293c67b8d547784ce7af26b1046053a7961f318f4d",
+ "fnv1a": 380394638,
+ "source": "reused:tools/train/runs/boss-b2",
+ "_elapsed_s": 0.0
+}

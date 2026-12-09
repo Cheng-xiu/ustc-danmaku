@@ -1,0 +1,96 @@
+{
+ "name": "main",
+ "base_config": "tools/balance/configs/v7.json",
+ "start_patch": [
+  "tools/balance/runs/bal7/patch/patch_v7.json",
+  "apps/web/src/content/patch.json"
+ ],
+ "initial_boss": {
+  "udnn": "tools/train/runs/boss-b1/models/boss_07630.udnn",
+  "pt": "tools/train/runs/boss-b1/ckpt/ckpt_07630.pt"
+ },
+ "reuse_boss_run": "tools/train/runs/boss-b2",
+ "max_rounds": 4,
+ "adapt": {
+  "enabled": true,
+  "steps": 150000000,
+  "template": "tools/train/configs/boss-adapt-r.json",
+  "poll_sec": 120,
+  "timeout_hours": 12.0,
+  "max_restarts": 2,
+  "stall_hours": 2.0,
+  "keep_ckpts": 2,
+  "min_free_gb": 5.0
+ },
+ "convergence": {
+  "band": [
+   0.15,
+   0.4
+  ],
+  "stagnation_min_drop": 0.1,
+  "stagnation_window": 2,
+  "min_distinct": 16,
+  "require_env_rand": true,
+  "oscillation_frac": 0.6,
+  "oscillation_min_params": 3
+ },
+ "eval": {
+  "seeds": {
+   "first": 4100001,
+   "count": 64
+  },
+  "threads": 4,
+  "pool_weights": {
+   "nn": 0.4,
+   "skilled": 0.3,
+   "casual": 0.3
+  },
+  "env_rand": {
+   "enabled": true,
+   "randomize": 0.25,
+   "count": 32,
+   "tiers": [
+    "t2",
+    "t4"
+   ]
+  }
+ },
+ "search": {
+  "pool": {
+   "nn_current": 0.4,
+   "nn_previous": 0.2,
+   "skilled": 0.2,
+   "casual": 0.2
+  },
+  "trust_region": 0.25,
+  "cumulative_trust": 0.5,
+  "generations": 30,
+  "popsize": 14,
+  "sigma0": 0.2,
+  "seed": 7,
+  "seed_first": 3100001,
+  "seed_stride": 1000,
+  "seed_count": 32,
+  "threads": 4,
+  "max_minutes": 90
+ },
+ "holdout": {
+  "workers": 4,
+  "threads": 4,
+  "bootstrap": null,
+  "count": 128,
+  "bonferroni": true
+ },
+ "human": null,
+ "ship": {
+  "auto_ship": false,
+  "when": "final",
+  "server": null,
+  "freeze": {
+   "start": "2026-12-10T16:00:00",
+   "end": "2026-12-11T02:00:00"
+  },
+  "allow_ship_in_freeze": false
+ },
+ "_note": "自适应迭代正式运行配置（adapt-main）：起点 v7，第 1 轮复用已训完的 boss-b2，之后每轮适应 1.5 亿步；auto_ship=false（逐版人工确认后发布）；冻结窗口用默认值。全部为 AI 虚拟玩家对局，真人数据为 0。"
+}

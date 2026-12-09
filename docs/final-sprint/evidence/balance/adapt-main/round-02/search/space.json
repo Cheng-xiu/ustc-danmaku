@@ -1,0 +1,672 @@
+{
+ "keys": [
+  "ring.cost",
+  "ring.windup_ticks",
+  "ring.bullet_speed",
+  "ring.wave_count",
+  "ring.manual_shots_per_wave",
+  "ring.manual_arc_span_deg",
+  "course.cost",
+  "course.windup_ticks",
+  "course.bullet_speed",
+  "course.wave_count",
+  "course.manual_shots_per_wave",
+  "course.lane_spread_px",
+  "mine.cost",
+  "mine.windup_ticks",
+  "mine.bullet_speed",
+  "mine.wave_count",
+  "mine.manual_shots_per_wave",
+  "mine.manual_arc_span_deg",
+  "mine.spawn_safety_radius",
+  "shower.cost",
+  "shower.windup_ticks",
+  "shower.bullet_speed",
+  "shower.wave_count",
+  "shower.corridor_width",
+  "shower.manual_density_pitch_px",
+  "perk.energy_regen.magnitude",
+  "perk.energy_max.magnitude",
+  "perk.boss_heal.magnitude",
+  "perk.quick_windup.magnitude",
+  "perk.ring_density.magnitude",
+  "perk.course_tight.magnitude",
+  "perk.mine_wave.magnitude",
+  "perk.shower_wave.magnitude",
+  "perk.bullet_speed.magnitude",
+  "perk.boss_speed.magnitude",
+  "perk.boss_invuln.magnitude",
+  "perk.kill_refund.magnitude"
+ ],
+ "rows": [
+  {
+   "key": "ring.cost",
+   "zh": "桃李苑费用",
+   "is_int": 1,
+   "tune": [
+    25.75,
+    38.25
+   ],
+   "hard": [
+    10,
+    100
+   ],
+   "default": 25,
+   "base": 32.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "ring.windup_ticks",
+   "zh": "桃李苑预警时长",
+   "is_int": 1,
+   "tune": [
+    31.0,
+    40.0
+   ],
+   "hard": [
+    6,
+    120
+   ],
+   "default": 24,
+   "base": 38.0,
+   "x0": 0.7778,
+   "step": 1
+  },
+  {
+   "key": "ring.bullet_speed",
+   "zh": "桃李苑弹速",
+   "is_int": 0,
+   "tune": [
+    350.0,
+    430.0
+   ],
+   "hard": [
+    200,
+    600
+   ],
+   "default": 360,
+   "base": 390.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "ring.wave_count",
+   "zh": "桃李苑波数",
+   "is_int": 1,
+   "tune": [
+    2.5,
+    3.0
+   ],
+   "hard": [
+    1,
+    4
+   ],
+   "default": 2,
+   "base": 3.0,
+   "x0": 1.0,
+   "step": 1
+  },
+  {
+   "key": "ring.manual_shots_per_wave",
+   "zh": "桃李苑每波弹数",
+   "is_int": 1,
+   "tune": [
+    22.0,
+    32.0
+   ],
+   "hard": [
+    8,
+    48
+   ],
+   "default": 24,
+   "base": 27.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "ring.manual_arc_span_deg",
+   "zh": "桃李苑扇面角度",
+   "is_int": 0,
+   "tune": [
+    150.5,
+    170.0
+   ],
+   "hard": [
+    60,
+    175
+   ],
+   "default": 160,
+   "base": 163.0,
+   "x0": 0.641,
+   "step": 1.0
+  },
+  {
+   "key": "course.cost",
+   "zh": "课表费用",
+   "is_int": 1,
+   "tune": [
+    45.25,
+    62.75
+   ],
+   "hard": [
+    10,
+    100
+   ],
+   "default": 50,
+   "base": 54.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "course.windup_ticks",
+   "zh": "课表预警时长",
+   "is_int": 1,
+   "tune": [
+    75.0,
+    90.0
+   ],
+   "hard": [
+    6,
+    180
+   ],
+   "default": 60,
+   "base": 90.0,
+   "x0": 1.0,
+   "step": 1
+  },
+  {
+   "key": "course.bullet_speed",
+   "zh": "课表弹速",
+   "is_int": 0,
+   "tune": [
+    162.0,
+    222.0
+   ],
+   "hard": [
+    120,
+    400
+   ],
+   "default": 210,
+   "base": 192.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "course.wave_count",
+   "zh": "课表波数",
+   "is_int": 1,
+   "tune": [
+    1.5,
+    2.5
+   ],
+   "hard": [
+    1,
+    4
+   ],
+   "default": 2,
+   "base": 2.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "course.manual_shots_per_wave",
+   "zh": "课表每波弹数",
+   "is_int": 1,
+   "tune": [
+    16.0,
+    26.0
+   ],
+   "hard": [
+    4,
+    60
+   ],
+   "default": 24,
+   "base": 21.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "course.lane_spread_px",
+   "zh": "课表弹墙半宽",
+   "is_int": 0,
+   "tune": [
+    117.0,
+    141.0
+   ],
+   "hard": [
+    40,
+    148
+   ],
+   "default": 140,
+   "base": 129.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "mine.cost",
+   "zh": "金矿费用",
+   "is_int": 1,
+   "tune": [
+    10.0,
+    17.25
+   ],
+   "hard": [
+    5,
+    60
+   ],
+   "default": 20,
+   "base": 11.0,
+   "x0": 0.1379,
+   "step": 1
+  },
+  {
+   "key": "mine.windup_ticks",
+   "zh": "金矿预警时长",
+   "is_int": 1,
+   "tune": [
+    10.0,
+    19.5
+   ],
+   "hard": [
+    6,
+    120
+   ],
+   "default": 18,
+   "base": 13.0,
+   "x0": 0.3158,
+   "step": 1
+  },
+  {
+   "key": "mine.bullet_speed",
+   "zh": "金矿弹速",
+   "is_int": 0,
+   "tune": [
+    360.0,
+    430.0
+   ],
+   "hard": [
+    250,
+    800
+   ],
+   "default": 480,
+   "base": 370.0,
+   "x0": 0.1429,
+   "step": 1.0
+  },
+  {
+   "key": "mine.wave_count",
+   "zh": "金矿波数",
+   "is_int": 1,
+   "tune": [
+    3.5,
+    4.0
+   ],
+   "hard": [
+    1,
+    5
+   ],
+   "default": 3,
+   "base": 4.0,
+   "x0": 1.0,
+   "step": 1
+  },
+  {
+   "key": "mine.manual_shots_per_wave",
+   "zh": "金矿每波弹数",
+   "is_int": 1,
+   "tune": [
+    11.0,
+    13.0
+   ],
+   "hard": [
+    3,
+    24
+   ],
+   "default": 9,
+   "base": 13.0,
+   "x0": 1.0,
+   "step": 1
+  },
+  {
+   "key": "mine.manual_arc_span_deg",
+   "zh": "金矿扇面角度",
+   "is_int": 0,
+   "tune": [
+    46.0,
+    60.0
+   ],
+   "hard": [
+    10,
+    120
+   ],
+   "default": 40,
+   "base": 55.0,
+   "x0": 0.6429,
+   "step": 1.0
+  },
+  {
+   "key": "mine.spawn_safety_radius",
+   "zh": "金矿安全半径",
+   "is_int": 0,
+   "tune": [
+    121.5,
+    150.0
+   ],
+   "hard": [
+    20,
+    200
+   ],
+   "default": 120,
+   "base": 144.0,
+   "x0": 0.7895,
+   "step": 1.0
+  },
+  {
+   "key": "shower.cost",
+   "zh": "淋浴费用",
+   "is_int": 1,
+   "tune": [
+    72.0,
+    92.0
+   ],
+   "hard": [
+    30,
+    100
+   ],
+   "default": 100,
+   "base": 82.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "shower.windup_ticks",
+   "zh": "淋浴预警时长",
+   "is_int": 1,
+   "tune": [
+    96.25,
+    120.0
+   ],
+   "hard": [
+    6,
+    180
+   ],
+   "default": 90,
+   "base": 115.0,
+   "x0": 0.7895,
+   "step": 1
+  },
+  {
+   "key": "shower.bullet_speed",
+   "zh": "淋浴弹速",
+   "is_int": 0,
+   "tune": [
+    199.0,
+    269.0
+   ],
+   "hard": [
+    120,
+    500
+   ],
+   "default": 240,
+   "base": 234.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "shower.wave_count",
+   "zh": "淋浴波数",
+   "is_int": 1,
+   "tune": [
+    3.25,
+    4.75
+   ],
+   "hard": [
+    1,
+    8
+   ],
+   "default": 5,
+   "base": 4.0,
+   "x0": 0.5,
+   "step": 1
+  },
+  {
+   "key": "shower.corridor_width",
+   "zh": "淋浴通道宽度",
+   "is_int": 0,
+   "tune": [
+    140.0,
+    160.0
+   ],
+   "hard": [
+    100,
+    240
+   ],
+   "default": 120,
+   "base": 155.0,
+   "x0": 0.75,
+   "step": 1.0
+  },
+  {
+   "key": "shower.manual_density_pitch_px",
+   "zh": "淋浴弹间距",
+   "is_int": 0,
+   "tune": [
+    45.5,
+    60.5
+   ],
+   "hard": [
+    30,
+    90
+   ],
+   "default": 51,
+   "base": 53.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "perk.energy_regen.magnitude",
+   "zh": "强化「加课」幅度",
+   "is_int": 0,
+   "tune": [
+    0.100000001,
+    0.20500000125
+   ],
+   "hard": [
+    0,
+    1
+   ],
+   "default": 0.200000003,
+   "base": 0.13,
+   "x0": 0.2857,
+   "step": 0.01
+  },
+  {
+   "key": "perk.energy_max.magnitude",
+   "zh": "强化「扩招」幅度",
+   "is_int": 0,
+   "tune": [
+    25.5,
+    40.0
+   ],
+   "hard": [
+    0,
+    60
+   ],
+   "default": 20,
+   "base": 33.0,
+   "x0": 0.5172,
+   "step": 1.0
+  },
+  {
+   "key": "perk.boss_heal.magnitude",
+   "zh": "强化「教学评估优秀」幅度",
+   "is_int": 0,
+   "tune": [
+    1.5,
+    2.5
+   ],
+   "hard": [
+    0,
+    6
+   ],
+   "default": 1,
+   "base": 2.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "perk.quick_windup.magnitude",
+   "zh": "强化「提前点名」幅度",
+   "is_int": 0,
+   "tune": [
+    0.07749999717500002,
+    0.20250000282500003
+   ],
+   "hard": [
+    0,
+    0.5
+   ],
+   "default": 0.150000006,
+   "base": 0.14,
+   "x0": 0.5,
+   "step": 0.01
+  },
+  {
+   "key": "perk.ring_density.magnitude",
+   "zh": "强化「桃李满园」幅度",
+   "is_int": 0,
+   "tune": [
+    2.5,
+    5.5
+   ],
+   "hard": [
+    0,
+    12
+   ],
+   "default": 4,
+   "base": 4.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "perk.course_tight.magnitude",
+   "zh": "强化「调课」幅度",
+   "is_int": 0,
+   "tune": [
+    0.100000001,
+    0.15900000274999998
+   ],
+   "hard": [
+    0,
+    0.5
+   ],
+   "default": 0.200000003,
+   "base": 0.109,
+   "x0": 0.1525,
+   "step": 0.001
+  },
+  {
+   "key": "perk.mine_wave.magnitude",
+   "zh": "强化「深挖」幅度",
+   "is_int": 0,
+   "tune": [
+    0.5,
+    1.5
+   ],
+   "hard": [
+    0,
+    3
+   ],
+   "default": 1,
+   "base": 1.0,
+   "x0": 0.5,
+   "step": 1.0
+  },
+  {
+   "key": "perk.shower_wave.magnitude",
+   "zh": "强化「加时」幅度",
+   "is_int": 0,
+   "tune": [
+    1.5,
+    2.0
+   ],
+   "hard": [
+    0,
+    3
+   ],
+   "default": 1,
+   "base": 2.0,
+   "x0": 1.0,
+   "step": 1.0
+  },
+  {
+   "key": "perk.bullet_speed.magnitude",
+   "zh": "强化「快弹」幅度",
+   "is_int": 0,
+   "tune": [
+    0.0500000007,
+    0.11750000057500001
+   ],
+   "hard": [
+    0,
+    0.5
+   ],
+   "default": 0.100000001,
+   "base": 0.08,
+   "x0": 0.4444,
+   "step": 0.001
+  },
+  {
+   "key": "perk.boss_speed.magnitude",
+   "zh": "强化「教授步伐」幅度",
+   "is_int": 0,
+   "tune": [
+    0.06250000042500001,
+    0.137500001575
+   ],
+   "hard": [
+    0,
+    0.5
+   ],
+   "default": 0.100000001,
+   "base": 0.100000001,
+   "x0": 0.5,
+   "step": 0.001
+  },
+  {
+   "key": "perk.boss_invuln.magnitude",
+   "zh": "强化「铁饭碗」幅度",
+   "is_int": 0,
+   "tune": [
+    0.100000001,
+    0.28500000275
+   ],
+   "hard": [
+    0,
+    2
+   ],
+   "default": 0.400000006,
+   "base": 0.11,
+   "x0": 0.0541,
+   "step": 0.01
+  },
+  {
+   "key": "perk.kill_refund.magnitude",
+   "zh": "强化「挂科返点」幅度",
+   "is_int": 0,
+   "tune": [
+    1.0,
+    2.75
+   ],
+   "hard": [
+    0,
+    20
+   ],
+   "default": 4,
+   "base": 1.0,
+   "x0": 0.0,
+   "step": 0.5
+  }
+ ]
+}

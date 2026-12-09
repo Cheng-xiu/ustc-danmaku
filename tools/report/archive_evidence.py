@@ -23,6 +23,8 @@ RUN_ROOTS = {"train": ROOT / "tools/train/runs",
 SKIP_EXT = {".pt", ".udnn", ".dll", ".exe", ".pkl", ".png", ".bin"}
 SKIP_NAMES = {"export.ndjson"}          # 1 MB 以上的原始导出，不入库
 MAX_COPY = 400 * 1024                   # 单个直接复制文件上限
+# 个别必需但略超上限的证据（按原路径）：matrix.json 是 81 格原始结果，拆开会破坏可复现性。
+MAX_COPY_OVERRIDE = {"tools/train/runs/stalemate-matrix/matrix.json": 600 * 1024}
 LOG_TARGET_ROWS = 150                   # log.csv 抽样目标行数
 JSONL_KEEP = 20                         # candidates.jsonl 保留的行数
 
@@ -32,10 +34,13 @@ PLAN = {
               "student-s3-trial.out", "boss-b1", "boss-b1-trial", "boss-b1-abort1",
               "e2", "heldout", "tiers", "trial1.out", "trial2.out", "boss-b1-trial.out",
               # 第 4/5 波：v7 补丁下的 Boss 续训、诊断与终评（不含 .udnn/.pt 模型；log.csv 抽样）
-              "boss-final", "boss-b2", "boss-v7-diag", "boss-v7-fresh", "boss-v7-explore"],
+              "boss-final", "boss-b2", "boss-v7-diag", "boss-v7-fresh", "boss-v7-explore",
+              # 僵局诊断与修复（2026-12-09）：矩阵 81 格、拆解、参数扫描、v8b 候选与 30 分钟对照
+              "stalemate-matrix", "stalemate-fix"],
     # bal7：补丁产物、holdout.json、ess_*.json、log.csv、top.json 直接复制；candidates.jsonl 抽样；state.pkl 被跳过。
     # 不归档 adapt-main（自适应迭代仍在运行，归档要等它结束）。
-    "balance": ["dryrun", "verify", "bal7"],
+    "balance": ["dryrun", "verify", "bal7", "stalemate-fix",   # v8b/139–143 候选补丁（<40 KB）
+                "adapt-main"],   # 三轮已停止；candidates.jsonl 抽样、state.pkl 跳过
     "insight": ["dryrun"],
 }
 
@@ -97,7 +102,7 @@ def iter_sources(kind: str):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--budget-mb", type=float, default=5.0)
+    ap.add_argument("--budget-mb", type=float, default=8.0)
     args = ap.parse_args()
     old = set()
     mf = EVID / "MANIFEST.json"
@@ -119,7 +124,7 @@ def main():
             elif src.suffix in (".jsonl", ".ndjson") and src.stat().st_size > MAX_COPY:
                 data, n, k, step = sample_jsonl(src)
                 note = f"抽样：原 {n} 行，保留 {k} 行（每 {step} 行取 1 + 末行）"
-            elif src.stat().st_size > MAX_COPY:
+            elif src.stat().st_size > MAX_COPY_OVERRIDE.get(orig, MAX_COPY):
                 skipped.append({"path": orig, "reason": f"大于 {MAX_COPY//1024} KB，不归档"}); continue
             else:
                 data = src.read_bytes()

@@ -1,0 +1,10 @@
+{
+ "udnn": "tools/train/runs/boss-adapt-main-r02/models/boss_01145.udnn",
+ "pt": "tools/train/runs/boss-adapt-main-r02/ckpt/ckpt_01145.pt",
+ "update": 1145,
+ "out_dir": "tools/train/runs/boss-adapt-main-r02",
+ "sha256": "a0cc6a644b9401abce198484abb38338bbfb4d35785e8fb8a9c857baca96e73a",
+ "fnv1a": 565444247,
+ "source": "trained:boss-adapt-main-r02",
+ "_elapsed_s": 3009.4
+}

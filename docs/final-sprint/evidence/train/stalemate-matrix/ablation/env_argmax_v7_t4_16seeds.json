@@ -1,0 +1,203 @@
+{
+ "data_source": "AI virtual players (training env numpy argmax, no parameter randomization), not human data",
+ "patch": "tools/balance/runs/adapt-main/round-01/patch_out.json",
+ "boss": "tools/train/runs/boss-adapt-main-r02/models/boss_01145.udnn",
+ "student": "apps/web/src/content/models/t4-s2_02289.udnn",
+ "seeds": [
+  2000001,
+  2000002,
+  2000003,
+  2000004,
+  2000005,
+  2000006,
+  2000007,
+  2000008,
+  2000009,
+  2000010,
+  2000011,
+  2000012,
+  2000013,
+  2000014,
+  2000015,
+  2000016
+ ],
+ "max_ticks": 10800,
+ "games": [
+  {
+   "seed": 2000001,
+   "ticks": 10800.0,
+   "kills": 15.0,
+   "boss_dead": 0.0,
+   "boss_hits": 2.0,
+   "student_hits": 50.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000002,
+   "ticks": 8688.0,
+   "kills": 14.0,
+   "boss_dead": 1.0,
+   "boss_hits": 6.0,
+   "student_hits": 46.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000003,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 2.0,
+   "student_hits": 37.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000004,
+   "ticks": 8081.0,
+   "kills": 12.0,
+   "boss_dead": 1.0,
+   "boss_hits": 6.0,
+   "student_hits": 42.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000005,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 5.0,
+   "student_hits": 41.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000006,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 2.0,
+   "student_hits": 38.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000007,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 2.0,
+   "student_hits": 39.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000008,
+   "ticks": 10800.0,
+   "kills": 20.0,
+   "boss_dead": 0.0,
+   "boss_hits": 5.0,
+   "student_hits": 67.0,
+   "deployed": 25.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000009,
+   "ticks": 10800.0,
+   "kills": 16.0,
+   "boss_dead": 0.0,
+   "boss_hits": 6.0,
+   "student_hits": 49.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000010,
+   "ticks": 10800.0,
+   "kills": 22.0,
+   "boss_dead": 0.0,
+   "boss_hits": 5.0,
+   "student_hits": 68.0,
+   "deployed": 25.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000011,
+   "ticks": 10800.0,
+   "kills": 18.0,
+   "boss_dead": 0.0,
+   "boss_hits": 4.0,
+   "student_hits": 54.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000012,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 7.0,
+   "student_hits": 44.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000013,
+   "ticks": 10800.0,
+   "kills": 19.0,
+   "boss_dead": 0.0,
+   "boss_hits": 4.0,
+   "student_hits": 64.0,
+   "deployed": 25.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000014,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 5.0,
+   "student_hits": 41.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000015,
+   "ticks": 8081.0,
+   "kills": 12.0,
+   "boss_dead": 1.0,
+   "boss_hits": 6.0,
+   "student_hits": 42.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  },
+  {
+   "seed": 2000016,
+   "ticks": 10800.0,
+   "kills": 12.0,
+   "boss_dead": 0.0,
+   "boss_hits": 2.0,
+   "student_hits": 40.0,
+   "deployed": 18.0,
+   "perk_picks": 2.0,
+   "accepted": null
+  }
+ ]
+}

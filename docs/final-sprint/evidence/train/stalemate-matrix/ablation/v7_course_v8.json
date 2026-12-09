@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "data_source": "AI virtual players (script/model vs script/model), not human data",
+  "setup": {"max_ticks": 10800, "perks": true, "students": 3, "field": [960, 720], "seeds": 8, "threads": 4, "boss_kind": "model", "boss_model_hash": 565444247, "boss_model": "D:\\ustc-danmaku\\tools\\train\\runs\\boss-adapt-main-r02\\models\\boss_01145.udnn", "boss_preset": "script", "boss_tuning": {"dodge_prob": 1, "reaction_decisions": 0, "aim_noise_deg": 0, "move_noise": 0, "attack_rate": 1}, "feature_version": 1},
+  "overall": {
+    "games": 8,
+    "boss_dead": 3,
+    "truncated": 5,
+    "boss_survival_ticks": {"mean": 10154.6, "median": 10800, "p10": 9079, "p25": 9079, "p75": 10800, "p90": 10800, "min": 9079, "max": 10800},
+    "kills": {"mean": 8.5, "median": 8, "p10": 7, "p25": 7.75, "p75": 8.75, "p90": 11, "min": 7, "max": 11},
+    "kills_total": 68,
+    "gpa_mean": 1.2675,
+    "gpa_of_mean_kills": 1.2800,
+    "boss_hits_taken_mean": 3.875,
+    "energy_spent_total": 13548,
+    "kills_per_energy": 0.00501919,
+    "energy_full_idle_ratio": 0.00227729,
+    "patterns": {
+      "ring": {"accepted": 0, "use_share": 0, "energy_spent": 0, "energy_share": 0, "kills": 0, "hits": 0, "bullets": 0, "kills_per_energy": 0, "attempts": 0, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}},
+      "course": {"accepted": 219, "use_share": 0.9125, "energy_spent": 11826, "energy_share": 0.872896, "kills": 65, "hits": 194, "bullets": 8841, "kills_per_energy": 0.00549636, "attempts": 219, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}},
+      "mine": {"accepted": 0, "use_share": 0, "energy_spent": 0, "energy_share": 0, "kills": 0, "hits": 0, "bullets": 0, "kills_per_energy": 0, "attempts": 0, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}},
+      "shower": {"accepted": 21, "use_share": 0.0875, "energy_spent": 1722, "energy_share": 0.127104, "kills": 3, "hits": 48, "bullets": 1694, "kills_per_energy": 0.00174216, "attempts": 21, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}}
+    }
+  },
+  "tiers": [
+    {
+      "name": "t4",
+      "student_policy": "nn",
+      "student_model_hash": 3030007434,
+      "mix_permille": 1000,
+      "config_hash": 1436681343,
+      "student_model": "D:\\ustc-danmaku\\apps\\web\\src\\content\\models\\t4-s2_02289.udnn",
+      "metrics": {
+        "games": 8,
+        "boss_dead": 3,
+        "truncated": 5,
+        "boss_survival_ticks": {"mean": 10154.6, "median": 10800, "p10": 9079, "p25": 9079, "p75": 10800, "p90": 10800, "min": 9079, "max": 10800},
+        "kills": {"mean": 8.5, "median": 8, "p10": 7, "p25": 7.75, "p75": 8.75, "p90": 11, "min": 7, "max": 11},
+        "kills_total": 68,
+        "gpa_mean": 1.2675,
+        "gpa_of_mean_kills": 1.2800,
+        "boss_hits_taken_mean": 3.875,
+        "energy_spent_total": 13548,
+        "kills_per_energy": 0.00501919,
+        "energy_full_idle_ratio": 0.00227729,
+        "patterns": {
+          "ring": {"accepted": 0, "use_share": 0, "energy_spent": 0, "energy_share": 0, "kills": 0, "hits": 0, "bullets": 0, "kills_per_energy": 0, "attempts": 0, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}},
+          "course": {"accepted": 219, "use_share": 0.9125, "energy_spent": 11826, "energy_share": 0.872896, "kills": 65, "hits": 194, "bullets": 8841, "kills_per_energy": 0.00549636, "attempts": 219, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}},
+          "mine": {"accepted": 0, "use_share": 0, "energy_spent": 0, "energy_share": 0, "kills": 0, "hits": 0, "bullets": 0, "kills_per_energy": 0, "attempts": 0, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}},
+          "shower": {"accepted": 21, "use_share": 0.0875, "energy_spent": 1722, "energy_share": 0.127104, "kills": 3, "hits": 48, "bullets": 1694, "kills_per_energy": 0.00174216, "attempts": 21, "rejected": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0}, "reject_rate": {"no_energy": 0, "busy": 0, "geometry": 0, "no_target": 0, "total": 0}}
+        }
+      },
+      "games": [
+        {"seed": 2000001, "ticks": 10800, "kills": 8, "boss_dead": false, "truncated": true, "gpa": 1.22, "boss_hits_taken": 3, "perk_picks": 1, "deployed": 12, "accepted": [0, 24, 0, 6]},
+        {"seed": 2000002, "ticks": 10800, "kills": 11, "boss_dead": false, "truncated": true, "gpa": 1.52, "boss_hits_taken": 4, "perk_picks": 1, "deployed": 12, "accepted": [0, 27, 0, 4]},
+        {"seed": 2000003, "ticks": 9079, "kills": 8, "boss_dead": true, "truncated": false, "gpa": 1.22, "boss_hits_taken": 6, "perk_picks": 1, "deployed": 12, "accepted": [0, 27, 0, 1]},
+        {"seed": 2000004, "ticks": 10800, "kills": 11, "boss_dead": false, "truncated": true, "gpa": 1.52, "boss_hits_taken": 2, "perk_picks": 1, "deployed": 12, "accepted": [0, 30, 0, 2]},
+        {"seed": 2000005, "ticks": 10800, "kills": 7, "boss_dead": false, "truncated": true, "gpa": 1.11, "boss_hits_taken": 1, "perk_picks": 1, "deployed": 7, "accepted": [0, 28, 0, 3]},
+        {"seed": 2000006, "ticks": 9079, "kills": 8, "boss_dead": true, "truncated": false, "gpa": 1.22, "boss_hits_taken": 6, "perk_picks": 1, "deployed": 12, "accepted": [0, 27, 0, 1]},
+        {"seed": 2000007, "ticks": 9079, "kills": 8, "boss_dead": true, "truncated": false, "gpa": 1.22, "boss_hits_taken": 6, "perk_picks": 1, "deployed": 12, "accepted": [0, 27, 0, 1]},
+        {"seed": 2000008, "ticks": 10800, "kills": 7, "boss_dead": false, "truncated": true, "gpa": 1.11, "boss_hits_taken": 3, "perk_picks": 1, "deployed": 12, "accepted": [0, 29, 0, 3]}
+      ]
+    }
+  ]
+}

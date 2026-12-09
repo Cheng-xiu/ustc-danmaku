@@ -1,0 +1,78 @@
+{
+ "run_dir": "tools/balance/runs/adapt-main/round-01/search",
+ "baseline_total": 0.5646687131831454,
+ "best_total": 0.268344211503882,
+ "generations_done": 30,
+ "seeds": {
+  "first": 3100001,
+  "count": 32
+ },
+ "reg_l1_scale": 0.40754232181908295,
+ "narrowed_table": "tools/balance/runs/adapt-main/round-01/param_table.narrow.json",
+ "keys": [
+  "ring.cost",
+  "ring.windup_ticks",
+  "ring.bullet_speed",
+  "ring.wave_count",
+  "ring.manual_shots_per_wave",
+  "ring.manual_arc_span_deg",
+  "course.cost",
+  "course.windup_ticks",
+  "course.bullet_speed",
+  "course.wave_count",
+  "course.manual_shots_per_wave",
+  "course.lane_spread_px",
+  "mine.cost",
+  "mine.windup_ticks",
+  "mine.bullet_speed",
+  "mine.wave_count",
+  "mine.manual_shots_per_wave",
+  "mine.manual_arc_span_deg",
+  "mine.spawn_safety_radius",
+  "shower.cost",
+  "shower.windup_ticks",
+  "shower.bullet_speed",
+  "shower.wave_count",
+  "shower.corridor_width",
+  "shower.manual_density_pitch_px",
+  "perk.energy_regen.magnitude",
+  "perk.energy_max.magnitude",
+  "perk.boss_heal.magnitude",
+  "perk.quick_windup.magnitude",
+  "perk.ring_density.magnitude",
+  "perk.course_tight.magnitude",
+  "perk.mine_wave.magnitude",
+  "perk.shower_wave.magnitude",
+  "perk.bullet_speed.magnitude",
+  "perk.boss_speed.magnitude",
+  "perk.boss_invuln.magnitude",
+  "perk.kill_refund.magnitude"
+ ],
+ "pool": [
+  {
+   "name": "nn_current",
+   "kind": "model",
+   "model": "tools/train/runs/boss-b2/models/boss_02289.udnn",
+   "weight": 0.4
+  },
+  {
+   "name": "nn_previous",
+   "kind": "model",
+   "model": "tools/train/runs/boss-b1/models/boss_07630.udnn",
+   "weight": 0.2
+  },
+  {
+   "name": "skilled",
+   "kind": "script",
+   "preset": "skilled",
+   "weight": 0.2
+  },
+  {
+   "name": "casual",
+   "kind": "script",
+   "preset": "casual",
+   "weight": 0.2
+  }
+ ],
+ "_elapsed_s": 5159.7
+}

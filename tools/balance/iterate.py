@@ -22,6 +22,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import statistics
 import sys
@@ -58,6 +59,9 @@ DEFAULT_CFG: dict = {
                "trust_region": 0.25, "cumulative_trust": 0.5, "generations": 30, "popsize": 14, "sigma0": 0.2, "seed": 7,
                "seed_first": 3100001, "seed_stride": 1000, "seed_count": 32, "threads": 4, "max_minutes": 0.0},
     "holdout": {"workers": 4, "threads": 4, "bootstrap": None, "count": None, "bonferroni": True},
+    # 有效样本闸门：留出判据只看“补丁是否更好”，不看这一轮评估本身有没有有效样本。
+    # 第 2 轮曾在 t4 distinct=1（t4 每局都卡在同一僵局）时接受补丁，见 tools/train/runs/stalemate-matrix/ 的诊断。
+    "gates": {"enabled": True, "min_distinct": 8, "min_kills_per_min_t4": 1.0, "max_boss_dead_rate_t4": 0.7},
     "human": None,
     "ship": {"auto_ship": False, "when": "final", "server": None,
              "freeze": {"start": "2026-12-10T16:00:00", "end": "2026-12-11T02:00:00"}, "allow_ship_in_freeze": False},
@@ -271,8 +275,81 @@ def oscillating(history: Sequence[dict], frac: float = 0.6, min_params: int = 3)
     return changed >= min_params and reversed_ / changed >= frac
 
 
-def accept_decision(ho: dict, bonferroni: bool = False) -> tuple[bool, str]:
-    """留出把关：只有选定了候选、点估计优于 P_k、且差值区间上界 < 0 才接受。
+def _fmt_num(v) -> str:
+    """日志里的数值：整数也保留一位小数（1.0 而不是 1），其余按必要位数。"""
+    f = float(v)
+    if abs(f - round(f)) < 1e-9:
+        return "%.1f" % f
+    return ("%g" % f)
+
+
+def _fmt_count(v) -> str:
+    f = float(v)
+    return ("%d" % int(round(f))) if abs(f - round(f)) < 1e-9 else ("%g" % f)
+
+
+def _finite(v) -> bool:
+    """NaN/Inf/非数值都算“没有可用数值”，不能当作通过闸门的证据。"""
+    try:
+        return math.isfinite(float(v))
+    except (TypeError, ValueError):
+        return False
+
+
+def build_gate(gates: dict | None, ev: dict) -> dict | None:
+    """把配置的 gates 段与本轮 eval 组装成 accept_decision 的 gate。
+    distinct 取 eval.distinct_games.nn_by_tier（NN 对 NN 每档的不同结果签名局数）；
+    t4 的击倒与 Boss 死亡率取 eval.report.nn.t4（danmaku_eval 对 NN Boss 的原始档位，不是混合池）。
+    gates.enabled=false 时返回 None，行为与改动前一致。"""
+    g = gates or {}
+    if not g.get("enabled", True):
+        return None
+    ev = ev or {}
+    nn_t4 = ((ev.get("report") or {}).get("nn") or {}).get("t4") or {}
+    return {"distinct_by_tier": dict((ev.get("distinct_games") or {}).get("nn_by_tier") or {}),
+            "kills_per_min_t4": nn_t4.get("kills_per_min"),
+            "boss_dead_rate_t4": nn_t4.get("boss_dead_rate"),
+            "min_distinct": int(g.get("min_distinct", 8)),
+            "min_kills_per_min_t4": float(g.get("min_kills_per_min_t4", 1.0)),
+            "max_boss_dead_rate_t4": float(g.get("max_boss_dead_rate_t4", 0.7))}
+
+
+def gate_check(gate: dict | None) -> tuple[bool, list[str], dict]:
+    """有效样本闸门：留出判据之外，再查这一轮评估本身是否可信（第 2 轮僵局就是这样漏过的）。
+    检查三项：每个档位的不同结果局数 ≥ min_distinct；t4 击倒数/分 ≥ min_kills_per_min_t4（低于即僵局）；
+    t4 Boss 死亡率 ≤ max_boss_dead_rate_t4。gate 为 None / 空 / enabled=false 时直接通过（等价改动前）。
+    数据缺失（旧评估文件或测试夹具没有 t4）跳过并记入 missing，不当作拒绝；要拒绝必须给出具体数值。
+    返回 (是否通过, 拒绝原因列表, 明细)；明细可直接写进 summary.json。"""
+    if not gate or gate.get("enabled") is False:
+        return True, [], {"enabled": False}
+    md = int(gate.get("min_distinct") or 0)
+    mk = gate.get("min_kills_per_min_t4")
+    mx = gate.get("max_boss_dead_rate_t4")
+    dbt = gate.get("distinct_by_tier") or {}
+    kpm, dead = gate.get("kills_per_min_t4"), gate.get("boss_dead_rate_t4")
+    reasons, missing = [], []
+    for tier in sorted(dbt):
+        n = dbt[tier]
+        if n is None or not _finite(n):
+            missing.append("%s.distinct" % tier)
+        elif md > 0 and int(n) < md:
+            reasons.append("有效样本不足：%s distinct=%s < %d" % (tier, _fmt_count(n), md))
+    if kpm is None or not _finite(kpm):
+        missing.append("t4.kills_per_min")
+    elif mk is not None and float(kpm) < float(mk):
+        reasons.append("t4 击倒 %.2f/分 < %s（僵局）" % (float(kpm), _fmt_num(mk)))
+    if dead is None or not _finite(dead):
+        missing.append("t4.boss_dead_rate")
+    elif mx is not None and float(dead) > float(mx):
+        reasons.append("t4 Boss 死亡率 %.2f > %s（Boss 过弱，最高难度档学生几乎必胜）" % (float(dead), _fmt_num(mx)))
+    detail = {"enabled": True, "min_distinct": md, "distinct_by_tier": {t: dbt[t] for t in sorted(dbt)},
+              "kills_per_min_t4": kpm, "boss_dead_rate_t4": dead, "min_kills_per_min_t4": mk,
+              "max_boss_dead_rate_t4": mx, "missing": missing, "ok": not reasons}
+    return (not reasons), reasons, detail
+
+
+def _holdout_decision(ho: dict, bonferroni: bool = False) -> tuple[bool, str]:
+    """原有留出判据：只有选定了候选、点估计优于 P_k、且差值区间上界 < 0 才接受。
     区间默认是未校正 95%；留出从前 N 名里选点估计最优者会有赢家诅咒。bonferroni=True 且 ho 给出 n_candidates=m>1 时，
     用正态近似把 95% 区间还原成标准误，再按 m 个候选做 Bonferroni 校正（单侧 alpha=0.025/m）重判上界。
     多轮顺序把关仍会累积假阳性，这里不做跨轮校正（见 docs/final-sprint/balance-adaptive.md）。"""
@@ -294,6 +371,28 @@ def accept_decision(ho: dict, bonferroni: bool = False) -> tuple[bool, str]:
             return False, "Bonferroni（%d 个候选）校正后区间上界 %.4f ≥ 0：改进不显著（未校正 95%% 上界 %.4f）" % (m, hi_c, hi)
         return True, "点估计 %.4f，95%% 区间 [%.4f, %.4f]；Bonferroni（%d 个候选）校正上界 %.4f < 0" % (pd, lo, hi, m, hi_c)
     return True, "点估计 %.4f，95%% 区间 [%.4f, %.4f]，上界 < 0（未校正，候选数 %d）" % (pd, ho["ci95"][0], hi, m)
+
+
+def accept_decision_detail(ho: dict, bonferroni: bool = False, gate: dict | None = None
+                           ) -> tuple[bool, str, str | None, dict]:
+    """accept_decision 的带阶段版本，供 Runner 写 stop_reason 与 summary。
+    返回 (是否接受, 中文原因, 阶段, 闸门明细)：阶段 None=接受；"holdout"=留出判据不通过；
+    "gate"=留出判据通过但有效样本闸门不通过（此时也不接受，不写补丁、不推进版本）。"""
+    gok, greasons, gdetail = gate_check(gate)
+    ok, why = _holdout_decision(ho, bonferroni)
+    if not ok:
+        return False, why, "holdout", gdetail
+    if not gok:
+        pd = ho.get("point_delta")
+        return False, "留出判据通过（点估计 %s），但有效样本闸门不通过：%s" % (
+            ("%.4f" % pd) if pd is not None else "—", "；".join(greasons)), "gate", gdetail
+    return True, why, None, gdetail
+
+
+def accept_decision(ho: dict, bonferroni: bool = False, gate: dict | None = None) -> tuple[bool, str]:
+    """接受 = 留出判据通过 且（给出门时）有效样本闸门通过。gate 由 build_gate 从配置与本轮 eval 组装。"""
+    ok, why, _stage, _detail = accept_decision_detail(ho, bonferroni, gate)
+    return ok, why
 
 
 # ───────────────────────── 信赖域与 Boss 池 ─────────────────────────
@@ -589,16 +688,29 @@ class Runner:
             100 * self.cfg["search"]["trust_region"]))
         summary["search"] = {k2: sr.get(k2) for k2 in ("run_dir", "baseline_total", "best_total", "generations_done",
                                                        "seeds", "reg_l1_scale", "pool")}
-        # 5 留出把关
+        # 5 留出把关（含有效样本闸门：留出通过但本轮评估本身不可信时同样不接受）
         ho = self._step(k, "holdout.json", lambda: self.steps.holdout(ctx, sr), "留出复评")
-        ok, why = accept_decision(ho, bool(self.cfg["holdout"].get("bonferroni", True)))
+        gate = build_gate(self.cfg.get("gates"), ev)
+        ok, why, stage, gdetail = accept_decision_detail(
+            ho, bool(self.cfg["holdout"].get("bonferroni", True)), gate)
         summary["holdout"] = dict(ho, accept_reason=why)
+        # gate.ok 如实记录闸门自己的三项检查（gate_check 的结论），不是“本轮是否由闸门拦下”：
+        # 留出本身不通过时闸门若也失败，summary 里仍写 ok=false，避免与同一条明细里的 distinct 数值自相矛盾。
+        summary["gate"] = dict(gdetail, ok=bool(gdetail.get("ok", True)))
+        if gate is not None and gdetail.get("missing"):
+            # 缺字段按原规则放行，但必须留声：eval.json 改名/结构变化时不能静默失效。
+            self.log("第 %d 轮：闸门数据缺失 %s，按原规则放行；请检查 eval.json 字段" % (
+                k, "、".join(gdetail["missing"])))
         summary["accepted"] = ok
         if not ok:
-            summary["stop_reason"] = "holdout_not_significant"
+            reason = "gate_rejected" if stage == "gate" else "holdout_not_significant"
+            summary["stop_reason"] = reason
             self._write_summary(k, summary)
-            self.log("第 %d 轮：不接受（%s），停止" % (k, why))
-            return "holdout_not_significant"
+            if stage == "gate":
+                self.log("第 %d 轮：闸门拒绝（%s）；不写补丁、不推进版本，停止" % (k, why))
+            else:
+                self.log("第 %d 轮：不接受（%s），停止" % (k, why))
+            return reason
         # 出补丁：版本号 = P_k + 1
         nv = patch.version + 1
         newp = self._step(k, "patch_out.json", lambda: self.steps.make_patch(ctx, sr, ho, nv), "生成补丁 v%d" % nv)

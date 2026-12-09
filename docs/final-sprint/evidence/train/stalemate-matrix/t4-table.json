@@ -1,0 +1,340 @@
+{
+ "data_source": "AI virtual players (danmaku_eval / training env), not human data",
+ "source": "tools/train/runs/stalemate-matrix/matrix.json",
+ "metric": "t4, 64 seeds 2000001-2000064, 3 min (10800 ticks), AI virtual players only",
+ "rows": [
+  {
+   "boss": "b2",
+   "patch": "v7",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 4.963,
+    "boss_dead_rate": 0.0781,
+    "boss_dead_ci95": [
+     0.0338,
+     0.1702
+    ],
+    "distinct_games": 20,
+    "kills_median": 15.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 6.284,
+    "boss_dead_rate": 0.5469,
+    "boss_dead_ci95": [
+     0.4257,
+     0.6627
+    ],
+    "distinct_games": 64,
+    "kills_median": 16.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 6.872,
+    "boss_dead_rate": 0.2812,
+    "boss_dead_ci95": [
+     0.1859,
+     0.4013
+    ],
+    "distinct_games": 64,
+    "kills_median": 20.0
+   }
+  },
+  {
+   "boss": "b2",
+   "patch": "v8",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 2.72,
+    "boss_dead_rate": 0.1406,
+    "boss_dead_ci95": [
+     0.0758,
+     0.2462
+    ],
+    "distinct_games": 8,
+    "kills_median": 8.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 6.051,
+    "boss_dead_rate": 0.4375,
+    "boss_dead_ci95": [
+     0.3229,
+     0.5591
+    ],
+    "distinct_games": 62,
+    "kills_median": 15.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 7.005,
+    "boss_dead_rate": 0.2188,
+    "boss_dead_ci95": [
+     0.135,
+     0.3343
+    ],
+    "distinct_games": 60,
+    "kills_median": 20.0
+   }
+  },
+  {
+   "boss": "b2",
+   "patch": "v9",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 2.245,
+    "boss_dead_rate": 0.125,
+    "boss_dead_ci95": [
+     0.0647,
+     0.2277
+    ],
+    "distinct_games": 6,
+    "kills_median": 7.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 5.68,
+    "boss_dead_rate": 0.5625,
+    "boss_dead_ci95": [
+     0.4409,
+     0.6771
+    ],
+    "distinct_games": 63,
+    "kills_median": 14.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 6.367,
+    "boss_dead_rate": 0.4219,
+    "boss_dead_ci95": [
+     0.3087,
+     0.5439
+    ],
+    "distinct_games": 63,
+    "kills_median": 18.0
+   }
+  },
+  {
+   "boss": "r02",
+   "patch": "v7",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 4.872,
+    "boss_dead_rate": 0.2344,
+    "boss_dead_ci95": [
+     0.1475,
+     0.3513
+    ],
+    "distinct_games": 25,
+    "kills_median": 15.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 6.546,
+    "boss_dead_rate": 0.4688,
+    "boss_dead_ci95": [
+     0.3518,
+     0.5893
+    ],
+    "distinct_games": 64,
+    "kills_median": 18.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 6.934,
+    "boss_dead_rate": 0.2031,
+    "boss_dead_ci95": [
+     0.1227,
+     0.3171
+    ],
+    "distinct_games": 57,
+    "kills_median": 20.0
+   }
+  },
+  {
+   "boss": "r02",
+   "patch": "v8",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 0.667,
+    "boss_dead_rate": 0.0,
+    "boss_dead_ci95": [
+     0,
+     0.0566
+    ],
+    "distinct_games": 1,
+    "kills_median": 2.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 6.338,
+    "boss_dead_rate": 0.4531,
+    "boss_dead_ci95": [
+     0.3373,
+     0.5743
+    ],
+    "distinct_games": 61,
+    "kills_median": 16.5
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 7.109,
+    "boss_dead_rate": 0.2031,
+    "boss_dead_ci95": [
+     0.1227,
+     0.3171
+    ],
+    "distinct_games": 58,
+    "kills_median": 21.0
+   }
+  },
+  {
+   "boss": "r02",
+   "patch": "v9",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 3.682,
+    "boss_dead_rate": 0.5312,
+    "boss_dead_ci95": [
+     0.4107,
+     0.6482
+    ],
+    "distinct_games": 14,
+    "kills_median": 8.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 5.486,
+    "boss_dead_rate": 0.4219,
+    "boss_dead_ci95": [
+     0.3087,
+     0.5439
+    ],
+    "distinct_games": 63,
+    "kills_median": 13.5
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 6.078,
+    "boss_dead_rate": 0.4375,
+    "boss_dead_ci95": [
+     0.3229,
+     0.5591
+    ],
+    "distinct_games": 63,
+    "kills_median": 17.0
+   }
+  },
+  {
+   "boss": "b1",
+   "patch": "v7",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 3.301,
+    "boss_dead_rate": 0.2812,
+    "boss_dead_ci95": [
+     0.1859,
+     0.4013
+    ],
+    "distinct_games": 13,
+    "kills_median": 9.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 5.108,
+    "boss_dead_rate": 0.8594,
+    "boss_dead_ci95": [
+     0.7538,
+     0.9242
+    ],
+    "distinct_games": 64,
+    "kills_median": 9.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 5.639,
+    "boss_dead_rate": 0.5,
+    "boss_dead_ci95": [
+     0.381,
+     0.619
+    ],
+    "distinct_games": 60,
+    "kills_median": 15.0
+   }
+  },
+  {
+   "boss": "b1",
+   "patch": "v8",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 4.032,
+    "boss_dead_rate": 0.4688,
+    "boss_dead_ci95": [
+     0.3518,
+     0.5893
+    ],
+    "distinct_games": 22,
+    "kills_median": 12.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 4.595,
+    "boss_dead_rate": 0.75,
+    "boss_dead_ci95": [
+     0.6318,
+     0.8399
+    ],
+    "distinct_games": 63,
+    "kills_median": 8.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 5.512,
+    "boss_dead_rate": 0.5312,
+    "boss_dead_ci95": [
+     0.4107,
+     0.6482
+    ],
+    "distinct_games": 62,
+    "kills_median": 14.0
+   }
+  },
+  {
+   "boss": "b1",
+   "patch": "v9",
+   "deploy": {
+    "games": 64,
+    "kills_per_min": 3.043,
+    "boss_dead_rate": 0.6875,
+    "boss_dead_ci95": [
+     0.5661,
+     0.7877
+    ],
+    "distinct_games": 10,
+    "kills_median": 6.0
+   },
+   "rand0.25": {
+    "games": 64,
+    "kills_per_min": 4.624,
+    "boss_dead_rate": 0.6875,
+    "boss_dead_ci95": [
+     0.5661,
+     0.7877
+    ],
+    "distinct_games": 63,
+    "kills_median": 10.0
+   },
+   "sample": {
+    "games": 64,
+    "kills_per_min": 5.381,
+    "boss_dead_rate": 0.625,
+    "boss_dead_ci95": [
+     0.5025,
+     0.7333
+    ],
+    "distinct_games": 63,
+    "kills_median": 12.0
+   }
+  }
+ ]
+}

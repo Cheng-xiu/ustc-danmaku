@@ -1,0 +1,387 @@
+{
+ "round": 3,
+ "data_source": "AI virtual players (danmaku_eval / training env), not human data",
+ "patch_in": {
+  "version": 9,
+  "name": "教学改革第 3 版",
+  "n_params": 33,
+  "path": "tools/balance/runs/adapt-main/round-03/patch_in.json"
+ },
+ "boss": {
+  "udnn": "tools/train/runs/boss-adapt-main-r03/models/boss_01145.udnn",
+  "pt": "tools/train/runs/boss-adapt-main-r03/ckpt/ckpt_01145.pt",
+  "source": "trained:boss-adapt-main-r03",
+  "sha256": "2a520ff494be8c6ea8c04310d6544b1b7939ab20531d1f721a906bc1494b2ea0",
+  "fnv1a": 711356172,
+  "out_dir": "tools/train/runs/boss-adapt-main-r03",
+  "update": 1145
+ },
+ "previous_boss": {
+  "udnn": "tools/train/runs/boss-adapt-main-r02/models/boss_01145.udnn",
+  "sha256": "a0cc6a644b9401abce198484abb38338bbfb4d35785e8fb8a9c857baca96e73a",
+  "fnv1a": 565444247
+ },
+ "eval": {
+  "imbalance_nn": 0.622653693594081,
+  "imbalance_pool": 0.10960200858445171,
+  "shares": {
+   "energy_share": {
+    "ring": 0.0,
+    "course": 0.5226389225341289,
+    "mine": 0.0,
+    "shower": 0.4773610774658711
+   },
+   "use_share": {
+    "ring": 0.0,
+    "course": 0.6464784751617942,
+    "mine": 0.0,
+    "shower": 0.3535215248382058
+   },
+   "energy_ok": false,
+   "use_ok": false,
+   "ok": false,
+   "by_tier": {
+    "t0": {
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.20963290091084735,
+      "mine": 0.0,
+      "shower": 0.7903670990891526
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.3324396782841823,
+      "mine": 0.0,
+      "shower": 0.6675603217158177
+     },
+     "energy_ok": false,
+     "use_ok": false,
+     "degenerate": false,
+     "ok": false
+    },
+    "t2": {
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7029564731753289,
+      "mine": 0.0,
+      "shower": 0.297043526824671
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8162859980139027,
+      "mine": 0.0,
+      "shower": 0.18371400198609733
+     },
+     "energy_ok": false,
+     "use_ok": false,
+     "degenerate": false,
+     "ok": false
+    },
+    "t4": {
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.595221543302477,
+      "mine": 0.0,
+      "shower": 0.40477845669752294
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7341072415699281,
+      "mine": 0.0,
+      "shower": 0.2658927584300719
+     },
+     "energy_ok": false,
+     "use_ok": false,
+     "degenerate": false,
+     "ok": false
+    }
+   },
+   "overall_ok": false,
+   "degenerate_tiers": []
+  },
+  "difficulty_in_band": false,
+  "difficulty_penalty": 0.31167522616558013,
+  "converged": false,
+  "distinct_games": {
+   "nn_by_tier": {
+    "t0": 63,
+    "t2": 28,
+    "t4": 14
+   },
+   "games_per_tier": 64,
+   "note": "danmaku_eval 对 NN 对 NN 是确定的，分散只来自世界种子与强化抽签"
+  },
+  "report": {
+   "nn": {
+    "t0": {
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.20963290091084735,
+      "mine": 0.0,
+      "shower": 0.7903670990891526
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.3324396782841823,
+      "mine": 0.0,
+      "shower": 0.6675603217158177
+     },
+     "kills_per_100_energy": {
+      "ring": 0.0,
+      "course": 2.2218564845292956,
+      "mine": 0.0,
+      "shower": 2.937838309760782
+     },
+     "kills_per_min": 17.89447134165472,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.203125,
+     "games": 64.0,
+     "kills_3min_median": 53.0
+    },
+    "t2": {
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7029564731753289,
+      "mine": 0.0,
+      "shower": 0.297043526824671
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8162859980139027,
+      "mine": 0.0,
+      "shower": 0.18371400198609733
+     },
+     "kills_per_100_energy": {
+      "ring": 0.0,
+      "course": 1.3816475495307612,
+      "mine": 0.0,
+      "shower": 0.8607520564042304
+     },
+     "kills_per_min": 7.322916666666666,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.0,
+     "games": 64.0,
+     "kills_3min_median": 22.0
+    },
+    "t4": {
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.595221543302477,
+      "mine": 0.0,
+      "shower": 0.40477845669752294
+     },
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7341072415699281,
+      "mine": 0.0,
+      "shower": 0.2658927584300719
+     },
+     "kills_per_100_energy": {
+      "ring": 0.0,
+      "course": 0.6608064912712073,
+      "mine": 0.0,
+      "shower": 0.6056223447527795
+     },
+     "kills_per_min": 3.766621747413895,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.328125,
+     "games": 64.0,
+     "kills_3min_median": 11.0
+    }
+   },
+   "skilled": {
+    "t0": {
+     "energy_share": {
+      "ring": 0.574593835307837,
+      "course": 0.14415202353502424,
+      "mine": 0.19347486151970528,
+      "shower": 0.08777927963743341
+     },
+     "use_share": {
+      "ring": 0.4889490302210194,
+      "course": 0.07510148849797023,
+      "mine": 0.4115922417681552,
+      "shower": 0.02435723951285521
+     },
+     "kills_per_100_energy": {
+      "ring": 4.2988929889298895,
+      "course": 3.530060672917816,
+      "mine": 4.237442922374429,
+      "shower": 4.659822866344605
+     },
+     "kills_per_min": 24.807291666666668,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.0,
+     "games": 64.0,
+     "kills_3min_median": 73.0
+    },
+    "t2": {
+     "energy_share": {
+      "ring": 0.3945272142670928,
+      "course": 0.06387169658288837,
+      "mine": 0.5238348122471443,
+      "shower": 0.017766276902874467
+     },
+     "use_share": {
+      "ring": 0.2255713812520702,
+      "course": 0.02235839682013912,
+      "mine": 0.7487578668433256,
+      "shower": 0.0033123550844650546
+     },
+     "kills_per_100_energy": {
+      "ring": 0.8125305922662751,
+      "course": 1.1942554799697658,
+      "mine": 0.7686352576863525,
+      "shower": 0.8695652173913043
+     },
+     "kills_per_min": 4.395833333333334,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.0,
+     "games": 64.0,
+     "kills_3min_median": 13.0
+    },
+    "t4": {
+     "energy_share": {
+      "ring": 0.4699607433585409,
+      "course": 0.04706134666132055,
+      "mine": 0.47354139664127265,
+      "shower": 0.00943651333886594
+     },
+     "use_share": {
+      "ring": 0.27879190175904417,
+      "course": 0.01709259873879854,
+      "mine": 0.7022900763358778,
+      "shower": 0.0018254231662794558
+     },
+     "kills_per_100_energy": {
+      "ring": 0.5654761904761905,
+      "course": 0.8321775312066574,
+      "mine": 0.5415091367359799,
+      "shower": 0.5928853754940712
+     },
+     "kills_per_min": 3.1792604384846226,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.03125,
+     "games": 64.0,
+     "kills_3min_median": 9.0
+    }
+   },
+   "casual": {
+    "t0": {
+     "energy_share": {
+      "ring": 0.5609895535575075,
+      "course": 0.1258042721272283,
+      "mine": 0.19271347643053896,
+      "shower": 0.12049269788472533
+     },
+     "use_share": {
+      "ring": 0.4839924670433145,
+      "course": 0.06645143933279526,
+      "mine": 0.4156577885391445,
+      "shower": 0.03389830508474576
+     },
+     "kills_per_100_energy": {
+      "ring": 4.0411339633129515,
+      "course": 3.3049657109807486,
+      "mine": 4.147788565264293,
+      "shower": 4.684265010351967
+     },
+     "kills_per_min": 22.290968489997947,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.328125,
+     "games": 64.0,
+     "kills_3min_median": 65.0
+    },
+    "t2": {
+     "energy_share": {
+      "ring": 0.42451167807597423,
+      "course": 0.07692471992908786,
+      "mine": 0.46417548618601623,
+      "shower": 0.03438811580892169
+     },
+     "use_share": {
+      "ring": 0.25833495808149737,
+      "course": 0.028660557613569896,
+      "mine": 0.7061805420159876,
+      "shower": 0.006823942288945214
+     },
+     "kills_per_100_energy": {
+      "ring": 0.7421383647798742,
+      "course": 0.9995835068721366,
+      "mine": 0.9341063868949016,
+      "shower": 0.7763975155279503
+     },
+     "kills_per_min": 4.262491616862421,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.140625,
+     "games": 64.0,
+     "kills_3min_median": 12.0
+    },
+    "t4": {
+     "energy_share": {
+      "ring": 0.5170316301703163,
+      "course": 0.05333589448072736,
+      "mine": 0.4119605583301319,
+      "shower": 0.017671917018824434
+     },
+     "use_share": {
+      "ring": 0.3261308562197092,
+      "course": 0.02059773828756058,
+      "mine": 0.6496365105008077,
+      "shower": 0.0036348949919224557
+     },
+     "kills_per_100_energy": {
+      "ring": 0.5345717234262126,
+      "course": 0.7002801120448179,
+      "mine": 0.637239664283494,
+      "shower": 0.4227053140096618
+     },
+     "kills_per_min": 3.064478227918623,
+     "survival_median_sec": 180.0,
+     "boss_dead_rate": 0.203125,
+     "games": 64.0,
+     "kills_3min_median": 8.0
+    }
+   }
+  },
+  "shares_by_tier_ok": {
+   "t0": false,
+   "t2": false,
+   "t4": false
+  },
+  "overall_shares_ok": false,
+  "samples": {
+   "min_distinct": 16,
+   "nn_by_tier": {
+    "t0": 63,
+    "t2": 28,
+    "t4": 14
+   },
+   "insufficient": [
+    "t4"
+   ],
+   "ok": false
+  },
+  "env_rand": {
+   "by_tier": {
+    "t2": {
+     "ok": false,
+     "distinct_games": 30,
+     "games": 32
+    },
+    "t4": {
+     "ok": false,
+     "distinct_games": 31,
+     "games": 32
+    }
+   },
+   "ok": false
+  },
+  "degenerate": false
+ },
+ "search": null,
+ "holdout": null,
+ "accepted": false,
+ "patch_out": null,
+ "stop_reason": "oscillating"
+}

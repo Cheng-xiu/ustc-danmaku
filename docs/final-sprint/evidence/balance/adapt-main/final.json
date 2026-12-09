@@ -1,0 +1,23 @@
+{
+ "stop_reason": "oscillating",
+ "rounds_run": 3,
+ "best_round": 3,
+ "rolled_back_from_round": null,
+ "imbalance_nn_by_round": {
+  "1": 0.7152783617747378,
+  "2": 0.8127080250273397,
+  "3": 0.622653693594081
+ },
+ "final_patch": {
+  "version": 9,
+  "name": "教学改革第 3 版",
+  "path": "tools/balance/runs/adapt-main/round-02/patch_out.json",
+  "n_params": 33
+ },
+ "data_source": "AI virtual players (danmaku_eval / training env), not human data",
+ "ship": {
+  "auto_ship": false,
+  "result": "disabled"
+ },
+ "finished_at": "2026-12-09T20:57:44"
+}

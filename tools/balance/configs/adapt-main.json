@@ -50,6 +50,12 @@
   "threads": 4,
   "count": 128
  },
+ "gates": {
+  "enabled": true,
+  "min_distinct": 8,
+  "min_kills_per_min_t4": 1.0,
+  "max_boss_dead_rate_t4": 0.7
+ },
  "ship": {
   "auto_ship": false,
   "when": "final",
