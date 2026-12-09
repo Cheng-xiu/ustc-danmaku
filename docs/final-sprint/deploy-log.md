@@ -522,3 +522,25 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 3. **工具**：`tools/playtest/measure-static.mjs`（三种编码的传输字节与耗时 + 带 `If-None-Match` 的 304 耗时，部署前后各测一次）；`tools/playtest/ipload.mjs`（同一 IP 并发注册 + 对决房间 + 上传，不连 VPS）。
 
 验证（本机，非 VPS）：`apps/server` 单元测试 86 项全过（新增 `test/net.test.mjs`：默认值、环境变量覆盖、上下界、30 个注册不 429、br/gzip/identity/HEAD/304）；用发布包起本机服务后，`node tools/playtest/ipload.mjs --accounts 20 --rooms 10 --uploads 10`：20 个注册全 201，10 个对决房间（20 条 WS）同时开 10/10 成功，10 局上传 10/10 复算通过，无 429。**线上仍是旧限流与旧首页，需要集成代理重新打包部署（`--require-clean` 前须先提交）后，再用 `measure-static.mjs --label after` 复测。**
+
+## 试玩网络加固部署与外网复测（2026-12-09 09:56–10:02 UTC，任务 INT9；全部为 AI 虚拟玩家数据）
+
+基于提交 `6799a48`：`node apps/server/deploy/make-release.mjs --require-clean`（`dirtyServerPaths 0`，内嵌 Wasm 与复算 Wasm 一致），stamp `20261209-095600Z`，tar sha256 `4b5583a6…ee21815`；`bash apps/server/deploy/deploy.sh …tar.gz`（未加 `--unit`）：解压校验通过，备份库 `backup-20261209-095600Z.db`（3,555,328 字节），current 切换，第 2 秒回环健康与外网健康通过，旧 release `20261208-225730Z` 被保留规则淘汰，上一个 `20261209-093332Z` 可回滚。部署前只读确认 `/etc/danmaku/danmaku.env` 中没有残留 `RL_*` 或 `MAX_WS_PER_IP` 键（只用 `grep -c` 取计数，未读取内容），所以线上使用新默认值。systemd 限额未动。
+
+首页传输（`tools/playtest/measure-static.mjs`，部署前后各一次；本机到荷兰 VPS 链路很慢且抖动大，耗时只作参考）：
+
+| 编码 | 部署前传输字节 | 部署后传输字节 | 部署前耗时 | 部署后耗时 | 304 重新验证（后） |
+|---|---|---|---|---|---|
+| br | 2,503,891（无 br，退回原文件） | 1,312,753 | 97.6 s | 24.1 s | 645 ms |
+| gzip | 1,381,841 | 1,381,078 | 34.0 s | 15.9 s | 657 ms |
+| identity | 2,503,891 | 2,503,891 | 27.6 s | 14.0 s | 702 ms |
+
+解压后内容与本机构建一致（true）。304 的 650–700 ms 基本是单次往返延迟。br 比 gzip 只小约 5%，首次打开仍约 1.3 MB，主要靠缓存。
+
+`node tools/playtest/preflight.mjs`：7 项通过、0 失败（机器人局 runId 169 复算通过；WS 对决正常；danmaku PID 453665 重启 0；pmrec PID 313169 未变；真人 0 局）。
+
+同 IP 压测（出口 IP 与此前相同）：
+- `loadtest.mjs --label netfix --uploaders 10 --rooms 5 --room-wave 5 --static 4 --static-full 1 --rounds 1 --duel-accounts`：10 局上传 10/10 复算通过，`throttled429` 0；5 个对决房间 5/5 成功（create/join/start/result 约 340–400 ms）；无 429。首次运行在账号准备阶段因 `fetch failed … other side closed` 中断（服务端状态正常，未重启），重跑后通过，原因疑为链路抖动，未查明。
+- `ipload.mjs --server http://82.47.146.198 --accounts 10 --rooms 0`：同 IP 连续注册 10 个，全部 201，4.3 s，无 429（此命令误跑了两次，共新增 20 个 `AI·网络NN` isBot 账号，只在机器人榜）。
+- 采样：danmaku 内存峰值 58.2 MiB；danmaku 的 CPU 样本最高到配额的 101%（10 局长回放复算同时进行，持续时间短，复算排队 `verifierPending` 最多 10，健康检查 p50 370 ms，无 503），符合“复算是 CPU 瓶颈、配额未放宽”；pmrec 状态 active、PID 313169、重启 0，内存 288.6→289.4 MiB；负载最高 0.82；danmaku 重启 0。
+- 压测脚本 `loadtest.mjs` 打印的建议文字仍是旧限流描述（已过时，未修改）。
