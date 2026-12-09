@@ -426,3 +426,10 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 - 复核：外网 `/api/meta` 补丁 version 7「教学改革第 1 版」；重新 `npm.cmd run build`（2503506 字节）、`tests/web/patch-v7.mjs`（passed，9 项）、`tests/web/w2-online.mjs`（passed）、`npm.cmd run test:browser`（passed，282 项）、`check-golden.sh`（PASS=46 FAIL=0）。
 - 再次复算：`run-bots.mjs --personas control --games-per-bot 1 --tier t2 --no-quit --name-tag V7`，账号 `AI·控场V701`，HTTP 200、verified=true、击倒 16/16 一致、runId 100。结果 `tools/insight/runs/bal7s/recheck2-v7.ndjson`。
 - 线上网页文件仍为旧版，需集成代理重新部署单文件才会内嵌 v7；构建产物含 Boss 模型接入的未提交改动。
+
+## 第 4 波 B 集成部署（任务 INT6，2026-12-09）
+
+- 集成提交 `6fa6e52`（Boss 模型内嵌、补丁 v7 内嵌、过期测试按 v7 修正）；`node apps/server/deploy/make-release.mjs --require-clean` 打包（gitCommit 6fa6e524…，dirtyServerPaths 0，内嵌 Wasm 与 wasm/ 一致），`bash apps/server/deploy/deploy.sh build/release-server/danmaku-20261209-080914Z.tar.gz`（压缩包 sha256 `e8985187…fc558f02`）。
+- 远端：解压并逐文件校验通过；数据库备份 `backup-20261209-080914Z.db`（2445312 字节）；current → `releases/20261209-080914Z`（上一个 `20261209-012714Z`）；回环健康检查第 3 秒通过；本机走外网 `/api/health` 通过。
+- 外网核验（已运行）：首页单文件 2503506 字节，sha256 与本机 `build/release/ustc-danmaku-endless.html` 一致（`e2c20e47…`，下载较慢，需放宽超时）；`/api/health` 为 `{"ok":true,…}`；`/api/meta` 的 patch 为 version 7「教学改革第 1 版」，tiers 共 5 项（t0 脚本档 + t1–t4 四个 NN 档），models.student 有 4 个、含 boss 模型。
+- 数据均为 AI 虚拟玩家数据，没有真人数据。未运行全量真人试玩；线上新首页 NN Boss 的浏览器端到端仅在本机离线构建上验证。
