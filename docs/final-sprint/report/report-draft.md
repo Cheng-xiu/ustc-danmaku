@@ -142,7 +142,7 @@
 1. 拿到教师对报告和视频的要求后，调整篇幅与结构。
 2. adapt-main 三轮与僵局证据已入库（`9b28bd6` 及后续提交）：重跑 `balance_figures.py` 复核图，并核对 §2 第 6–7 条与 §4.2 的数字与 evidence 路径。
 3. 第 7–8 波与僵局证据均已入库（`eaec261`、`9b28bd6`）；定稿前跑一次 `archive_evidence.py` 确认 `MANIFEST.json` 与文件一致，adapt-main 三轮另需归档。
-4. 复跑 `check-golden.sh`（46 / 0）与 `npm test` 相关数字，或在报告中标“引自提交说明”。
+4. `check-golden.sh`（46 / 0）与全部测试已于 2026-12-09 23:44–23:55 复跑并写入 §6；交付物已同步（`e558d06`），只剩 Pages 发布待用户批准。
 5. 第 3 天真人导出后，`human_placeholder.py --export` 重跑并改写附录 F.2。
 6. 确认 `apps/web/src/duel/aiOpponent.ts` 的 NN 分支路径与内嵌状态（§5）。
 7. 三位同学的贡献表与“人工做的部分”。
