@@ -12,6 +12,7 @@
 //   node_modules/ws/**                            唯一运行时依赖（版本须与 apps/server/package.json 一致）
 //   wasm/demo-core.wasm + wasm/demo-core.mjs      复算核心与胶水（取自 apps/web/public/wasm，即 build:wasm 产物）
 //   web/index.html                                网页单文件（取自 build/release/ustc-danmaku-endless.html）
+//   web/index.html.br / index.html.gz             预压缩副本（brotli 质量 11 / gzip 9），由服务器按 Accept-Encoding 选用
 //   RELEASE.json、SHA256SUMS                      清单：来源路径、修改时间、sha256、git 提交与工作区状态
 //
 // 一致性检查（任一不过就失败，不产出压缩包）：
@@ -24,6 +25,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
+import { brotliCompressSync, constants as zc, gzipSync } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..', '..');
@@ -99,6 +101,12 @@ cpSync(SRC.wasm, join(dir, 'wasm', 'demo-core.wasm'));
 cpSync(SRC.glue, join(dir, 'wasm', 'demo-core.mjs'));
 mkdirSync(join(dir, 'web'), { recursive: true });
 cpSync(SRC.html, join(dir, 'web', 'index.html'));
+// 预压缩首页（服务器按 Accept-Encoding 优先返回 br，其次 gzip；见 apps/server/src/static.mjs）
+const htmlBuf = readFileSync(SRC.html);
+const brBuf = brotliCompressSync(htmlBuf, { params: { [zc.BROTLI_PARAM_QUALITY]: 11, [zc.BROTLI_PARAM_MODE]: zc.BROTLI_MODE_TEXT, [zc.BROTLI_PARAM_SIZE_HINT]: htmlBuf.length } });
+const gzBuf = gzipSync(htmlBuf, { level: 9 });
+writeFileSync(join(dir, 'web', 'index.html.br'), brBuf);
+writeFileSync(join(dir, 'web', 'index.html.gz'), gzBuf);
 
 // 2. 收集后再快照一次，确认期间没有被重建，且副本与来源相同
 const after = snapshot();
@@ -131,6 +139,7 @@ const manifest = {
   ws: wsPkg.version,
   sources: before,
   embeddedWasmSha256: embeddedSha,
+  precompressed: { 'web/index.html.br': { bytes: brBuf.length, sha256: sha256(brBuf) }, 'web/index.html.gz': { bytes: gzBuf.length, sha256: sha256(gzBuf) } },
   layout: {
     entry: 'apps/server/src/index.mjs',
     staticDir: 'web', staticIndex: 'index.html',
@@ -153,6 +162,6 @@ writeFileSync(`${tarPath}.sha256`, `${tarSha}  ${tarName}\n`);
 process.stdout.write(`${JSON.stringify({
   stamp, dir: relative(repo, dir).split(sep).join('/'), tarball: relative(repo, tarPath).split(sep).join('/'),
   tarballBytes: statSync(tarPath).size, tarballSha256: tarSha, files: files.length + 1,
-  html: before.html, wasm: before.wasm, glue: before.glue, embeddedWasmMatches: true, ws: wsPkg.version,
+  precompressedBytes: { br: brBuf.length, gzip: gzBuf.length }, html: before.html, wasm: before.wasm, glue: before.glue, embeddedWasmMatches: true, ws: wsPkg.version,
   gitCommit: manifest.git.commit, dirtyServerPaths: dirtyPaths.length,
 }, null, 2)}\n`);

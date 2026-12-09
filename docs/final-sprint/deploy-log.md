@@ -500,3 +500,25 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 - 基于提交 `eaec261`：`node apps/server/deploy/make-release.mjs --require-clean`（`dirtyServerPaths` 0，内嵌 Wasm 与复算 Wasm 一致），stamp `20261209-093332Z`，tar sha256 `ccbca87b…2c0e5b`；`deploy.sh`（未加 `--unit`）解压校验通过，备份库 `backup-20261209-093332Z.db`（3,543,040 字节），current 切换，第 3 秒与外网健康检查通过，上一个 release `20261209-080914Z` 可回滚。
 - 外网核验：首页 sha256 `b84bb562…dabe0cd` 与本机 `build/release/ustc-danmaku-endless.html` 及发布包 `web/index.html` 一致；`/api/health` 正常；`/api/meta` 补丁 v7「教学改革第 1 版」。
 - `node tools/playtest/preflight.mjs`：7 项通过、0 失败（机器人局 runId 168 复算通过；WS 对决正常；danmaku PID 438208 重启 0；pmrec PID 313169 未变）。真人 0 局，机器人局 168。
+
+## 本机备用服务器（2026-12-09，任务 LOCAL）
+
+新增 `tools/playtest/local-server/`（`serve.mjs`、`start.sh`、`start.ps1`、`README.md`）。**没有改动服务器代码、VPS、防火墙；没有部署。**
+
+- 做法：用本机 `build/release` 单文件与 `apps/web/public/wasm` 的 Wasm 启动 `apps/server`（0.0.0.0:8080，`TRUST_PROXY=0`），数据目录 `%USERPROFILE%\.danmaku\local-data`（仓库外，与 VPS 分开），令牌读 `~/.danmaku/admin_token`（经环境变量交给子进程，不打印）；就绪后幂等上传 5 个模型（4 学生 + 1 Boss）、档位、补丁 v7，并打印局域网地址。
+- 实测：首次启动“模型新增 5、补丁 v7 已写入”，重启“已有 5、补丁已存在”（幂等）。`/api/meta` 的补丁版本、t0–t4 档位（哈希与混合比例）、学生/Boss 模型哈希与 VPS 逐项相同。
+- `node tools/playtest/preflight.mjs --server <地址> --no-ssh`：`http://127.0.0.1:8080` 与 `http://100.64.150.201:8080`（本机唯一非回环 IPv4，WLAN，运营商级 NAT 段）各 6 项全过——首页 2,503,891 字节与本机构建一致，isBot 机器人局上传复算 verified=true（10/14 击倒，约 0.3 s），WS 对决 create/join/start/result 全通且种子与补丁一致。之后停止服务，8080 端口释放，实测产生的本机测试数据目录已删除。
+- 观察：实测期间 `apps/server/src/static.mjs` 有其他任务的未提交改动，一度出现正则语法错误导致服务起不来，等其修复后才通过；本任务未触碰该文件。
+- 局限：局域网访问只用本机自己的 IP 验证，**没有同学设备从另一台机器验证**；Windows 防火墙入站规则未配置（由用户本人操作），因此外部设备能否连入未验证。`human_report.py` 已有 `--server`/`--out`，无需修改。
+
+## 试玩网络加固（2026-12-09，服务器侧代码，**尚未部署**）
+
+背景：第 6 波压测显示瓶颈是按 IP 限流（同出口 IP 最多 6 条 WS、注册每分钟 1 个、上传稳态每 5 秒 1 局），同学在校园网同一 NAT 下试玩会大面积 429；首页 2,503,891 字节、gzip 1,381,841 字节，慢链路首开约 37 秒。
+
+改动（`apps/server`，不改任何游戏规则、数值、补丁、C 代码；systemd 的 `MemoryMax=512M`、`CPUQuota=60%` 与全局 `MAX_WS=300`、`MAX_ROOMS`、复算串行/时长/大小上限均未动）：
+
+1. **限流可配置且放宽**：`MAX_WS_PER_IP` 与 `RL_<IP_GENERAL|TOKEN_GENERAL|IP_RUNS|TOKEN_RUNS|IP_PLAYERS|IP_ADMIN_FAIL|IP_WS>_BURST|_PER_SEC` 环境变量（带上下界，越界启动即报错）。默认值：`maxWsPerIp` 6→40；`ipPlayers` 5 / 每分钟 1 → 40 / 每 6 秒 1；`ipRuns` 8 / 每 5 秒 1 → 60 / 每秒 1；`ipWs` 12 / 每 2 秒 1 → 60 / 每秒 2；`ipGeneral` 120 / 20 每秒 → 600 / 100 每秒；`tokenRuns`、`tokenGeneral`、`ipAdminFail` 不变。风险、可接受理由与试玩后收紧办法（只改 `/etc/danmaku/danmaku.env` 并重启）见 `apps/server/deploy/DEPLOY.md` 7.1。
+2. **首页预压缩**：`make-release.mjs` 在发布包生成 `web/index.html.br`（brotli 11）与 `index.html.gz`（gzip 9）；`static.mjs` 按 `Accept-Encoding` 优先 br、其次 gzip、否则原文件，带 `Content-Encoding`、`Vary: Accept-Encoding`、按编码区分的 ETag 与 `Content-Length`，HEAD 与 304 同样正确。本机实测当前首页：br 1,312,753 B、gzip 1,381,078 B、原文件 2,503,891 B（br 仅比 gzip 小约 5%，因为体积主要是内嵌 Wasm 的 base64）。
+3. **工具**：`tools/playtest/measure-static.mjs`（三种编码的传输字节与耗时 + 带 `If-None-Match` 的 304 耗时，部署前后各测一次）；`tools/playtest/ipload.mjs`（同一 IP 并发注册 + 对决房间 + 上传，不连 VPS）。
+
+验证（本机，非 VPS）：`apps/server` 单元测试 86 项全过（新增 `test/net.test.mjs`：默认值、环境变量覆盖、上下界、30 个注册不 429、br/gzip/identity/HEAD/304）；用发布包起本机服务后，`node tools/playtest/ipload.mjs --accounts 20 --rooms 10 --uploads 10`：20 个注册全 201，10 个对决房间（20 条 WS）同时开 10/10 成功，10 局上传 10/10 复算通过，无 429。**线上仍是旧限流与旧首页，需要集成代理重新打包部署（`--require-clean` 前须先提交）后，再用 `measure-static.mjs --label after` 复测。**

@@ -33,7 +33,24 @@ cd apps/server && npm.cmd run bench:verify  # 内存与复算耗时实测（20 �
 | `DAILY_TIER` / `DUEL_TIER` | `t0` / `t0` | 每日一考与对决的固定档位（`t0..t4`） |
 | `DAILY_STUDENTS` | 3 | 每日一考的学生数 |
 | `MAX_ROOMS` / `MAX_WS` | 200 / 300 | 对决房间数与 WS 连接数上限 |
+| `MAX_WS_PER_IP` | 40 | 同一 IP 同时最多的 WS 连接数（1..1000；试玩期放宽，原为 6） |
+| `RL_<名称>_BURST` / `RL_<名称>_PER_SEC` | 见下表 | 令牌桶限流的突发量（整数 1..100000）与稳态每秒补充（0.001..100000）；名称为 `IP_GENERAL`、`TOKEN_GENERAL`、`IP_RUNS`、`TOKEN_RUNS`、`IP_PLAYERS`、`IP_ADMIN_FAIL`、`IP_WS`；越界或非数字时启动即报错 |
 | `BANDIT_SEED` | 随机 | 汤普森采样的 PRNG 种子（可复现实验用） |
+
+限流默认值（试玩期，`RATE_LIMIT_DEFAULTS`）：
+
+| 桶 | 突发 | 稳态 | 说明 |
+|---|---|---|---|
+| `IP_PLAYERS` | 40 | 每 6 秒 1 个 | 注册（原 5 / 每分钟 1） |
+| `IP_RUNS` | 60 | 每秒 1 局 | 上传（原 8 / 每 5 秒 1） |
+| `IP_WS` | 60 | 每秒 2 个 | WS 建立（原 12 / 每 2 秒 1） |
+| `IP_GENERAL` | 600 | 每秒 100 | 所有 API（原 120 / 每秒 20） |
+| `TOKEN_RUNS` / `TOKEN_GENERAL` | 8 / 120 | 0.1 / 10 | 按玩家令牌，**未改**，约束单个玩家 |
+| `IP_ADMIN_FAIL` | 8 | 每 30 秒 1 | 管理令牌错误，**未改** |
+
+放宽的风险、理由与试玩后收紧办法见 `deploy/DEPLOY.md` 第 7.1 节。
+
+静态首页：发布包里带 `index.html.br` / `index.html.gz`（`deploy/make-release.mjs` 生成），服务器按 `Accept-Encoding` 优先 br、其次 gzip，否则返回原文件；响应带 `Vary: Accept-Encoding`，ETag 按编码区分（`"<size>-<mtime>-br"` 等），HEAD 与 304 同样正确。没有预压缩文件的 `.html/.js/.css/...` 仍按需 gzip 并缓存。
 
 其余上限在 `src/config.mjs`：JSON 请求体 64 KB，回放 body 默认 ≤ 2 MiB（默认最多 72000 tick），模型 ≤ 1 MiB，复算 worker 堆上限 192 MB。
 

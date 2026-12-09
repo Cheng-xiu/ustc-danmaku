@@ -582,3 +582,12 @@ WS   /ws
 3. **push.py 冻结窗口（已实现，单元测试验证）**：本地时间 2026-12-10 16:00 ～ 2026-12-11 02:00（左闭右开）内拒绝真实推送，`--allow-freeze` 才放行并打印警告；`--dry-run` 不受限；窗口定义复用 `iterate.DEFAULT_FREEZE`。
 4. **招式反事实诊断（已实现，结论为“倾向于”，非定论）**：`tools/train/scripts/eval_skill_mask.py` 做出招掩码对照，结论见 `training-log.md` DIAG §8。
 5. **归档预算**：`tools/report/archive_evidence.py` 把 log.csv 抽样目标调到 150 行、candidates.jsonl 保留 20 行，抽样见 MANIFEST 的 sampled 字段；按 MiB 在 5 MB 内，按十进制 5 MB 略超。
+
+### 2026-12-09 第 8 次修订
+
+第 7 波（试玩网络加固 NET、本机备用服务器 LOCAL）完成后同步，只写已落地内容；不改任何游戏规则、数值、补丁、C 代码与 `packages/core`，配置 v6 / Web ABI v5 / `?baseline=1` 不变：
+
+1. **按 IP 限流默认值放宽且可配置（已实现，`apps/server` 单元测试 86 项通过）**：`MAX_WS_PER_IP` 6→40；`ipPlayers` 5 个、每分钟 1 个 → 40 个、每 6 秒 1 个；`ipRuns` 8 个、每 5 秒 1 局 → 60 个、每秒 1 局；`ipWs` 12 个、每 2 秒 1 个 → 60 个、每秒 2 个；`ipGeneral` 120 个、每秒 20 个 → 600 个、每秒 100 个。`tokenRuns`、`tokenGeneral`、`ipAdminFail` 数值不变，全局 `MAX_WS=300`、`MAX_ROOMS`、复算串行与时长/大小上限、systemd `MemoryMax=512M`、`CPUQuota=60%` 均未放宽。环境变量：`RL_<IP_GENERAL|TOKEN_GENERAL|IP_RUNS|TOKEN_RUNS|IP_PLAYERS|IP_ADMIN_FAIL|IP_WS>_BURST`（整数 1..100000）与 `_PER_SEC`（小数 0.001..100000），越界或非数字时启动即报错；说明与试玩后收紧办法见 `apps/server/deploy/DEPLOY.md` 7.1 与 `danmaku.env.example`。
+2. **首页静态预压缩（已实现）**：`make-release.mjs` 在发布包写入 `index.html.br`（brotli 11）与 `index.html.gz`（gzip 9）；`static.mjs` 按 `Accept-Encoding` 优先 br、其次 gzip、否则原文件；可压缩类型一律带 `Vary: Accept-Encoding`，ETag 按编码区分（`"<size>-<mtime>-br"`、`-gzip` 与原格式）——这改变了原 gzip 路径的 ETag（首次重新验证会多一次完整下载）。无 `.br` 时 br 请求退回 gzip；无 `.gz` 时仍按需压缩并缓存。本机实测首页 2,503,891 B，br 1,312,753 B，gzip 1,381,078 B（br 仅小约 5%，体积主要是内嵌 Wasm 的 base64）。
+3. **本机备用服务器（已实现；局域网外部设备连入未验证）**：`tools/playtest/local-server/`（`serve.mjs`、`start.sh`、`start.ps1`、`README.md`）用同一份 `apps/server` 与本机构建单文件启动，数据目录在仓库外，幂等写入 4 个学生模型、Boss 模型、档位与补丁 v7，使 `/api/meta` 与 VPS 一致；不改防火墙。本机预检 6 项通过，但只用本机自己的 IP 验证，本机唯一非回环地址属运营商级 NAT 段，同学能否连入未验证。
+4. **新增工具**：`tools/playtest/measure-static.mjs`（三种编码字节与耗时、304 耗时）、`tools/playtest/ipload.mjs`（同 IP 并发注册、对决房间、上传，不连 VPS）。真人数据仍为 0，上述验证全是 AI 虚拟玩家数据。

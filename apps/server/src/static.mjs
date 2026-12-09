@@ -21,6 +21,34 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '
 const GZIP_MAX_BYTES = 8 * 1024 * 1024;
 const CACHE_MAX_ENTRIES = 6;
 
+/** 预压缩文件大小；不存在返回 0。 */
+async function preSize_(p) {
+  try {
+    const st = await stat(p);
+    return st.isFile() ? st.size : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** 解析 Accept-Encoding，返回可接受的编码集合（q=0 视为不接受；不处理 * ）。 */
+export function parseAcceptEncoding(header) {
+  const out = new Set();
+  for (const part of String(header ?? '').split(',')) {
+    const [name, ...params] = part.trim().toLowerCase().split(';');
+    if (!name) continue;
+    const q = params.map((x) => x.trim()).find((x) => x.startsWith('q='));
+    if (q && !(Number(q.slice(2)) > 0)) continue;
+    out.add(name.trim());
+  }
+  return out;
+}
+
+function etagMatches(header, etag) {
+  if (!header) return false;
+  return String(header).split(',').some((t) => t.trim().replace(/^W\//, '') === etag);
+}
+
 export class StaticSite {
   constructor({ dir, index }) {
     this.root = resolve(dir);
@@ -69,21 +97,42 @@ export class StaticSite {
     }
     if (!st.isFile()) throw new HttpError(404, 'not_found', '资源不存在');
     const ext = extname(abs).toLowerCase();
-    const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
+    const compressible = COMPRESSIBLE.has(ext) && st.size <= GZIP_MAX_BYTES;
+    const accepted = compressible ? parseAcceptEncoding(req.headers['accept-encoding']) : new Set();
+    // 编码选择：发布包里预压缩的 <文件>.br / .gz 优先（br > gzip）；没有预压缩的 gzip 在内存里按需压缩并缓存
+    let enc = null;
+    let preSize = 0;
+    if (accepted.has('br')) {
+      const p = await preSize_(abs + '.br');
+      if (p) { enc = 'br'; preSize = p; }
+    }
+    if (!enc && accepted.has('gzip')) {
+      enc = 'gzip';
+      const p = await preSize_(abs + '.gz');
+      if (p) preSize = p;
+    }
+    const baseTag = `${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}`;
+    const etag = enc ? `"${baseTag}-${enc}"` : `"${baseTag}"`;
     const headers = {
       'content-type': MIME[ext] ?? 'application/octet-stream',
       etag,
       'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
       'x-content-type-options': 'nosniff',
+      ...(compressible ? { vary: 'Accept-Encoding' } : {}),
     };
-    if (req.headers['if-none-match'] === etag) {
+    if (etagMatches(req.headers['if-none-match'], etag)) {
       res.writeHead(304, headers);
       res.end();
       return;
     }
-    const wantsGzip = COMPRESSIBLE.has(ext) && st.size <= GZIP_MAX_BYTES
-      && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
-    if (wantsGzip) {
+    if (enc === 'br' || (enc === 'gzip' && preSize)) {
+      const file = abs + (enc === 'br' ? '.br' : '.gz');
+      res.writeHead(200, { ...headers, 'content-encoding': enc, 'content-length': preSize });
+      if (req.method === 'HEAD') { res.end(); return; }
+      createReadStream(file).on('error', () => res.destroy()).pipe(res);
+      return;
+    }
+    if (enc === 'gzip') {
       let entry = this.gzCache.get(abs);
       if (!entry || entry.key !== etag) {
         entry = { key: etag, gz: gzipSync(await readFile(abs), { level: 6 }) };
@@ -91,7 +140,7 @@ export class StaticSite {
         this.gzCache.set(abs, entry);
         while (this.gzCache.size > CACHE_MAX_ENTRIES) this.gzCache.delete(this.gzCache.keys().next().value);
       }
-      res.writeHead(200, { ...headers, 'content-encoding': 'gzip', vary: 'Accept-Encoding', 'content-length': entry.gz.length });
+      res.writeHead(200, { ...headers, 'content-encoding': 'gzip', 'content-length': entry.gz.length });
       res.end(req.method === 'HEAD' ? undefined : entry.gz);
       return;
     }

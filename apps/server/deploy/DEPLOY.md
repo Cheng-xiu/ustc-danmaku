@@ -137,6 +137,27 @@ curl -s http://82.47.146.198/api/health     # rssBytes 为进程常驻内存（�
 
 首次部署时的实测（空载、复算时内存/CPU、单局复算耗时、pmrec 对照）记在 `docs/final-sprint/deploy-log.md`。
 
+### 7.1 试玩期限流与收紧办法
+
+按 IP 的限流在试玩期放宽，因为同学可能在校园网同一 NAT 出口后面（几十人共享一个公网 IP）。默认值写在 `apps/server/src/config.mjs`，可用 `/etc/danmaku/danmaku.env` 里的环境变量覆盖（只说明键名，不要读取或贴出该文件现有内容；模板见 `danmaku.env.example` 末尾的注释行）：
+
+| 键 | 默认 | 原值 |
+|---|---|---|
+| `MAX_WS_PER_IP` | 40 | 6 |
+| `RL_IP_PLAYERS_BURST` / `_PER_SEC` | 40 / 1/6（每 6 秒 1 个） | 5 / 1/60 |
+| `RL_IP_RUNS_BURST` / `_PER_SEC` | 60 / 1 | 8 / 0.2 |
+| `RL_IP_WS_BURST` / `_PER_SEC` | 60 / 2 | 12 / 0.5 |
+| `RL_IP_GENERAL_BURST` / `_PER_SEC` | 600 / 100 | 120 / 20 |
+| `RL_TOKEN_RUNS_*`、`RL_TOKEN_GENERAL_*`、`RL_IP_ADMIN_FAIL_*` | 未改（8/0.1、120/10、8/1/30） | 同左 |
+
+`_BURST` 为 1..100000 的整数，`_PER_SEC` 为 0.001..100000 的数，`MAX_WS_PER_IP` 为 1..1000；越界或非数字时服务启动即报错（`systemctl status` 可见），不会静默采用。全局上限 `MAX_WS`（300）、`MAX_ROOMS`、复算串行队列与时长/大小上限，以及 systemd 的 `MemoryMax=512M`、`CPUQuota=60%` 都不变。
+
+**风险**：同一 IP 下的恶意脚本可以更快地刷注册（突发 40，之后约每 6 秒 1 个，约每天 1.4 万个）、刷上传（突发 60，之后每秒 1 局）、占满 40 条 WS。**为什么可接受**：试玩期只有两天；复算是串行队列，超过 `VERIFY_MAX_QUEUE`（16）直接 503，不会拖垮机器；全局 WS/房间/请求体上限仍在；按玩家令牌的限流（`tokenRuns` 每令牌突发 8、每 10 秒 1 局）仍约束单个玩家，刷注册得到的新账号也都要先过 IP 注册桶；数据中的非真人账号可事后用管理接口清理。
+
+**试玩后收紧**（只改环境变量并重启，不需要重新部署代码）：在 `/etc/danmaku/danmaku.env` 里加入上表“原值”对应的键（例如 `MAX_WS_PER_IP=6`、`RL_IP_PLAYERS_BURST=5`、`RL_IP_PLAYERS_PER_SEC=0.0166`、`RL_IP_RUNS_BURST=8`、`RL_IP_RUNS_PER_SEC=0.2`、`RL_IP_WS_BURST=12`、`RL_IP_WS_PER_SEC=0.5`、`RL_IP_GENERAL_BURST=120`、`RL_IP_GENERAL_PER_SEC=20`），然后 `sudo systemctl restart danmaku`，再 `node tools/playtest/preflight.mjs` 确认服务正常。
+
+**首页预压缩**：`make-release.mjs` 在发布包 `web/` 下额外生成 `index.html.br`（brotli 质量 11）与 `index.html.gz`（gzip 9），并记入 `RELEASE.json` 与 `SHA256SUMS`；服务器按 `Accept-Encoding` 选用，无需额外配置。部署前后用 `node tools/playtest/measure-static.mjs --label before|after` 各测一次传输字节与耗时。
+
 ## 8. 实验室推送补丁、模型与画像（本机执行）
 
 ```bash
