@@ -290,3 +290,26 @@ sudo userdel danmaku; sudo groupdel danmaku 2>/dev/null || true
 演练留下的数据库备份：`backup-20261208-231549Z.db`（与当前库同内容，属正常快照，可按保留 5 份规则自然淘汰）。
 
 补充未决：服务只监听 `0.0.0.0:80`（`HOST=0.0.0.0`），ufw 的 80/tcp (v6) 规则目前没有对应的 IPv6 监听，无害但无用；需要 IPv6 时再改 `HOST`。
+
+## 12. 第 3 波 B 集成后重新部署（INT4，2026-12-09 00:28–00:31 UTC，北京时间 08:28–08:31）
+
+基于提交 `286645c`（第 3 波 B 集成提交）的构建产物打包并部署。以下均为实际命令与输出摘要；令牌从本机 `C:/Users/jhsly/.danmaku/admin_token` 读入环境变量使用，未打印。
+
+| 步骤 | 命令 | 结果 |
+|---|---|---|
+| 部署前只读检查 | `ssh … 'systemctl is-active danmaku pmrec; …'` | danmaku、pmrec 均 active；pmrec MainPID 27020、NRestarts 0；current → `20261208-230722Z`；外网 `/api/health` ok |
+| 本机构建 | `npm.cmd run build`（同一工作区，随后提交为 `286645c`） | 单文件 2,225,133 字节，sha256 `e3965f4e…72ba1b`；内嵌 wasm 101,056 字节 |
+| 打包 | `node apps/server/deploy/make-release.mjs --require-clean` | stamp `20261209-002852Z`，57 个文件，tar sha256 `00f1c93c7aa7a723375f944356002a15dd3d14e3ba787a2660133108ea5a1efc`；`embeddedWasmMatches: true`；wasm sha256 `f369f7f8…6a5003`、胶水 `145af9b5…`（与上一版相同，复算核心未变）；`gitCommit 286645c`，`dirtyServerPaths 0`；ws 8.23.1 |
+| 单元文件 | 与 `20261208-230722Z` 包内 `danmaku.service` 比较 | 完全相同，未加 `--unit` |
+| 部署 | `bash apps/server/deploy/deploy.sh build/release-server/danmaku-20261209-002852Z.tar.gz` | 解压校验通过；备份库 `backup-20261209-002852Z.db`（163,840 字节）；current → `20261209-002852Z`；回环健康第 3 秒通过；外网健康检查通过；exit 0 |
+| 首页核对 | `curl http://82.47.146.198/` | 200，2,225,133 字节，sha256 `e3965f4e…72ba1b`，与本机 `build/release` 单文件一致，约 2.6 s |
+| 上传学生模型 | `POST /api/admin/models?role=student&gen=<累计更新数>&name=<文件名>`，请求体为 `apps/web/src/content/models/*.udnn` | 4 个都是 201：id 1 `t1-s1_00080` 哈希 3885994504、id 2 `t2-s1_00960` 3794427945、id 3 `t3-s2_00400` 3473735154、id 4 `t4-s2_02289` 3030007434，各 142,952 字节；`GET /api/models/1..4` 的 sha256 与本机文件逐一相同 |
+| 写档位表 | `POST /api/admin/tiers`，请求体为 `tiers.json` 只取 `{id,name,studentModelHash,mixPermille}` | 200 |
+| 档位核对 | `GET /api/meta` | `tiers` 与网页内嵌 `tiers.json`（四键投影）完全相同；四个哈希都出现在线上首页单文件中；`meta.daily` 仍为 t0、flags 1（`DAILY_TIER` 默认 t0，未改） |
+| 部署后状态（00:30:44 UTC） | `ssh … 'systemctl …; ls -a /opt/danmaku/releases'` | danmaku active、NRestarts 0，MemoryCurrent 24.8 MiB、MemoryPeak 25.5 MiB；pmrec active、MainPID 27020 未变、NRestarts 0；releases 保留 225730Z、230433Z、230722Z、002852Z，无 `.failed-*`；`/tmp` 无上传包（只有 systemd 的 PrivateTmp 目录）；外网 `/api/health` ok |
+
+说明与未决：
+
+- 本次没有运行 `smoke.mjs`（避免再注册 AI 虚拟玩家账号），也没有在线上实际上传一局 NN 档位（flags 含 4）的回放；服务器对 NN 学生档位的复算只在本机测试中验证过（`apps/server` 77/77、`tier-models` 的 Node `runReplay` 复算一致），**未在 VPS 上验证**。
+- 线上数据仍只有 AI 虚拟玩家（`isBot`）数据，没有真人数据。
+- 回滚到上一版：`bash apps/server/deploy/rollback.sh`（会回到 `20261208-230722Z`，那一版网页内嵌的档位全为“尚未训练”；库里的模型与档位表不会随之回退，联网时 `/api/meta` 仍下发 NN 档位，需要时再 `POST /api/admin/tiers` 改回）。
