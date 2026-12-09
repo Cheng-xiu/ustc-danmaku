@@ -6,7 +6,7 @@
 > - 每个数字后面的〔 〕写着证据路径。证据优先用 `docs/final-sprint/evidence/` 下的路径。
 > - 标“**待归档**”：只有 `tools/…/runs/` 路径，尚未复制进 `evidence/`（目前只有 live-lab）。
 > - 所有对局数字都来自 **AI 虚拟玩家**（学生策略、Boss 策略、脚本 Boss、脚本学生、isBot 机器人）。**截至 2026-12-09 真人对局 0 局。** 真人数据单独成节（附录 F），目前全是占位。
-> - 数字核对脚本：`tools/report/check_report_numbers.py`（103 条断言，对 evidence/runs 文件逐条核对）。
+> - 数字核对脚本：`tools/report/check_report_numbers.py`（119 条断言，对 evidence/runs 文件逐条核对）。
 > - 状态用词沿用 `AGENTS.md`：规划 / 已实现 / 已验证。
 
 ---
@@ -94,10 +94,10 @@
 
 ## 6. 工程质量
 
-- **黄金轨迹守门**：改动前录下 10 份原生快照轨迹（共 36,010 份快照）和 12 份 `sim` 输出；任何核心改动后新生成的轨迹必须与之逐字节相同〔`CONTRACT.md` §1；`HANDOFF.md` §3.3〕。`check-golden.sh` 结果 PASS = 46、FAIL = 0；**本次由哪一方重跑，定稿前由母代理复跑确认**。
-- **数字核对**：`check_report_numbers.py` 103 条断言对 evidence / runs 文件逐条核对，不一致 0 条〔本次重跑，RF 代理与母代理各跑一次〕。
-- **原生 / Wasm 对照、浏览器回归、服务器与平衡与训练测试**：数字（如 test:core 36,010 tick、maxFloatDelta 0；原生 CTest 23/23；test:browser 282 项；test:input 54 例；test:mobile 18 + 326 项；server 79；balance 165；train 70）**均来自提交说明与日志，本次未重跑**，定稿前须由母代理在仓库根运行 `npm test` 或对应命令复核，或在报告中标“引自提交说明”。
-- **已知红灯如实记录**：交付物同步前，test:monorepo 中“packaged standalone preserves the verified game bytes”预期失败（待 demo/ 同步，第 3 天处理）。
+- **黄金轨迹守门**：改动前录下 10 份原生快照轨迹（共 36,010 份快照）和 12 份 `sim` 输出；任何核心改动后新生成的轨迹必须与之逐字节相同〔`CONTRACT.md` §1；`HANDOFF.md` §3.3〕。`check-golden.sh` 结果 PASS = 46、FAIL = 0（2026-12-09 23:44 由母代理复跑确认，CTest 23/23）。
+- **数字核对**：`check_report_numbers.py` 119 条断言对 evidence / runs 文件逐条核对，不一致 0 条（2026-12-09 母代理重跑）。
+- **原生 / Wasm 对照、浏览器回归、服务器与平衡与训练测试（2026-12-09 23:44–23:55 本轮全部实测复核）**：`npm run build` 重跑 22 秒，单文件仍为 sha256 `b84bb56…`、2,503,891 字节（可复现，嵌入 Wasm 101,056 字节）；test:core 对照 36,010 tick、maxFloatDelta 0（容差 0.002）；原生 CTest 23/23；test:input 54 例 / 431 断言；test:browser 282 项；test:endless 单局 18 项检查（920 tick、3 次手动出招、0 拒绝）；test:mobile 18 + 326 项（另 mobile-input 35 例 / 585 断言，8 套设备配置、0 外链请求）；server 86 项；balance 165 项；train 133 项；test:monorepo 73 项全过（打包 752 文件、12 个许可证、zip 15,279,096 字节）。全部 exit 0。
+- **已知红灯如实记录**：test:monorepo 曾在交付物未同步时失败于“packaged standalone preserves the verified game bytes”；本次把 `demo/ustc-danmaku.html` 同步为构建产物（同为 `b84bb56…`、2,503,891 字节）后 73/73 通过。另：本机 shell 若设置 `NoDefaultCurrentDirectoryInExePath=1`，`cmd.exe` 的启动器检查会假失败，去掉该变量即通过，属环境而非仓库缺陷。
 - **测试口径修正**：早期部分浏览器测试（w1-modes、w2-online、w3-ai-duel、w4-onboarding、fullscreen-smoke）假设的是未训练档位与 v5 行为，已在第 4 波改为基于事实的断言。
 - **验证代理纠错**：每个实现任务后接一个独立“验证并修复”代理。纠错记录共 53 条由验证代理发现并处理，另 2 条是母代理自身的纠错〔`docs/final-sprint/ai-usage-log.md`；分类统计见 `docs/final-sprint/report/ai-usage-summary.md`〕。典型例子：回放可被重新编码绕过去重，从而“偷”走别人的每日成绩〔S2 条目〕；AI 特征里学生出生那一帧的速度被算成最大值〔A2 条目〕；第二环曾把机器人数据当成真人数据〔B 条目〕。
 
