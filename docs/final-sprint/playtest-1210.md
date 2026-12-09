@@ -96,6 +96,8 @@
 
 ## 三、备用方案：本机当游戏服务器
 
+**2026-12-10 备用方案已实测（6/6）**：在 `--port 8099 --data-dir ~/.danmaku/local-data-smoke` 下启动本机服务器，`tools/playtest/preflight.mjs --server http://127.0.0.1:8099 --no-ssh` 全过——补丁 v7 与 4 个学生模型、Boss 模型自动供给完成；首页 sha256 `b84bb562…` 与 `build/release` 一致；isBot 上传复算 `verified=true`（13 击倒，311 ms）；对决房间全通。测完已停服务并删除临时数据目录。也就是说，VPS 打不开时可以按下面步骤临时切换。
+
 ### 何时切换
 
 - 同学和你在同一局域网（同一教室/宿舍楼 Wi-Fi），而 VPS 首开太慢（本机实测下载首页约 20 KB/s，国际链路）；
