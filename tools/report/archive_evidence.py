@@ -23,15 +23,19 @@ RUN_ROOTS = {"train": ROOT / "tools/train/runs",
 SKIP_EXT = {".pt", ".udnn", ".dll", ".exe", ".pkl", ".png", ".bin"}
 SKIP_NAMES = {"export.ndjson"}          # 1 MB 以上的原始导出，不入库
 MAX_COPY = 400 * 1024                   # 单个直接复制文件上限
-LOG_TARGET_ROWS = 400                   # log.csv 抽样目标行数
-JSONL_KEEP = 60                         # candidates.jsonl 保留的行数
+LOG_TARGET_ROWS = 150                   # log.csv 抽样目标行数
+JSONL_KEEP = 20                         # candidates.jsonl 保留的行数
 
 # 来源 -> 目录（相对各自 runs 根）；* 表示整个目录递归
 PLAN = {
     "train": ["student-s1", "student-s2", "student-s3", "student-s3-trial",
               "student-s3-trial.out", "boss-b1", "boss-b1-trial", "boss-b1-abort1",
-              "e2", "heldout", "tiers", "trial1.out", "trial2.out", "boss-b1-trial.out"],
-    "balance": ["dryrun", "verify"],
+              "e2", "heldout", "tiers", "trial1.out", "trial2.out", "boss-b1-trial.out",
+              # 第 4/5 波：v7 补丁下的 Boss 续训、诊断与终评（不含 .udnn/.pt 模型；log.csv 抽样）
+              "boss-final", "boss-b2", "boss-v7-diag", "boss-v7-fresh", "boss-v7-explore"],
+    # bal7：补丁产物、holdout.json、ess_*.json、log.csv、top.json 直接复制；candidates.jsonl 抽样；state.pkl 被跳过。
+    # 不归档 adapt-main（自适应迭代仍在运行，归档要等它结束）。
+    "balance": ["dryrun", "verify", "bal7"],
     "insight": ["dryrun"],
 }
 

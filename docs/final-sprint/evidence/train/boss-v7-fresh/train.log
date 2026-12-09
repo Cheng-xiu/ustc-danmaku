@@ -1,0 +1,118 @@
+[eval @0] return=-5.9250 length=114.7 kills=0.016 ticks=685.734 boss_dead=1.000 truncated=0.000 boss_hits=6.000 student_hits=0.297 gpa=0.003 deployed=3.000 perk_picks=0.000 use_ring=4.156 use_course=0.000 use_mine=1.266 use_shower=0.000 energy_ring=0.860 energy_course=0.000 energy_mine=0.140 energy_shower=0.000 kills_per_100_energy=0.009 reject_rate=0.000 boss_preset=0.000
+[upd 10/1145] steps=1310720 ret=-3.8829 len=246.0 ent=4.853 kl=0.0050  sps=79473
+[upd 20/1145] steps=2621440 ret=0.4713 len=583.3 ent=4.707 kl=0.0057  sps=79854
+[upd 30/1145] steps=3932160 ret=6.2427 len=963.5 ent=4.593 kl=0.0048  sps=78374
+[upd 40/1145] steps=5242880 ret=13.1377 len=1008.5 ent=4.506 kl=0.0050 eval=34.2719 sps=77113
+[upd 50/1145] steps=6553600 ret=20.5966 len=1080.6 ent=4.441 kl=0.0047  sps=74674
+[upd 60/1145] steps=7864320 ret=22.6544 len=1118.6 ent=4.419 kl=0.0045  sps=74682
+[upd 70/1145] steps=9175040 ret=26.6465 len=1161.7 ent=4.410 kl=0.0048  sps=75347
+[upd 80/1145] steps=10485760 ret=20.7908 len=1165.0 ent=4.398 kl=0.0049 eval=33.3024 sps=74398
+[upd 90/1145] steps=11796480 ret=26.0362 len=1139.6 ent=4.353 kl=0.0044  sps=73663
+[upd 100/1145] steps=13107200 ret=25.8330 len=1172.3 ent=4.333 kl=0.0045  sps=73904
+[upd 110/1145] steps=14417920 ret=25.2993 len=1168.0 ent=4.300 kl=0.0053  sps=73746
+[upd 120/1145] steps=15728640 ret=23.0119 len=1164.5 ent=4.279 kl=0.0044 eval=35.6234 sps=73584
+[upd 130/1145] steps=17039360 ret=24.6572 len=1169.2 ent=4.282 kl=0.0046  sps=72627
+[upd 140/1145] steps=18350080 ret=27.8334 len=1153.5 ent=4.226 kl=0.0047  sps=72698
+[upd 150/1145] steps=19660800 ret=26.1266 len=1116.2 ent=4.219 kl=0.0048  sps=72599
+[upd 160/1145] steps=20971520 ret=27.1090 len=1139.1 ent=4.256 kl=0.0042 eval=37.4350 sps=72719
+[upd 170/1145] steps=22282240 ret=26.2551 len=1112.0 ent=4.193 kl=0.0054  sps=72390
+[upd 180/1145] steps=23592960 ret=24.6883 len=1141.9 ent=4.208 kl=0.0045  sps=72385
+[upd 190/1145] steps=24903680 ret=26.6605 len=1167.9 ent=4.201 kl=0.0046  sps=72409
+[upd 200/1145] steps=26214400 ret=26.1144 len=1182.9 ent=4.220 kl=0.0043 eval=36.9699 sps=72370
+[upd 210/1145] steps=27525120 ret=25.9173 len=1143.2 ent=4.135 kl=0.0049  sps=71998
+[upd 220/1145] steps=28835840 ret=26.6878 len=1181.3 ent=4.186 kl=0.0044  sps=72046
+[upd 230/1145] steps=30146560 ret=28.1949 len=1167.1 ent=4.146 kl=0.0046  sps=72155
+[upd 240/1145] steps=31457280 ret=27.9651 len=1172.9 ent=4.080 kl=0.0050 eval=40.1341 sps=72174
+[upd 250/1145] steps=32768000 ret=29.7447 len=1156.1 ent=4.014 kl=0.0048  sps=71923
+[upd 260/1145] steps=34078720 ret=26.5521 len=1190.2 ent=4.115 kl=0.0044  sps=71897
+[upd 270/1145] steps=35389440 ret=29.0598 len=1157.1 ent=4.047 kl=0.0042  sps=72055
+[upd 280/1145] steps=36700160 ret=26.5717 len=1176.2 ent=4.052 kl=0.0042 eval=43.4070 sps=72048
+[upd 290/1145] steps=38010880 ret=26.9177 len=1186.1 ent=4.072 kl=0.0049  sps=71791
+[upd 300/1145] steps=39321600 ret=28.3259 len=1179.7 ent=4.109 kl=0.0047  sps=71784
+[upd 310/1145] steps=40632320 ret=26.8123 len=1172.3 ent=4.097 kl=0.0044  sps=71786
+[upd 320/1145] steps=41943040 ret=30.4785 len=1145.8 ent=3.963 kl=0.0047 eval=45.0375 sps=71919
+[upd 330/1145] steps=43253760 ret=28.3908 len=1179.7 ent=4.054 kl=0.0046  sps=71563
+[upd 340/1145] steps=44564480 ret=27.2479 len=1170.1 ent=3.992 kl=0.0045  sps=71663
+[upd 350/1145] steps=45875200 ret=29.8074 len=1187.0 ent=3.977 kl=0.0045  sps=71749
+[upd 360/1145] steps=47185920 ret=32.0522 len=1175.2 ent=3.935 kl=0.0044 eval=46.2318 sps=71847
+[upd 370/1145] steps=48496640 ret=28.9361 len=1181.3 ent=3.995 kl=0.0047  sps=71661
+[upd 380/1145] steps=49807360 ret=33.6992 len=1143.6 ent=3.929 kl=0.0044  sps=71797
+[upd 390/1145] steps=51118080 ret=28.2174 len=1195.3 ent=4.091 kl=0.0036  sps=71795
+[upd 400/1145] steps=52428800 ret=29.7559 len=1186.1 ent=4.010 kl=0.0041 eval=49.6624 sps=71808
+[upd 410/1145] steps=53739520 ret=28.2228 len=1173.9 ent=4.066 kl=0.0039  sps=71542
+[upd 420/1145] steps=55050240 ret=31.2102 len=1177.7 ent=3.962 kl=0.0041  sps=71597
+[upd 430/1145] steps=56360960 ret=28.7939 len=1185.7 ent=4.043 kl=0.0041  sps=71609
+[upd 440/1145] steps=57671680 ret=30.3360 len=1194.0 ent=3.994 kl=0.0043 eval=48.3524 sps=71665
+[upd 450/1145] steps=58982400 ret=33.5561 len=1187.4 ent=4.001 kl=0.0040  sps=71491
+[upd 460/1145] steps=60293120 ret=26.1584 len=1171.8 ent=4.055 kl=0.0041  sps=71503
+[upd 470/1145] steps=61603840 ret=32.7231 len=1159.3 ent=3.998 kl=0.0040  sps=71558
+[upd 480/1145] steps=62914560 ret=32.4194 len=1164.7 ent=3.903 kl=0.0042 eval=53.1814 sps=71618
+[upd 490/1145] steps=64225280 ret=27.6564 len=1191.8 ent=4.060 kl=0.0039  sps=71379
+[upd 500/1145] steps=65536000 ret=28.1776 len=1169.7 ent=3.906 kl=0.0046  sps=71436
+[upd 510/1145] steps=66846720 ret=31.2261 len=1166.7 ent=3.846 kl=0.0042  sps=71453
+[upd 520/1145] steps=68157440 ret=28.8795 len=1195.6 ent=3.942 kl=0.0040 eval=47.2583 sps=71540
+[upd 530/1145] steps=69468160 ret=29.3420 len=1171.0 ent=3.876 kl=0.0039  sps=71418
+[upd 540/1145] steps=70778880 ret=32.5414 len=1179.7 ent=3.842 kl=0.0036  sps=71479
+[upd 550/1145] steps=72089600 ret=27.9853 len=1185.0 ent=3.993 kl=0.0038  sps=71485
+[upd 560/1145] steps=73400320 ret=31.0942 len=1191.4 ent=3.913 kl=0.0035 eval=52.2355 sps=71544
+[upd 570/1145] steps=74711040 ret=27.0986 len=1168.4 ent=4.070 kl=0.0036  sps=71428
+[upd 580/1145] steps=76021760 ret=27.2928 len=1180.6 ent=4.024 kl=0.0034  sps=71359
+[upd 590/1145] steps=77332480 ret=31.0493 len=1179.7 ent=3.923 kl=0.0039  sps=71394
+[upd 600/1145] steps=78643200 ret=29.1885 len=1181.6 ent=4.003 kl=0.0036 eval=51.9676 sps=71403
+[upd 610/1145] steps=79953920 ret=31.0553 len=1179.2 ent=3.873 kl=0.0036  sps=71312
+[upd 620/1145] steps=81264640 ret=29.1536 len=1190.8 ent=3.977 kl=0.0036  sps=71292
+[upd 630/1145] steps=82575360 ret=32.7848 len=1186.5 ent=3.900 kl=0.0035  sps=71296
+[upd 640/1145] steps=83886080 ret=31.7893 len=1179.4 ent=3.775 kl=0.0036 eval=51.6930 sps=71357
+[upd 650/1145] steps=85196800 ret=33.0070 len=1184.0 ent=3.876 kl=0.0037  sps=71239
+[upd 660/1145] steps=86507520 ret=27.0905 len=1198.3 ent=4.036 kl=0.0036  sps=71227
+[upd 670/1145] steps=87818240 ret=31.0581 len=1179.7 ent=3.839 kl=0.0033  sps=71279
+[upd 680/1145] steps=89128960 ret=26.8476 len=1182.2 ent=3.949 kl=0.0032 eval=55.4616 sps=71278
+[upd 690/1145] steps=90439680 ret=27.3372 len=1197.2 ent=3.917 kl=0.0032  sps=71157
+[upd 700/1145] steps=91750400 ret=30.4263 len=1185.1 ent=3.947 kl=0.0034  sps=71179
+[upd 710/1145] steps=93061120 ret=33.1828 len=1178.6 ent=3.894 kl=0.0036  sps=71200
+[upd 720/1145] steps=94371840 ret=32.7082 len=1194.5 ent=3.806 kl=0.0033 eval=53.2380 sps=71265
+[upd 730/1145] steps=95682560 ret=32.5220 len=1183.0 ent=3.719 kl=0.0035  sps=71142
+[upd 740/1145] steps=96993280 ret=37.9336 len=1163.3 ent=3.728 kl=0.0036  sps=71201
+[upd 750/1145] steps=98304000 ret=31.0146 len=1180.0 ent=3.828 kl=0.0030  sps=71244
+[upd 760/1145] steps=99614720 ret=26.4017 len=1169.2 ent=3.879 kl=0.0034 eval=54.3755 sps=71258
+[upd 770/1145] steps=100925440 ret=27.2382 len=1178.6 ent=3.896 kl=0.0032  sps=71134
+[upd 780/1145] steps=102236160 ret=31.7039 len=1171.7 ent=3.798 kl=0.0031  sps=71165
+[upd 790/1145] steps=103546880 ret=31.9961 len=1173.1 ent=3.699 kl=0.0031  sps=71192
+[upd 800/1145] steps=104857600 ret=28.1019 len=1184.3 ent=3.801 kl=0.0032 eval=51.5067 sps=71193
+[upd 810/1145] steps=106168320 ret=28.2248 len=1194.6 ent=3.928 kl=0.0028  sps=71090
+[upd 820/1145] steps=107479040 ret=29.4443 len=1200.0 ent=3.972 kl=0.0027  sps=71086
+[upd 830/1145] steps=108789760 ret=31.0353 len=1195.9 ent=3.797 kl=0.0032  sps=71100
+[upd 840/1145] steps=110100480 ret=31.7563 len=1186.9 ent=3.697 kl=0.0028 eval=48.3171 sps=71113
+[upd 850/1145] steps=111411200 ret=32.5580 len=1192.6 ent=3.697 kl=0.0029  sps=71019
+[upd 860/1145] steps=112721920 ret=29.7941 len=1196.3 ent=3.748 kl=0.0027  sps=71020
+[upd 870/1145] steps=114032640 ret=28.3102 len=1200.0 ent=3.854 kl=0.0029  sps=71018
+[upd 880/1145] steps=115343360 ret=30.3748 len=1175.1 ent=3.623 kl=0.0028 eval=55.5671 sps=71021
+[upd 890/1145] steps=116654080 ret=30.6629 len=1173.4 ent=3.638 kl=0.0027  sps=70946
+[upd 900/1145] steps=117964800 ret=28.8690 len=1183.6 ent=3.806 kl=0.0027  sps=70931
+[upd 910/1145] steps=119275520 ret=37.8253 len=1181.0 ent=3.565 kl=0.0028  sps=70982
+[upd 920/1145] steps=120586240 ret=34.1888 len=1161.8 ent=3.514 kl=0.0025 eval=53.9271 sps=71011
+[upd 930/1145] steps=121896960 ret=27.7692 len=1169.8 ent=3.677 kl=0.0027  sps=70916
+[upd 940/1145] steps=123207680 ret=36.0425 len=1173.2 ent=3.559 kl=0.0032  sps=70940
+[upd 950/1145] steps=124518400 ret=30.4095 len=1189.2 ent=3.769 kl=0.0030  sps=70956
+[upd 960/1145] steps=125829120 ret=29.5742 len=1172.3 ent=3.812 kl=0.0024 eval=49.3243 sps=70970
+[upd 970/1145] steps=127139840 ret=30.5868 len=1192.9 ent=3.786 kl=0.0026  sps=70904
+[upd 980/1145] steps=128450560 ret=29.9625 len=1193.5 ent=3.728 kl=0.0025  sps=70929
+[upd 990/1145] steps=129761280 ret=29.3445 len=1175.8 ent=3.665 kl=0.0023  sps=70951
+[upd 1000/1145] steps=131072000 ret=31.0957 len=1197.1 ent=3.677 kl=0.0023 eval=52.7948 sps=71002
+[upd 1010/1145] steps=132382720 ret=30.5319 len=1183.7 ent=3.637 kl=0.0021  sps=70917
+[upd 1020/1145] steps=133693440 ret=32.1661 len=1168.7 ent=3.515 kl=0.0022  sps=70967
+[upd 1030/1145] steps=135004160 ret=27.7166 len=1199.7 ent=3.795 kl=0.0018  sps=70966
+[upd 1040/1145] steps=136314880 ret=31.4899 len=1186.3 ent=3.609 kl=0.0020 eval=50.8915 sps=70997
+[upd 1050/1145] steps=137625600 ret=33.0099 len=1180.4 ent=3.584 kl=0.0019  sps=70936
+[upd 1060/1145] steps=138936320 ret=30.2164 len=1196.0 ent=3.744 kl=0.0018  sps=70936
+[upd 1070/1145] steps=140247040 ret=27.6549 len=1191.2 ent=3.701 kl=0.0019  sps=70946
+[upd 1080/1145] steps=141557760 ret=30.4744 len=1187.8 ent=3.695 kl=0.0019 eval=50.4682 sps=70963
+[upd 1090/1145] steps=142868480 ret=30.7865 len=1181.1 ent=3.696 kl=0.0018  sps=70910
+[upd 1100/1145] steps=144179200 ret=31.0150 len=1184.0 ent=3.655 kl=0.0017  sps=70927
+[upd 1110/1145] steps=145489920 ret=31.1804 len=1170.4 ent=3.583 kl=0.0015  sps=70958
+[upd 1120/1145] steps=146800640 ret=30.4049 len=1197.2 ent=3.714 kl=0.0016 eval=52.6279 sps=70962
+[upd 1130/1145] steps=148111360 ret=30.4541 len=1193.4 ent=3.603 kl=0.0015  sps=70882
+[upd 1140/1145] steps=149422080 ret=28.2649 len=1190.0 ent=3.702 kl=0.0016  sps=70882
+[upd 1145/1145] steps=150077440 ret=29.6896 len=1176.1 ent=3.675 kl=0.0017 eval=51.1690 sps=70882
+评估回报 前 -5.9250 -> 后 51.1690；存活时间/指标：{'return': -5.925, 'length': 114.7031, 'episodes': 64.0, 'kills': 0.0156, 'ticks': 685.7344, 'boss_dead': 1.0, 'truncated': 0.0, 'boss_hits': 6.0, 'student_hits': 0.2969, 'gpa': 0.0031, 'deployed': 3.0, 'perk_picks': 0.0, 'use_ring': 4.1562, 'use_course': 0.0, 'use_mine': 1.2656, 'use_shower': 0.0, 'energy_ring': 0.8599, 'energy_course': 0.0, 'energy_mine': 0.1401, 'energy_shower': 0.0, 'kills_per_100_energy': 0.0089, 'reject_rate': 0.0, 'boss_preset': 0.0} -> {'return': 51.169, 'length': 1153.5, 'episodes': 64.0, 'kills': 33.2812, 'ticks': 6920.6094, 'boss_dead': 0.1719, 'truncated': 0.8281, 'boss_hits': 4.4688, 'student_hits': 103.875, 'gpa': 2.6198, 'deployed': 37.0781, 'perk_picks': 2.9531, 'use_ring': 0.0, 'use_course': 4.4844, 'use_mine': 0.0, 'use_shower': 11.8125, 'energy_ring': 0.0, 'energy_course': 0.21, 'energy_mine': 0.0, 'energy_shower': 0.79, 'kills_per_100_energy': 2.7562, 'reject_rate': 0.0, 'boss_preset': 0.0}
+产物目录：tools/train/runs/boss-v7-fresh

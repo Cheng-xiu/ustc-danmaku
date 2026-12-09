@@ -96,3 +96,49 @@ def rel(path: Path) -> str:
         return path.resolve().relative_to(REPO).as_posix()
     except ValueError:
         return str(path)
+
+
+# ---------------------------------------------------------------- 总清单（train-figures-manifest.json）
+
+MANIFEST_PATH = REPORT_DIR / "train-figures-manifest.json"
+MANIFEST_NOTE = ("所有图都由 tools/report/ 下的脚本从真实日志生成；每张图记录生成脚本、PNG 自身 sha256、"
+                 "源文件路径与 sha256。数据口径见每张图的 data_kind：AI 虚拟玩家对局，或“真人数据，n=…”。")
+
+
+def src_record(path: Path) -> dict:
+    """源文件记录：路径、sha256、字节数（文件不存在时抛错，不静默）。"""
+    return {"path": rel(path), "sha256": sha256_file(path), "bytes": path.stat().st_size}
+
+
+def fig_record(png: Path, script: str, data_kind: str, sources: list[Path], **extra) -> dict:
+    rec = {"path": rel(png), "png_sha256": sha256_file(png), "script": script, "data_kind": data_kind,
+           "sources": [src_record(p) for p in sources]}
+    rec.update(extra)
+    return rec
+
+
+def merge_manifest(path: Path, script: str, section: dict, figures: dict) -> None:
+    """把一个脚本的结果并入总清单：scripts[script] = section，figures 逐项覆盖。其它脚本的内容原样保留。
+
+    旧格式（training_curves 早期直接写在顶层）读入时迁移为 scripts.training_curves，不丢字段。"""
+    import json
+    from datetime import datetime
+    cur: dict = {}
+    if path.exists():
+        cur = json.loads(path.read_text(encoding="utf-8"))
+    if "scripts" not in cur:
+        legacy = {k: v for k, v in cur.items() if k not in ("figures",)}
+        legacy_figs = cur.get("figures", {})
+        cur = {"scripts": {"training_curves_legacy_snapshot": legacy} if legacy else {}, "figures": {}}
+        for name, p in legacy_figs.items():  # 旧格式的 figures 只有路径；下面由 training_curves 重写
+            cur["figures"][name] = {"path": p, "note": "旧格式遗留，重跑 training_curves.py 后覆盖"}
+    cur["note"] = MANIFEST_NOTE
+    cur["generated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+    cur["scripts"][script] = section
+    cur["figures"].update(figures)
+    legacy_key = "training_curves_legacy_snapshot"
+    if script == "training_curves" and legacy_key in cur["scripts"]:
+        del cur["scripts"][legacy_key]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(cur, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"已写出 {rel(path)}（脚本 {script}，{len(figures)} 张图）")

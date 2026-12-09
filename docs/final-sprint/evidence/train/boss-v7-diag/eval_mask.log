@@ -1,0 +1,16 @@
+[script script deploy t0] kpm 26.50 死 0.000 k100(汇总) 4.06
+[script script rand0.25-argmax t2] kpm 1.59 死 0.000 k100 0.28 不同局 13
+[script script rand0.25-argmax t4] kpm 1.82 死 0.000 k100 0.30 不同局 14
+[script script sample t2] kpm 6.43 死 0.000 k100 1.05 不同局 19
+[script script sample t4] kpm 3.65 死 0.000 k100 0.60 不同局 15
+[script skilled deploy t0] kpm 25.67 死 0.031 k100(汇总) 4.01
+[script skilled rand0.25-argmax t2] kpm 1.91 死 0.000 k100 0.34 不同局 35
+[script skilled rand0.25-argmax t4] kpm 2.07 死 0.031 k100 0.35 不同局 33
+[script skilled sample t2] kpm 6.05 死 0.000 k100 1.01 不同局 49
+[script skilled sample t4] kpm 3.40 死 0.000 k100 0.57 不同局 38
+[b2 rand0.25-argmax t0 all          ] kpm  20.34 死 0.156 k100  3.13 接受 0.0/5.6/0.0/19.7 不同局 49 掩掉被选 0/接受 0 (2s)
+[b2 rand0.25-argmax t0 course+shower] kpm  20.34 死 0.156 k100  3.13 接受 0.0/5.6/0.0/19.7 不同局 49 掩掉被选 0/接受 0 (2s)
+[b2 rand0.25-argmax t0 ring+mine    ] kpm   0.00 死 1.000 k100  0.00 接受 0.0/0.0/0.0/0.0 不同局 61 掩掉被选 0/接受 0 (1s)
+[b2 rand0.25-argmax t0 ring         ] kpm   0.00 死 1.000 k100  0.00 接受 0.0/0.0/0.0/0.0 不同局 61 掩掉被选 0/接受 0 (1s)
+[b2 rand0.25-argmax t0 mine         ] kpm   0.00 死 1.000 k100  0.00 接受 0.0/0.0/0.0/0.0 不同局 61 掩掉被选 0/接受 0 (1s)
+[b2 rand0.25-argmax t0 all+F        ] kpm  14.00 死 0.328 k100  2.17 接受 1.0/13.0/18.3/9.3 不同局 59 掩掉被选 0/接受 0 (2s)

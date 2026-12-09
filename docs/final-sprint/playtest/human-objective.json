@@ -1,0 +1,11 @@
+{
+  "data_source": "human players (server replay-verified, isBot=false)",
+  "isBot": false,
+  "n": 0,
+  "patternShare": {
+    "skills": null,
+    "runsUsed": 0
+  },
+  "skills": null,
+  "note": "占比 = 真人各局 extStats.patterns[i].energySpent 汇总后归一化；由 tools/playtest/human_report.py 从 /api/admin/export 的 isBot=false 行生成，不含任何 AI 虚拟玩家数据。 目前没有真人数据（n=0），skills 为 null。"
+}

@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-09T09:46:42+08:00",
+ "generated_at": "2026-12-09T16:44:36+08:00",
  "data_kind": "AI 虚拟玩家数据，无真人数据",
- "total_bytes": 4313163,
- "file_count": 252,
+ "total_bytes": 4754693,
+ "file_count": 303,
  "files": [
   {
    "origin_path": "tools/train/runs/student-s1/args.json",
@@ -12,7 +12,7 @@
    "origin_sha256": "ccf323e2a5b91fcc509df3a5ca0f469de8cbbcd5f1c1e3db6a6e74e2951a3f88",
    "origin_bytes": 1001,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/config.used.json",
@@ -22,7 +22,7 @@
    "origin_sha256": "42001ece07433eba9ce221ae9878fb18ef661c282f5d5159ee5bb1d89e8117ba",
    "origin_bytes": 2137,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/eval/presets_00080.json",
@@ -32,7 +32,7 @@
    "origin_sha256": "fe2b5b7940a8b2ce67fb17559b34d327af0a2a512e42fb202aae59cee036d50f",
    "origin_bytes": 6104,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/eval/presets_00320.json",
@@ -42,7 +42,7 @@
    "origin_sha256": "e0476e8b43628c593a250d3a063b08671250483f30c26c444733f9a01ed0b30f",
    "origin_bytes": 6114,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/eval/presets_00960.json",
@@ -52,7 +52,7 @@
    "origin_sha256": "7afafa63efe6d0dd6491a4a551c5c1c8c6f0e9bb23f2870422461f05c179e4cd",
    "origin_bytes": 6091,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/eval/presets_01440.json",
@@ -62,7 +62,7 @@
    "origin_sha256": "f19747ae3c697330f11438d71291600e39ac3f26f7c2dab89593a9eaf0087472",
    "origin_bytes": 6115,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/eval/presets_01960.json",
@@ -72,7 +72,7 @@
    "origin_sha256": "5101a69b40fef0754ec31c71cef5a514aaf86c3e2b453aa45fc2861bce7ee281",
    "origin_bytes": 6102,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/eval_checkpoints.json",
@@ -82,7 +82,7 @@
    "origin_sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
    "origin_bytes": 9821,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/launch.json",
@@ -92,17 +92,17 @@
    "origin_sha256": "41fa17171ab559da6d4c2f032d330431e26fcf2445c585029a0ba9c2fbd2339f",
    "origin_bytes": 1655,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/log.csv",
    "new_path": "docs/final-sprint/evidence/train/student-s1/log.csv",
-   "sha256": "aa553b07b749d1d99fb180e090d605042c9d161296971ae94ed6e4c308dfa73e",
-   "bytes": 117112,
+   "sha256": "67b6ae00562bdf9f474c94edbcf6b7e9ca23698f6594ec1e9ccc6bc55adf1b55",
+   "bytes": 58974,
    "origin_sha256": "832135c3f3249c01cc4cd2a9b77343a5c05b51c8a5234c995e7ee18dc965acad",
    "origin_bytes": 559305,
-   "sampled": "抽样：原 1976 行，保留 396 行（首末行 + 全部含 eval_* 值的行 + 每 5 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 1976 行，保留 185 行（首末行 + 全部含 eval_* 值的行 + 每 14 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s1/train.log",
@@ -112,7 +112,7 @@
    "origin_sha256": "4f53a4c7a6dbe870e60058b3fdf75207ff1fe8dc5cac2fcefac2114b8fecf425",
    "origin_bytes": 21739,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/args.json",
@@ -122,7 +122,7 @@
    "origin_sha256": "7de8d49a1ff2406f3a938d05f78a0aa0e7f9aabf3af7dbbd230800c2d554571b",
    "origin_bytes": 1223,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/config.used.json",
@@ -132,7 +132,7 @@
    "origin_sha256": "9d178b5306c955c02dbafd72431e48c4dc1f97013db4deffbec7ee5a26ba8abc",
    "origin_bytes": 3342,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00040.json",
@@ -142,7 +142,7 @@
    "origin_sha256": "3176c8d25445d84dc48d7f4378b9189c274dde840070676f5159dfbc7223ac55",
    "origin_bytes": 2888,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00080.json",
@@ -152,7 +152,7 @@
    "origin_sha256": "487807c7113d6637306a040c2e20e7a07b88236a22bab531f6d13220aef5599a",
    "origin_bytes": 2879,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00120.json",
@@ -162,7 +162,7 @@
    "origin_sha256": "4be9d9e0e4f823f26c24674c16b1519bb1915b374f51ae6ce9e9e6eaf5028d3a",
    "origin_bytes": 2894,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00160.json",
@@ -172,7 +172,7 @@
    "origin_sha256": "57d33d69e4d01961fca9a2eb17503633211a1592d04766df148030dedb3486a8",
    "origin_bytes": 2919,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00200.json",
@@ -182,7 +182,7 @@
    "origin_sha256": "fb0df7d195815952cc4e5663ace67316e39d262a997e875987e811f95f487d3a",
    "origin_bytes": 2901,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00240.json",
@@ -192,7 +192,7 @@
    "origin_sha256": "a563f91b2653247bf25775c19f002c4ca3756ef59ee66823373c86173bdc9287",
    "origin_bytes": 2881,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00280.json",
@@ -202,7 +202,7 @@
    "origin_sha256": "297cb80d3571874cdbe5853104e405c3534c32671a4d782768cffbd670583a75",
    "origin_bytes": 2908,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00320.json",
@@ -212,7 +212,7 @@
    "origin_sha256": "cb2af69a54ebadd49c2c38cfd29960ef9ebbb8732fa1821fd8b8507038270f3f",
    "origin_bytes": 2903,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00360.json",
@@ -222,7 +222,7 @@
    "origin_sha256": "38ba5e729d5bdc5624ee47685540de22a42c6d15b87dd69aee0e4b12091c0cdb",
    "origin_bytes": 2877,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00400.json",
@@ -232,7 +232,7 @@
    "origin_sha256": "5860785cba86466ae290b1202f7fa639dab08f1f76574e92b6c0f0f1d8be8f90",
    "origin_bytes": 2930,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00440.json",
@@ -242,7 +242,7 @@
    "origin_sha256": "30a757b21cc848765fea6f182191391b4a06397e8208220ca93006acccd257fc",
    "origin_bytes": 2887,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00480.json",
@@ -252,7 +252,7 @@
    "origin_sha256": "b163e0d5bc2cb263cf6c4d7bca8fa1655e67be71dfde3eacae4194648a00a238",
    "origin_bytes": 2907,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00520.json",
@@ -262,7 +262,7 @@
    "origin_sha256": "6af9007e519f79a2152bf479e24c5c2354bc3cdabffc77bc05314ca4157141e5",
    "origin_bytes": 2889,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00560.json",
@@ -272,7 +272,7 @@
    "origin_sha256": "4078db3456a9fdf5b65dfab8e368309f09371528603bd90ba117d0e049b2a8c0",
    "origin_bytes": 2870,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00600.json",
@@ -282,7 +282,7 @@
    "origin_sha256": "96f20c4c082491790df4fe6ebfda84d27d9bc4a8bfc2edd9c47810a6635ce847",
    "origin_bytes": 2913,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00640.json",
@@ -292,7 +292,7 @@
    "origin_sha256": "fc6a7bcbca770da1de6f2156247c419ae5b1e32979a0fad762ac3d15ee0cdfcd",
    "origin_bytes": 2933,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00680.json",
@@ -302,7 +302,7 @@
    "origin_sha256": "9912a5c5899724f0902897357af62858042730913ca2e0c8b6bef42ad73b4ebe",
    "origin_bytes": 2926,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00720.json",
@@ -312,7 +312,7 @@
    "origin_sha256": "f11d271a4c39628e59b635f5fc744f22a4492e69d36d164d1680e92720f39419",
    "origin_bytes": 2883,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00760.json",
@@ -322,7 +322,7 @@
    "origin_sha256": "8bea89de2a717363cfe8f592c8a7e7be5e6fb1e3773a3ffa6d4b9c813e7b4256",
    "origin_bytes": 2900,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00800.json",
@@ -332,7 +332,7 @@
    "origin_sha256": "b66b112f4e44cf55f850683ee746c44736abbafef157b0347c5ced5388c56917",
    "origin_bytes": 2925,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00840.json",
@@ -342,7 +342,7 @@
    "origin_sha256": "aaab66bea0aefc1cbab4e85cb25ba453063ebc1bf23af4e359d625094ac501e3",
    "origin_bytes": 2883,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00880.json",
@@ -352,7 +352,7 @@
    "origin_sha256": "0feaadd826fe27d418672792ce91c355f5fa57ec16b499ed700967a999b0cd37",
    "origin_bytes": 2879,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00920.json",
@@ -362,7 +362,7 @@
    "origin_sha256": "c34dc1747d369f908496bf9ff55bf0da6c29cd1882362fc1264244484ec8011b",
    "origin_bytes": 2928,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_00960.json",
@@ -372,7 +372,7 @@
    "origin_sha256": "ea0473a888b2eda45f0f8b3cb85be4b80725881b34a9c4046415856d99acbebc",
    "origin_bytes": 2914,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01000.json",
@@ -382,7 +382,7 @@
    "origin_sha256": "7d3f3b1113619cfc9b5deaa0e22111fec5d3cd6e3fe9c3a233493583e8b3af75",
    "origin_bytes": 2872,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01040.json",
@@ -392,7 +392,7 @@
    "origin_sha256": "e3f9739c76b24f39cb89c0c5a2427ca49bc41a3860262716e2bebf4d833b234d",
    "origin_bytes": 2881,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01080.json",
@@ -402,7 +402,7 @@
    "origin_sha256": "dab4d5c0e16f2d137027928ae66dfe000ba5ecac28dc8bb8f79bb6646ead8d00",
    "origin_bytes": 2931,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01120.json",
@@ -412,7 +412,7 @@
    "origin_sha256": "3427a56e4a959e8f44dc3c6623cb0909550c6dc23dad024079d4e33a8647051f",
    "origin_bytes": 2921,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01160.json",
@@ -422,7 +422,7 @@
    "origin_sha256": "7b151ad0e01beaee74f03b2a30854bb99d0867857d9d60717babed980d058839",
    "origin_bytes": 2913,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01200.json",
@@ -432,7 +432,7 @@
    "origin_sha256": "e6445f7bdfef013b877fc037ccf038bf5ea8349215beabd3bf859bcfa986637f",
    "origin_bytes": 2901,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01240.json",
@@ -442,7 +442,7 @@
    "origin_sha256": "2e9829755196eb940a00fb60c9a15038332674a4752184c1d56d3c698e5306ff",
    "origin_bytes": 2921,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01280.json",
@@ -452,7 +452,7 @@
    "origin_sha256": "4c7ab9c88f35724bd90a9e84c15c53a3dd1df02e3f45d64b37de9850210e5857",
    "origin_bytes": 2954,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01320.json",
@@ -462,7 +462,7 @@
    "origin_sha256": "8d68eba284aaf0dd3ab657a05e210f2792bb186e4b52ec45427c750f181b77e3",
    "origin_bytes": 2894,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01360.json",
@@ -472,7 +472,7 @@
    "origin_sha256": "85b6c8e6d15870bac3f0f9d75c4fb16d0a699856e20b7ff6204c74a8f11e94b2",
    "origin_bytes": 2911,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01400.json",
@@ -482,7 +482,7 @@
    "origin_sha256": "eda4e96c26fa57fd55434d97295628102f559a91af6b9d2e264c40dbdcebcdac",
    "origin_bytes": 2920,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01440.json",
@@ -492,7 +492,7 @@
    "origin_sha256": "d2741c6907725ee41f3a397d07206f830d227cc12d2f39bfe0d81ca9788c6e83",
    "origin_bytes": 2901,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01480.json",
@@ -502,7 +502,7 @@
    "origin_sha256": "8d8fe0015d7350dca3a6096649778a182de1e90b3e5689fbaa457ec15211457d",
    "origin_bytes": 2877,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01520.json",
@@ -512,7 +512,7 @@
    "origin_sha256": "745f3299e8adb9eea67c57ec4cf8bdf9dae15a50ae64f9667b1946263fd90ce7",
    "origin_bytes": 2939,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01560.json",
@@ -522,7 +522,7 @@
    "origin_sha256": "4a82608832b2148bd08a9469c13296353d4e040c574f5fe247b0be9142308add",
    "origin_bytes": 2919,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01600.json",
@@ -532,7 +532,7 @@
    "origin_sha256": "00b9c37ef58209ec40a86eb5f0be11b42d108f2dc77d748c55eaaec5ddb15727",
    "origin_bytes": 2888,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01640.json",
@@ -542,7 +542,7 @@
    "origin_sha256": "8f3cd6815c2d10987066875374a12fafa8747f0ee2f06c1192f5cb7bf7a631a4",
    "origin_bytes": 2956,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01680.json",
@@ -552,7 +552,7 @@
    "origin_sha256": "4f07b953b1ef8e51e4172d6b742f6f72981896f148d806f4fdf7ef6ffabaf919",
    "origin_bytes": 2903,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01720.json",
@@ -562,7 +562,7 @@
    "origin_sha256": "8cbaa991079aa600119a811ab18797d10f949fb447edb5da3138f566ea157ede",
    "origin_bytes": 2880,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01760.json",
@@ -572,7 +572,7 @@
    "origin_sha256": "d595960f49fb76a1014718742af067922f797d08b12375343327fb6f48667aab",
    "origin_bytes": 2918,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01800.json",
@@ -582,7 +582,7 @@
    "origin_sha256": "ad5c30ac63e4cb67471e3db44dd200762d6e2b7ea16286be166f4718dd8cd5f5",
    "origin_bytes": 2926,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01840.json",
@@ -592,7 +592,7 @@
    "origin_sha256": "71a7df01aefe777dcba4d6f80e46bbe316da13d40373ec3e18872272a8edca8d",
    "origin_bytes": 2913,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01880.json",
@@ -602,7 +602,7 @@
    "origin_sha256": "23731feae8b6a440efb2a6bb88c2754e5fc5091b2becdb2118a7779d789d7f78",
    "origin_bytes": 2916,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01920.json",
@@ -612,7 +612,7 @@
    "origin_sha256": "b2e35052d2dc4faf6cb0b5bd2cc1ddcfb82f6108be53ddd1e1af03f2e9a9e99d",
    "origin_bytes": 2896,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_01960.json",
@@ -622,7 +622,7 @@
    "origin_sha256": "59a0c1c9b95e29c4e9b2befb99d2c4635e3030fdcbba1aa7c591cd54206fe8c3",
    "origin_bytes": 2926,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02000.json",
@@ -632,7 +632,7 @@
    "origin_sha256": "a78f1da917d7558a9a05a386a8956105e5bd1be6f6e7620b84cc6c5189d11443",
    "origin_bytes": 2912,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02040.json",
@@ -642,7 +642,7 @@
    "origin_sha256": "fd031334faa1638d600ef436f138dc7ce96b7de2b810b352153ec677d28c615c",
    "origin_bytes": 2946,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02080.json",
@@ -652,7 +652,7 @@
    "origin_sha256": "9e73e2e03932d6586ad1f942fc109dec7276ffaef194528643e81ce98a48fea0",
    "origin_bytes": 2923,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02120.json",
@@ -662,7 +662,7 @@
    "origin_sha256": "9edf3b2fbb45bae88cd9388106310f13de21ccdf808cf9f15110930b1fee3501",
    "origin_bytes": 2934,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02160.json",
@@ -672,7 +672,7 @@
    "origin_sha256": "877eb5c85e1ed70b231bfa148477da0f1ddd7b55891b4d7130d17f09da779a2b",
    "origin_bytes": 2886,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02200.json",
@@ -682,7 +682,7 @@
    "origin_sha256": "9261d40de484963a1624af311c05fb66f4acadf5c2f96b0a653c6b721be4537f",
    "origin_bytes": 2916,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02240.json",
@@ -692,7 +692,7 @@
    "origin_sha256": "b1cd02809ac2e1a71178955e107adaeec9bad880c9cda96538b7859f3cf12209",
    "origin_bytes": 2875,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02280.json",
@@ -702,7 +702,7 @@
    "origin_sha256": "bfc0d6e2767614dd566e4f0305ab05f7390314f56c538d684408250ae010e44b",
    "origin_bytes": 2899,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval/presets_02289.json",
@@ -712,7 +712,7 @@
    "origin_sha256": "9eb134bf514be499b94c5e0d2088939ecb521bd35450fd7134228ce905803a00",
    "origin_bytes": 2897,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval_presets.csv",
@@ -722,7 +722,7 @@
    "origin_sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
    "origin_bytes": 9664,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval_watch.json",
@@ -732,7 +732,7 @@
    "origin_sha256": "e422e62e320aa4a98b86e2d85f33275ffa995b415c4e02eb60ffb8953a35a2d0",
    "origin_bytes": 282,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/eval_watch.log",
@@ -742,7 +742,7 @@
    "origin_sha256": "51f8af7a927db9a0c6cefbe78ac642702286abb6edf9bcc2a32877a5512c5737",
    "origin_bytes": 16455,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/init_from.json",
@@ -752,7 +752,7 @@
    "origin_sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
    "origin_bytes": 201,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/launch.json",
@@ -762,17 +762,17 @@
    "origin_sha256": "fa7bafdf6ef5b6ab7ad9a84ac436fe9b6606f9a5a6b09135b71c8000cfb13f17",
    "origin_bytes": 1931,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/log.csv",
    "new_path": "docs/final-sprint/evidence/train/student-s2/log.csv",
-   "sha256": "c73f9953a10b5cef8bf2d50f3a112fbc83ae6f78bc8149dd1092e56af61be2e1",
-   "bytes": 148562,
+   "sha256": "4a142ec58e6e9e196256293ff6dc1826d6410c486f2715c20151a1ade21cd094",
+   "bytes": 66879,
    "origin_sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
    "origin_bytes": 768347,
-   "sampled": "抽样：原 2290 行，保留 421 行（首末行 + 全部含 eval_* 值的行 + 每 6 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 2290 行，保留 174 行（首末行 + 全部含 eval_* 值的行 + 每 16 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/summary.json",
@@ -782,7 +782,7 @@
    "origin_sha256": "ffc3f4e49006a633ae390b5a4940bf71fcb9299126a914eb89265a2b2c3b91ee",
    "origin_bytes": 1890,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s2/train.log",
@@ -792,7 +792,7 @@
    "origin_sha256": "c574daecf8767e86597fce173f80cdf54c7abf12a43877cd57a013c2fd3a124b",
    "origin_bytes": 22008,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/args.json",
@@ -802,7 +802,7 @@
    "origin_sha256": "17c68737ebdf0f531ac9f4337560754effc7cb91693e0d14d1c52d4077f817e6",
    "origin_bytes": 1257,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/config.used.json",
@@ -812,7 +812,7 @@
    "origin_sha256": "4e8d08d28946df8ea5efe0df86dd866a373ded327f73a9a73b21d836d45c281d",
    "origin_bytes": 3951,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00040.json",
@@ -822,7 +822,7 @@
    "origin_sha256": "fe577028c1a95aac32a050342f799497005bcb477f4a8cfe6b74a72f7bc8804a",
    "origin_bytes": 3666,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00080.json",
@@ -832,7 +832,7 @@
    "origin_sha256": "f53e4cd9ed84a3b2122cfa0c6bdbd5b144fe879b164a8be692eae3673ed1b969",
    "origin_bytes": 3613,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00120.json",
@@ -842,7 +842,7 @@
    "origin_sha256": "190a5ac08f3e0b684b60e29de845735ab8f271f0b29536178136351f25855c37",
    "origin_bytes": 3597,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00160.json",
@@ -852,7 +852,7 @@
    "origin_sha256": "215cec02440394083d306ea4ea16e6436c61b653588bd8926966ab26ddcb55ab",
    "origin_bytes": 3632,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00200.json",
@@ -862,7 +862,7 @@
    "origin_sha256": "b4f00df7b84eee17f92f8d5023b4a9e3d7ef829b622961780ef6958f071b6b2b",
    "origin_bytes": 3611,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00240.json",
@@ -872,7 +872,7 @@
    "origin_sha256": "004b4a7982b1bdbdefb7532beaff990a6100685285ac67d047f0b33987109b5a",
    "origin_bytes": 3646,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00280.json",
@@ -882,7 +882,7 @@
    "origin_sha256": "179907e8add89160fae543986508d3f65843d5e9551e1f0c7aef00c1cac95599",
    "origin_bytes": 3595,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00320.json",
@@ -892,7 +892,7 @@
    "origin_sha256": "acf81fd4da93e44ea9243e219570f8cb38303d783f5fbb1378da27168c47cc14",
    "origin_bytes": 3617,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00360.json",
@@ -902,7 +902,7 @@
    "origin_sha256": "af241b6cdc14d5e4322e22d170d63db330870cfcb915f40adc78090ab90334b2",
    "origin_bytes": 3588,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00400.json",
@@ -912,7 +912,7 @@
    "origin_sha256": "4175dfa5e7eacee9fa13a42c03d515d0e055aa98a5b76f90081510451d6487b1",
    "origin_bytes": 3613,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00440.json",
@@ -922,7 +922,7 @@
    "origin_sha256": "d336e446229be3ee8b85952593c2c528e54f0a26ffbd33605b94d5256b2aeb65",
    "origin_bytes": 3589,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00480.json",
@@ -932,7 +932,7 @@
    "origin_sha256": "b30031192bd65da675d422dee5eb836314e54a1a883fbe8b24038d5865096fca",
    "origin_bytes": 3611,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00520.json",
@@ -942,7 +942,7 @@
    "origin_sha256": "c4685780ac25b85a3697322fccc4aaff664e711a1973ca2f997336172ce51967",
    "origin_bytes": 3599,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00560.json",
@@ -952,7 +952,7 @@
    "origin_sha256": "8039c15b783fb239ac6b34809164e93a935bb421888cd939c6527ca9ddaf6884",
    "origin_bytes": 3607,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00600.json",
@@ -962,7 +962,7 @@
    "origin_sha256": "f3d57db221c729b3aa0269dcfd6b769ae157b63aaa64b88e7ceaffb11ed14401",
    "origin_bytes": 3630,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00640.json",
@@ -972,7 +972,7 @@
    "origin_sha256": "c625e044c4750e5aa7b69ce57fe5ec4f8696d849876dec6a940891191edc1f5b",
    "origin_bytes": 3595,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00680.json",
@@ -982,7 +982,7 @@
    "origin_sha256": "9f9dc1ff463f0483ecf867a9d006063df74d3f2db5cc8407321cf5b3b70a4ca5",
    "origin_bytes": 3594,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00720.json",
@@ -992,7 +992,7 @@
    "origin_sha256": "864033c2c7019bd485d72143c377ae1afaf26d8373551bbc87eb0691a3e4d989",
    "origin_bytes": 3617,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00760.json",
@@ -1002,7 +1002,7 @@
    "origin_sha256": "d095a7d1ae8cc4cb17ad8b15d147663f496c3caacfbd39463d62371cc3541e56",
    "origin_bytes": 3627,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00800.json",
@@ -1012,7 +1012,7 @@
    "origin_sha256": "86e1b6739995048b111361d30d73c6039d4bc702de0c9afcac2bdbc1ae40f4cb",
    "origin_bytes": 3623,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00840.json",
@@ -1022,7 +1022,7 @@
    "origin_sha256": "b33eacb18cdc368022d27710e2f074fd894bb0acf785ad4015d956366c4f4f60",
    "origin_bytes": 3656,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00880.json",
@@ -1032,7 +1032,7 @@
    "origin_sha256": "b8dfbed55b534938c6083a3945ec3b36044bcaf35e7000f9f57c5b7733a6ea67",
    "origin_bytes": 3618,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00920.json",
@@ -1042,7 +1042,7 @@
    "origin_sha256": "57b75fff44a86219f4ab35e300962e9d734605e4fe19e63daa0fb2263f378c0f",
    "origin_bytes": 3595,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_00960.json",
@@ -1052,7 +1052,7 @@
    "origin_sha256": "1ad79097da71a8958675881a854bbe9a12b186475bd17022d09a40123dcb1487",
    "origin_bytes": 3638,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01000.json",
@@ -1062,7 +1062,7 @@
    "origin_sha256": "4a7d6451ea73c074fa1fe27ce7347897ca49c8cb80de95b253b2c5b6be684b7a",
    "origin_bytes": 3626,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01040.json",
@@ -1072,7 +1072,7 @@
    "origin_sha256": "6e20481b76111f91e2fead1d0e38cf7205c2b1e935306b865bc6d524fea3bc21",
    "origin_bytes": 3634,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01080.json",
@@ -1082,7 +1082,7 @@
    "origin_sha256": "9ac811ebc47455aaf17c408422508d18e280cb9a16733336d380c9f8fffb3750",
    "origin_bytes": 3608,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01120.json",
@@ -1092,7 +1092,7 @@
    "origin_sha256": "f4b8fd1d510f09002fc1104b99fc95c1d7ee166f0d46d68bfeccb84763f943b2",
    "origin_bytes": 3624,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01160.json",
@@ -1102,7 +1102,7 @@
    "origin_sha256": "75ce9c4ece3594c23dc63194254bae995128b2d1ce445ccb755aa16a85059731",
    "origin_bytes": 3638,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01200.json",
@@ -1112,7 +1112,7 @@
    "origin_sha256": "a9700800a61187fc9881b2faa3e36eb5640fef11d3910394a7f5daac8d6d6c52",
    "origin_bytes": 3600,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01240.json",
@@ -1122,7 +1122,7 @@
    "origin_sha256": "718b4489941c800e5467ad17016c857a0014d151e63af314d2020dbdd5773963",
    "origin_bytes": 3625,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01280.json",
@@ -1132,7 +1132,7 @@
    "origin_sha256": "0860389eb79923e9e41ca56980e74ef3165ba7dfa0a932c5d699726c931fcf7a",
    "origin_bytes": 3574,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01320.json",
@@ -1142,7 +1142,7 @@
    "origin_sha256": "2ca5323ff19ec87935a36f0aa1b0e2957662c30233c42244e10a5e896152f1dc",
    "origin_bytes": 3660,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01360.json",
@@ -1152,7 +1152,7 @@
    "origin_sha256": "e7c03856ea8613ed792153cc47e51ec1129c25a029125c8f33ecd20bd8db14d2",
    "origin_bytes": 3667,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01400.json",
@@ -1162,7 +1162,7 @@
    "origin_sha256": "d7eca5684c2071700f220932346f3f49de9e51e88cb00a3373c3903bd00dbf59",
    "origin_bytes": 3648,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01440.json",
@@ -1172,7 +1172,7 @@
    "origin_sha256": "151062d208e5d7bd6d44ff7ff431db22ccc28913b3d998cbceaa4f3ee1252c0a",
    "origin_bytes": 3677,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01480.json",
@@ -1182,7 +1182,7 @@
    "origin_sha256": "838eea12e1c96736bfcd362152d0e5a06462e36562dbf79bf787063260aff66b",
    "origin_bytes": 3623,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01520.json",
@@ -1192,7 +1192,7 @@
    "origin_sha256": "0dc0d5f1cab2f4a6947c2d08c20f315c534e633226b6f2cefd4b6b52e4e4adf0",
    "origin_bytes": 3611,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval/presets_01526.json",
@@ -1202,7 +1202,7 @@
    "origin_sha256": "a0eeac7c3c31d783a5eb6b2883fef7915b3666db719f3506af2f0c3d6c6d0528",
    "origin_bytes": 3600,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval_presets.csv",
@@ -1212,7 +1212,7 @@
    "origin_sha256": "62bbf34cd276cf9d7127987035e0e5c19353bea2632514dfc2fd03f430ede19f",
    "origin_bytes": 8026,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval_watch.json",
@@ -1222,7 +1222,7 @@
    "origin_sha256": "789eb2423323e39cdfb3f8eb05e793ead34345f4b80725b7cca491218d4a35bb",
    "origin_bytes": 352,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/eval_watch.log",
@@ -1232,7 +1232,7 @@
    "origin_sha256": "7d5ab3e231ed8ecc80951cb2ca7d8c21d6bbec42c64459dee7369e67000fec16",
    "origin_bytes": 13799,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/init_from.json",
@@ -1242,7 +1242,7 @@
    "origin_sha256": "4b977936649985bd2307152471a41428a181e574615bf2d4aa5650ca64efa99f",
    "origin_bytes": 201,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/launch.json",
@@ -1252,17 +1252,17 @@
    "origin_sha256": "5794b8c3d8b1e255c098bbd01a36346fb52e068e9e797018e5127cb16f4d218d",
    "origin_bytes": 2103,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/log.csv",
    "new_path": "docs/final-sprint/evidence/train/student-s3/log.csv",
-   "sha256": "fcdceb9038642842c2245db2f672dcc6fb2bef9e98539478940b69c4d96952db",
-   "bytes": 182373,
+   "sha256": "bb4e6871096951a494f9765a528579472be96b18f198a576738458ec0d4ef6a4",
+   "bytes": 86864,
    "origin_sha256": "74779b452b93a87db59b78640ec100d235cebf24f477c1b7776e971c05bc55a7",
    "origin_bytes": 709089,
-   "sampled": "抽样：原 1527 行，保留 383 行（首末行 + 全部含 eval_* 值的行 + 每 4 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 1527 行，保留 175 行（首末行 + 全部含 eval_* 值的行 + 每 11 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/summary.json",
@@ -1272,7 +1272,7 @@
    "origin_sha256": "d63ea833f925c927d0f608f2484244506c1fe87c5220566cab8205f13f005c71",
    "origin_bytes": 1896,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3/train.log",
@@ -1282,7 +1282,7 @@
    "origin_sha256": "ac470df250422046944c06825f18255be6404ceb6ea58bd8c6ced937d2ed25cf",
    "origin_bytes": 14947,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/args.json",
@@ -1292,7 +1292,7 @@
    "origin_sha256": "f488efce0ba2d8910bcb2dcf9e6c563a7a4098ee902a7241d3a42284d5286694",
    "origin_bytes": 1266,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/config.used.json",
@@ -1302,7 +1302,7 @@
    "origin_sha256": "e685bf4a038c7222a887ff6e9e58af15d8af982a0dad4214c670ce150aa4877b",
    "origin_bytes": 3954,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/eval/presets_00020.json",
@@ -1312,7 +1312,7 @@
    "origin_sha256": "7ea4475911a358c995fd815c1bcf738f96f0d0966da6b0c9c604af82f8ee4a9a",
    "origin_bytes": 3721,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/eval_presets.csv",
@@ -1322,7 +1322,7 @@
    "origin_sha256": "f53125d62c91a39a2f4980b4738ba52a84d2d321f00889e025b44aa1827da7fb",
    "origin_bytes": 841,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/init_from.json",
@@ -1332,7 +1332,7 @@
    "origin_sha256": "4b977936649985bd2307152471a41428a181e574615bf2d4aa5650ca64efa99f",
    "origin_bytes": 201,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/launch.json",
@@ -1342,7 +1342,7 @@
    "origin_sha256": "84dd94b579f0102aba52eb10fddcdf35fd4060919e08882371c2002a36851a00",
    "origin_bytes": 2100,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/log.csv",
@@ -1352,7 +1352,7 @@
    "origin_sha256": "0436aff9ddad6cfb5d1fbfbd25d30fc557923d687fb5f073b2a526992dc18e66",
    "origin_bytes": 9891,
    "sampled": "抽样：原 21 行，保留 21 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial/summary.json",
@@ -1362,7 +1362,7 @@
    "origin_sha256": "517f418e5091f445efe8eb1e9ac4de4cf68b219bb4c76bee4a4fea3e761d68d4",
    "origin_bytes": 1908,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/student-s3-trial.out",
@@ -1372,7 +1372,7 @@
    "origin_sha256": "69a2dc035b4685cb6a82cdf0e7d4a7635e73cb15a5efb4798d99a9027a2b76ed",
    "origin_bytes": 2032,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1/args.json",
@@ -1382,7 +1382,7 @@
    "origin_sha256": "c77d0879180bef540d77b690634941a3d1310e0fde870d662cc3c313a2f8e1c6",
    "origin_bytes": 1068,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1/config.used.json",
@@ -1392,7 +1392,7 @@
    "origin_sha256": "75e577eeae26b11bce466bef7422fcd5fbbfd08fd39988dc482ca19e013a1d6c",
    "origin_bytes": 3697,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1/launch.json",
@@ -1402,17 +1402,17 @@
    "origin_sha256": "5356878b083444870e4ccec81d4fe32ed5d6f895693279fec2de23f3ce0cff1a",
    "origin_bytes": 1844,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1/log.csv",
    "new_path": "docs/final-sprint/evidence/train/boss-b1/log.csv",
-   "sha256": "9ea5547650429147069a02d21c00801721ef02188d34f516c46629a5b5a3cb79",
-   "bytes": 190561,
+   "sha256": "f39ab6cebe6e63fafad137cbdbd8325f8a5a863e58babf0d0fcc2367fef8e275",
+   "bytes": 171051,
    "origin_sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
    "origin_bytes": 3368395,
-   "sampled": "抽样：原 7631 行，保留 383 行（首末行 + 全部含 eval_* 值的行 + 每 20 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 7631 行，保留 338 行（首末行 + 全部含 eval_* 值的行 + 每 51 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1/summary.json",
@@ -1422,7 +1422,7 @@
    "origin_sha256": "b777593f7a7ca0b3ebf11c99a997c25afb62467c55a827e24f30701bb569d149",
    "origin_bytes": 1623,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1/train.log",
@@ -1432,7 +1432,7 @@
    "origin_sha256": "b9c6f7346207c8c8648d4f98f91230e3d5d0cd0313eaa64c778acc7fcb1a0d07",
    "origin_bytes": 69921,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/args.json",
@@ -1442,7 +1442,7 @@
    "origin_sha256": "7a2ac2aada3063c2794def1f1398e0afee3ffc967eda1f0c7ab2ff66fc8587eb",
    "origin_bytes": 1080,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/config.used.json",
@@ -1452,7 +1452,7 @@
    "origin_sha256": "947edc8c47a9fe9d32ea867f1798949bf138fef5096a33cd8a77b4bbf209257b",
    "origin_bytes": 3148,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/eval_in_script.json",
@@ -1462,7 +1462,7 @@
    "origin_sha256": "f88d807a6524374111f41b351365a7ef1ec38598c33aaec58a994bd6cab9d0ae",
    "origin_bytes": 810,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/eval_in_trial_00100.json",
@@ -1472,7 +1472,7 @@
    "origin_sha256": "091d63cf800e60c80ff07ae7356f294e52cd6c639fb27b4a150b4c1f7939315d",
    "origin_bytes": 875,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/eval_script.json",
@@ -1482,7 +1482,7 @@
    "origin_sha256": "e1f218518f22c132e89eb8ee59d53ae51855c97a74f8a8cb70c122b5a0734033",
    "origin_bytes": 31210,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/eval_trial_00100.json",
@@ -1492,7 +1492,7 @@
    "origin_sha256": "c1b373e1282402c24cad1ea1fe1d978a6905f847b8d7eee3d1c2dcbf89ae91ce",
    "origin_bytes": 31053,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/launch.json",
@@ -1502,7 +1502,7 @@
    "origin_sha256": "4351577e0c1f5061a9927fadf2851d46a22560ff4837f18514510ae0871acf78",
    "origin_bytes": 1843,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial/log.csv",
@@ -1512,7 +1512,7 @@
    "origin_sha256": "1799253078bb978dbefc1534292c5bec2183d6b59ab75fa948b2277c66711480",
    "origin_bytes": 48784,
    "sampled": "抽样：原 102 行，保留 102 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-abort1/args.json",
@@ -1522,7 +1522,7 @@
    "origin_sha256": "5bebd2ed9767d5b76d60cd8fec06106ce618295362cdb3ccafc1c47872d4bace",
    "origin_bytes": 1067,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-abort1/config.used.json",
@@ -1532,7 +1532,7 @@
    "origin_sha256": "367b5e8d53411f6c24a0dee3fb1ef63c49e4192ff8e253636485962173f8958c",
    "origin_bytes": 3282,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-abort1/launch.json",
@@ -1542,7 +1542,7 @@
    "origin_sha256": "8ae06867951df665c1ec5356fc81080ba3f8a23e8c170c69b40b091e8e9bd631",
    "origin_bytes": 1843,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-abort1/log.csv",
@@ -1552,7 +1552,7 @@
    "origin_sha256": "90516bdd390e84b5b5f09f3f832957fc77a68fc052f7097630c73d503c7dacdd",
    "origin_bytes": 43351,
    "sampled": "抽样：原 92 行，保留 92 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-abort1/train.log",
@@ -1562,7 +1562,7 @@
    "origin_sha256": "838309c2b9796919489d560da39a6c8cbe5b836a21726d9fa0bf1770bea16aa8",
    "origin_bytes": 1142,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/eval_base_s1_00920.json",
@@ -1572,7 +1572,7 @@
    "origin_sha256": "db04c748157dc1710f6005d1be091368418443149adcb5282fbe52e8f73fc2b5",
    "origin_bytes": 6071,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/eval_trial1_00340.json",
@@ -1582,7 +1582,7 @@
    "origin_sha256": "db3a64c431ed76845a877dc3a77675957f7451426b204571c8a1f8809d9ecc88",
    "origin_bytes": 6088,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/eval_trial2control_00340.json",
@@ -1592,7 +1592,7 @@
    "origin_sha256": "f7f66980ac03d036089a669fdc819029f74d71730bfab259b2d7fabd047dc141",
    "origin_bytes": 6116,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial1/args.json",
@@ -1602,7 +1602,7 @@
    "origin_sha256": "9fb2bdd275c5f1d2f0b3c49fc8951cee314f9d781804bbaa9c1bbd26fe21ce2d",
    "origin_bytes": 1196,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial1/config.used.json",
@@ -1612,7 +1612,7 @@
    "origin_sha256": "790a48b64ceffd37665d42cd45c04914b56e91bacbb99bf11c27c1c6ed18ded0",
    "origin_bytes": 3079,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial1/launch.json",
@@ -1622,17 +1622,17 @@
    "origin_sha256": "2d448d7352b17f021b76c9a01f4ef389e2d4fd294392b17b6fa206cd9e64d79f",
    "origin_bytes": 1899,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial1/log.csv",
    "new_path": "docs/final-sprint/evidence/train/e2/trial1/log.csv",
-   "sha256": "ba71bff0f393146364fc68a4d90feb55228f05d009f395cdd9b2331a752212e6",
-   "bytes": 109009,
+   "sha256": "5dcc12e348337867ff35a5a9ba672b734a426aaac832ff72e630b43833c68548",
+   "bytes": 37330,
    "origin_sha256": "0cb2c5d2a38862831138ae577a35906992516bd09128c57d41c46170a24efa07",
    "origin_bytes": 109353,
-   "sampled": "抽样：原 343 行，保留 343 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 343 行，保留 115 行（首末行 + 全部含 eval_* 值的行 + 每 3 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial1.out",
@@ -1642,7 +1642,7 @@
    "origin_sha256": "3d1b538594a06edb25865357fa22b1937b33eb89af77f0cdf3601d2df30139c1",
    "origin_bytes": 3117,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial2-control/args.json",
@@ -1652,7 +1652,7 @@
    "origin_sha256": "eed8dbcb1f64d04bfef352ae8e6eaeb4aaabfd45bf23fdddc496b33295c41ac4",
    "origin_bytes": 1154,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial2-control/config.used.json",
@@ -1662,7 +1662,7 @@
    "origin_sha256": "e199f40bab8ab8bbafe50a779d2a285390588bcff94637d0d4ca6255f3b20658",
    "origin_bytes": 3007,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial2-control/launch.json",
@@ -1672,17 +1672,17 @@
    "origin_sha256": "6befae90b3783d31e2777a4cf571a8c7d0d69bcc5f9c092e44f3d811607fb810",
    "origin_bytes": 1881,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial2-control/log.csv",
    "new_path": "docs/final-sprint/evidence/train/e2/trial2-control/log.csv",
-   "sha256": "3001133f817a83411a4c333d97d5ec80a9592185c04000d6d034691354e21f0f",
-   "bytes": 74458,
+   "sha256": "094d6686f84c09a2a52a5b08ab048ef6ea6ecf2b2f38e2dabf1ff3d73c4298f3",
+   "bytes": 25842,
    "origin_sha256": "68c96882e57f59eea740b775987ee1a2f53aa0948b52a41b1d4a742eb4b3344b",
    "origin_bytes": 74801,
-   "sampled": "抽样：原 342 行，保留 342 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 342 行，保留 115 行（首末行 + 全部含 eval_* 值的行 + 每 3 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/e2/trial2-control.out",
@@ -1692,7 +1692,7 @@
    "origin_sha256": "ae31e217953b175c66e2a01c064cf0710622d6dda1769f67dd0ecfed4c24ec0d",
    "origin_bytes": 2667,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/negtest/in.json",
@@ -1702,7 +1702,7 @@
    "origin_sha256": "42d775f45c524c06c128e6b184c14165b7a62d5ff2ba23b898c590e872ec13fc",
    "origin_bytes": 121,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/negtest/in2.json",
@@ -1712,7 +1712,7 @@
    "origin_sha256": "b1a63a7a88814a3651649696eb979962f708ee560e327453e0bf4f8c2b561499",
    "origin_bytes": 123,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/negtest/out2.json",
@@ -1722,7 +1722,7 @@
    "origin_sha256": "c2ae6b2a7263c7889be8049ade88cb8f66b218387977a659f562407ea21bc742",
    "origin_bytes": 4522,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/random.json",
@@ -1732,7 +1732,7 @@
    "origin_sha256": "20c0db9cfb34a7e7c948de6a2def56b8298f2be919d34c777c6f2eb148b47b3b",
    "origin_bytes": 1339,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/s1_student_00080.json",
@@ -1742,7 +1742,7 @@
    "origin_sha256": "0f9dd9a5cfb7cdec7d08aaae291c1d7b31a99be93b8c6441325d449d8a3db9e9",
    "origin_bytes": 1860,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/still.json",
@@ -1752,7 +1752,7 @@
    "origin_sha256": "60cb4aa0339e7ac0f2d8537fbc55c1b691052b45e3a6c905b79e955c8acb55d8",
    "origin_bytes": 1338,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/trial1_00420.json",
@@ -1762,7 +1762,7 @@
    "origin_sha256": "b2ac43375a38c42203ae60cf0638b57469570f8ecc26d45aceb4b6e297054cbd",
    "origin_bytes": 1873,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/heldout/trial2_00200.json",
@@ -1772,7 +1772,7 @@
    "origin_sha256": "61d3382834ea11496d4a08b58a34b60eafea90fd3fe1a977794a98d7f6e1c41e",
    "origin_bytes": 1858,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/tiers/candidates.txt",
@@ -1782,7 +1782,7 @@
    "origin_sha256": "3d7d83d38ab94130cc0f790027edf022986d00b8b9ec3f521bb216a1abc30985",
    "origin_bytes": 676,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/tiers/eval_tiers.json",
@@ -1792,7 +1792,7 @@
    "origin_sha256": "3a7e7e85d378b53d929ba3920df9178b6c5f7b640474f18beed9c32ae3ff62f7",
    "origin_bytes": 284315,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/tiers/eval_tiers.log",
@@ -1802,7 +1802,7 @@
    "origin_sha256": "e4ee72f1c9f2bb980c4aa1f6fb6e1f922445316c29ad8d994f0c5410cb345f88",
    "origin_bytes": 14460,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/tiers/tables.md",
@@ -1812,7 +1812,7 @@
    "origin_sha256": "e565244bcaa198ecc38545e952f2890be5ddeb522886fba7f1b43eaf3976cb84",
    "origin_bytes": 3917,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/tiers/verify_casual_t1t2.json",
@@ -1822,7 +1822,7 @@
    "origin_sha256": "74875f38ea02185a6aecb5f8b697651f2882a6eb91bf62de3e6f788135189706",
    "origin_bytes": 19305,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/trial1.out",
@@ -1832,7 +1832,7 @@
    "origin_sha256": "3aa53273461e04a971030b20dd4844d9ca089d450d79267dfa586bd3c3495266",
    "origin_bytes": 8466,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/trial2.out",
@@ -1842,7 +1842,7 @@
    "origin_sha256": "0b885a8bc38793621964ef23ca16d9f2f225c570b7a24b7f143fdc6add4fa23d",
    "origin_bytes": 3149,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/train/runs/boss-b1-trial.out",
@@ -1852,7 +1852,367 @@
    "origin_sha256": "e7bb3a9fec2aef2fa0f81da3ba532458607085ec5697803a446b5b844ec92067",
    "origin_bytes": 1323,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-final/eval_boss_final.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-final/eval_boss_final.json",
+   "sha256": "d50f60d1d589e2fc7dfbf0d148937eff9d22be8c7a5dad5ecf07a409678125e4",
+   "bytes": 124943,
+   "origin_sha256": "d50f60d1d589e2fc7dfbf0d148937eff9d22be8c7a5dad5ecf07a409678125e4",
+   "origin_bytes": 124943,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-final/eval_boss_final.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-final/eval_boss_final.log",
+   "sha256": "5e15272db373675bb61231b32cdb8867bf6374e12188c5325f31645513735d42",
+   "bytes": 21982,
+   "origin_sha256": "5e15272db373675bb61231b32cdb8867bf6374e12188c5325f31645513735d42",
+   "origin_bytes": 21982,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-final/tables.md",
+   "new_path": "docs/final-sprint/evidence/train/boss-final/tables.md",
+   "sha256": "7ff57431da1578add3b5e5ae450fbad0f23d9fe74a2301e1fae8bb16e119038a",
+   "bytes": 12997,
+   "origin_sha256": "7ff57431da1578add3b5e5ae450fbad0f23d9fe74a2301e1fae8bb16e119038a",
+   "origin_bytes": 12997,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/args.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/args.json",
+   "sha256": "1fecaa2c45e47925d6606162850b007d263fc9b3a6f775bd867a0faa3f6944d1",
+   "bytes": 1157,
+   "origin_sha256": "1fecaa2c45e47925d6606162850b007d263fc9b3a6f775bd867a0faa3f6944d1",
+   "origin_bytes": 1157,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/config.used.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/config.used.json",
+   "sha256": "42e1957be9db28355f3fbc0611be5760559f4f040fd1dc22e5003c90be02c20f",
+   "bytes": 4026,
+   "origin_sha256": "42e1957be9db28355f3fbc0611be5760559f4f040fd1dc22e5003c90be02c20f",
+   "origin_bytes": 4026,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/eval_boss_watch.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/eval_boss_watch.json",
+   "sha256": "779c68838facb0391792955be0eb75f9fa333577c36b6f70cf01ebd2853a021b",
+   "bytes": 423,
+   "origin_sha256": "779c68838facb0391792955be0eb75f9fa333577c36b6f70cf01ebd2853a021b",
+   "origin_bytes": 423,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/eval_boss_watch.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/eval_boss_watch.log",
+   "sha256": "75433fd893ba8cbfac2ae339facd38f819dae341377bcb8d3807de12b67c95af",
+   "bytes": 5497,
+   "origin_sha256": "75433fd893ba8cbfac2ae339facd38f819dae341377bcb8d3807de12b67c95af",
+   "origin_bytes": 5497,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/eval_watch.csv",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/eval_watch.csv",
+   "sha256": "cf07ab4416fca5c0ddd62ac654f118b9838beb3bc7939d1b9af9da6dddd98122",
+   "bytes": 6560,
+   "origin_sha256": "cf07ab4416fca5c0ddd62ac654f118b9838beb3bc7939d1b9af9da6dddd98122",
+   "origin_bytes": 6560,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/init_from.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/init_from.json",
+   "sha256": "cbd8c7b87bc9a2622f89d46ef23b9fda49902d6e7fb035d01d62d766aecdf151",
+   "bytes": 193,
+   "origin_sha256": "cbd8c7b87bc9a2622f89d46ef23b9fda49902d6e7fb035d01d62d766aecdf151",
+   "origin_bytes": 193,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/launch.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/launch.json",
+   "sha256": "cb36807094619fdcac1aac27721a5be089ddd26f76762628575540d305e99387",
+   "bytes": 1976,
+   "origin_sha256": "cb36807094619fdcac1aac27721a5be089ddd26f76762628575540d305e99387",
+   "origin_bytes": 1976,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/log.csv",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/log.csv",
+   "sha256": "076d93fb625e6b38eba562e58b4f1215d47773ff36493786cb366ded6ff86816",
+   "bytes": 82454,
+   "origin_sha256": "3eaed3f3d913b59c7419d603ea460ea298b886b0744f2f603a4bb8cd531685e7",
+   "origin_bytes": 997965,
+   "sampled": "抽样：原 2290 行，保留 174 行（首末行 + 全部含 eval_* 值的行 + 每 16 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/patch_v7.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/patch_v7.json",
+   "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "bytes": 7684,
+   "origin_sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "origin_bytes": 7684,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/summary.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/summary.json",
+   "sha256": "7b233b5247e12ba955531301bf258c8341df54509c1219ff96d9e1094120750f",
+   "bytes": 1796,
+   "origin_sha256": "7b233b5247e12ba955531301bf258c8341df54509c1219ff96d9e1094120750f",
+   "origin_bytes": 1796,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-b2/train.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-b2/train.log",
+   "sha256": "4553aeebc208053811565025d96563aeb403e1f5ec7f6a6e8554e33bdc0369b1",
+   "bytes": 22087,
+   "origin_sha256": "4553aeebc208053811565025d96563aeb403e1f5ec7f6a6e8554e33bdc0369b1",
+   "origin_bytes": 22087,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/eval_diag.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/eval_diag.json",
+   "sha256": "4cb63bf6a06fb26d6ed3d9454b8c535097a52375d1e7ae13291efb767734a1b7",
+   "bytes": 191896,
+   "origin_sha256": "4cb63bf6a06fb26d6ed3d9454b8c535097a52375d1e7ae13291efb767734a1b7",
+   "origin_bytes": 191896,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/eval_diag.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/eval_diag.log",
+   "sha256": "976c7e8b547e6e01b926b179edcf00b94d15d8462f53ac69f2b8564f121e049d",
+   "bytes": 5903,
+   "origin_sha256": "976c7e8b547e6e01b926b179edcf00b94d15d8462f53ac69f2b8564f121e049d",
+   "origin_bytes": 5903,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/eval_diag_paired.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/eval_diag_paired.json",
+   "sha256": "66ecfde995ade998eb46aa99d0472316bc065aadcdc0117a742be89929084439",
+   "bytes": 13051,
+   "origin_sha256": "66ecfde995ade998eb46aa99d0472316bc065aadcdc0117a742be89929084439",
+   "origin_bytes": 13051,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/eval_mask.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/eval_mask.log",
+   "sha256": "9b1ea0f1dac79a8b0acf9fee75978bf41f909c9b940dcddb6c979a1b83fc6977",
+   "bytes": 1543,
+   "origin_sha256": "9b1ea0f1dac79a8b0acf9fee75978bf41f909c9b940dcddb6c979a1b83fc6977",
+   "origin_bytes": 1543,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/eval_table.md",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/eval_table.md",
+   "sha256": "2e22d719b6c09d27c42b33d6b44eda9dd334a9a4c8567cfee79689488e7edacf",
+   "bytes": 4473,
+   "origin_sha256": "2e22d719b6c09d27c42b33d6b44eda9dd334a9a4c8567cfee79689488e7edacf",
+   "origin_bytes": 4473,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/paired.md",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/paired.md",
+   "sha256": "86ff538ee76719767af67b4501f06eba512fda626b45888c1ef72014d40e7d0f",
+   "bytes": 6053,
+   "origin_sha256": "86ff538ee76719767af67b4501f06eba512fda626b45888c1ef72014d40e7d0f",
+   "origin_bytes": 6053,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-diag/smoke.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-diag/smoke.json",
+   "sha256": "f66b8ce4c02d66f2cf437e56c31fc8620f77fbfd23d43c75bd1447288f9c81af",
+   "bytes": 11035,
+   "origin_sha256": "f66b8ce4c02d66f2cf437e56c31fc8620f77fbfd23d43c75bd1447288f9c81af",
+   "origin_bytes": 11035,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/args.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/args.json",
+   "sha256": "0adca45275aaaf5638f6055ddf8bf6c618f604d17ab16a857a891f31d3e653c8",
+   "bytes": 1146,
+   "origin_sha256": "0adca45275aaaf5638f6055ddf8bf6c618f604d17ab16a857a891f31d3e653c8",
+   "origin_bytes": 1146,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/config.used.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/config.used.json",
+   "sha256": "5b71ffc335788d2c40739b459c551f38a7366e217544f43cb32f9a64aed7bcbf",
+   "bytes": 2250,
+   "origin_sha256": "5b71ffc335788d2c40739b459c551f38a7366e217544f43cb32f9a64aed7bcbf",
+   "origin_bytes": 2250,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/launch.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/launch.json",
+   "sha256": "43a7017535f2918583d42f9143c1811fb9663cfd7cc1837d73f3f9ae6e66412a",
+   "bytes": 1962,
+   "origin_sha256": "43a7017535f2918583d42f9143c1811fb9663cfd7cc1837d73f3f9ae6e66412a",
+   "origin_bytes": 1962,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/log.csv",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/log.csv",
+   "sha256": "ed6a394e646ee040ec3967e8633d0261c1fc45b2c2354067334efe20a9e106e0",
+   "bytes": 67500,
+   "origin_sha256": "52be56a2107bf2f85d668a1737006ef76febd891f7ab14ddaeca55a8803a1461",
+   "origin_bytes": 506511,
+   "sampled": "抽样：原 1146 行，保留 145 行（首末行 + 全部含 eval_* 值的行 + 每 8 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/patch_v7.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/patch_v7.json",
+   "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "bytes": 7684,
+   "origin_sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "origin_bytes": 7684,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/summary.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/summary.json",
+   "sha256": "d54cb7b46d217e7b8f4526f75092f1f77712f150e348ca6c146e3bf6a4d9410b",
+   "bytes": 1574,
+   "origin_sha256": "d54cb7b46d217e7b8f4526f75092f1f77712f150e348ca6c146e3bf6a4d9410b",
+   "origin_bytes": 1574,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-fresh/train.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-fresh/train.log",
+   "sha256": "7543ac961b375e032fbdaee902643e056562e36e3ef14767db239a76cddbb30f",
+   "bytes": 11587,
+   "origin_sha256": "7543ac961b375e032fbdaee902643e056562e36e3ef14767db239a76cddbb30f",
+   "origin_bytes": 11587,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/args.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/args.json",
+   "sha256": "403bc8128cba02580062453f355f1e64b639431c8c6a58f7d09389e10b867a54",
+   "bytes": 1189,
+   "origin_sha256": "403bc8128cba02580062453f355f1e64b639431c8c6a58f7d09389e10b867a54",
+   "origin_bytes": 1189,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/config.used.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/config.used.json",
+   "sha256": "59ea4fa6e3fb394374b028ba74bc4e93c66eecc86edad73022a2833e779709a3",
+   "bytes": 2282,
+   "origin_sha256": "59ea4fa6e3fb394374b028ba74bc4e93c66eecc86edad73022a2833e779709a3",
+   "origin_bytes": 2282,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/init_from.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/init_from.json",
+   "sha256": "28e956a136c3163bedcf1e24bca12b04081375785ee5699577eee1230c3a5e7f",
+   "bytes": 192,
+   "origin_sha256": "28e956a136c3163bedcf1e24bca12b04081375785ee5699577eee1230c3a5e7f",
+   "origin_bytes": 192,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/launch.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/launch.json",
+   "sha256": "41c6d76123d0d7d1a4739ac82f0f815688308d6d35fa653e1bbad40dc045ef6f",
+   "bytes": 2040,
+   "origin_sha256": "41c6d76123d0d7d1a4739ac82f0f815688308d6d35fa653e1bbad40dc045ef6f",
+   "origin_bytes": 2040,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/log.csv",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/log.csv",
+   "sha256": "1ad1edd5317608e37614e1988cdf5c648a8535b3509731e6e3bbe3ab5cb20ebe",
+   "bytes": 66424,
+   "origin_sha256": "9f59f49c36b90d9001e92eebbfc8a7fa471b3aa6cdc695da45b7634e1ec454fc",
+   "origin_bytes": 497957,
+   "sampled": "抽样：原 1146 行，保留 145 行（首末行 + 全部含 eval_* 值的行 + 每 8 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/patch_v7.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/patch_v7.json",
+   "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "bytes": 7684,
+   "origin_sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "origin_bytes": 7684,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/summary.json",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/summary.json",
+   "sha256": "d96b1bf88990fd368b69c479dc3dd0f24846209c606ae7d7a7420c2755260a72",
+   "bytes": 1807,
+   "origin_sha256": "d96b1bf88990fd368b69c479dc3dd0f24846209c606ae7d7a7420c2755260a72",
+   "origin_bytes": 1807,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/train/runs/boss-v7-explore/train.log",
+   "new_path": "docs/final-sprint/evidence/train/boss-v7-explore/train.log",
+   "sha256": "996e1dadfd239dd91a44287214374c772c2162254bec36820b49b00aa1f267ae",
+   "bytes": 11828,
+   "origin_sha256": "996e1dadfd239dd91a44287214374c772c2162254bec36820b49b00aa1f267ae",
+   "origin_bytes": 11828,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/baseline.json",
@@ -1862,17 +2222,17 @@
    "origin_sha256": "b4dad9df2382fcac661e436fb077f86aaf40221a98f5d247bb5f2ce54fdbae4a",
    "origin_bytes": 10046,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/candidates.jsonl",
    "new_path": "docs/final-sprint/evidence/balance/dryrun/candidates.jsonl",
-   "sha256": "2190c113a2f7c74504001f4db1c4aac8951b22390deab513a86a82ad22138dd3",
-   "bytes": 338724,
+   "sha256": "4cf887226ff8e9452181ae86331cc7b70081af0e461c718c641992b77b661cf4",
+   "bytes": 156766,
    "origin_sha256": "293a2e03672d2f8f203d6476fb1f604973ba34abe000dd4b39e5b81125b93a12",
    "origin_bytes": 1002133,
-   "sampled": "抽样：原 121 行，保留 41 行（每 3 行取 1 + 末行）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 121 行，保留 19 行（每 7 行取 1 + 末行）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/config.used.json",
@@ -1882,7 +2242,7 @@
    "origin_sha256": "7622cd4227e3b7fbcf06fea92958b70a01690c4b3e017c63fb1818a9d05afc4a",
    "origin_bytes": 1951,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/holdout.json",
@@ -1892,7 +2252,7 @@
    "origin_sha256": "f6aeaebb727915d7e2e5442a1de11a08fd6b4f7bea3904fe532d8ce29d956c95",
    "origin_bytes": 146348,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/holdout.out",
@@ -1902,7 +2262,7 @@
    "origin_sha256": "cd6385c3dffbb1b07da76debe6d7453f164b5a98333ae7af4b7a2911390cbbb3",
    "origin_bytes": 690,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/log.csv",
@@ -1912,7 +2272,7 @@
    "origin_sha256": "fd29d3510054e0e3f9801f744317af3eba931ebad303371859531334d635363a",
    "origin_bytes": 17385,
    "sampled": "抽样：原 121 行，保留 121 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/make_patch.out",
@@ -1922,7 +2282,7 @@
    "origin_sha256": "280d1e6b712c704ff7d28fcd370193e1ea87099244703fbf5fb2f22a5a9c3b64",
    "origin_bytes": 4407,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/param_table.json",
@@ -1932,7 +2292,7 @@
    "origin_sha256": "257ed94b84b3ad14a572c38137a4f01ccf431a19a53ddd2d1edd68b0117deff9",
    "origin_bytes": 10841,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/patch/changelog_v7.md",
@@ -1942,7 +2302,7 @@
    "origin_sha256": "6951c995551fded3fc565ab067a6e04f69cd5f4bbe24edd48497e97198bafeb1",
    "origin_bytes": 4233,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/patch/diff_v7.md",
@@ -1952,7 +2312,7 @@
    "origin_sha256": "18a2a995360331005eafb5117b4b91ede2cc46e526dec21e3fd1234cfdeb6322",
    "origin_bytes": 2662,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/patch/evidence_v7.json",
@@ -1962,7 +2322,7 @@
    "origin_sha256": "a0e73c745a1cbe5a7c8b1bd9821090f4901b43dc50183125db0e237b561f795a",
    "origin_bytes": 37613,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/patch/patch_v7.json",
@@ -1972,7 +2332,7 @@
    "origin_sha256": "13989e9acfc4c0993da2af6f882d8bb7dff55c582fd9d20eaaa443a636cb1b60",
    "origin_bytes": 7348,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/search.out",
@@ -1982,7 +2342,7 @@
    "origin_sha256": "18b05825da75be5a9a6e5f4fd6a366db82fc1129f3e5230f17e5c4cb4a13e6ae",
    "origin_bytes": 1775,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/baseline.json",
@@ -1992,17 +2352,17 @@
    "origin_sha256": "cd6ac659300eccf6b7bedb7eaf3a14ca0c9bb8344ecc83c7ec084d649f377469",
    "origin_bytes": 10090,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/candidates.jsonl",
    "new_path": "docs/final-sprint/evidence/balance/dryrun/share-both/candidates.jsonl",
-   "sha256": "3d45bb97850fba20a204d730eb6bfb6b455003c30ee5ecd148bb5f81453006f9",
-   "bytes": 336583,
+   "sha256": "86c22816fb8a3a95688c895b2345bd217229b7d6dcd0fdd7f14550fe16f9d91a",
+   "bytes": 156127,
    "origin_sha256": "e5109108b1b6d76bbb56ae3ea672ff98b347556ab920ddc376e582003813cc3d",
    "origin_bytes": 998928,
-   "sampled": "抽样：原 121 行，保留 41 行（每 3 行取 1 + 末行）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "sampled": "抽样：原 121 行，保留 19 行（每 7 行取 1 + 末行）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/config.used.json",
@@ -2012,7 +2372,7 @@
    "origin_sha256": "63f6bc37061e31ec6a69d16d586c9fa2acf4d6e1be5a43c641c79518cf13e557",
    "origin_bytes": 1951,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/holdout.json",
@@ -2022,7 +2382,7 @@
    "origin_sha256": "fe77c35373009ae4089b60c0aa7f0ead7192875b0c2fcd0364b2375facc70d0f",
    "origin_bytes": 147149,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/holdout.out",
@@ -2032,7 +2392,7 @@
    "origin_sha256": "74e556cf9c3d78f87bb62eb8582514b51bdad2a582fc4d8d76c2d4e8bd5f8d74",
    "origin_bytes": 690,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/log.csv",
@@ -2042,7 +2402,7 @@
    "origin_sha256": "4ede937cfd239c8f6cb5a1302761625b69ef8f1b401d2b27e250a83810fac3ea",
    "origin_bytes": 17321,
    "sampled": "抽样：原 121 行，保留 121 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/make_patch.out",
@@ -2052,7 +2412,7 @@
    "origin_sha256": "3cf2c9c96bd1f75e683ebeb02f1610c5a70f748126e965834476408613a40285",
    "origin_bytes": 4282,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/param_table.json",
@@ -2062,7 +2422,7 @@
    "origin_sha256": "257ed94b84b3ad14a572c38137a4f01ccf431a19a53ddd2d1edd68b0117deff9",
    "origin_bytes": 10841,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/patch/changelog_v7.md",
@@ -2072,7 +2432,7 @@
    "origin_sha256": "e30e8ba15c95b65037b08f4c9b461307bb81f96dc716e04ff4da92ba39fc23a3",
    "origin_bytes": 4096,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/patch/diff_v7.md",
@@ -2082,7 +2442,7 @@
    "origin_sha256": "88eab8fe06d88a74885f8db8f83be9d69a03d0f105a8e638a6a4434e1a74ba1e",
    "origin_bytes": 2733,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/patch/evidence_v7.json",
@@ -2092,7 +2452,7 @@
    "origin_sha256": "d0892f05dbf1d0e3e228ac04d1232e500174ef14a908f3e3a0f0bdc8ef5e8b0a",
    "origin_bytes": 38095,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/patch/patch_v7.json",
@@ -2102,7 +2462,7 @@
    "origin_sha256": "d2314a891797f869900a57e84763b1c6d47c69e04d20f07d711793711650003b",
    "origin_bytes": 7265,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/search.out",
@@ -2112,7 +2472,7 @@
    "origin_sha256": "e85e76d92c746efe6c178c0dcee52f121e32518e7bdc395043ccc32b82581c5f",
    "origin_bytes": 1772,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/space.json",
@@ -2122,7 +2482,7 @@
    "origin_sha256": "bb51d331e8f57e7ed9fe75f70a70d3a0e78d744b7ddaf00e29246786026f2954",
    "origin_bytes": 9576,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/share-both/top.json",
@@ -2132,7 +2492,7 @@
    "origin_sha256": "4a627444be364e708fef3185f0059b349c12f1da5c82ed2b7588e87661ed3f7e",
    "origin_bytes": 9770,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/space.json",
@@ -2142,7 +2502,7 @@
    "origin_sha256": "bb51d331e8f57e7ed9fe75f70a70d3a0e78d744b7ddaf00e29246786026f2954",
    "origin_bytes": 9576,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/dryrun/top.json",
@@ -2152,7 +2512,7 @@
    "origin_sha256": "8988eac464b82e6a111eb45d2339d8af61f6c8de64c5b6bb8b5e2ca0dbfad038",
    "origin_bytes": 9748,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/config.mini.json",
@@ -2162,7 +2522,7 @@
    "origin_sha256": "eaa7aa634845e1cc843322a7964832a2ddc5539f551d4f624c6959f5a842b9b1",
    "origin_bytes": 1695,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/fresh_table.json",
@@ -2172,7 +2532,7 @@
    "origin_sha256": "d2a6a0df1dc83df9f7d9bbed989d89c85bf22d33c30db4dcb115d20961c55b60",
    "origin_bytes": 9303,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/baseline.json",
@@ -2182,7 +2542,7 @@
    "origin_sha256": "2f02c575bfa500d3b2ea74abdb561c005ecc1a92a28da026f81af667edee24b0",
    "origin_bytes": 9834,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/candidates.jsonl",
@@ -2192,7 +2552,7 @@
    "origin_sha256": "4a1b2bd487a2642ae64cf14b0d36789ae208bcd7036d78dcff7414ae17051b35",
    "origin_bytes": 104771,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/config.used.json",
@@ -2202,7 +2562,7 @@
    "origin_sha256": "efca716cd4251642d34f0d9e9f1d15ac7a36230c9dd9a8dd1b3fe3f2bc6c0035",
    "origin_bytes": 1831,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/holdout.json",
@@ -2212,7 +2572,7 @@
    "origin_sha256": "563a467545592f9785826f18429ea1974f4e24d2fd848c9b834ced76f250ba0d",
    "origin_bytes": 145102,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/log.csv",
@@ -2222,7 +2582,7 @@
    "origin_sha256": "b5ea3f871a0261f52f34c842cc2b9ff2377202f3c5c1405287dbac5645fc19e4",
    "origin_bytes": 2074,
    "sampled": "抽样：原 13 行，保留 13 行（首末行 + 全部含 eval_* 值的行 + 每 1 行取 1）",
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/param_table.json",
@@ -2232,7 +2592,7 @@
    "origin_sha256": "257ed94b84b3ad14a572c38137a4f01ccf431a19a53ddd2d1edd68b0117deff9",
    "origin_bytes": 10841,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/patch/changelog_v7.md",
@@ -2242,7 +2602,7 @@
    "origin_sha256": "2a87e3c5813899578e1682908a755f8ab572a50db683492072d7392600cab0cc",
    "origin_bytes": 3826,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/patch/diff_v7.md",
@@ -2252,7 +2612,7 @@
    "origin_sha256": "a85f088fbc99af03b410bb1121371522b6c4e6c49b8ed879887d0a630965929b",
    "origin_bytes": 2557,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/patch/evidence_v7.json",
@@ -2262,7 +2622,7 @@
    "origin_sha256": "e366e8053aea0ae04fde63d4c54cddbd07696cea96f7ea74b7c44ee6f50464de",
    "origin_bytes": 36978,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/patch/patch_v7.json",
@@ -2272,7 +2632,7 @@
    "origin_sha256": "82caa0e4a517e8221c932ffcdd6f53c6af5f59a5bcf2b3e11bbff0356c5b22f4",
    "origin_bytes": 6902,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/space.json",
@@ -2282,7 +2642,7 @@
    "origin_sha256": "bb51d331e8f57e7ed9fe75f70a70d3a0e78d744b7ddaf00e29246786026f2954",
    "origin_bytes": 9576,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/balance/runs/verify/run1/top.json",
@@ -2292,7 +2652,157 @@
    "origin_sha256": "015cc07a10fdc2d9f8362d2d129832f9e3a7991a8a81415d7fbfd71b7a2d0e35",
    "origin_bytes": 9523,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/baseline.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/baseline.json",
+   "sha256": "6a8bf8bc333a949c8eae6b615c3ad3db158e6f467713468a61c6fe61deb8c99f",
+   "bytes": 11037,
+   "origin_sha256": "6a8bf8bc333a949c8eae6b615c3ad3db158e6f467713468a61c6fe61deb8c99f",
+   "origin_bytes": 11037,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/candidates.jsonl",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/candidates.jsonl",
+   "sha256": "3a099da8288d581921c0ebd531f80afb90884e4aa457343f57a083aaedf92d5d",
+   "bytes": 189866,
+   "origin_sha256": "527b3da5c25bf8d28f9bef6b4b61b9114e83796365e0715f3b7a3c483ac918c3",
+   "origin_bytes": 7609756,
+   "sampled": "抽样：原 841 行，保留 21 行（每 43 行取 1 + 末行）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/config.used.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/config.used.json",
+   "sha256": "43d4980e53cfa265849d5e2fa9096f0381071f0be3253b54b9d622eceb56b7ee",
+   "bytes": 2256,
+   "origin_sha256": "43d4980e53cfa265849d5e2fa9096f0381071f0be3253b54b9d622eceb56b7ee",
+   "origin_bytes": 2256,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/ess_baseline.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/ess_baseline.json",
+   "sha256": "639563d230d02aa805a867c1c03a5c8b41385622e7b141fb9cbaccb7ececf452",
+   "bytes": 595,
+   "origin_sha256": "639563d230d02aa805a867c1c03a5c8b41385622e7b141fb9cbaccb7ececf452",
+   "origin_bytes": 595,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/ess_v7.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/ess_v7.json",
+   "sha256": "2007ac1723258b1bf0ef3b43505874baa5984eb6ce9b57cd06cb1582e2c889e4",
+   "bytes": 596,
+   "origin_sha256": "2007ac1723258b1bf0ef3b43505874baa5984eb6ce9b57cd06cb1582e2c889e4",
+   "origin_bytes": 596,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/holdout.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/holdout.json",
+   "sha256": "d61bc4fc0e71c596421bc26067634af123d756a4a011609136189ae407f32635",
+   "bytes": 149076,
+   "origin_sha256": "d61bc4fc0e71c596421bc26067634af123d756a4a011609136189ae407f32635",
+   "origin_bytes": 149076,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/log.csv",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/log.csv",
+   "sha256": "ee6ee81effdab4102f965e53aae78f9de4400f0a640c29063909c90514054121",
+   "bytes": 20208,
+   "origin_sha256": "a07fe49bac762450d6faf1f286246243e3ec30e039432e37c588c76a3ddf012c",
+   "origin_bytes": 120480,
+   "sampled": "抽样：原 841 行，保留 141 行（首末行 + 全部含 eval_* 值的行 + 每 6 行取 1）",
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/make_patch.out",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/make_patch.out",
+   "sha256": "d7716a9317f0535e82e5cc77fc2f035d6693b36625e3c24c1ee7c0f60f745f7e",
+   "bytes": 4634,
+   "origin_sha256": "d7716a9317f0535e82e5cc77fc2f035d6693b36625e3c24c1ee7c0f60f745f7e",
+   "origin_bytes": 4634,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/param_table.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/param_table.json",
+   "sha256": "257ed94b84b3ad14a572c38137a4f01ccf431a19a53ddd2d1edd68b0117deff9",
+   "bytes": 10841,
+   "origin_sha256": "257ed94b84b3ad14a572c38137a4f01ccf431a19a53ddd2d1edd68b0117deff9",
+   "origin_bytes": 10841,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/patch/changelog_v7.md",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/patch/changelog_v7.md",
+   "sha256": "63332e4a3ba0abc3d8a3a5fe0f2870fa8e85f0ec858bc3abe300e34c4040e325",
+   "bytes": 4459,
+   "origin_sha256": "63332e4a3ba0abc3d8a3a5fe0f2870fa8e85f0ec858bc3abe300e34c4040e325",
+   "origin_bytes": 4459,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/patch/diff_v7.md",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/patch/diff_v7.md",
+   "sha256": "84dfdeefedd44fffe0616317552b56de8b85afb9a43727bb83bdd6742fac1822",
+   "bytes": 2875,
+   "origin_sha256": "84dfdeefedd44fffe0616317552b56de8b85afb9a43727bb83bdd6742fac1822",
+   "origin_bytes": 2875,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/patch/evidence_v7.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/patch/evidence_v7.json",
+   "sha256": "24b9915f54831bd857221e208a7ef09a822628527a94d5b5032282b5df3333d8",
+   "bytes": 39377,
+   "origin_sha256": "24b9915f54831bd857221e208a7ef09a822628527a94d5b5032282b5df3333d8",
+   "origin_bytes": 39377,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/patch/patch_v7.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/patch/patch_v7.json",
+   "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "bytes": 7684,
+   "origin_sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+   "origin_bytes": 7684,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/space.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/space.json",
+   "sha256": "bb51d331e8f57e7ed9fe75f70a70d3a0e78d744b7ddaf00e29246786026f2954",
+   "bytes": 9576,
+   "origin_sha256": "bb51d331e8f57e7ed9fe75f70a70d3a0e78d744b7ddaf00e29246786026f2954",
+   "origin_bytes": 9576,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
+  },
+  {
+   "origin_path": "tools/balance/runs/bal7/top.json",
+   "new_path": "docs/final-sprint/evidence/balance/bal7/top.json",
+   "sha256": "632d3d1f5feb32d8f268e6de8398cea6dcac4899be918419a4ea796c5c407d4b",
+   "bytes": 11121,
+   "origin_sha256": "632d3d1f5feb32d8f268e6de8398cea6dcac4899be918419a4ea796c5c407d4b",
+   "origin_bytes": 11121,
+   "sampled": null,
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/als.json",
@@ -2302,7 +2812,7 @@
    "origin_sha256": "d8be90f2ab9ff8cba56025e824fd181115bdaff6735056ba30fafc6d68bdbbf0",
    "origin_bytes": 7164,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/als.txt",
@@ -2312,7 +2822,7 @@
    "origin_sha256": "5d9b08d2fdb0ccd5acb025c68d4490b8450cfc1a4ba297fe72a6eed55721c574",
    "origin_bytes": 326,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/api_insight_after_push.json",
@@ -2322,7 +2832,7 @@
    "origin_sha256": "0295800e3eccae420f217341bb0b75c0d561b6f78e42503fc5f0e46b37573add",
    "origin_bytes": 677,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bandit.json",
@@ -2332,7 +2842,7 @@
    "origin_sha256": "c8187b5f3f86b2b18400e1cfa993808d3b0f6582678d53f4831541e1d66bbe5f",
    "origin_bytes": 19720,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bandit.txt",
@@ -2342,7 +2852,7 @@
    "origin_sha256": "390430e2859456c48f9f801d36cb73b5661ceef96c490dbe84cb7bb6071a4822",
    "origin_bytes": 687,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bandit_identity.json",
@@ -2352,7 +2862,7 @@
    "origin_sha256": "276393189dd1cbe5581188ff89ef02df3c39d2251c8010ccc0f406e477492383",
    "origin_bytes": 15212,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bandit_identity.txt",
@@ -2362,7 +2872,7 @@
    "origin_sha256": "75e58ffb487998f1fea1c55806d3c6084416a2595fe2c06d25d57dd19207a276",
    "origin_bytes": 600,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bandit_server.json",
@@ -2372,7 +2882,7 @@
    "origin_sha256": "17b3c921c55268c75daf48dd3e7f2321569298ef9f44cc729ea0dfdbb56e01af",
    "origin_bytes": 19764,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bandit_server.txt",
@@ -2382,7 +2892,7 @@
    "origin_sha256": "a1242f504012cad00f22b6d3d73056d4fd7166dc4a80bf478fe5393d2d7dde13",
    "origin_bytes": 690,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bots.ndjson",
@@ -2392,7 +2902,7 @@
    "origin_sha256": "8e14c3c5a9f4130cd8db7d7e35773dcb5924dfb93b2452edd93add61a12302c2",
    "origin_bytes": 208484,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bots_stdout.json",
@@ -2402,7 +2912,7 @@
    "origin_sha256": "bf1d7bd68094cb1d4bc87906c3219d19dd76943947d22fb9e6bdcf077a830ff3",
    "origin_bytes": 418,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/bots_summary.json",
@@ -2412,7 +2922,7 @@
    "origin_sha256": "2512164fa49c76496ee9a313fe771b1977e2614e0c1871cf4f6e8278be89ba54",
    "origin_bytes": 6371,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/cluster.json",
@@ -2422,7 +2932,7 @@
    "origin_sha256": "458a8495dc4c74cf642b318379d27a8d5c63fd3b85fa7db790f4299c32899a60",
    "origin_bytes": 158813,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/cluster.txt",
@@ -2432,7 +2942,7 @@
    "origin_sha256": "27748d7787e767996b5d295baefce0c51dc7c27b7831843c31a95c4c10824bdb",
    "origin_bytes": 554,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/dryrun.log",
@@ -2442,7 +2952,7 @@
    "origin_sha256": "7bb85098e21f7f8b40b91cf41127ec990aa10a0d2af2c4954b0179aacefb21e2",
    "origin_bytes": 4023,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/features.json",
@@ -2452,7 +2962,7 @@
    "origin_sha256": "ab9ccffb934c5b75752e3aa248f7cd0f5728f774aa2cb4341a7c8ea99f21e064",
    "origin_bytes": 341982,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/insight.json",
@@ -2462,7 +2972,7 @@
    "origin_sha256": "889538f300873cec06faea788309531a5162a8a93a4c157dfc908a0adb8b798d",
    "origin_bytes": 4903,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/push.txt",
@@ -2472,7 +2982,7 @@
    "origin_sha256": "09173f1c8dce3cd798896e752c0ff672607adf51d64e90adcbef0975c5ecc430",
    "origin_bytes": 777,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/report.txt",
@@ -2482,7 +2992,7 @@
    "origin_sha256": "8b63a7b3dbdd049676d87a20aef9ea6e6d1c302e42834bd505ff74ca0e4d0e00",
    "origin_bytes": 309,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/server.log",
@@ -2492,7 +3002,7 @@
    "origin_sha256": "40cd683dc49e74afd267c9c76d18e5e7e09b0c09fc9d913b2217bcf76efe9f2b",
    "origin_bytes": 204,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/setup.json",
@@ -2502,7 +3012,7 @@
    "origin_sha256": "9f20a300c2fbd34f37b18855ccab3088f42881f7a057956c9898de3927c1406a",
    "origin_bytes": 751,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/timing.json",
@@ -2512,7 +3022,7 @@
    "origin_sha256": "7dfff1bc6192c609725a9dbcf73749897d73a67907ec5565a1fa859413ede3e8",
    "origin_bytes": 40,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   },
   {
    "origin_path": "tools/insight/runs/dryrun/wasm.sha256",
@@ -2522,10 +3032,18 @@
    "origin_sha256": "6477c4426e4473ad11d7e7675ae554972d0fc68675bc2452dace46bb9cba3c9a",
    "origin_bytes": 65,
    "sampled": null,
-   "copied_at": "2026-12-09T09:46:42+08:00"
+   "copied_at": "2026-12-09T16:44:36+08:00"
   }
  ],
  "skipped_summary": [
+  {
+   "dir": "tools/balance/runs/bal7",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 1,
+   "examples": [
+    "state.pkl"
+   ]
+  },
   {
    "dir": "tools/balance/runs/dryrun",
    "reason": "模型/二进制/大型原始导出，不归档",
@@ -2675,6 +3193,119 @@
    "dir": "tools/train/runs/boss-b1/models",
    "reason": "模型/二进制/大型原始导出，不归档",
    "count": 383,
+   "examples": [
+    "boss_00020.udnn",
+    "boss_00040.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-b2/bin",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 1,
+   "examples": [
+    "danmaku_env.dll"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-b2/ckpt",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 116,
+   "examples": [
+    "ckpt_00020.pt",
+    "ckpt_00040.pt"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-b2/league",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 6,
+   "examples": [
+    "s1_00080.udnn",
+    "s1_00320.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-b2/models",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 116,
+   "examples": [
+    "boss_00020.udnn",
+    "boss_00040.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-final",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 1,
+   "examples": [
+    "boss_final_07630.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-explore/bin",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 1,
+   "examples": [
+    "danmaku_env.dll"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-explore/ckpt",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 59,
+   "examples": [
+    "ckpt_00020.pt",
+    "ckpt_00040.pt"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-explore/league",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 6,
+   "examples": [
+    "s1_00080.udnn",
+    "s1_00320.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-explore/models",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 59,
+   "examples": [
+    "boss_00020.udnn",
+    "boss_00040.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-fresh/bin",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 1,
+   "examples": [
+    "danmaku_env.dll"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-fresh/ckpt",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 59,
+   "examples": [
+    "ckpt_00020.pt",
+    "ckpt_00040.pt"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-fresh/league",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 4,
+   "examples": [
+    "s1_00080.udnn",
+    "s1_00320.udnn"
+   ]
+  },
+  {
+   "dir": "tools/train/runs/boss-v7-fresh/models",
+   "reason": "模型/二进制/大型原始导出，不归档",
+   "count": 59,
    "examples": [
     "boss_00020.udnn",
     "boss_00040.udnn"

@@ -1,0 +1,117 @@
+{
+  "label": "full",
+  "server": "http://82.47.146.198",
+  "at": "2026-12-09T09:10:50.756Z",
+  "loadSeconds": 118.1,
+  "scale": {
+    "uploaders": 10,
+    "rooms": 5,
+    "staticRequests": 30,
+    "staticFull": 3,
+    "rounds": 2,
+    "duelAccounts": true
+  },
+  "dataNote": "全部为 isBot 压测账号（AI·压测NN / AI·对决NN），不是真人数据",
+  "uploads": {
+    "attempted": 20,
+    "ok": 20,
+    "verified": 20,
+    "failedStatuses": [],
+    "throttled429": 6,
+    "acceptedMs": {
+      "p50": 10566.7,
+      "p90": 15102.6,
+      "p99": 18299.1,
+      "max": 18299.1
+    },
+    "totalWithThrottleMs": {
+      "p50": 12095,
+      "p90": 18510.8,
+      "max": 20385.1
+    }
+  },
+  "duels": {
+    "attempted": 10,
+    "ok": 10,
+    "stepMs": {
+      "create": 373.3,
+      "join": 379.9,
+      "start": 731.9,
+      "result": 381.9
+    }
+  },
+  "static": {
+    "attempted": 30,
+    "ok": 30,
+    "ttfbMs": {
+      "p50": 956.3,
+      "p90": 1532.8,
+      "max": 1919.2
+    },
+    "fullDownloadMs": 55863.4
+  },
+  "danmaku": {
+    "cpuPctOfQuota": {
+      "baselineMean": 0.4,
+      "duringMean": 30.4,
+      "duringMax": 101.9,
+      "samplesAtOrAbove95": 15,
+      "longestRunAtOrAbove95Samples": 8,
+      "samples": 56
+    },
+    "memMiB": {
+      "before": 59,
+      "maxDuring": 77,
+      "peakReported": 78.1
+    },
+    "restarts": {
+      "before": 0,
+      "after": 0
+    },
+    "pid": {
+      "before": 380189,
+      "after": 380189
+    },
+    "verifierPending": {
+      "max": 8,
+      "samples": 86
+    },
+    "healthMs": {
+      "p50": 378.2,
+      "max": 1721.2
+    }
+  },
+  "pmrec": {
+    "active": true,
+    "pid": {
+      "before": 313169,
+      "after": 313169
+    },
+    "restarts": {
+      "before": 0,
+      "after": 0
+    },
+    "memMiB": {
+      "before": 252.8,
+      "after": 254.5
+    },
+    "cpuPctOfOneCore": {
+      "baselineMean": 11.1,
+      "duringMean": 16.9
+    }
+  },
+  "load1": {
+    "max": 0.88
+  },
+  "errors": [],
+  "bottlenecks": [
+    "danmaku 的 CPU 连续 ≥10 秒顶满配额（60%）：见建议 1。",
+    "上传被每 IP 限流 6 次（429）：同一出口 IP（例如宿舍 NAT）下的多名玩家共享 8 次突发 + 0.2 次/秒的额度，见建议 3。"
+  ],
+  "suggestions": [
+    "1. 复算排队或 CPU 顶满：VERIFY_MAX_QUEUE（默认 16）保持不变，让服务器在过载时返回 503 verifier_busy 而不是无限排队（网页会提示稍后重试）；若仍不够，才考虑把 danmaku.service 的 CPUQuota 从 60% 提到 80%（会挤占 pmrec，需用户批准，本任务不改）。",
+    "2. 单局复算时限 VERIFY_TIMEOUT_MS 默认 20 秒；36000 tick 以上的长局最慢，试玩前不建议提高 MAX_TICKS。",
+    "3. 同一 IP 的上传限流（ipRuns：突发 8、0.2 次/秒；ipPlayers：突发 5、每分钟 1 个注册）：全班在同一个 NAT 后注册昵称会被限流，建议同学错开注册（每分钟约 1 人，前 5 人可同时），或试玩当天由用户批准临时调大 config.mjs 的 rateLimits.ipPlayers/ipRuns（需要重新部署，本任务不改）。"
+  ]
+}
+结果文件：D:\ustc-danmaku\tools\playtest\runs\full-2026-12-09T09-10-50-756Z.json

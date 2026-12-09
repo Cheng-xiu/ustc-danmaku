@@ -1,0 +1,82 @@
+{
+ "name": "boss-b2",
+ "description": "Boss 阶段二（任务 B2）：在 v7 平衡补丁（教学改革第 1 版，30 个参数）下从 boss-b1 最终检查点续训，让 NN Boss 重新适应补丁后的四招数值；对手 = 核心脚本学生 + 学生联赛 6 个检查点（s1 第 80/320/960/1960 次 = t1/t2 附近，s2 第 400/2289 次 = t3/t4）；补丁按契约 §3.2 顺序（默认→补丁参数→随机化→缩放场地）经 env_args.patch 写入；参数随机化 0.5 在补丁值周围收缩的调参区间内采样；奖励与 b1 相同（不加 b_use，不强制均匀选招）",
+ "out_dir": "tools/train/runs/boss-b2",
+ "ppo": {
+  "env": "danmaku",
+  "role": "boss",
+  "seed": 21,
+  "device": "cuda",
+  "torch_threads": 4,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 300000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0003,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.01,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 40,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 10,
+  "league_dir": "tools/train/runs/boss-b2/league",
+  "script_prob": 0.2,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16,
+  "init_from": "tools/train/runs/boss-b1/ckpt/last.pt"
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 12,
+  "student_mix": 1000,
+  "patch": "tools/train/runs/boss-b2/patch_v7.json"
+ },
+ "league": {
+  "dir": "tools/train/runs/boss-b2/league",
+  "members": {
+   "s1_00080.udnn": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "s1_00320.udnn": "b622dedc8ba0869dc3e8e2c6423464a9d0090e3a59eaebdaa595790bc8e7f6e6",
+   "s1_00960.udnn": "951b93ad16b8e2498ebe02a3e38c3e257cafe1742dcbccffd31d2a001d84b420",
+   "s1_01960.udnn": "b479f1831e568b989a48a838ecff66823512c52302be93a8513659e88cb69285",
+   "s2_00400.udnn": "8307804bbd79f75f852ed2857d5018e20102eb328159281817c7c7615e65c113",
+   "s2_02289.udnn": "880624f6954539e07cb00f424e4521e853365e083e12c9232be057fef8cb6bb8"
+  },
+  "note": "s1_* 同 boss-b1 联赛；新增 s2_00400（= 网页 t3）与 s2_02289（= 网页 t4），复制自 tools/train/runs/student-s2/models。script_prob 0.2 给核心脚本学生，其余 0.8 在 6 个检查点间均匀（recency 0），即脚本 0.2、每个检查点约 0.133；每 5 次更新重抽，16 组各 64 环境。内置评估固定为核心脚本学生对手、64 环境各 1 局、argmax，与 b1 同口径（只是现在带补丁），方便与 b1 末期对比。"
+ },
+ "reward_note": "与 b1 相同：不传 reward，用库默认 Boss 权重（b_use 全 0、b_reject -0.01 等）；不用 b_use 或强制均匀选招掩盖策略偏好",
+ "seeds": {
+  "train_reset_seed": 21,
+  "ppo_eval_reset_seed": 1000000007,
+  "league_rng_seed": 22,
+  "note": "与 b1 不同的训练种子（21），评估种子相同"
+ },
+ "notes": "3 亿环境步 = 2289 次更新（131072 步/次）；b1 独占运行约 6.5 万环境步/秒，估计约 1.3–1.5 小时。熵系数从 b1 末值 0.003 抬回 0.01 再退火到 0.003：b1 策略几乎只用课表+淋浴（桃李苑/金矿接受次数≈0），v7 补丁后需要重新探索其余两招。lr 3e-4 线性退火到 10%。--init-from 加载 b1 的 Actor+Critic，优化器与退火进度重新开始。",
+ "patch": {
+  "file": "tools/train/runs/boss-b2/patch_v7.json",
+  "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+  "source": "tools/balance/runs/bal7/patch/patch_v7.json（任务 BAL7，AI 虚拟玩家数据）",
+  "params": 30,
+  "hash_note": "环境内配置哈希 539111822（版本号未改）；网页版本号 7 的哈希 1658368999（960x720，t0 脚本学生，强化开）；两者只差版本号，见 tests/test_patch_params.py"
+ }
+}

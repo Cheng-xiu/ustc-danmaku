@@ -1,0 +1,58 @@
+{
+ "_note": "自适应迭代正式运行配置（adapt-main）：起点 v7，第 1 轮复用已训完的 boss-b2，之后每轮适应 1.5 亿步；auto_ship=false（逐版人工确认后发布）；冻结窗口用默认值。全部为 AI 虚拟玩家对局，真人数据为 0。",
+ "name": "main",
+ "base_config": "tools/balance/configs/v7.json",
+ "start_patch": [
+  "tools/balance/runs/bal7/patch/patch_v7.json",
+  "apps/web/src/content/patch.json"
+ ],
+ "initial_boss": {
+  "udnn": "tools/train/runs/boss-b1/models/boss_07630.udnn",
+  "pt": "tools/train/runs/boss-b1/ckpt/ckpt_07630.pt"
+ },
+ "reuse_boss_run": "tools/train/runs/boss-b2",
+ "max_rounds": 4,
+ "adapt": {
+  "enabled": true,
+  "steps": 150000000,
+  "template": "tools/train/configs/boss-adapt-r.json",
+  "poll_sec": 120,
+  "timeout_hours": 12.0,
+  "max_restarts": 2
+ },
+ "eval": {
+  "seeds": {
+   "first": 4100001,
+   "count": 64
+  },
+  "threads": 4,
+  "env_rand": {
+   "enabled": true,
+   "randomize": 0.25,
+   "count": 32,
+   "tiers": [
+    "t2",
+    "t4"
+   ]
+  }
+ },
+ "search": {
+  "generations": 30,
+  "popsize": 14,
+  "seed_first": 3100001,
+  "seed_stride": 1000,
+  "seed_count": 32,
+  "threads": 4,
+  "max_minutes": 90
+ },
+ "holdout": {
+  "workers": 4,
+  "threads": 4,
+  "count": 128
+ },
+ "ship": {
+  "auto_ship": false,
+  "when": "final",
+  "server": null
+ }
+}

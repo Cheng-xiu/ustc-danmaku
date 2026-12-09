@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-09T17:18:22+08:00",
+    "server": "http://82.47.146.198",
+    "since": null,
+    "exportRows": 165,
+    "minRuns": 10
+  },
+  "human": {
+    "accounts": 0,
+    "accountsWithPlay": 0,
+    "runsAll": 0,
+    "runs": 0,
+    "modes": {},
+    "outcomes": {},
+    "bossDeadRuns": 0,
+    "countedRuns": 0,
+    "runsPerPlayer": null,
+    "kills": null,
+    "gpa": null,
+    "killsHistogram": {},
+    "energyShare": {
+      "runsUsed": 0,
+      "pooled": null,
+      "perRunMean": null
+    },
+    "tiers": {},
+    "personaRuns": {},
+    "personaLastPerPlayer": {},
+    "retention": {
+      "labeledRuns": 0,
+      "restartWithin60s": null,
+      "playersWith2PlusRuns": 0,
+      "definition": "本局结束后 60 秒内同一玩家又开一局（读自下一局的本局会话快照）；每位玩家最后一局无下一局，按删失不计"
+    },
+    "patchVersions": {}
+  },
+  "aiVirtualPlayers": {
+    "accounts": 44,
+    "accountsWithPlay": 44,
+    "runsAll": 165,
+    "runs": 165,
+    "modes": {
+      "standard": 156,
+      "daily": 9
+    },
+    "outcomes": {
+      "abandon": 136,
+      "dead": 29
+    },
+    "bossDeadRuns": 29,
+    "countedRuns": 2,
+    "runsPerPlayer": {
+      "min": 1,
+      "p25": 1,
+      "median": 5,
+      "p75": 5,
+      "max": 7,
+      "mean": 3.75
+    },
+    "kills": {
+      "min": 0,
+      "p25": 2,
+      "median": 9,
+      "p75": 19,
+      "max": 97,
+      "mean": 17.2
+    },
+    "gpa": {
+      "min": 0.0,
+      "p25": 0.39,
+      "median": 1.33,
+      "p75": 2.09,
+      "max": 3.56,
+      "mean": 1.4404848484848485
+    },
+    "killsHistogram": {
+      "0": 51,
+      "5": 32,
+      "10": 19,
+      "15": 22,
+      "20": 8,
+      "25": 3,
+      "30": 4,
+      "40": 6,
+      "45": 3,
+      "50": 17
+    },
+    "energyShare": {
+      "runsUsed": 165,
+      "pooled": [
+        0.32652888541027647,
+        0.20908340913417808,
+        0.34323609671482663,
+        0.1211516087407188
+      ],
+      "perRunMean": [
+        0.3110140963087186,
+        0.1924385408111881,
+        0.3796030238737718,
+        0.11694433900632142
+      ]
+    },
+    "tiers": {
+      "t0": 37,
+      "t2": 31,
+      "t4": 37,
+      "t3": 32,
+      "t1": 28
+    },
+    "personaRuns": {
+      "新玩家": 117,
+      "莽夫型": 9,
+      "精算型": 17,
+      "桃李专精型": 11,
+      "金矿专精型": 11
+    },
+    "personaLastPerPlayer": {
+      "新玩家": 32,
+      "莽夫型": 3,
+      "精算型": 5,
+      "桃李专精型": 2,
+      "金矿专精型": 2
+    },
+    "retention": {
+      "labeledRuns": 121,
+      "restartWithin60s": 0.6611570247933884,
+      "playersWith2PlusRuns": 29,
+      "definition": "本局结束后 60 秒内同一玩家又开一局（读自下一局的本局会话快照）；每位玩家最后一局无下一局，按删失不计"
+    },
+    "patchVersions": {
+      "6": 97,
+      "7": 68
+    }
+  },
+  "note": "human = isBot=false；aiVirtualPlayers = isBot=true 的脚本 AI，仅作对照，不可混算"
+}

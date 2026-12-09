@@ -1,0 +1,1629 @@
+{
+ "summary": {
+  "label": "trial",
+  "server": "http://82.47.146.198",
+  "at": "2026-12-09T08:48:12.624Z",
+  "loadSeconds": 82.8,
+  "scale": {
+   "uploaders": 2,
+   "rooms": 1,
+   "staticRequests": 4,
+   "staticFull": 3,
+   "rounds": 1,
+   "duelAccounts": false
+  },
+  "dataNote": "全部为 isBot 压测账号（AI·压测NN / AI·对决NN），不是真人数据",
+  "uploads": {
+   "attempted": 2,
+   "ok": 2,
+   "verified": 2,
+   "failedStatuses": [],
+   "throttled429": 0,
+   "acceptedMs": {
+    "p50": 3810.2,
+    "p90": 5099.2,
+    "p99": 5099.2,
+    "max": 5099.2
+   },
+   "totalWithThrottleMs": {
+    "p50": 3810.3,
+    "p90": 5099.3,
+    "max": 5099.3
+   }
+  },
+  "duels": {
+   "attempted": 1,
+   "ok": 1,
+   "stepMs": {
+    "create": 351.3,
+    "join": 336,
+    "start": 407,
+    "result": 331.7
+   }
+  },
+  "static": {
+   "attempted": 4,
+   "ok": 4,
+   "ttfbMs": {
+    "p50": 733.3,
+    "p90": 1155.4,
+    "max": 1155.4
+   },
+   "fullDownloadMs": 58844.5
+  },
+  "danmaku": {
+   "cpuPctOfQuota": {
+    "baselineMean": 0.6,
+    "duringMean": 5.6,
+    "duringMax": 100.5,
+    "samplesAtOrAbove95": 2,
+    "longestRunAtOrAbove95Samples": 2,
+    "samples": 41
+   },
+   "memMiB": {
+    "before": 34.6,
+    "maxDuring": 52.6,
+    "peakReported": 53
+   },
+   "restarts": {
+    "before": 0,
+    "after": 0
+   },
+   "pid": {
+    "before": 380189,
+    "after": 380189
+   },
+   "verifierPending": {
+    "max": 2,
+    "samples": 61
+   },
+   "healthMs": {
+    "p50": 352.8,
+    "max": 1727.6
+   }
+  },
+  "pmrec": {
+   "active": true,
+   "pid": {
+    "before": 313169,
+    "after": 313169
+   },
+   "restarts": {
+    "before": 0,
+    "after": 0
+   },
+   "memMiB": {
+    "before": 236.6,
+    "after": 237.9
+   },
+   "cpuPctOfOneCore": {
+    "baselineMean": 9.8,
+    "duringMean": 16.7
+   }
+  },
+  "load1": {
+   "max": 0.54
+  },
+  "errors": [],
+  "bottlenecks": [],
+  "suggestions": [
+   "1. 复算排队或 CPU 顶满：VERIFY_MAX_QUEUE（默认 16）保持不变，让服务器在过载时返回 503 verifier_busy 而不是无限排队（网页会提示稍后重试）；若仍不够，才考虑把 danmaku.service 的 CPUQuota 从 60% 提到 80%（会挤占 pmrec，需用户批准，本任务不改）。",
+   "2. 单局复算时限 VERIFY_TIMEOUT_MS 默认 20 秒；36000 tick 以上的长局最慢，试玩前不建议提高 MAX_TICKS。",
+   "3. 同一 IP 的上传限流（ipRuns：突发 8、0.2 次/秒；ipPlayers：突发 5、每分钟 1 个注册）：全班在同一个 NAT 后注册昵称会被限流，建议同学错开注册（每分钟约 1 人，前 5 人可同时），或试玩当天由用户批准临时调大 config.mjs 的 rateLimits.ipPlayers/ipRuns（需要重新部署，本任务不改）。"
+  ]
+ },
+ "uploads": [
+  {
+   "round": 0,
+   "u": 1,
+   "tier": "t1",
+   "status": 200,
+   "verified": true,
+   "kills": 0,
+   "localKills": 0,
+   "acceptedMs": 3810.2253999999994,
+   "totalMs": 3810.345000000001,
+   "throttled": 0,
+   "ticks": 10800
+  },
+  {
+   "round": 0,
+   "u": 0,
+   "tier": "t0",
+   "status": 200,
+   "verified": true,
+   "kills": 97,
+   "localKills": 97,
+   "acceptedMs": 5099.183800000001,
+   "totalMs": 5099.292299999999,
+   "throttled": 0,
+   "ticks": 10800
+  }
+ ],
+ "duels": [
+  {
+   "room": 0,
+   "ok": true,
+   "sameConfig": true,
+   "reinforce": 1,
+   "winnerA": "peer",
+   "winnerB": "you",
+   "reason": "overtaken",
+   "createMs": 351.2957999999999,
+   "joinMs": 336.0398000000023,
+   "startMs": 406.988400000002,
+   "resultMs": 331.7430000000022
+  }
+ ],
+ "statics": [
+  {
+   "status": 200,
+   "ttfbMs": 832.732399999999,
+   "totalMs": 4637.352299999999,
+   "bytes": 262144,
+   "full": false
+  },
+  {
+   "status": 200,
+   "ttfbMs": 733.3243999999995,
+   "totalMs": 25667.3724,
+   "bytes": 2503506,
+   "full": true
+  },
+  {
+   "status": 200,
+   "ttfbMs": 728.374600000001,
+   "totalMs": 68109.9723,
+   "bytes": 2503506,
+   "full": true
+  },
+  {
+   "status": 200,
+   "ttfbMs": 1155.4145000000008,
+   "totalMs": 82756.2089,
+   "bytes": 2503506,
+   "full": true
+  }
+ ],
+ "samples": [
+  {
+   "ts": 1796806088.67337,
+   "danmakuState": "active",
+   "memCur": 36245504,
+   "memPeak": 48791552,
+   "cpuNs": 5004790000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248090624,
+   "pmrecCpuNs": 1346899679000,
+   "load": "0.31 0.35 0.36",
+   "memAvailKb": 1460936
+  },
+  {
+   "ts": 1796806090.8064518,
+   "danmakuState": "active",
+   "memCur": 36257792,
+   "memPeak": 48791552,
+   "cpuNs": 5012652000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248090624,
+   "pmrecCpuNs": 1347108000000,
+   "load": "0.31 0.35 0.36",
+   "memAvailKb": 1460180,
+   "cpuPctQuota": 0.6142911462288427,
+   "pmrecCpuPct": 9.766197853488077
+  },
+  {
+   "ts": 1796806092.9600003,
+   "danmakuState": "active",
+   "memCur": 36294656,
+   "memPeak": 48791552,
+   "cpuNs": 5025270000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248094720,
+   "pmrecCpuNs": 1347619997000,
+   "load": "0.28 0.34 0.36",
+   "memAvailKb": 1464940,
+   "cpuPctQuota": 0.9765278192846675,
+   "pmrecCpuPct": 23.77457507799771
+  },
+  {
+   "ts": 1796806095.156622,
+   "danmakuState": "active",
+   "memCur": 52207616,
+   "memPeak": 52572160,
+   "cpuNs": 6334351000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248094720,
+   "pmrecCpuNs": 1348617753000,
+   "load": "0.28 0.34 0.36",
+   "memAvailKb": 1447700,
+   "cpuPctQuota": 99.32532806876958,
+   "pmrecCpuPct": 45.42229641981662
+  },
+  {
+   "ts": 1796806097.3424637,
+   "danmakuState": "active",
+   "memCur": 54964224,
+   "memPeak": 55488512,
+   "cpuNs": 7651784000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248328192,
+   "pmrecCpuNs": 1349086624000,
+   "load": "0.26 0.34 0.35",
+   "memAvailKb": 1440308,
+   "cpuPctQuota": 100.4519937302792,
+   "pmrecCpuPct": 21.4503629796626
+  },
+  {
+   "ts": 1796806099.5319397,
+   "danmakuState": "active",
+   "memCur": 55128064,
+   "memPeak": 55488512,
+   "cpuNs": 7720297000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248328192,
+   "pmrecCpuNs": 1349298883000,
+   "load": "0.26 0.34 0.35",
+   "memAvailKb": 1441308,
+   "cpuPctQuota": 5.215326984436725,
+   "pmrecCpuPct": 9.694511322431259
+  },
+  {
+   "ts": 1796806101.6737254,
+   "danmakuState": "active",
+   "memCur": 55025664,
+   "memPeak": 55574528,
+   "cpuNs": 7731181000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248328192,
+   "pmrecCpuNs": 1349471832000,
+   "load": "0.24 0.33 0.35",
+   "memAvailKb": 1443216,
+   "cpuPctQuota": 0.8469568483742055,
+   "pmrecCpuPct": 8.074991178030345
+  },
+  {
+   "ts": 1796806103.8097565,
+   "danmakuState": "active",
+   "memCur": 55029760,
+   "memPeak": 55574528,
+   "cpuNs": 7737521000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248328192,
+   "pmrecCpuNs": 1349579542000,
+   "load": "0.24 0.33 0.35",
+   "memAvailKb": 1442964,
+   "cpuPctQuota": 0.49468691796094666,
+   "pmrecCpuPct": 5.042529457435984
+  },
+  {
+   "ts": 1796806105.938159,
+   "danmakuState": "active",
+   "memCur": 54898688,
+   "memPeak": 55574528,
+   "cpuNs": 7741337000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248328192,
+   "pmrecCpuNs": 1349699058000,
+   "load": "0.24 0.33 0.35",
+   "memAvailKb": 1441480,
+   "cpuPctQuota": 0.2988156650368476,
+   "pmrecCpuPct": 5.615291355745893
+  },
+  {
+   "ts": 1796806108.0941484,
+   "danmakuState": "active",
+   "memCur": 54943744,
+   "memPeak": 55574528,
+   "cpuNs": 7745818000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248332288,
+   "pmrecCpuNs": 1350124932000,
+   "load": "0.22 0.33 0.35",
+   "memAvailKb": 1424120,
+   "cpuPctQuota": 0.34639935168111174,
+   "pmrecCpuPct": 19.753065498483615
+  },
+  {
+   "ts": 1796806110.2563415,
+   "danmakuState": "active",
+   "memCur": 55025664,
+   "memPeak": 55574528,
+   "cpuNs": 7753788000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248328192,
+   "pmrecCpuNs": 1351118534000,
+   "load": "0.22 0.33 0.35",
+   "memAvailKb": 1409032,
+   "cpuPctQuota": 0.6143453875398638,
+   "pmrecCpuPct": 45.953435815587234
+  },
+  {
+   "ts": 1796806112.436163,
+   "danmakuState": "active",
+   "memCur": 54984704,
+   "memPeak": 55574528,
+   "cpuNs": 7761601000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248492032,
+   "pmrecCpuNs": 1351564202000,
+   "load": "0.20 0.32 0.35",
+   "memAvailKb": 1420988,
+   "cpuPctQuota": 0.5973730747672622,
+   "pmrecCpuPct": 20.445160385412226
+  },
+  {
+   "ts": 1796806114.5850194,
+   "danmakuState": "active",
+   "memCur": 54820864,
+   "memPeak": 55574528,
+   "cpuNs": 7766955000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248492032,
+   "pmrecCpuNs": 1351761747000,
+   "load": "0.20 0.32 0.35",
+   "memAvailKb": 1420988,
+   "cpuPctQuota": 0.4152596389102193,
+   "pmrecCpuPct": 9.193029365168389
+  },
+  {
+   "ts": 1796806116.7299387,
+   "danmakuState": "active",
+   "memCur": 54693888,
+   "memPeak": 55574528,
+   "cpuNs": 7789645000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248492032,
+   "pmrecCpuNs": 1351927569000,
+   "load": "0.18 0.31 0.35",
+   "memAvailKb": 1420568,
+   "cpuPctQuota": 1.7630810158621193,
+   "pmrecCpuPct": 7.7309198822112375
+  },
+  {
+   "ts": 1796806118.8304622,
+   "danmakuState": "active",
+   "memCur": 54796288,
+   "memPeak": 55574528,
+   "cpuNs": 7794575000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248492032,
+   "pmrecCpuNs": 1352010826000,
+   "load": "0.18 0.31 0.35",
+   "memAvailKb": 1419068,
+   "cpuPctQuota": 0.39117233284231345,
+   "pmrecCpuPct": 3.9636310241930013
+  },
+  {
+   "ts": 1796806120.996177,
+   "danmakuState": "active",
+   "memCur": 54820864,
+   "memPeak": 55574528,
+   "cpuNs": 7807331000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248492032,
+   "pmrecCpuNs": 1352178998000,
+   "load": "0.18 0.31 0.35",
+   "memAvailKb": 1419800,
+   "cpuPctQuota": 0.9816620628719726,
+   "pmrecCpuPct": 7.765196257634307
+  },
+  {
+   "ts": 1796806123.1449187,
+   "danmakuState": "active",
+   "memCur": 54792192,
+   "memPeak": 55574528,
+   "cpuNs": 7811149000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248496128,
+   "pmrecCpuNs": 1352599568000,
+   "load": "0.25 0.33 0.35",
+   "memAvailKb": 1445272,
+   "cpuPctQuota": 0.2961423082106775,
+   "pmrecCpuPct": 19.572850272000725
+  },
+  {
+   "ts": 1796806125.3116744,
+   "danmakuState": "active",
+   "memCur": 55066624,
+   "memPeak": 55574528,
+   "cpuNs": 7819011000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248492032,
+   "pmrecCpuNs": 1353625985000,
+   "load": "0.25 0.33 0.35",
+   "memAvailKb": 1443032,
+   "cpuPctQuota": 0.6047443870502803,
+   "pmrecCpuPct": 47.37114623680902
+  },
+  {
+   "ts": 1796806127.4670668,
+   "danmakuState": "active",
+   "memCur": 50229248,
+   "memPeak": 55574528,
+   "cpuNs": 7835511000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1354221855000,
+   "load": "0.31 0.34 0.35",
+   "memAvailKb": 1443180,
+   "cpuPctQuota": 1.2758697624245732,
+   "pmrecCpuPct": 27.64554601221565
+  },
+  {
+   "ts": 1796806129.5861752,
+   "danmakuState": "active",
+   "memCur": 50184192,
+   "memPeak": 55574528,
+   "cpuNs": 7838576000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1354336888000,
+   "load": "0.31 0.34 0.35",
+   "memAvailKb": 1442764,
+   "cpuPctQuota": 0.24106049697810444,
+   "pmrecCpuPct": 5.428367794234705
+  },
+  {
+   "ts": 1796806131.702707,
+   "danmakuState": "active",
+   "memCur": 50249728,
+   "memPeak": 55574528,
+   "cpuNs": 7844414000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1354453086000,
+   "load": "0.29 0.33 0.35",
+   "memAvailKb": 1448272,
+   "cpuPctQuota": 0.4597143201517386,
+   "pmrecCpuPct": 5.4900189694749955
+  },
+  {
+   "ts": 1796806133.7922783,
+   "danmakuState": "active",
+   "memCur": 50204672,
+   "memPeak": 55574528,
+   "cpuNs": 7848279000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1354564054000,
+   "load": "0.29 0.33 0.35",
+   "memAvailKb": 1444492,
+   "cpuPctQuota": 0.30827695896963175,
+   "pmrecCpuPct": 5.310563143535642
+  },
+  {
+   "ts": 1796806135.9383366,
+   "danmakuState": "active",
+   "memCur": 41349120,
+   "memPeak": 55574528,
+   "cpuNs": 7860932000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1354746840000,
+   "load": "0.29 0.33 0.35",
+   "memAvailKb": 1448444,
+   "cpuPctQuota": 0.9826542516102352,
+   "pmrecCpuPct": 8.517289498213632
+  },
+  {
+   "ts": 1796806138.0167034,
+   "danmakuState": "active",
+   "memCur": 41406464,
+   "memPeak": 55574528,
+   "cpuNs": 7868077000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1355117129000,
+   "load": "0.26 0.33 0.35",
+   "memAvailKb": 1447816,
+   "cpuPctQuota": 0.5729659260781987,
+   "pmrecCpuPct": 17.816345399711974
+  },
+  {
+   "ts": 1796806140.2076492,
+   "danmakuState": "active",
+   "memCur": 41345024,
+   "memPeak": 55574528,
+   "cpuNs": 7876662000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248709120,
+   "pmrecCpuNs": 1356065538000,
+   "load": "0.26 0.33 0.35",
+   "memAvailKb": 1449492,
+   "cpuPctQuota": 0.6530664938025781,
+   "pmrecCpuPct": 43.28765104164071
+  },
+  {
+   "ts": 1796806142.3782957,
+   "danmakuState": "active",
+   "memCur": 41263104,
+   "memPeak": 55574528,
+   "cpuNs": 7879882000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248926208,
+   "pmrecCpuNs": 1356649333000,
+   "load": "0.32 0.34 0.35",
+   "memAvailKb": 1448692,
+   "cpuPctQuota": 0.24723817729200762,
+   "pmrecCpuPct": 26.894983548854828
+  },
+  {
+   "ts": 1796806144.5267787,
+   "danmakuState": "active",
+   "memCur": 41287680,
+   "memPeak": 55574528,
+   "cpuNs": 7888381000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248926208,
+   "pmrecCpuNs": 1356777072000,
+   "load": "0.32 0.34 0.35",
+   "memAvailKb": 1448440,
+   "cpuPctQuota": 0.6593023891650024,
+   "pmrecCpuPct": 5.945543797356035
+  },
+  {
+   "ts": 1796806146.7038445,
+   "danmakuState": "active",
+   "memCur": 41181184,
+   "memPeak": 55574528,
+   "cpuNs": 7894982000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248926208,
+   "pmrecCpuNs": 1356944563000,
+   "load": "0.30 0.33 0.35",
+   "memAvailKb": 1448440,
+   "cpuPctQuota": 0.5053437713049816,
+   "pmrecCpuPct": 7.693428292650446
+  },
+  {
+   "ts": 1796806148.8557286,
+   "danmakuState": "active",
+   "memCur": 41172992,
+   "memPeak": 55574528,
+   "cpuNs": 7898488000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248926208,
+   "pmrecCpuNs": 1357109692000,
+   "load": "0.30 0.33 0.35",
+   "memAvailKb": 1459004,
+   "cpuPctQuota": 0.27154498657309045,
+   "pmrecCpuPct": 7.673694025298548
+  },
+  {
+   "ts": 1796806150.9903529,
+   "danmakuState": "active",
+   "memCur": 41160704,
+   "memPeak": 55574528,
+   "cpuNs": 7902721000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248926208,
+   "pmrecCpuNs": 1357261309000,
+   "load": "0.30 0.33 0.35",
+   "memAvailKb": 1458256,
+   "cpuPctQuota": 0.33050313299184886,
+   "pmrecCpuPct": 7.102748903589674
+  },
+  {
+   "ts": 1796806153.088924,
+   "danmakuState": "active",
+   "memCur": 41091072,
+   "memPeak": 55574528,
+   "cpuNs": 7909959000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248930304,
+   "pmrecCpuNs": 1357654829000,
+   "load": "0.27 0.33 0.35",
+   "memAvailKb": 1456300,
+   "cpuPctQuota": 0.5748355893810284,
+   "pmrecCpuPct": 18.751807222980567
+  },
+  {
+   "ts": 1796806155.2854269,
+   "danmakuState": "active",
+   "memCur": 41082880,
+   "memPeak": 55574528,
+   "cpuNs": 7915094000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 248926208,
+   "pmrecCpuNs": 1358615384000,
+   "load": "0.27 0.33 0.35",
+   "memAvailKb": 1453800,
+   "cpuPctQuota": 0.3896345067404944,
+   "pmrecCpuPct": 43.731104999662975
+  },
+  {
+   "ts": 1796806157.455331,
+   "danmakuState": "active",
+   "memCur": 41013248,
+   "memPeak": 55574528,
+   "cpuNs": 7922837000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249118720,
+   "pmrecCpuNs": 1359026459000,
+   "load": "0.25 0.32 0.35",
+   "memAvailKb": 1456076,
+   "cpuPctQuota": 0.5947267077292122,
+   "pmrecCpuPct": 18.944384454070974
+  },
+  {
+   "ts": 1796806159.5947134,
+   "danmakuState": "active",
+   "memCur": 40972288,
+   "memPeak": 55574528,
+   "cpuNs": 7935028000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249118720,
+   "pmrecCpuNs": 1359209728000,
+   "load": "0.25 0.32 0.35",
+   "memAvailKb": 1453888,
+   "cpuPctQuota": 0.9497289353580247,
+   "pmrecCpuPct": 8.566444373101294
+  },
+  {
+   "ts": 1796806161.7321506,
+   "danmakuState": "active",
+   "memCur": 40964096,
+   "memPeak": 55574528,
+   "cpuNs": 7940802000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249118720,
+   "pmrecCpuNs": 1359391100000,
+   "load": "0.23 0.31 0.35",
+   "memAvailKb": 1457004,
+   "cpuPctQuota": 0.4502276726653988,
+   "pmrecCpuPct": 8.485489447177214
+  },
+  {
+   "ts": 1796806163.8796813,
+   "danmakuState": "active",
+   "memCur": 40931328,
+   "memPeak": 55574528,
+   "cpuNs": 7951061000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249118720,
+   "pmrecCpuNs": 1359545603000,
+   "load": "0.23 0.31 0.35",
+   "memAvailKb": 1455744,
+   "cpuPctQuota": 0.7961857115139184,
+   "pmrecCpuPct": 7.194448639401594
+  },
+  {
+   "ts": 1796806166.0243392,
+   "danmakuState": "active",
+   "memCur": 40898560,
+   "memPeak": 55574528,
+   "cpuNs": 7957157000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249118720,
+   "pmrecCpuNs": 1359719791000,
+   "load": "0.23 0.31 0.35",
+   "memAvailKb": 1459064,
+   "cpuPctQuota": 0.4737352393409615,
+   "pmrecCpuPct": 8.121948215583012
+  },
+  {
+   "ts": 1796806168.177711,
+   "danmakuState": "active",
+   "memCur": 40873984,
+   "memPeak": 55574528,
+   "cpuNs": 7966262000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249139200,
+   "pmrecCpuNs": 1360103009000,
+   "load": "0.37 0.34 0.35",
+   "memAvailKb": 1456628,
+   "cpuPctQuota": 0.7047087698972619,
+   "pmrecCpuPct": 17.79618355074062
+  },
+  {
+   "ts": 1796806170.3353534,
+   "danmakuState": "active",
+   "memCur": 40861696,
+   "memPeak": 55574528,
+   "cpuNs": 7969536000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249118720,
+   "pmrecCpuNs": 1361094680000,
+   "load": "0.37 0.34 0.35",
+   "memAvailKb": 1444084,
+   "cpuPctQuota": 0.2528994960629736,
+   "pmrecCpuPct": 45.96086062802659
+  },
+  {
+   "ts": 1796806172.5067363,
+   "danmakuState": "active",
+   "memCur": 40833024,
+   "memPeak": 55574528,
+   "cpuNs": 7986513000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249335808,
+   "pmrecCpuNs": 1361485510000,
+   "load": "0.42 0.35 0.36",
+   "memAvailKb": 1425644,
+   "cpuPctQuota": 1.3030866157778698,
+   "pmrecCpuPct": 17.999128540182532
+  },
+  {
+   "ts": 1796806174.633689,
+   "danmakuState": "active",
+   "memCur": 40824832,
+   "memPeak": 55574528,
+   "cpuNs": 7997403000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249335808,
+   "pmrecCpuNs": 1361684642000,
+   "load": "0.42 0.35 0.36",
+   "memAvailKb": 1439536,
+   "cpuPctQuota": 0.8533335246403859,
+   "pmrecCpuPct": 9.362314679266627
+  },
+  {
+   "ts": 1796806176.7740731,
+   "danmakuState": "active",
+   "memCur": 40796160,
+   "memPeak": 55574528,
+   "cpuNs": 8002064000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249335808,
+   "pmrecCpuNs": 1361811339000,
+   "load": "0.39 0.35 0.36",
+   "memAvailKb": 1443996,
+   "cpuPctQuota": 0.36294107120433167,
+   "pmrecCpuPct": 5.9193578500375725
+  },
+  {
+   "ts": 1796806178.9112146,
+   "danmakuState": "active",
+   "memCur": 40800256,
+   "memPeak": 55574528,
+   "cpuNs": 8008551000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249335808,
+   "pmrecCpuNs": 1361944521000,
+   "load": "0.39 0.35 0.36",
+   "memAvailKb": 1443744,
+   "cpuPctQuota": 0.505893823032239,
+   "pmrecCpuPct": 6.231782130946167
+  },
+  {
+   "ts": 1796806181.0508378,
+   "danmakuState": "active",
+   "memCur": 40796160,
+   "memPeak": 55574528,
+   "cpuNs": 8012412000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249335808,
+   "pmrecCpuNs": 1362066684000,
+   "load": "0.39 0.35 0.36",
+   "memAvailKb": 1442512,
+   "cpuPctQuota": 0.300753894651686,
+   "pmrecCpuPct": 5.709556803781494
+  },
+  {
+   "ts": 1796806183.186656,
+   "danmakuState": "active",
+   "memCur": 40808448,
+   "memPeak": 55574528,
+   "cpuNs": 8026868000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249339904,
+   "pmrecCpuNs": 1362460266000,
+   "load": "0.36 0.34 0.35",
+   "memAvailKb": 1441280,
+   "cpuPctQuota": 1.1280610329083964,
+   "pmrecCpuPct": 18.427691648622822
+  },
+  {
+   "ts": 1796806185.3490858,
+   "danmakuState": "active",
+   "memCur": 40812544,
+   "memPeak": 55574528,
+   "cpuNs": 8034445000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249335808,
+   "pmrecCpuNs": 1363420558000,
+   "load": "0.36 0.34 0.35",
+   "memAvailKb": 1448956,
+   "cpuPctQuota": 0.5839881265715006,
+   "pmrecCpuPct": 44.40800786920412
+  },
+  {
+   "ts": 1796806187.5569599,
+   "danmakuState": "active",
+   "memCur": 40808448,
+   "memPeak": 55574528,
+   "cpuNs": 8038358000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249499648,
+   "pmrecCpuNs": 1364039948000,
+   "load": "0.41 0.35 0.36",
+   "memAvailKb": 1457948,
+   "cpuPctQuota": 0.2953821862294258,
+   "pmrecCpuPct": 28.053683464652806
+  },
+  {
+   "ts": 1796806189.7098885,
+   "danmakuState": "active",
+   "memCur": 40812544,
+   "memPeak": 55574528,
+   "cpuNs": 8050157000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249499648,
+   "pmrecCpuNs": 1364213923000,
+   "load": "0.41 0.35 0.36",
+   "memAvailKb": 1455976,
+   "cpuPctQuota": 0.9134069789525779,
+   "pmrecCpuPct": 8.080853250102962
+  },
+  {
+   "ts": 1796806191.859489,
+   "danmakuState": "active",
+   "memCur": 40808448,
+   "memPeak": 55574528,
+   "cpuNs": 8054261000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249499648,
+   "pmrecCpuNs": 1364410830000,
+   "load": "0.54 0.38 0.37",
+   "memAvailKb": 1454024,
+   "cpuPctQuota": 0.3181986597720206,
+   "pmrecCpuPct": 9.160167178322991
+  },
+  {
+   "ts": 1796806193.9504519,
+   "danmakuState": "active",
+   "memCur": 40808448,
+   "memPeak": 55574528,
+   "cpuNs": 8058477000,
+   "restarts": 0,
+   "pid": 380189,
+   "pmrecActive": "active",
+   "pmrecPid": 313169,
+   "pmrecRestarts": 0,
+   "pmrecMem": 249499648,
+   "pmrecCpuNs": 1364613697000,
+   "load": "0.54 0.38 0.37",
+   "memAvailKb": 1459524,
+   "cpuPctQuota": 0.3360493249780069,
+   "pmrecCpuPct": 9.70208516275806
+  }
+ ],
+ "health": [
+  {
+   "t": 1796806085315,
+   "ms": 692.0046000000002,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806087378,
+   "ms": 1057.5480000000007,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806088745,
+   "ms": 358.53260000000046,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806090125,
+   "ms": 371.96860000000015,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806091497,
+   "ms": 371.2497999999996,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806092857,
+   "ms": 357.40520000000106,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806094245,
+   "ms": 386.9903999999988,
+   "pending": 2,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806096987,
+   "ms": 1727.5773000000008,
+   "pending": 1,
+   "rooms": 1,
+   "status": 200
+  },
+  {
+   "t": 1796806098342,
+   "ms": 354.6957000000002,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806099686,
+   "ms": 340.0858999999982,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806101040,
+   "ms": 351.9467999999979,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806102393,
+   "ms": 346.4340000000011,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806103774,
+   "ms": 366.45960000000196,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806105139,
+   "ms": 353.8904999999977,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806107239,
+   "ms": 1092.5176000000029,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806108586,
+   "ms": 346.2502999999997,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806109942,
+   "ms": 355.5038999999997,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806111298,
+   "ms": 353.24419999999736,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806112656,
+   "ms": 344.1670000000013,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806114014,
+   "ms": 354.9102000000057,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806115358,
+   "ms": 336.0489000000016,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806116753,
+   "ms": 383.10080000000016,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806118089,
+   "ms": 334.47299999999814,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806119435,
+   "ms": 341.73279999999795,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806120794,
+   "ms": 352.8153999999995,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806122149,
+   "ms": 342.3174999999974,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806123512,
+   "ms": 357.6702000000005,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806124866,
+   "ms": 346.57510000000184,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806126224,
+   "ms": 354.53859999999986,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806127576,
+   "ms": 344.021799999995,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806128918,
+   "ms": 331.00620000000345,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806130282,
+   "ms": 351.3610000000044,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806131615,
+   "ms": 332.3836999999985,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806132975,
+   "ms": 346.4574999999968,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806134332,
+   "ms": 350.83439999999973,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806135668,
+   "ms": 336.38270000000193,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806137017,
+   "ms": 347.5375000000058,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806138371,
+   "ms": 341.34990000000107,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806140138,
+   "ms": 766.5803000000014,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806141509,
+   "ms": 362.200499999999,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806142867,
+   "ms": 352.37309999999707,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806144268,
+   "ms": 390.5642000000007,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806145630,
+   "ms": 349.0711999999912,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806146989,
+   "ms": 345.21990000001097,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806148338,
+   "ms": 347.15170000000217,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806149687,
+   "ms": 346.7670999999973,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806151944,
+   "ms": 1246.5200999999943,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806153897,
+   "ms": 950.2649999999994,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806155267,
+   "ms": 364.47359999999753,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806156613,
+   "ms": 341.963499999998,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806157974,
+   "ms": 353.2188999999926,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806159328,
+   "ms": 344.92429999999877,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806160683,
+   "ms": 352.2456000000093,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806162048,
+   "ms": 365.1165999999939,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806163414,
+   "ms": 359.9290000000037,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806165219,
+   "ms": 800.0383000000002,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806166580,
+   "ms": 350.5593000000081,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806167953,
+   "ms": 358.3457999999955,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806169319,
+   "ms": 354.29730000000563,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806170675,
+   "ms": 353.9436999999889,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806172070,
+   "ms": 389.3646000000008,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806173437,
+   "ms": 354.04180000000633,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806174817,
+   "ms": 365.0560000000114,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806176185,
+   "ms": 366.35989999999583,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806177512,
+   "ms": 320.38679999999295,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806178864,
+   "ms": 340.0491000000038,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806180218,
+   "ms": 341.3856999999989,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806181570,
+   "ms": 347.38150000000314,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806182918,
+   "ms": 340.7960999999923,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806184271,
+   "ms": 343.7951999999932,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806185626,
+   "ms": 347.5252000000037,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806187011,
+   "ms": 370.71740000000864,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806188346,
+   "ms": 323.18090000000666,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806189716,
+   "ms": 355.3481999999931,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806191074,
+   "ms": 344.18350000001374,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806193055,
+   "ms": 975.9691000000021,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  },
+  {
+   "t": 1796806194399,
+   "ms": 335.61500000000524,
+   "pending": 0,
+   "rooms": 0,
+   "status": 200
+  }
+ ]
+}

@@ -144,7 +144,7 @@ $PY -m unittest discover tools/balance/tests                                    
 - **只有 AI 虚拟玩家数据**：真人数据到位后目标函数的 human 项（`--human`，配置项 `human`）会自动参与搜索与留出，但收敛判定（占比带、难度带）仍基于 AI 评估；
 - **信赖域副作用**：窗口收窄使整数键（例如波数）在窗口窄于 1 时本轮不能变；浮点步长变细；
 - **训练配置的补丁键名**：`env_args.params` 与 `launch.py`/`danmaku_vec` 的 `params` 关键字一致，集成时须与第 4 波 B 的 B2（boss-b2）实际用的键名核对；若 B2 另起了键名，改 `tools/train/configs/boss-adapt-r.json` 模板与 `iterate_steps.make_adapt_config` 一处即可；
-- **冻结窗口只拦截本脚本的推送与内嵌**，人工操作与直接调用 `tools.balance.push` 不受限（`push.py` 属第 4 波 B 的文件，其集成提交之后应再加窗口检查，本轮未改）；
+- **冻结窗口**：本脚本的推送与内嵌受限；任务 HK 起 `tools.balance.push` 也拒绝窗口内推送（与 `iterate.DEFAULT_FREEZE` 共用同一定义），确需推送须显式 `--allow-freeze`（打印醒目警告），`--dry-run` 不受限；
 - **检查点与磁盘**：适应训练完成后迭代器清理自己的 `boss-adapt-*` 运行目录的 `ckpt/*.pt`，只留本轮采用的、`last.pt` 与最新 `adapt.keep_ckpts`（默认 2）个；启动前检查剩余磁盘 ≥ `adapt.min_free_gb`（默认 5 GB）；复用的外部运行（boss-b2）绝不清理；`models/`、`league/` 副本与每轮 `candidates.jsonl` 不轮换；
 - **PID 复用**：`pid_alive` 同时核对映像名含 python，并以 `train.log` 超过 `adapt.stall_hours`（默认 2 小时）未更新作为卡死/PID 被复用的兜底；仍可能被另一个长时间活跃的 python 进程骗过，但不会无限等到 12 小时超时；
 - **ITER 修复轮（2026-12-09）**：上面各项来自两路独立审查的修复，对应测试在 `tools/balance/tests/test_iterate_review.py`；以上全是假实现下的单元测试结论，真实训练与评估路径（新增的样本闸门读 `eval.json` 的 `distinct_games`、检查点清理、停滞检测）未经真实长训验证；
@@ -167,3 +167,38 @@ $PY -m unittest discover tools/balance/tests                                    
 **其余回归**：`bash .sprint-logs/check-golden.sh` 46/0；`unittest discover tools/balance/tests` 139 项通过；`tools/train/tests` 70 项通过。
 
 **仍未验证**：正式 `adapt-v7` 四轮（每轮 1.5 亿步适应）；`push.py`/`embed.py` 自动发布路径；多轮真实迭代与收敛；以 boss-b2 为 `reuse_boss_run` 的复用（b2 已训完，boss-b2 的 `summary.json` 存在，正式运行时第 1 轮会直接取其最终模型，但此路径本轮只在假实现下测过）。
+
+## 12. 正式运行 adapt-main（2026-12-09 启动，运行中）
+
+以下只记录已发生的事实；运行结果出来之前不写结论。全部为 AI 虚拟玩家对局，真人数据为 0。
+
+**配置** `tools/balance/configs/adapt-main.json`（由 `adapt-v7.json` 派生，运行名 `main`，运行目录 `tools/balance/runs/adapt-main/`）：起点补丁为正式 v7（`tools/balance/runs/bal7/patch/patch_v7.json`）；最多 4 轮；第 1 轮复用已训完的 `tools/train/runs/boss-b2`，第 2 轮起每轮适应 1.5 亿步；评估 64 个种子外加 32 个环境随机化局（t2、t4）；搜索 30 代、种群 14、32 个种子、每轮 `--max-minutes 90`；留出复评 128 个种子；`auto_ship=false`（先不自动推送，逐版人工确认后发布）；冻结窗口沿用默认值（2026-12-10T16:00 ～ 2026-12-11T02:00，窗口内即使开启 auto_ship 也只落盘）。
+
+**进程**：`python -m tools.balance.iterate --config tools/balance/configs/adapt-main.json` 以隐藏窗口的分离进程启动，PID 47728，启动时间 2026-12-09 16:16:35（本地时间）。日志 `tools/balance/runs/adapt-main/iterate.log`，标准错误 `iterate.err`。
+
+**启动后 1 分钟内已发生**：第 1 轮适应一步 0 秒完成（复用 boss-b2，未启动训练）；评估 31 秒完成：NN 失衡指数 0.7153，混合池 0.1518，难度带内、逐档位占比均未达标；随后进入第 1 轮搜索。
+
+**已知的假警告（已修复检查函数，进行中的进程不受影响）**：日志出现“复用的训练运行 boss-b2 的 env_args.params（0 项）与 P_1（30 项）不一致”。原因是 boss-b2 通过 `env_args.patch` 指向 `tools/train/runs/boss-b2/patch_v7.json` 文件传入补丁，而旧 `_check_reuse_params` 只比较 `env_args.params`。任务 HK 已改 `iterate_steps.py`：新增 `used_env_params()`，按 `danmaku_vec.merge_params` 同一语义（补丁文件在前、`params` 在后、同键后者为准）合并后再比较，并补了单元测试（`tools/balance/tests/test_iterate_review.py`）。**正在运行的 adapt-main 进程在启动时已加载旧模块，仍会在日志里保留这条假警告，直到重启或 `--resume` 才用新代码**；它不影响任何结果（只是日志警告）。
+
+**预计耗时（估计，不是实测）**：第 1 轮无适应训练，约 90 分钟搜索 + 留出复评；第 2 轮起适应 1.5 亿步按冒烟速度（约 5.7 万步/秒，独占）约 45 分钟，与搜索不并行，所以每轮约 2.5～3.5 小时；四轮合计约 9～13 小时。留出复评耗时尚无实测。
+
+**查看进度**
+```
+tail -f tools/balance/runs/adapt-main/iterate.log
+cat tools/balance/runs/adapt-main/state.json
+cat tools/balance/runs/adapt-main/iterations.csv      # 每轮结束后生成
+ls tools/balance/runs/adapt-main/round-01            # 各步骤标记文件
+tasklist | grep -i python                            # 进程是否存活
+```
+
+**停止与续跑**：在 PowerShell 用 `Stop-Process -Id 47728` 停止 iterate 进程（若正处在适应训练步，训练进程由 launch.py 单独拉起，需另行确认并结束对应训练运行，不要误杀别的运行）。续跑：
+```
+.venv/Scripts/python.exe -m tools.balance.iterate --config tools/balance/configs/adapt-main.json --resume
+```
+已完成的步骤不重做，搜索已有 `log.csv` 时自动续搜。补丁被接受但处于冻结窗口时落盘为 `PENDING_RELEASE.json`，发布仍须人工确认。
+
+## 13. 已知局限：第 1 轮目标不含 Boss 死亡率（任务 HK 补记）
+
+- **事实**：`adapt-main.json`（由 `adapt-v7.json` 派生）的难度目标项是 Boss 中位存活秒、每分钟击倒数等，**没有 `boss_dead_rate` 项**（`objective.py` 支持该项，但配置未启用）。正式 v7 补丁正是在这个目标下选出的（`balance.md` §12.7–§12.8），所以 v7 对 Boss 死亡率没有任何约束。
+- **后果（AI 虚拟玩家数据，同一批评估口径；不是真人数据）**：v7 使 Boss 死亡率明显下降——t2 档由 13% 降到 5%，t4 档由 55% 降到 16%。即学生更难击倒 Boss，“Boss 死亡结束一局”的难度档位被拉向 Boss 更安全的一侧。adapt-main 第 1 轮沿用同一目标，因此第 1 轮的接受与否也不会约束这一项。
+- **计划（只是计划，本任务未改配置、未动运行）**：adapt-main 第 1 轮结束后，若要把 `boss_dead_rate` 纳入各档位目标（需先定各档目标带，参考 v7 之前的 13%/55% 与现值 5%/16%），须由母代理决定是否停下 PID 47728 并改配置续跑（`--resume`；已完成的第 1 轮标记文件会被复用，改目标后第 1 轮的搜索与留出结论需判断是否作废重做）。在这之前，adapt-main 的各轮结论都应带上“目标不含 Boss 死亡率”的前提。

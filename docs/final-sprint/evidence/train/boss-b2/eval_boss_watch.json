@@ -1,0 +1,18 @@
+{
+ "pid": 45972,
+ "argv": [
+  "D:\\ustc-danmaku\\.venv\\Scripts\\python.exe",
+  "-u",
+  "D:\\ustc-danmaku\\tools\\train\\scripts\\eval_boss_watch.py",
+  "tools/train/runs/boss-b2",
+  "--every",
+  "80",
+  "--threads",
+  "4",
+  "--patch",
+  "tools/train/runs/boss-b2/patch_v7.json",
+  "--baseline",
+  "b1_final=tools/train/runs/boss-b1/models/boss_07630.udnn"
+ ],
+ "started_at": "2026-12-09T10:49:59+08:00"
+}

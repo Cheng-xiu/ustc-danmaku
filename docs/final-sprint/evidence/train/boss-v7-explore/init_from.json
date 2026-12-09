@@ -1,0 +1,6 @@
+{
+ "path": "tools/train/runs/boss-b2/ckpt/last.pt",
+ "sha256": "2e27669f4ffac2c78ed9d7b5b27d190127d0eabd5ede2a5d7bfc781f8fbb7d29",
+ "source_update": 2289,
+ "source_env_steps": 300023808
+}

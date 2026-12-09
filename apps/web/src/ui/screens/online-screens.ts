@@ -75,7 +75,10 @@ function registerForm(onDone: () => void, buttonText = '登记'): HTMLElement {
       onDone();
     });
   });
-  const wrap = element('div', {}, form, error);
+  // 联网数据告知（只是显示，不改协议与规则）。
+  const notice = element('p', { className: 'ustc-note', text: '联网后会记录你的对局回放与操作统计，用于排行榜复算、平衡与难度推荐；不收集真实身份，昵称请不要用真名。',
+    attrs: { 'data-ui': 'net-data-notice' } });
+  const wrap = element('div', {}, form, notice, error);
   form.append(input, submit);
   return wrap;
 }

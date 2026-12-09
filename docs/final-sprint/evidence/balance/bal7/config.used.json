@@ -1,0 +1,135 @@
+{
+ "_note": "正式 v7（任务 BAL7）。全部为 AI 虚拟玩家对局，不含真人数据。difficulty 目标由 tools/balance/runs/bal7-baseline 的基线实测值 ±15% 生成。",
+ "eval": {
+  "bosses": [
+   {
+    "name": "nn_boss",
+    "kind": "model",
+    "model": "tools/train/runs/boss-b1/models/boss_07630.udnn",
+    "weight": 0.4
+   },
+   {
+    "name": "skilled",
+    "kind": "script",
+    "preset": "skilled",
+    "weight": 0.3
+   },
+   {
+    "name": "casual",
+    "kind": "script",
+    "preset": "casual",
+    "weight": 0.3
+   }
+  ],
+  "tiers": [
+   {
+    "name": "t0",
+    "model": null,
+    "weight": 0.3,
+    "target": {
+     "survival_median_sec": [
+      153.0,
+      207.0
+     ],
+     "kills_per_min": [
+      19.304,
+      26.117
+     ]
+    }
+   },
+   {
+    "name": "t2",
+    "model": "apps/web/src/content/models/t2-s1_00960.udnn",
+    "mix": 1000,
+    "weight": 0.4,
+    "target": {
+     "survival_median_sec": [
+      153.0,
+      207.0
+     ],
+     "kills_per_min": [
+      4.364,
+      5.904
+     ]
+    }
+   },
+   {
+    "name": "t4",
+    "model": "apps/web/src/content/models/t4-s2_02289.udnn",
+    "mix": 1000,
+    "weight": 0.3,
+    "target": {
+     "survival_median_sec": [
+      148.65,
+      201.12
+     ],
+     "kills_per_min": [
+      2.311,
+      3.127
+     ]
+    }
+   }
+  ],
+  "max_ticks": 10800,
+  "perks": true,
+  "students": 3,
+  "field": [
+   960,
+   720
+  ],
+  "threads": 12
+ },
+ "seeds": {
+  "search": {
+   "first": 3100001,
+   "count": 32
+  },
+  "holdout": {
+   "first": 3900001,
+   "count": 128
+  }
+ },
+ "space": {
+  "keys": null,
+  "deadzone": 0.08
+ },
+ "objective": {
+  "share_metric": [
+   "energy_share",
+   "use_share"
+  ],
+  "share_band": [
+   0.15,
+   0.4
+  ],
+  "weights": {
+   "share": 1.0,
+   "efficiency_cv": 0.5,
+   "difficulty": 1.0,
+   "reg_l1": 0.5,
+   "human": 1.0
+  },
+  "human_n_full": 200
+ },
+ "search": {
+  "popsize": 14,
+  "generations": 60,
+  "sigma0": 0.2,
+  "seed": 7
+ },
+ "holdout": {
+  "top": 3,
+  "bootstrap": 1000,
+  "workers": 6,
+  "bootstrap_seed": 7
+ },
+ "_base_patch": {
+  "version": 6,
+  "name": "cfg6 默认规则",
+  "params": [],
+  "path": "apps/web/src/content/patch.json"
+ },
+ "_human": null,
+ "_config_source": "tools/balance/configs/v7.json",
+ "_cma_version": "4.6.0"
+}

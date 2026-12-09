@@ -253,6 +253,26 @@ def env_rand_eval(params: dict, boss_udnn: str, student_models: dict, seeds: lis
 
 # ───────────────────────── 真实步骤 ─────────────────────────
 
+
+def _pairs_to_floats(items) -> dict:
+    return {str(k): float(v) for k, v in (items.items() if isinstance(items, dict) else (items or []))}
+
+
+def used_env_params(env_args: dict) -> dict:
+    """训练环境实际生效的补丁参数：env_args.patch 指向的补丁文件在前，env_args.params 在后，同键以后者为准
+    （与 tools/train/danmaku_vec.py 的 merge_params 同一语义）。patch 文件不存在时按空处理。"""
+    out: dict = {}
+    pf = env_args.get("patch")
+    if isinstance(pf, str) and pf:
+        path = resolve(pf)
+        if os.path.isfile(path):
+            out.update(_pairs_to_floats(read_json(path).get("params")))
+    elif isinstance(pf, dict):
+        out.update(_pairs_to_floats(pf.get("params")))
+    out.update(_pairs_to_floats(env_args.get("params")))
+    return out
+
+
 class RealSteps(Steps):
     def __init__(self, cfg: dict):
         self.cfg = cfg
@@ -335,10 +355,9 @@ class RealSteps(Steps):
         p = os.path.join(resolve(run), "config.used.json")
         if not os.path.isfile(p):
             return
-        used = (read_json(p).get("env_args") or {}).get("params")
-        got = {k: float(v) for k, v in (used.items() if isinstance(used, dict) else (used or []))}
+        got = used_env_params(read_json(p).get("env_args") or {})
         if got != patch.values():
-            ctx.log("警告：复用的训练运行 %s 的 env_args.params（%d 项）与 P_%d（%d 项）不一致，请核对" % (
+            ctx.log("警告：复用的训练运行 %s 的有效补丁参数（env_args.patch 文件 + params，共 %d 项）与 P_%d（%d 项）不一致，请核对" % (
                 run, len(got), ctx.k, len(patch.params)))
 
     # --- 2 评估 ---

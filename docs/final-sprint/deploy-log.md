@@ -433,3 +433,63 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 - 远端：解压并逐文件校验通过；数据库备份 `backup-20261209-080914Z.db`（2445312 字节）；current → `releases/20261209-080914Z`（上一个 `20261209-012714Z`）；回环健康检查第 3 秒通过；本机走外网 `/api/health` 通过。
 - 外网核验（已运行）：首页单文件 2503506 字节，sha256 与本机 `build/release/ustc-danmaku-endless.html` 一致（`e2c20e47…`，下载较慢，需放宽超时）；`/api/health` 为 `{"ok":true,…}`；`/api/meta` 的 patch 为 version 7「教学改革第 1 版」，tiers 共 5 项（t0 脚本档 + t1–t4 四个 NN 档），models.student 有 4 个、含 boss 模型。
 - 数据均为 AI 虚拟玩家数据，没有真人数据。未运行全量真人试玩；线上新首页 NN Boss 的浏览器端到端仅在本机离线构建上验证。
+
+## 试玩预检与压测（任务 PT，2026-12-09 晚；全部为 isBot 压测账号/AI 虚拟玩家数据，线上没有真人数据）
+
+目的：12-10 晚真人试玩前确认线上（http://82.47.146.198/，同源 http）可用，并估计 20 人规模的峰值负载。三个脚本在 `tools/playtest/`（`preflight.mjs`、`loadtest.mjs`、`human_report.py`，共用 `lib.mjs`/`duel.mjs`）；试玩说明与组织清单见 `playtest-1210.md`。没有改服务器配置，没有部署，没有读取任何密钥；ssh 只用 `systemctl show`、`systemctl is-active`、`/proc/loadavg`、`/proc/meminfo` 读取 danmaku 与 pmrec 的状态和内存。
+
+### 外网预检（`node tools/playtest/preflight.mjs`，已运行，7 项全部通过）
+
+| 项 | 结果 |
+|---|---|
+| `/api/health` | HTTP 200，运行中，复算排队 0 |
+| `/api/meta` | 补丁 v7「教学改革第 1 版」；NN 档位 t1–t4；学生模型 4 个、Boss 模型 1 个；每日一考 2026-12-09（t0，3 名学生） |
+| 首页 | 2,503,506 字节（gzip 传输约 1.38 MB），sha256 `e2c20e473f21013d…`；晚些重建本机产物后变为 2,503,891 字节，预检如实报告“与本机 build/release 不一致”（线上仍是 `6fa6e52` 的部署文件，**没有重新部署**，因此线上首页没有本任务新增的联网数据告知，见下） |
+| 机器人对局 | 账号 `AI·预检01`（isBot），standard / t2，本地 12–14 击倒、10800 tick，服务器复算 verified=true、击倒一致；上传+复算 4–5 s |
+| WS 对决 | create / join / ready→start / dead→result 各约 0.35 s；双方种子与补丁一致；增援 1 条；结果 overtaken |
+| VPS | danmaku active（重启 0，内存 46–69 MiB）、pmrec active（PID 313169 不变，内存约 235–256 MiB）；负载 0.4–0.7；可用内存约 1.4 GB |
+
+观察：**首页下载很慢**——本机到 VPS 下载完整首页多次需要约 55–83 s（`fetch` 已自动 gzip，约 18–25 KB/s，应是本机到荷兰的国际链路，不是服务器负载；服务器首字节约 1 s）。同学的校园网到荷兰的速度未知，已在 `playtest-1210.md` 里提醒“首次打开要等”，建议组织者试玩前先用手机流量和校园网各开一次确认。
+
+### 压测（`node tools/playtest/loadtest.mjs`，已运行；结果文件在 `tools/playtest/runs/`）
+
+方法：每轮同时发起 U 个账号各上传一局（NN 各档位、各人格的脚本 AI 完整对局，10800 tick，由本机 Wasm 预先打好）、R 个对决房间（脚本化 WS 客户端）、首页并发请求（前 3 个读完，其余读 256 KiB 后取消，避免占满本机下行而扭曲上传延迟）；全程 ssh 每约 2 s 采样 danmaku 的 CPUUsageNSec（折算为相对 60% 配额）、MemoryCurrent，并每秒读 `/api/health` 的 `verifierPending`；账号 `AI·压测NN`/`AI·对决NN` 均为 isBot，令牌缓存在仓库外 `~/.danmaku/playtest-bots.json`。
+
+**先 2 人规模试跑**（`--uploaders 2 --rooms 1 --static 4 --rounds 1`，`trial-2026-12-09T08-48-12-624Z.json`）：上传 2/2 通过复算（延迟 p50 3.8 s、最大 5.1 s）；对决 1/1；静态 4/4；CPU 峰值 100.5%（2 个采样点，约 4 s）、均值 5.6%；内存峰值 53 MiB；`verifierPending` 最大 2；pmrec 不变。
+
+**再上 20 人规模**（`--uploaders 10 --rooms 5 --static 30 --rounds 2 --duel-accounts`：20 个 isBot 账号 = 10 个上传 + 10 个对决，2 轮，共 20 局上传、10 局对决、30 次首页请求；结果 `full-2026-12-09T09-10-50-756Z.json`，加载约 118 s）：
+
+| 指标 | 结果 |
+|---|---|
+| 上传复算 | 20/20 通过，击倒数与本地一致；服务器处理延迟 p50 10.6 s、p90 15.1 s、最大 18.3 s（含排队，10 局同时到达）；含限流等待的总时间最大 20.4 s；被 IP 限流 429 共 6 次，客户端按 retry-after 重试后成功 |
+| 复算排队 | `verifierPending` 最大 8，**远低于 2 分钟**（最长一局 18 s）；未触发 503 `verifier_busy` |
+| danmaku CPU（相对 60% 配额） | 均值 30.4%，峰值 101.9%；56 个采样里 15 个 ≥95%，**最长连续 8 个采样（约 16 s）顶满**，随后回落；10 局复算并发到达时，单个复算线程把 0.6 核配额用满 |
+| danmaku 内存 | 59 → 峰值 78.1 MiB（软限 400M 远未触及）；PID 不变，重启 0 |
+| `/api/health` 响应 | p50 0.38 s，最大 1.7 s（负载期间仍可响应） |
+| 对决 | 10/10（create 0.37 s、join 0.38 s、ready→start 0.73 s、dead→result 0.38 s） |
+| 首页 | 30/30，首字节 p50 0.96 s、p90 1.5 s、最大 1.9 s |
+| pmrec | 全程 active，PID 313169 与 NRestarts 不变，内存 252.8 → 254.5 MiB；其 CPU（占一个核的百分比）基线均值 11.1%、压测期间均值 16.9%——有上升，但 2 vCPU 共享，且没做空白对照，不能判定因果，也没有任何状态变化 |
+| 整机负载 | 1 分钟负载最大 0.88（2 vCPU） |
+| 压测后榜单 | 对决真人榜 `entries: []`，机器人榜出现 `AI·对决NN`；真人局数 0（`/api/insight` 的 `humanRuns` 为 0） |
+
+吞吐估算（来自上面的实测，仅是估算）：10 局同时到达约 10–18 s 全部处理完，约合每秒复算 0.6–0.8 局；真人一局通常至少 1–3 分钟，20 人同时在玩时到达速率约每秒 0.1–0.3 局，远低于处理能力。短时 CPU 顶满是并发复算的正常现象，没有造成排队超过 2 分钟，因此**不构成瓶颈**，只有“所有人同一秒结束”的极端情形会让最后一个人等约 20 s。
+
+**真正的瓶颈是按 IP 的限流，而不是 CPU**（同一出口 IP 的所有同学共享）：
+- 注册：突发 5 个，之后每分钟 1 个（`ipPlayers`）——本次压测账号注册花了约 15 分钟；全班同一出口 NAT 时注册会排队。
+- 上传：突发 8 次，之后每 5 秒 1 次（`ipRuns`）；本次 10 个并发上传里有 6 次被 429。
+- **对决 WS：同一 IP 同时最多 6 条连接（`config.mjs` 的 `maxWsPerIp: 6`，不是环境变量）= 同时最多 3 个对决房间**。第一次 20 人压测（`full1-ws-limit.*`，`full-2026-12-09T09-03-30-511Z.json`）5 个房间同时开，只有 1 个成功、9 次 WS 连接失败（超限返回 503/429）；改为每批 3 个房间后第二次（`full2-wave-nogap.*`）8/10，两批之间加 2.5 s 间隔后 10/10（等服务器处理关闭）。同学如果在同一个出口 IP 后同时开 4 个以上对决房间，会连不上。
+
+**只写建议，没有改服务器配置**（均需重新部署或改 systemd/环境，建议由用户决定；试玩前不建议临时改动）：
+1. 若试玩人数集中在同一出口 IP：把 `apps/server/src/config.mjs` 的 `maxWsPerIp` 从 6 提到 20（环境内存充足，单连接几乎不占资源），`rateLimits.ipPlayers` 的突发从 5 提到 30，`ipRuns` 的突发从 8 提到 20、`refillPerSec` 提到 0.5，并发布新 release。若不改，按 `playtest-1210.md` 的提示让同学错开注册、不要同时开 4 个以上对决房间。
+2. CPU 与排队目前不需要调整；保留 `VERIFY_MAX_QUEUE=16` 与 `CPUQuota=60%`。若真人局普遍很长（> 36000 tick），再考虑提高 `VERIFY_TIMEOUT_MS`；本次未涉及。
+3. 首页体积：1.38 MB gzip 在慢链路下首开要几十秒；如试玩现场反馈慢，可考虑只做“预先发给同学的离线 HTML”作备选（`demo/` 单文件也能离线玩，但无排行榜与对决）。
+
+### 联网数据告知（`apps/web/src/ui/screens/online-screens.ts`，本地已构建验证，**线上尚未部署**）
+
+核对结果：此前网页联网注册界面没有任何数据告知。已在昵称登记表单下增加一句（只是显示，不改协议与规则；「我的学籍」与「每日一考」共用同一表单）：“联网后会记录你的对局回放与操作统计，用于排行榜复算、平衡与难度推荐；不收集真实身份，昵称请不要用真名。”`tests/web/w2-online.mjs` 新增断言（`[data-ui="net-data-notice"]` 含“回放”“操作统计”“不收集真实身份”）。
+验证：`npm.cmd run check` 通过；`npm.cmd run build` 通过（单文件 2,503,891 字节）；`node tests/web/w2-online.mjs` passed（含新断言）；`bash .sprint-logs/check-golden.sh` PASS=46 FAIL=0。
+**线上首页仍是旧文件，试玩前需要集成代理/用户批准重新打包部署，同学才会在线上看到这句告知**（`?baseline=1` 经典模式不受影响，界面只多一行文字）。
+
+### 真人数据脚本
+
+`.venv/Scripts/python.exe tools/playtest/human_report.py` 对线上运行：导出 164 行，真人 0 局，输出“暂无真人数据”，退出码 0；写出 `docs/final-sprint/playtest/{human-report.md,human-summary.json,human-objective.json,insight-response.json}`。n>0 路径只用“把线上 6 个机器人账号临时改为真人”的合成夹具在临时目录验证过（含 3 张图），并确认 `tools.balance.objective.load_human` 能读 `human-objective.json`（n=9）而 n=0 版本返回 None；**没有真实真人数据验证**。

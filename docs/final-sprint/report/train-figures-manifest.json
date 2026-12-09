@@ -1,88 +1,536 @@
 {
- "generated_at": "2026-12-09T09:46:42+08:00",
- "tool": "tools/report/training_curves.py",
- "data_source": "AI virtual players (student / Boss policies vs script Boss or script students), not human data",
- "font": "Microsoft YaHei",
- "sources": {
-  "s1_log": {
-   "path": "tools/train/runs/student-s1/log.csv",
-   "sha256": "832135c3f3249c01cc4cd2a9b77343a5c05b51c8a5234c995e7ee18dc965acad",
-   "bytes": 559305
+ "scripts": {
+  "training_curves": {
+   "font": "Microsoft YaHei",
+   "sources": {
+    "s1_log": {
+     "path": "tools/train/runs/student-s1/log.csv",
+     "sha256": "832135c3f3249c01cc4cd2a9b77343a5c05b51c8a5234c995e7ee18dc965acad",
+     "bytes": 559305
+    },
+    "s1_ckpt": {
+     "path": "tools/train/runs/student-s1/eval_checkpoints.json",
+     "sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
+     "bytes": 9821
+    },
+    "s2_log": {
+     "path": "tools/train/runs/student-s2/log.csv",
+     "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
+     "bytes": 768347
+    },
+    "s2_presets": {
+     "path": "tools/train/runs/student-s2/eval_presets.csv",
+     "sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
+     "bytes": 9664
+    },
+    "s2_init": {
+     "path": "tools/train/runs/student-s2/init_from.json",
+     "sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
+     "bytes": 201
+    },
+    "b1_log": {
+     "path": "tools/train/runs/boss-b1/log.csv",
+     "sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
+     "bytes": 3368395
+    },
+    "b2_log": {
+     "path": "tools/train/runs/boss-b2/log.csv",
+     "sha256": "3eaed3f3d913b59c7419d603ea460ea298b886b0744f2f603a4bb8cd531685e7",
+     "bytes": 997965
+    },
+    "fresh_log": {
+     "path": "tools/train/runs/boss-v7-fresh/log.csv",
+     "sha256": "52be56a2107bf2f85d668a1737006ef76febd891f7ab14ddaeca55a8803a1461",
+     "bytes": 506511
+    },
+    "explore_log": {
+     "path": "tools/train/runs/boss-v7-explore/log.csv",
+     "sha256": "9f59f49c36b90d9001e92eebbfc8a7fa471b3aa6cdc695da45b7634e1ec454fc",
+     "bytes": 497957
+    }
+   },
+   "snapshots": {
+    "student-s1": {
+     "rows": 1976,
+     "skipped_rows": 0,
+     "last_update": 1975,
+     "last_env_steps": 258867200
+    },
+    "student-s2": {
+     "rows": 2290,
+     "skipped_rows": 0,
+     "last_update": 2289,
+     "last_env_steps": 300023808
+    },
+    "boss-b1": {
+     "rows": 7631,
+     "skipped_rows": 0,
+     "last_update": 7630,
+     "last_env_steps": 1000079360
+    },
+    "boss-b2": {
+     "rows": 2290,
+     "skipped_rows": 0,
+     "last_update": 2289,
+     "last_env_steps": 300023808
+    },
+    "boss-v7-fresh": {
+     "rows": 1146,
+     "skipped_rows": 0,
+     "last_update": 1145,
+     "last_env_steps": 150077440
+    },
+    "boss-v7-explore": {
+     "rows": 1146,
+     "skipped_rows": 0,
+     "last_update": 1145,
+     "last_env_steps": 150077440
+    },
+    "student-s2_eval_presets_rows": 58,
+    "student-s1_checkpoints": [
+     "00080",
+     "00320",
+     "00960",
+     "01440",
+     "01960"
+    ]
+   },
+   "boss_b1_last_skill_share": {
+    "train": {
+     "桃李苑": 0.0,
+     "课表": 0.777,
+     "金矿": 0.0,
+     "淋浴": 0.223
+    },
+    "eval": {
+     "桃李苑": 0.0,
+     "课表": 0.371,
+     "金矿": 0.0,
+     "淋浴": 0.629
+    }
+   },
+   "boss_v7_fresh_abandon_updates": {
+    "ring": {
+     "sustained_below_0.2": 41,
+     "trailing10_mean_below_0.1": 50
+    },
+    "mine": {
+     "sustained_below_0.2": 42,
+     "trailing10_mean_below_0.1": 51
+    }
+   },
+   "note": "各训练日志均已结束：b1 第 7630 次、b2 第 2289 次、v7-fresh / v7-explore 第 1145 次更新。"
   },
-  "s1_ckpt": {
-   "path": "tools/train/runs/student-s1/eval_checkpoints.json",
-   "sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
-   "bytes": 9821
+  "balance_figures": {
+   "font": "Microsoft YaHei",
+   "adapt_main_rounds_plotted": [
+    {
+     "round": 1,
+     "patch_in_version": 7,
+     "state": "converge_only",
+     "imbalance_nn": 0.7153,
+     "imbalance_pool": 0.1518,
+     "boss_source": "reused:tools/train/runs/boss-b2"
+    }
+   ],
+   "adapt_main_note": "adapt-main 仍在运行时只读其 round-*/summary.json 与 converge.json；重跑本脚本即追加新轮次。",
+   "v7_objective_share": {
+    "v6": 0.34199607123506093,
+    "v7": 0.13583825307967604
+   },
+   "nn_vs_script_distinct_games": {
+    "deploy/t2/script": 18,
+    "deploy/t2/skilled": 43,
+    "deploy/t2/casual": 45,
+    "deploy/t2/b2": 15,
+    "deploy/t2/fresh": 25,
+    "deploy/t2/explore": 23,
+    "deploy/t4/script": 13,
+    "deploy/t4/skilled": 38,
+    "deploy/t4/casual": 48,
+    "deploy/t4/b2": 20,
+    "deploy/t4/fresh": 17,
+    "deploy/t4/explore": 19,
+    "rand0.25/t2/script": 25,
+    "rand0.25/t2/skilled": 42,
+    "rand0.25/t2/casual": 50,
+    "rand0.25/t2/b2": 64,
+    "rand0.25/t2/fresh": 62,
+    "rand0.25/t2/explore": 62,
+    "rand0.25/t4/script": 21,
+    "rand0.25/t4/skilled": 39,
+    "rand0.25/t4/casual": 56,
+    "rand0.25/t4/b2": 64,
+    "rand0.25/t4/fresh": 57,
+    "rand0.25/t4/explore": 63
+   }
   },
-  "s2_log": {
-   "path": "tools/train/runs/student-s2/log.csv",
-   "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
-   "bytes": 768347
+  "insight_figures": {
+   "run_dir": "tools/insight/runs/dryrun",
+   "all_regenerated_identical": true,
+   "insight_md_check": {
+    "k": 5,
+    "silhouette_k3": 0.268,
+    "silhouette_k4": 0.31,
+    "silhouette_k5": 0.323,
+    "hungarian_accuracy": 0.599,
+    "hungarian_ceiling": 0.625
+   },
+   "insight_md_mismatch": {},
+   "caveat": "旧演练版（臂名 t1:250…t4:1000，n=384）；线上档位版（k=5，轮廓系数 0.342，匈牙利准确率 0.518）在 tools/insight/runs/live-lab/，图未单独入库。真人局数 0，聚类/先验全部来自机器人。"
   },
-  "s2_presets": {
-   "path": "tools/train/runs/student-s2/eval_presets.csv",
-   "sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
-   "bytes": 9664
-  },
-  "s2_init": {
-   "path": "tools/train/runs/student-s2/init_from.json",
-   "sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
-   "bytes": 201
-  },
-  "b1_log": {
-   "path": "tools/train/runs/boss-b1/log.csv",
-   "sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
-   "bytes": 3368395
-  }
- },
- "snapshots": {
-  "student-s1": {
-   "rows": 1976,
-   "skipped_rows": 0,
-   "last_update": 1975,
-   "last_env_steps": 258867200
-  },
-  "student-s2": {
-   "rows": 2290,
-   "skipped_rows": 0,
-   "last_update": 2289,
-   "last_env_steps": 300023808
-  },
-  "boss-b1": {
-   "rows": 7631,
-   "skipped_rows": 0,
-   "last_update": 7630,
-   "last_env_steps": 1000079360
-  },
-  "student-s2_eval_presets_rows": 58,
-  "student-s1_checkpoints": [
-   "00080",
-   "00320",
-   "00960",
-   "01440",
-   "01960"
-  ]
- },
- "boss_b1_last_skill_share": {
-  "train": {
-   "桃李苑": 0.0,
-   "课表": 0.777,
-   "金矿": 0.0,
-   "淋浴": 0.223
-  },
-  "eval": {
-   "桃李苑": 0.0,
-   "课表": 0.371,
-   "金矿": 0.0,
-   "淋浴": 0.629
+  "human_placeholder": {
+   "export": null,
+   "export_found": false,
+   "human_runs": 0,
+   "human_players": 0,
+   "bot_runs": 0,
+   "note": "n=0：三张占位图；第 3 天拿到真人导出后重跑本脚本。"
   }
  },
  "figures": {
-  "train-student-return.png": "docs/final-sprint/figures/train-student-return.png",
-  "train-student-survival.png": "docs/final-sprint/figures/train-student-survival.png",
-  "train-student-hits.png": "docs/final-sprint/figures/train-student-hits.png",
-  "train-student-kpm.png": "docs/final-sprint/figures/train-student-kpm.png",
-  "train-boss-kills.png": "docs/final-sprint/figures/train-boss-kills.png",
-  "train-boss-skill-share.png": "docs/final-sprint/figures/train-boss-skill-share.png"
- }
+  "train-student-return.png": {
+   "path": "docs/final-sprint/figures/train-student-return.png",
+   "png_sha256": "b5f5e34470deb7c3f27a25c1f4a4fb891725f7f12b0b23a30cd1187780622ee5",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/student-s1/log.csv",
+     "sha256": "832135c3f3249c01cc4cd2a9b77343a5c05b51c8a5234c995e7ee18dc965acad",
+     "bytes": 559305
+    },
+    {
+     "path": "tools/train/runs/student-s2/log.csv",
+     "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
+     "bytes": 768347
+    }
+   ]
+  },
+  "train-student-survival.png": {
+   "path": "docs/final-sprint/figures/train-student-survival.png",
+   "png_sha256": "dba43b4eaa8f92ccb6a0bfd33055cc50cf1971ab4e08038335c14e37d021921c",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/student-s1/eval_checkpoints.json",
+     "sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
+     "bytes": 9821
+    },
+    {
+     "path": "tools/train/runs/student-s2/eval_presets.csv",
+     "sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
+     "bytes": 9664
+    },
+    {
+     "path": "tools/train/runs/student-s2/log.csv",
+     "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
+     "bytes": 768347
+    },
+    {
+     "path": "tools/train/runs/student-s2/init_from.json",
+     "sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
+     "bytes": 201
+    }
+   ]
+  },
+  "train-student-hits.png": {
+   "path": "docs/final-sprint/figures/train-student-hits.png",
+   "png_sha256": "38ec94375b8c60f091d0c6dfd1322edae1a0be171c1c3505f22193b1182245a6",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/student-s1/eval_checkpoints.json",
+     "sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
+     "bytes": 9821
+    },
+    {
+     "path": "tools/train/runs/student-s2/eval_presets.csv",
+     "sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
+     "bytes": 9664
+    },
+    {
+     "path": "tools/train/runs/student-s2/log.csv",
+     "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
+     "bytes": 768347
+    },
+    {
+     "path": "tools/train/runs/student-s2/init_from.json",
+     "sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
+     "bytes": 201
+    }
+   ]
+  },
+  "train-student-kpm.png": {
+   "path": "docs/final-sprint/figures/train-student-kpm.png",
+   "png_sha256": "d6f54d8b1fc9d8deb29aa62f956cb216f33200bf8d148a95d2aba5df81549102",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/student-s1/eval_checkpoints.json",
+     "sha256": "bf590f5e82e0156eff7fae73f9a781796b4bbc7f74de198ad81938b5ec833381",
+     "bytes": 9821
+    },
+    {
+     "path": "tools/train/runs/student-s2/eval_presets.csv",
+     "sha256": "f97eb63448492b045ec9c2bfcce6ee0c2b13e596ee039644498eed435a2e5408",
+     "bytes": 9664
+    },
+    {
+     "path": "tools/train/runs/student-s2/log.csv",
+     "sha256": "fa6d8a48c4dde6310e2dd31f989a2bc8085e6fc763c3ae2925e0b327ffce58c7",
+     "bytes": 768347
+    },
+    {
+     "path": "tools/train/runs/student-s2/init_from.json",
+     "sha256": "349ee0ade1986b11b2852a1f7b872acde6e7e294d41b2eb6ee447bc45acacdc2",
+     "bytes": 201
+    }
+   ]
+  },
+  "train-boss-kills.png": {
+   "path": "docs/final-sprint/figures/train-boss-kills.png",
+   "png_sha256": "08bcb34e5349f3945cb1000552a5cc3c0a5ec819f179e93c6c8a8d02c70d3ab4",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/boss-b1/log.csv",
+     "sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
+     "bytes": 3368395
+    }
+   ]
+  },
+  "train-boss-skill-share.png": {
+   "path": "docs/final-sprint/figures/train-boss-skill-share.png",
+   "png_sha256": "30701fdfef435ff56194d2218ce82505be3e5438d9e5c27747ed8705312db760",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/boss-b1/log.csv",
+     "sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
+     "bytes": 3368395
+    }
+   ]
+  },
+  "train-boss-v7-skill-counts.png": {
+   "path": "docs/final-sprint/figures/train-boss-v7-skill-counts.png",
+   "png_sha256": "1618774172ea6ec1112caa9b581110b5a4a5af4ea957f07b7576ca9ab3b2693e",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/boss-b1/log.csv",
+     "sha256": "5868549c9c81d48706badc986a06385acf3d9bc3e7b934cc541ec1307ad49971",
+     "bytes": 3368395
+    },
+    {
+     "path": "tools/train/runs/boss-b2/log.csv",
+     "sha256": "3eaed3f3d913b59c7419d603ea460ea298b886b0744f2f603a4bb8cd531685e7",
+     "bytes": 997965
+    },
+    {
+     "path": "tools/train/runs/boss-v7-fresh/log.csv",
+     "sha256": "52be56a2107bf2f85d668a1737006ef76febd891f7ab14ddaeca55a8803a1461",
+     "bytes": 506511
+    },
+    {
+     "path": "tools/train/runs/boss-v7-explore/log.csv",
+     "sha256": "9f59f49c36b90d9001e92eebbfc8a7fa471b3aa6cdc695da45b7634e1ec454fc",
+     "bytes": 497957
+    }
+   ]
+  },
+  "train-boss-v7-fresh-abandon.png": {
+   "path": "docs/final-sprint/figures/train-boss-v7-fresh-abandon.png",
+   "png_sha256": "32d370fecdbb050a9de95bf08c26dd3883e8dc36cdd9bb0b5b3124fce7b71171",
+   "script": "tools/report/training_curves.py",
+   "data_kind": "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/boss-v7-fresh/log.csv",
+     "sha256": "52be56a2107bf2f85d668a1737006ef76febd891f7ab14ddaeca55a8803a1461",
+     "bytes": 506511
+    }
+   ]
+  },
+  "balance-v7-before-after.png": {
+   "path": "docs/final-sprint/figures/balance-v7-before-after.png",
+   "png_sha256": "7da46e1356aa153a19e264e76ae270a8a1f977efa3c6af3724d177bdf03b7834",
+   "script": "tools/report/balance_figures.py",
+   "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/balance/runs/bal7/patch/evidence_v7.json",
+     "sha256": "24b9915f54831bd857221e208a7ef09a822628527a94d5b5032282b5df3333d8",
+     "bytes": 39377
+    },
+    {
+     "path": "tools/balance/runs/bal7/holdout.json",
+     "sha256": "d61bc4fc0e71c596421bc26067634af123d756a4a011609136189ae407f32635",
+     "bytes": 149076
+    }
+   ]
+  },
+  "balance-v7-nn-vs-script.png": {
+   "path": "docs/final-sprint/figures/balance-v7-nn-vs-script.png",
+   "png_sha256": "47ceffe7b8b73478d3de41087e6d1e36a0ef55217eea5f0579a36f668b6a99eb",
+   "script": "tools/report/balance_figures.py",
+   "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/train/runs/boss-v7-diag/eval_diag.json",
+     "sha256": "4cb63bf6a06fb26d6ed3d9454b8c535097a52375d1e7ae13291efb767734a1b7",
+     "bytes": 191896
+    }
+   ]
+  },
+  "balance-imbalance-by-version.png": {
+   "path": "docs/final-sprint/figures/balance-imbalance-by-version.png",
+   "png_sha256": "2ff59d584b0c8da75d9cdde150b5866b4e97043e1199422cb958bbab1f57ef90",
+   "script": "tools/report/balance_figures.py",
+   "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/balance/runs/bal7/patch/evidence_v7.json",
+     "sha256": "24b9915f54831bd857221e208a7ef09a822628527a94d5b5032282b5df3333d8",
+     "bytes": 39377
+    },
+    {
+     "path": "tools/balance/runs/adapt-main/round-01/converge.json",
+     "sha256": "5949b335606293a3547c11d7b69ae8fe69a0ba75f6ed81a4a80a7a431ca45690",
+     "bytes": 2999
+    },
+    {
+     "path": "tools/balance/runs/adapt-main/round-01/patch_in.json",
+     "sha256": "ce3f0f66047e71945c91ad96167669f4b6f3821adbaf210cef9df2400c65d7bc",
+     "bytes": 5894
+    }
+   ]
+  },
+  "insight_bot_pca.png": {
+   "path": "docs/final-sprint/figures/insight_bot_pca.png",
+   "png_sha256": "eabe5530b0938db780a19a815ab7096870d59970393f74eb944f01352764f368",
+   "script": "tools/insight/report.py（复用；由 tools/report/insight_figures.py 核对）",
+   "data_kind": "AI 虚拟玩家（isBot 机器人 8 人格 × 4，384 局；遗憾曲线为模拟用户，已知偏好）；不是真人数据",
+   "sources": [
+    {
+     "path": "tools/insight/runs/dryrun/cluster.json",
+     "sha256": "458a8495dc4c74cf642b318379d27a8d5c63fd3b85fa7db790f4299c32899a60",
+     "bytes": 158813
+    }
+   ],
+   "title": "画像聚类（PCA 散点）",
+   "regenerated_identical": true,
+   "insight_md": "docs/final-sprint/insight.md §4.2、§4.4"
+  },
+  "insight_bot_confusion.png": {
+   "path": "docs/final-sprint/figures/insight_bot_confusion.png",
+   "png_sha256": "1e55d72960c2cd6e4c43880fe9e1d72c91d9199eaa96c8e993c43a038976754d",
+   "script": "tools/insight/report.py（复用；由 tools/report/insight_figures.py 核对）",
+   "data_kind": "AI 虚拟玩家（isBot 机器人 8 人格 × 4，384 局；遗憾曲线为模拟用户，已知偏好）；不是真人数据",
+   "sources": [
+    {
+     "path": "tools/insight/runs/dryrun/cluster.json",
+     "sha256": "458a8495dc4c74cf642b318379d27a8d5c63fd3b85fa7db790f4299c32899a60",
+     "bytes": 158813
+    }
+   ],
+   "title": "虚拟玩家混淆矩阵（已知人格 × 簇）",
+   "regenerated_identical": true,
+   "insight_md": "docs/final-sprint/insight.md §4.2、§4.4"
+  },
+  "insight_bot_share.png": {
+   "path": "docs/final-sprint/figures/insight_bot_share.png",
+   "png_sha256": "7787d53f6704af7f1724f1153453f35514621a094d79db0e92c488febe32da6b",
+   "script": "tools/insight/report.py（复用；由 tools/report/insight_figures.py 核对）",
+   "data_kind": "AI 虚拟玩家（isBot 机器人 8 人格 × 4，384 局；遗憾曲线为模拟用户，已知偏好）；不是真人数据",
+   "sources": [
+    {
+     "path": "tools/insight/runs/dryrun/cluster.json",
+     "sha256": "458a8495dc4c74cf642b318379d27a8d5c63fd3b85fa7db790f4299c32899a60",
+     "bytes": 158813
+    }
+   ],
+   "title": "画像占比",
+   "regenerated_identical": true,
+   "insight_md": "docs/final-sprint/insight.md §4.2、§4.4"
+  },
+  "insight_regret_continue.png": {
+   "path": "docs/final-sprint/figures/insight_regret_continue.png",
+   "png_sha256": "48004d4bbe55beabb964ae469cac614bb120be8c7dcbf722e11a9408f72d63de",
+   "script": "tools/insight/report.py（复用；由 tools/report/insight_figures.py 核对）",
+   "data_kind": "AI 虚拟玩家（isBot 机器人 8 人格 × 4，384 局；遗憾曲线为模拟用户，已知偏好）；不是真人数据",
+   "sources": [
+    {
+     "path": "tools/insight/runs/dryrun/bandit.json",
+     "sha256": "c8187b5f3f86b2b18400e1cfa993808d3b0f6582678d53f4831541e1d66bbe5f",
+     "bytes": 19720
+    }
+   ],
+   "title": "汤普森采样累计遗憾（回报 = 是否继续）",
+   "regenerated_identical": true,
+   "insight_md": "docs/final-sprint/insight.md §4.2、§4.4"
+  },
+  "insight_regret_server.png": {
+   "path": "docs/final-sprint/figures/insight_regret_server.png",
+   "png_sha256": "899916e25f5e933f8e07451b905c25e6cc5c6feb761a99d0ec4fd85657bf9329",
+   "script": "tools/insight/report.py（复用；由 tools/report/insight_figures.py 核对）",
+   "data_kind": "AI 虚拟玩家（isBot 机器人 8 人格 × 4，384 局；遗憾曲线为模拟用户，已知偏好）；不是真人数据",
+   "sources": [
+    {
+     "path": "tools/insight/runs/dryrun/bandit.json",
+     "sha256": "c8187b5f3f86b2b18400e1cfa993808d3b0f6582678d53f4831541e1d66bbe5f",
+     "bytes": 19720
+    },
+    {
+     "path": "tools/insight/runs/dryrun/bandit_server.json",
+     "sha256": "17b3c921c55268c75daf48dd3e7f2321569298ef9f44cc729ea0dfdbb56e01af",
+     "bytes": 19764
+    }
+   ],
+   "title": "汤普森采样累计遗憾（回报 = 服务器合成）",
+   "regenerated_identical": true,
+   "insight_md": "docs/final-sprint/insight.md §4.2、§4.4"
+  },
+  "human-skill-share.png": {
+   "path": "docs/final-sprint/figures/human-skill-share.png",
+   "png_sha256": "3e841ff2295241e5c388ab5b877539d7cbaed189c068fe821cc334a79dc15381",
+   "script": "tools/report/human_placeholder.py",
+   "data_kind": "无真人数据（n=0），占位图",
+   "sources": [],
+   "human_runs": 0,
+   "human_players": 0,
+   "bot_runs": 0,
+   "placeholder": true
+  },
+  "human-persona.png": {
+   "path": "docs/final-sprint/figures/human-persona.png",
+   "png_sha256": "a709374456ba3568454a501c341e0650f0ebdc5226e4d1fac50f06df6e4660d7",
+   "script": "tools/report/human_placeholder.py",
+   "data_kind": "无真人数据（n=0），占位图",
+   "sources": [],
+   "human_runs": 0,
+   "human_players": 0,
+   "bot_runs": 0,
+   "placeholder": true
+  },
+  "human-vs-ai.png": {
+   "path": "docs/final-sprint/figures/human-vs-ai.png",
+   "png_sha256": "e52c770845ad94a3ec488cc903155e35cf301870aa7bc3fd559cce7725c88815",
+   "script": "tools/report/human_placeholder.py",
+   "data_kind": "无真人数据（n=0），占位图",
+   "sources": [],
+   "human_runs": 0,
+   "human_players": 0,
+   "bot_runs": 0,
+   "placeholder": true
+  }
+ },
+ "note": "所有图都由 tools/report/ 下的脚本从真实日志生成；每张图记录生成脚本、PNG 自身 sha256、源文件路径与 sha256。数据口径见每张图的 data_kind：AI 虚拟玩家对局，或“真人数据，n=…”。",
+ "generated_at": "2026-12-09T16:58:54+08:00"
 }

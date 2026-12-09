@@ -4,10 +4,12 @@
 - student-s1/log.csv、student-s2/log.csv：PPO 训练端回报与内置留出评估回报；
 - student-s1/eval_checkpoints.json + student-s2/eval_presets.csv：按 Boss 强度预设的留出评估
   （训练环境路径，世界种子 2000001–2000064，默认配置、强化开、2 分钟截断）；
-- boss-b1/log.csv：Boss 阶段一的击倒与四招占比（训练仍在进行时读当前已有部分，可重跑）。
+- boss-b1/log.csv：Boss 阶段一的击倒与四招占比（训练仍在进行时读当前已有部分，可重跑）；
+- boss-b2、boss-v7-fresh、boss-v7-explore 的 log.csv：v7 补丁下的 Boss 续训 / 从零 / 加大熵探索，
+  画四招“每局接受次数”随更新次数的变化，突出 fresh 在第 40 次更新左右放弃桃李苑与金矿。
 
-输出 docs/final-sprint/figures/train-*.png，并在 docs/final-sprint/report/train-figures-manifest.json
-记录每张图用到的源文件 sha256、行数与快照的最后更新号。
+输出 docs/final-sprint/figures/train-*.png，并把每张图用到的源文件 sha256、行数与快照的最后更新号
+并入 docs/final-sprint/report/train-figures-manifest.json（与其它出图脚本共用，按脚本名分段，互不覆盖）。
 
 用法：.venv/Scripts/python.exe tools/report/training_curves.py [--runs DIR] [--out-dir DIR] [--manifest PATH]
 """
@@ -20,8 +22,8 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-from report_common import (FIG_DIR, REPO, REPORT_DIR, SERIES, TEXT, TEXT_2, base_style, rel,
-                           setup_cjk_font, sha256_file)
+from report_common import (FIG_DIR, MANIFEST_PATH, REPO, SERIES, TEXT, TEXT_2, base_style, fig_record,
+                           merge_manifest, rel, setup_cjk_font, sha256_file)
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, PercentFormatter
@@ -103,6 +105,11 @@ def millions(ax):
 def footnote(fig, lines: list[str]):
     fig.text(0.01, 0.005, "\n".join(lines), ha="left", va="bottom", fontsize=7.6, color=TEXT_2,
              linespacing=1.35)
+
+
+def done_text(meta: dict) -> str:
+    """b1 计划 1000M 环境步：达到即“训练已结束”，否则注明快照。"""
+    return "计划 1000M，训练已结束" if meta["last_env_steps"] >= 1_000_000_000 else "计划 1000M，训练中快照"
 
 
 def end_label(ax, x, y, text, color, dy=0.0):
@@ -217,12 +224,12 @@ def fig_boss_kills(b1, meta, out_dir):
     ax.set_ylabel("Boss 每分钟击倒")
     millions(ax)
     ax.legend(loc="lower right", fontsize=8.4)
-    snap = f"快照：第 {meta['last_update']} 次更新，{meta['last_env_steps'] / 1e6:.1f}M 环境步（计划 1000M，训练进行中）"
+    snap = f"第 {meta['last_update']} 次更新，{meta['last_env_steps'] / 1e6:.1f}M 环境步（{done_text(meta)}）"
     fig.suptitle("Boss 阶段一击倒 —— AI 虚拟玩家对局", fontsize=13, x=0.01, ha="left", color=TEXT)
     ax.set_title(snap, fontsize=9, loc="left", color=TEXT_2)
     fig.tight_layout(rect=(0, 0.07, 1, 0.97))
     footnote(fig, [DATA_NOTE + "。每分钟击倒 = 每局击倒 ÷ 局长（tick）× 3600。两条线对手不同，不能直接比较高低。",
-                   "来源：tools/train/runs/boss-b1/log.csv（train_kills/train_ticks、eval_kills/eval_ticks 列）；训练未结束，重跑本脚本即更新。"])
+                   "来源：tools/train/runs/boss-b1/log.csv（train_kills/train_ticks、eval_kills/eval_ticks 列）。"])
     return save(fig, out_dir, "train-boss-kills.png")
 
 
@@ -271,12 +278,113 @@ def fig_boss_skills(b1, meta, out_dir):
     axes[0].set_ylabel("四招接受次数占比")
     axes[1].legend(loc="upper center", bbox_to_anchor=(-0.05, -0.14), ncol=4, fontsize=8.8)
     fig.suptitle("Boss 阶段一四招使用占比 —— AI 虚拟玩家对局", fontsize=13, x=0.01, ha="left", color=TEXT)
-    fig.text(0.01, 0.905, f"快照：第 {meta['last_update']} 次更新，{meta['last_env_steps'] / 1e6:.1f}M 环境步（训练进行中）",
+    fig.text(0.01, 0.905, f"第 {meta['last_update']} 次更新，{meta['last_env_steps'] / 1e6:.1f}M 环境步（{done_text(meta)}）",
              fontsize=9, color=TEXT_2)
     fig.tight_layout(rect=(0, 0.08, 1, 0.89))
     footnote(fig, [DATA_NOTE + "。占比按被核心接受的出招次数计算（不是能量占比）；没有用 b_use 奖励或强制轮换干预选招。",
                    "来源：tools/train/runs/boss-b1/log.csv（train_use_*、eval_use_* 列）。"])
     return save(fig, out_dir, "train-boss-skill-share.png"), last
+
+
+# ---------------------------------------------------------------- Boss 在 v7 下的续训与探索诊断
+
+V7_RUNS = [
+    ("boss-b1", "b1 阶段一（v6 默认数值，1000M 步）", "无补丁；训练种子 11"),
+    ("boss-b2", "b2：从 b1 热启动，v7 补丁下续训（300M 步）", "熵 0.01→0.003；训练种子 21"),
+    ("boss-v7-fresh", "v7-fresh：v7 补丁下从零训练（150M 步）", "熵 0.01→0.003；训练种子 31"),
+    ("boss-v7-explore", "v7-explore：从 b2 热启动，熵加大（150M 步）", "熵 0.03→0.005；训练种子 41"),
+]
+
+
+def counts_series(rows):
+    """每次更新的四招每局接受次数（train_use_*：采样策略，对对手联赛，每局平均）。"""
+    ups, data = [], {s: [] for s in SKILLS}
+    for r in rows:
+        vals = [r.get(f"train_use_{s}") for s in SKILLS]
+        if any(not isinstance(v, float) for v in vals):
+            continue
+        ups.append(int(r["update"]))
+        for s, v in zip(SKILLS, vals):
+            data[s].append(v)
+    return ups, data
+
+
+def sustained_below(ups, vals, thr):
+    """第一个更新号 u：自 u 起（含）此后每次更新的值都 < thr；从未满足返回 None。"""
+    last_bad = None
+    for u, v in zip(ups, vals):
+        if v >= thr:
+            last_bad = u
+    if last_bad is None:
+        return ups[0] if ups else None
+    nxt = [u for u in ups if u > last_bad]
+    return nxt[0] if nxt else None
+
+
+def trailing_below(ups, vals, thr, win=10):
+    """第一个更新号 u：以 u 结尾的 win 次更新均值 < thr（窗口不足时不判）。"""
+    for i in range(win - 1, len(vals)):
+        if sum(vals[i - win + 1:i + 1]) / win < thr:
+            return ups[i]
+    return None
+
+
+def fig_boss_v7_counts(logs: dict, out_dir):
+    fig, axes = plt.subplots(2, 2, figsize=(12.6, 7.4), sharey=True)
+    for ax, (key, title, note) in zip(axes.flat, V7_RUNS):
+        ups, data = counts_series(logs[key])
+        for i, sk in enumerate(SKILLS):
+            xs, ys = smooth(ups, data[sk], 20)
+            ax.plot(xs, ys, color=SERIES[i], lw=1.8, label=SKILL_LABEL[sk])
+        ax.set_title(f"{title}\n{note}", fontsize=9.2, loc="left", linespacing=1.5)
+        ax.set_xlabel("更新次数（本次训练内计数）", color=TEXT)
+        last = {sk: data[sk][-1] for sk in SKILLS}
+        ax.text(0.98, 0.5, "末次更新（每局接受次数）\n" + "  ".join(f"{SKILL_LABEL[s]} {last[s]:.1f}" for s in SKILLS),
+                transform=ax.transAxes, ha="right", va="center", fontsize=7.8, color=TEXT_2)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("四招每局接受次数（20 次更新滑动均值）")
+    axes[0, 0].legend(loc="upper right", fontsize=8.4, ncol=2)
+    fig.suptitle("Boss 四招每局接受次数：v6 与 v7 补丁下的 b1 / b2 / fresh / explore —— AI 虚拟玩家对局",
+                 fontsize=12.5, x=0.01, ha="left", color=TEXT)
+    fig.tight_layout(rect=(0, 0.075, 1, 0.965))
+    footnote(fig, [DATA_NOTE + "。每局接受次数 = 被核心接受的出招次数 ÷ 局数；未用 b_use 奖励，也未强制轮换选招。",
+                   "来源：tools/train/runs/{boss-b1,boss-b2,boss-v7-fresh,boss-v7-explore}/log.csv 的 train_use_* 列（采样策略，对各自对手联赛）。"
+                   "三组 v7 训练各一次运行，没有训练方差。"])
+    return save(fig, out_dir, "train-boss-v7-skill-counts.png")
+
+
+def fig_boss_fresh_zoom(fresh_rows, out_dir, zoom=100):
+    ups, data = counts_series(fresh_rows)
+    n = sum(1 for u in ups if u <= zoom)
+    fig, ax = plt.subplots(figsize=(11.2, 5.0))
+    for i, sk in enumerate(SKILLS):
+        ax.plot(ups[:n], data[sk][:n], color=SERIES[i], lw=0.9, alpha=0.35)
+        xs, ys = smooth(ups[:n], data[sk][:n], 5)
+        ax.plot(xs, ys, color=SERIES[i], lw=2.2, label=f"{SKILL_LABEL[sk]}（5 次更新滑动均值；淡线 = 每次更新）")
+    marks = {}
+    for sk in ("ring", "mine"):
+        marks[sk] = {"sustained_below_0.2": sustained_below(ups, data[sk], 0.2),
+                     "trailing10_mean_below_0.1": trailing_below(ups, data[sk], 0.1)}
+    u_ring, u_mine = marks["ring"]["sustained_below_0.2"], marks["mine"]["sustained_below_0.2"]
+    if u_ring and u_mine:
+        x0 = min(u_ring, u_mine)
+        ax.axvline(x0, color="#9e9e9e", lw=1.2, ls=(0, (4, 3)))
+        ymax = ax.get_ylim()[1]
+        ax.annotate(f"第 {u_ring} / {u_mine} 次更新起\n桃李苑 / 金矿此后每次更新都 < 0.2 次/局",
+                    (x0, ymax * 0.62), xytext=(x0 + 6, ymax * 0.70), fontsize=9, color=TEXT,
+                    arrowprops=dict(arrowstyle="->", color="#757575"))
+    ax.set_xlim(0, zoom)
+    ax.set_xlabel("更新次数（v7-fresh，从零训练）")
+    ax.set_ylabel("四招每局接受次数")
+    ax.legend(loc="upper left", fontsize=8.2)
+    fig.suptitle("v7-fresh 前 100 次更新：第 40 次左右放弃桃李苑与金矿 —— AI 虚拟玩家对局", fontsize=12.5, x=0.01,
+                 ha="left", color=TEXT)
+    fig.tight_layout(rect=(0, 0.075, 1, 0.97))
+    footnote(fig, [DATA_NOTE + "。放弃时策略仍很差，不能据此说两招“不值得”；没有“强制使用这两招”的对照臂（见 training-log.md DIAG 节）。",
+                   "来源：tools/train/runs/boss-v7-fresh/log.csv 的 train_use_* 列。竖线口径：自该次起此后每次更新的每局接受次数都 < 0.2；"
+                   "改用“10 次更新滑动均值 < 0.1”则桃李苑第 %s、金矿第 %s 次。" % (
+                       marks["ring"]["trailing10_mean_below_0.1"], marks["mine"]["trailing10_mean_below_0.1"])])
+    return save(fig, out_dir, "train-boss-v7-fresh-abandon.png"), marks
 
 
 # ---------------------------------------------------------------- 主流程
@@ -285,7 +393,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="训练曲线（AI 虚拟玩家对局）")
     ap.add_argument("--runs", type=Path, default=REPO / "tools" / "train" / "runs")
     ap.add_argument("--out-dir", type=Path, default=FIG_DIR)
-    ap.add_argument("--manifest", type=Path, default=REPORT_DIR / "train-figures-manifest.json")
+    ap.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     args = ap.parse_args()
 
     font = setup_cjk_font()
@@ -298,6 +406,9 @@ def main() -> None:
         "s2_presets": runs / "student-s2" / "eval_presets.csv",
         "s2_init": runs / "student-s2" / "init_from.json",
         "b1_log": runs / "boss-b1" / "log.csv",
+        "b2_log": runs / "boss-b2" / "log.csv",
+        "fresh_log": runs / "boss-v7-fresh" / "log.csv",
+        "explore_log": runs / "boss-v7-explore" / "log.csv",
     }
     for k, p in src.items():
         if not p.exists():
@@ -306,6 +417,9 @@ def main() -> None:
     s1, s1_meta = read_log(src["s1_log"])
     s2, s2_meta = read_log(src["s2_log"])
     b1, b1_meta = read_log(src["b1_log"])
+    b2, b2_meta = read_log(src["b2_log"])
+    fresh, fresh_meta = read_log(src["fresh_log"])
+    explore, explore_meta = read_log(src["explore_log"])
     s1_ckpt = json.loads(src["s1_ckpt"].read_text(encoding="utf-8"))
     s2_presets = read_presets_csv(src["s2_presets"])
     s2_init = json.loads(src["s2_init"].read_text(encoding="utf-8"))
@@ -334,24 +448,39 @@ def main() -> None:
     p, last_share = fig_boss_skills(b1, b1_meta, args.out_dir)
     figs["train-boss-skill-share.png"] = p
 
-    manifest = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "tool": "tools/report/training_curves.py",
-        "data_source": "AI virtual players (student / Boss policies vs script Boss or script students), not human data",
+    figs["train-boss-v7-skill-counts.png"] = fig_boss_v7_counts(
+        {"boss-b1": b1, "boss-b2": b2, "boss-v7-fresh": fresh, "boss-v7-explore": explore}, args.out_dir)
+    figs["train-boss-v7-fresh-abandon.png"], abandon_marks = fig_boss_fresh_zoom(fresh, args.out_dir)
+
+    kind = "AI 虚拟玩家对局（学生 / Boss 策略、脚本 Boss），不是真人数据"
+    fig_src = {
+        "train-student-return.png": ["s1_log", "s2_log"],
+        "train-student-survival.png": ["s1_ckpt", "s2_presets", "s2_log", "s2_init"],
+        "train-student-hits.png": ["s1_ckpt", "s2_presets", "s2_log", "s2_init"],
+        "train-student-kpm.png": ["s1_ckpt", "s2_presets", "s2_log", "s2_init"],
+        "train-boss-kills.png": ["b1_log"],
+        "train-boss-skill-share.png": ["b1_log"],
+        "train-boss-v7-skill-counts.png": ["b1_log", "b2_log", "fresh_log", "explore_log"],
+        "train-boss-v7-fresh-abandon.png": ["fresh_log"],
+    }
+    fig_records = {k: fig_record(figs[k], "tools/report/training_curves.py", kind, [src[x] for x in fig_src[k]])
+                   for k in figs}
+    section = {
         "font": font,
         "sources": {k: {"path": rel(p), "sha256": sha256_file(p), "bytes": p.stat().st_size} for k, p in src.items()},
-        "snapshots": {"student-s1": s1_meta, "student-s2": s2_meta, "boss-b1": b1_meta,
+        "snapshots": {"student-s1": s1_meta, "student-s2": s2_meta, "boss-b1": b1_meta, "boss-b2": b2_meta,
+                      "boss-v7-fresh": fresh_meta, "boss-v7-explore": explore_meta,
                       "student-s2_eval_presets_rows": len(s2_presets),
                       "student-s1_checkpoints": sorted(s1_ckpt["checkpoints"].keys())},
         "boss_b1_last_skill_share": last_share,
-        "figures": {k: rel(v) for k, v in figs.items()},
+        "boss_v7_fresh_abandon_updates": abandon_marks,
+        "note": "各训练日志均已结束：b1 第 7630 次、b2 第 2289 次、v7-fresh / v7-explore 第 1145 次更新。",
     }
-    args.manifest.parent.mkdir(parents=True, exist_ok=True)
-    args.manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"已写出 {rel(args.manifest)}")
+    merge_manifest(args.manifest, "training_curves", section, fig_records)
     print(f"快照：student-s1 第 {s1_meta['last_update']} 次、student-s2 第 {s2_meta['last_update']} 次、"
-          f"boss-b1 第 {b1_meta['last_update']} 次更新（{b1_meta['last_env_steps']} 环境步）；"
-          f"跳过不完整行 s1={s1_meta['skipped_rows']} s2={s2_meta['skipped_rows']} b1={b1_meta['skipped_rows']}")
+          f"boss-b1 第 {b1_meta['last_update']} 次、boss-b2 第 {b2_meta['last_update']} 次、"
+          f"v7-fresh 第 {fresh_meta['last_update']} 次、v7-explore 第 {explore_meta['last_update']} 次更新；"
+          f"放弃更新号 {abandon_marks}")
     print(f"字体：{font or '未找到中文字体'}")
 
 

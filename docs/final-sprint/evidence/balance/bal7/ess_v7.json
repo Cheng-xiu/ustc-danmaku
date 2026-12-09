@@ -1,0 +1,41 @@
+{
+ "data_source": "AI virtual players, not human data",
+ "ess": {
+  "casual/t0": {
+   "games": 128,
+   "distinct": 128
+  },
+  "casual/t2": {
+   "games": 128,
+   "distinct": 128
+  },
+  "casual/t4": {
+   "games": 128,
+   "distinct": 128
+  },
+  "nn_boss/t0": {
+   "games": 128,
+   "distinct": 125
+  },
+  "nn_boss/t2": {
+   "games": 128,
+   "distinct": 36
+  },
+  "nn_boss/t4": {
+   "games": 128,
+   "distinct": 16
+  },
+  "skilled/t0": {
+   "games": 128,
+   "distinct": 128
+  },
+  "skilled/t2": {
+   "games": 128,
+   "distinct": 127
+  },
+  "skilled/t4": {
+   "games": 128,
+   "distinct": 128
+  }
+ }
+}

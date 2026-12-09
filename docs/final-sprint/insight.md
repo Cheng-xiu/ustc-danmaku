@@ -241,3 +241,40 @@ Boss 死亡集中在乱按（45/48 局）与莽夫（16/48），与 ai-features.
 ### 8.2 局限
 
 全部是脚本 AI 的虚拟玩家数据：偏好是人为设定的已知答案，不代表真人行为；确定性脚本导致同种子同人格回放完全相同（每日一考会撞指纹）；`banditLearnFromBots=false` 下每个机器人 30 分钟内只拿同一个推荐，所以每个机器人只覆盖一个配方，臂分布偏斜；线上灌数不能用来评价推荐效果。
+
+## 9. 真人数据分析流程（12-10 试玩后；规划已实现、n = 0 路径已验证，真人路径只用合成夹具验证过）
+
+**现状**：线上所有对局都来自 AI 虚拟玩家（isBot），真人数据为 0。试玩前后的准备与组织清单见 `playtest-1210.md`。
+
+### 9.1 一条命令出真人汇总
+
+```bash
+.venv/Scripts/python.exe tools/playtest/human_report.py [--since 2026-12-10T18:00:00+08:00] [--min-runs 10]
+```
+
+- 令牌读 `~/.danmaku/admin_token`（或 `ADMIN_TOKEN`），不打印；调用 `GET /api/admin/export`，**只取 `isBot=false`**；AI 虚拟玩家行只用来画“对照”栏，始终分开标注。
+- 输出 `docs/final-sprint/playtest/`：`human-report.md`、`human-summary.json`、`human-objective.json`、`insight-response.json`（`/api/insight` 原始响应）、真人局数 ≥ `--min-runs`（默认 10）时的 3 张图（图题“真人数据，n=…”）。
+- 指标：真人账号数、局数、各模式局数、击倒数与 GPA 分位数及直方、四招能量占比（`extStats.patterns[i].energySpent` 汇总归一化，另给每局平均）、隐式留存（`features.build_rows` 的 `continued`：本局后 60 秒内再开一局，口径同第 2.2 节）、推荐档位与服务器画像分布。
+- 样本不足（< 10 局）只出表不出结论；n = 0 写“暂无真人数据”，不报错、不画图。2026-12-09 对线上（只有机器人）运行：导出 103 行，真人 0 局，输出“暂无真人数据”，退出码 0。
+
+### 9.2 接入第二环（objective 的 human 项）
+
+`human-objective.json` 顶层声明 `"data_source": "human players (server replay-verified, isBot=false)"` 且 `"isBot": false`，符合 `balance.md` §5 的真人来源规则；形状 `{n, patternShare:{skills:{ring,course,mine,shower}, runsUsed}, skills}`。
+用 `python -m tools.balance.search … --human docs/final-sprint/playtest/human-objective.json`（或自适应迭代配置里的 `human`）。n = 0 时 `skills` 为 null，`objective.load_human` 返回 None，人类项为 0；已验证。
+合成夹具（把线上 6 个机器人账号的行临时改成真人，仅在临时目录里）验证：`load_human` 读出 n = 9 与四招占比，且不改动仓库里的任何数据。
+`insight-response.json`（`/api/insight` 完整响应）单独作为 `--human` 来源时，因顶层 `humanRuns` 为 0 同样被忽略（占比为 null）。
+
+### 9.3 接入第三环（重新聚类）
+
+真人局数达到契约规定的下限之前，质心与先验仍来自 AI 虚拟玩家（见第 8 节局限）。够用之后：
+
+```bash
+ADMIN_TOKEN=$(cat ~/.danmaku/admin_token) .venv/Scripts/python.exe -m tools.insight.features --export http://82.47.146.198 --save-export tools/insight/runs/h1210/export.ndjson --out tools/insight/runs/h1210/features.json
+# 再按第 3 节的分步命令跑 cluster / als / push（只用 features.json 的 human 表）
+```
+
+上面的 `ADMIN_TOKEN=$(cat …)` 只在命令行里展开，不要把令牌写进日志或文档。真人与 AI 虚拟玩家两张表不得合并。
+
+### 9.4 解读时必须同时写明
+
+小样本；真人未经实名或人机验证（只是没声明 isBot）；一晚上的数据，同学之间可能互相影响（同一教室、对决）；手机端表现是第一次实体设备数据；不要用单晚数据直接改补丁，先复核回放。

@@ -99,6 +99,7 @@
 | 2026-12-09 | FIX 新手默认档位（第 4 波 A 验证并修复） | `tests/web/fullscreen-smoke.mjs` 在实现代理修完按钮数后仍有一串 v5 时代断言不过：“顶部栏真实鼠标移动仍按方向移动”“WASD 覆盖相反鼠标方向”“箭头键覆盖鼠标”“pointerout 后保留移动”“按下数字键 34ms 即接受出招” | 验证代理重跑 fullscreen-smoke，逐个读失败信息，对照 `apps/web/src/input/browserInput.ts`：`consume()` 里 `pointerValid` 恒为 false，桌面鼠标不再驱动 Boss，按住 1–4 只预瞄、松手才发射 | 按 v6 事实重写，没有放水：鼠标移动与 pointerout 后 Boss 位移应为 0；WASD 与方向键断言改为按键本身驱动移动；技能流程改为“按住 200ms 不扣能量、不发射，松手后才接受并按 C 实际扣费校验”。最终 passed=true |
 | 2026-12-09 | BFE Boss 终评（第 4 波 B 验证并修复） | 选模段中“Boss 受击也最少”主语含糊，易被读成最终模型受击最少 | 对照表：对 t2 受击 05120=3.20、06400=3.45 低于最终模型 3.84 | 改为明确说明是 05120/06400 受击最少（3.20/3.45 对 3.84） |
 | 2026-12-09 | B2 Boss 续训（第 4 波 B 验证并修复） | training-log.md 的 b2 一节标题与说明仍写“进行中、训练尚未产生结果”，实际已训完 | 核对时间 15:39 与 log.csv 末行（第 2289 次）、summary.json | 在末尾追加第 8 节补记最终结果与结论 |
+| 2026-12-09 | CF 招式反事实诊断（第 6 波验证并修复） | training-log 第 8 小节主表与解读没报告 Boss 死亡率和有效不同局数（任务要求），{桃李苑,金矿}+force 部分格仅 4–9 个不同局，配对区间会显得过窄；fresh t4 该格 Boss 100% 早死使击倒/分建立在极短暴露上 | 审阅文档并从 eval_mask.json 提取 distinct_games/boss_dead_frac | 在解读前增补死亡率/不同局表及读法限制说明 |
 
 ## 三、母代理自身的纠错
 
@@ -116,3 +117,8 @@
 - 修复轮 `verifyDefects` 为空；`reviewFindings` 共 9 条，均有对应测试（`tools/balance/tests/test_iterate_review.py`）。
 - 未修（属第 4 波 B 文件）：`push.py` 无冻结检查、`holdout.choose_final` 选择偏差；跨轮累积假阳性只在文档说明；`min_distinct=16`、`cumulative_trust=0.5`、`stall_hours=2` 为经验默认值未标定；`test_iterate_review.py` 导入 `RunnerTests` 使继承用例重复运行（仅多耗时）。
 - 本轮另一次纠错：上一次 INT7 运行因 API 额度用尽中断，部分文件已被第 4 波 B 集成提交带走，本轮按现状继续并补齐冒烟（v7 起点）与文档。
+
+### 第 6 波平台局限补记（2026-12-09）
+
+- 2026-12-09 13:02–15:40 子代理 API 额度用尽，三个工作流中断，母代理续跑。中断期间的部分产物由续跑时按现状核对后继续，未发现因此造成的数据错误，但这段时间的核对依赖母代理手工检查。
+- RF 任务的子代理对 `report-draft.md` 与 `video-storyboard.md` 的 Write 再次被工具拒绝（子代理不写报告类文件），因此这两份文档仍是旧版，本次集成提交不含其更新，需母代理另行落盘。

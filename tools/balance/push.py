@@ -7,11 +7,14 @@
 - 推送前在本地按参数表再校验一次（--param-table，默认补丁所在运行目录的 param_table.json）。
 - 服务器补丁不可改写：同版本号已存在时返回 409 patch_exists。
 - --dry-run 只打印将发送的内容摘要，不联网。
+- 冻结窗口：本地时间落在 iterate.DEFAULT_FREEZE（2026-12-10 16:00 ～ 2026-12-11 02:00）内拒绝推送（新补丁会让旧补丁局
+  patch_outdated 不计榜）；确需推送须显式 --allow-freeze，并打印醒目警告。窗口定义与 iterate.py 共用，不另写一份。
 本脚本不自动运行；何时推送、推到哪台服务器由母代理安排。
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import sys
@@ -23,9 +26,23 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from tools.balance.common import read_json, resolve, utf8_stdout  # noqa: E402
+from tools.balance.iterate import DEFAULT_FREEZE, is_frozen  # noqa: E402  冻结窗口与 iterate.py 共用同一定义
 from tools.balance.make_patch import MAX_NAME, MAX_NOTES, validate_patch_params  # noqa: E402
 
 PATCH_FIELDS = ("version", "name", "notes", "params", "evidence", "source")
+
+
+def check_freeze(now: dt.datetime | None = None, allow: bool = False, freeze: dict | None = None) -> str | None:
+    """冻结窗口检查。窗口外返回 None；窗口内且 allow=False 抛 SystemExit；窗口内且 allow=True 返回醒目警告文本。
+    now 可注入（测试用），默认本地当前时间。"""
+    now = now or dt.datetime.now()
+    if not is_frozen(now, freeze or DEFAULT_FREEZE):
+        return None
+    fz = freeze or DEFAULT_FREEZE
+    if not allow:
+        raise SystemExit("拒绝推送：当前本地时间 %s 处于冻结窗口（%s ～ %s），新补丁会让旧补丁局不计榜；确需推送请显式加 --allow-freeze" % (
+            now.strftime("%Y-%m-%d %H:%M"), fz["start"], fz["end"]))
+    return "!" * 20 + " 警告：正在冻结窗口（%s ～ %s）内推送补丁（--allow-freeze）" % (fz["start"], fz["end"]) + " " + "!" * 20
 
 
 def build_body(patch: dict) -> dict:
@@ -69,6 +86,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--patch", required=True, help="make_patch 生成的 patch_vN.json")
     ap.add_argument("--param-table", help="本地校验用参数表（默认补丁上两级运行目录的 param_table.json）")
     ap.add_argument("--allow-dryrun", action="store_true", help="允许推送 source 为 auto-balance-dryrun 的演练补丁")
+    ap.add_argument("--allow-freeze", action="store_true", help="冻结窗口内仍然推送（会打印警告；一般不应使用）")
     ap.add_argument("--dry-run", action="store_true", help="只校验并打印，不发送")
     a = ap.parse_args(argv)
     utf8_stdout()
@@ -89,6 +107,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                                                      body.get("source", ""), a.server))
     if a.dry_run:
         return 0
+    warn = check_freeze(allow=a.allow_freeze)
+    if warn:
+        print(warn)
     token = os.environ.get("ADMIN_TOKEN", "")
     if not token:
         raise SystemExit("环境变量 ADMIN_TOKEN 未设置")

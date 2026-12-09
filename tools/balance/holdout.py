@@ -8,6 +8,9 @@
   所有候选共用同一组重抽样下标（成对），差值区间直接反映“同一批对局里候选比基线好多少”。
 - 选定规则：在点估计优于基线的候选中，优先选“与基线差值的 95% 区间上界 < 0”（显著更好）者里点估计最小的；
   都不显著时选点估计最小者并标注 significant=false；没有任何候选优于基线时 final 为 null（不建议出补丁）。
+- 多重比较：本脚本给出的区间都是未校正的 95% 区间。从 N 个候选里挑点估计最优者（赢家）时，赢家的未校正区间对其真实
+  改进有乐观偏差（赢家诅咒）。本脚本不做校正，也不改选择逻辑；输出里的 n_candidates（非基线候选数）与
+  multiple_comparison_corrected=false 如实标注，校正由调用方负责（iterate.accept_decision 按 n_candidates 做 Bonferroni）。
 - “策略微调后复评”（HANDOFF §8）需要 NN Boss 在新配置下微调，本工具不做；用脚本 Boss 时不需要。
 数据口径：AI 虚拟玩家对局，不是真人数据。
 """
@@ -166,6 +169,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "eval": ctx.settings.describe(), "objective_config": ctx.obj_cfg,
         "human": ctx.human, "base_patch": ctx.base_patch,
         "candidates": [{k: v for k, v in c.items() if k not in ("units", "seed_index")} for c in cands],
+        "n_candidates": len(cands) - 1, "multiple_comparison_corrected": False,
+        "ci_note": "区间为未校正 95%；赢家（点估计最优者）的区间对真实改进有乐观偏差，n_candidates 个候选需调用方做多重比较校正",
         "final": final, "elapsed_s": round(time.time() - t0, 1),
     }
     write_json(resolve(a.out) if a.out else os.path.join(run_dir, "holdout.json"), out)

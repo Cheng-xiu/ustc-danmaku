@@ -190,6 +190,8 @@ try {
 
     // 登记昵称
     await page.locator('[data-menu="online-hub"]').click();
+    const noticeText = await page.locator('[data-ui="net-data-notice"]').first().innerText();
+    check('register: data notice (replay/stats recorded, no real identity) is shown before registering', /回放/.test(noticeText) && /操作统计/.test(noticeText) && /不收集真实身份/.test(noticeText), noticeText);
     await page.locator('[data-ui="net-nickname"]').fill(NICK);
     await page.locator('[data-ui="net-register-submit"]').click();
     await page.waitForSelector('[data-ui="net-player"]', { timeout: 15000 });
