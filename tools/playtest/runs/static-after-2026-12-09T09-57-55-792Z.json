@@ -1,0 +1,71 @@
+{
+ "label": "after",
+ "server": "http://82.47.146.198",
+ "at": "2026-12-09T09:57:55.792Z",
+ "results": [
+  {
+   "round": 1,
+   "encodings": {
+    "br": {
+     "status": 200,
+     "contentEncoding": "br",
+     "wireBytes": 1312753,
+     "contentLength": 1312753,
+     "decodedBytes": 2503891,
+     "sha256": "b84bb56267f59c888e49bb27c3a45be0ba35a3e6dac7d2bc863ce47a9dabe0cd",
+     "sameContent": true,
+     "etag": "\"2634d3-1a25a359a00-br\"",
+     "vary": "Accept-Encoding",
+     "ttfbMs": 1101.8,
+     "totalMs": 24141.3,
+     "kbPerSec": 53.1
+    },
+    "gzip": {
+     "status": 200,
+     "contentEncoding": "gzip",
+     "wireBytes": 1381078,
+     "contentLength": 1381078,
+     "decodedBytes": 2503891,
+     "sha256": "b84bb56267f59c888e49bb27c3a45be0ba35a3e6dac7d2bc863ce47a9dabe0cd",
+     "sameContent": true,
+     "etag": "\"2634d3-1a25a359a00-gzip\"",
+     "vary": "Accept-Encoding",
+     "ttfbMs": 723.6,
+     "totalMs": 15947,
+     "kbPerSec": 84.6
+    },
+    "identity": {
+     "status": 200,
+     "contentEncoding": "identity",
+     "wireBytes": 2503891,
+     "contentLength": 2503891,
+     "decodedBytes": 2503891,
+     "sha256": "b84bb56267f59c888e49bb27c3a45be0ba35a3e6dac7d2bc863ce47a9dabe0cd",
+     "sameContent": true,
+     "etag": "\"2634d3-1a25a359a00\"",
+     "vary": "Accept-Encoding",
+     "ttfbMs": 638.2,
+     "totalMs": 14023.7,
+     "kbPerSec": 174.4
+    }
+   },
+   "revalidate": {
+    "br": {
+     "status": 304,
+     "bytes": 0,
+     "totalMs": 645.1
+    },
+    "gzip": {
+     "status": 304,
+     "bytes": 0,
+     "totalMs": 657.2
+    },
+    "identity": {
+     "status": 304,
+     "bytes": 0,
+     "totalMs": 702
+    }
+   }
+  }
+ ]
+}
