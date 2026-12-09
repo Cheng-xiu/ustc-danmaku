@@ -493,3 +493,10 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 ### 真人数据脚本
 
 `.venv/Scripts/python.exe tools/playtest/human_report.py` 对线上运行：导出 164 行，真人 0 局，输出“暂无真人数据”，退出码 0；写出 `docs/final-sprint/playtest/{human-report.md,human-summary.json,human-objective.json,insight-response.json}`。n>0 路径只用“把线上 6 个机器人账号临时改为真人”的合成夹具在临时目录验证过（含 3 张图），并确认 `tools.balance.objective.load_human` 能读 `human-objective.json`（n=9）而 n=0 版本返回 None；**没有真实真人数据验证**。
+
+## 第 6 波集成部署（2026-12-09，北京时间；冻结窗口 12-10 16:00 之前）
+
+- 目的：把联网数据告知句（登记页）带上线；只部署网页与服务器代码，不推送新补丁（线上仍是补丁 v7）。
+- 基于提交 `eaec261`：`node apps/server/deploy/make-release.mjs --require-clean`（`dirtyServerPaths` 0，内嵌 Wasm 与复算 Wasm 一致），stamp `20261209-093332Z`，tar sha256 `ccbca87b…2c0e5b`；`deploy.sh`（未加 `--unit`）解压校验通过，备份库 `backup-20261209-093332Z.db`（3,543,040 字节），current 切换，第 3 秒与外网健康检查通过，上一个 release `20261209-080914Z` 可回滚。
+- 外网核验：首页 sha256 `b84bb562…dabe0cd` 与本机 `build/release/ustc-danmaku-endless.html` 及发布包 `web/index.html` 一致；`/api/health` 正常；`/api/meta` 补丁 v7「教学改革第 1 版」。
+- `node tools/playtest/preflight.mjs`：7 项通过、0 失败（机器人局 runId 168 复算通过；WS 对决正常；danmaku PID 438208 重启 0；pmrec PID 313169 未变）。真人 0 局，机器人局 168。
