@@ -386,3 +386,14 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 ```
 
 已按第 2 步循环实跑一遍（`AI·控场Rt101` 等四个新账号，10800 tick）：t1 18/18 击倒、4036 ms；t2 17/17、2469 ms；t3 17/17、2704 ms；t4 14/14、2158 ms；四档均 200、`verified`、击倒数一致，所以 t1–t4 都已在 VPS 上逐档验证。机器人账号每次都是新注册，受每 IP 注册限流；真人试玩期间不要大量灌数。试玩开始前线上只有 AI 虚拟玩家数据，真人数据从试玩开始才有。
+
+## 14. 第 4 波 A 重新部署：新手默认档位（2026-12-09）
+
+基于提交 `d972027`（`make-release.mjs --require-clean`，`dirtyServerPaths` 0）打包 `danmaku-20261209-012714Z`，`deploy.sh` 部署（sha256 `c0ed66de…ae11a001`，未加 `--unit`）。远端流程成功：解压校验、数据库备份 `backup-20261209-012714Z.db`（2203648 字节）、切 `current`、重启、第 3 秒回环健康检查通过；上一个 release 为 `20261209-002852Z`（可用 `rollback.sh` 回退）。
+
+外网核对（均为本次实测）：
+- 首页字节 2225801，sha256 `6d06b17c…43cb3`，与本机 `build/release/ustc-danmaku-endless.html` 及发布包 `web/index.html` 一致。
+- `/api/health` 正常；`/api/meta` 档位 t0（脚本学生）加 t1–t4 四个 NN 档，t1–t4 模型仍在，`mixPermille` 均为 1000。
+- 新建一个 `isBot` 账号（`AI·冷启动核验`）请求 `/api/recommend`：返回 t0:0，原因为“第一次玩先从旁听生开始，打得顺手后会自动推荐更强的学生”，即冷启动只推 t0。
+- 服务器状态：danmaku 与 pmrec 均 active，danmaku `NRestarts=0`（部署后新 MainPID 98706）。
+- 数据说明：线上仍没有任何真人数据；新手保护规则的阈值与先验来自 AI 虚拟玩家评估，真人上线后需重新校准。本次新增 1 个机器人账号、0 局。
