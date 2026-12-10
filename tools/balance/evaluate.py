@@ -154,9 +154,8 @@ class EvalError(RuntimeError):
 _tmp_lock = threading.Lock()
 
 
-def run_eval_call(params: dict, boss: BossSpec, seeds: Sequence[int], settings: EvalSettings,
-                  threads: int, workdir: str | None = None) -> dict:
-    """一次 danmaku_eval 调用 → 一个评估单元 {boss, weight, seeds, tiers:{name: raw}, setup}。"""
+def build_eval_input(params: dict, boss: BossSpec, seeds: Sequence[int], settings: EvalSettings, threads: int) -> dict:
+    """danmaku_eval 的输入 JSON（参数覆盖、Boss、档位、种子、截断与线程）。"""
     inp = {
         "params": {k: v for k, v in params.items()},
         "boss": boss.to_eval(),
@@ -170,7 +169,12 @@ def run_eval_call(params: dict, boss: BossSpec, seeds: Sequence[int], settings: 
     }
     if settings.patch_version is not None:
         inp["patch_version"] = int(settings.patch_version)
-    exe = resolve(settings.eval_exe)
+    return inp
+
+
+def call_danmaku_eval(inp: dict, eval_exe: str, workdir: str | None = None) -> dict:
+    """把输入写进临时文件、调用 danmaku_eval、读回完整输出 JSON（不做任何汇总）。"""
+    exe = resolve(eval_exe)
     if workdir:
         os.makedirs(workdir, exist_ok=True)
     with _tmp_lock:
@@ -193,6 +197,13 @@ def run_eval_call(params: dict, boss: BossSpec, seeds: Sequence[int], settings: 
             os.rmdir(td)
         except OSError:
             pass
+    return res
+
+
+def run_eval_call(params: dict, boss: BossSpec, seeds: Sequence[int], settings: EvalSettings,
+                  threads: int, workdir: str | None = None) -> dict:
+    """一次 danmaku_eval 调用 → 一个评估单元 {boss, weight, seeds, tiers:{name: raw}, setup}。"""
+    res = call_danmaku_eval(build_eval_input(params, boss, seeds, settings, threads), settings.eval_exe, workdir)
     tiers = {t["name"]: _raw_tier(t) for t in res["tiers"]}
     return {"boss": boss.name, "weight": boss.weight, "seeds": [int(s) for s in seeds], "tiers": tiers,
             "setup": res.get("setup", {}), "data_source": res.get("data_source")}
@@ -339,6 +350,12 @@ def format_metrics(metrics: dict) -> str:
     return "\n".join(lines)
 
 
+def load_params(path: str) -> dict:
+    """参数 JSON：{键: 值}，或补丁 {version, params:[[键,值]…]}（例如 patch_v7.json）。"""
+    pj = read_json(resolve(path))
+    return {k: v for k, v in pj["params"]} if isinstance(pj, dict) and "params" in pj else dict(pj)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="用 danmaku_eval 评估一组参数（AI 虚拟玩家对局）")
     ap.add_argument("--config", required=True, help="平衡配置 JSON（含 eval 段）")
@@ -352,10 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     settings = EvalSettings.from_dict(cfg["eval"])
     if a.threads:
         settings.threads = a.threads
-    params = {}
-    if a.params:
-        pj = read_json(resolve(a.params))
-        params = {k: v for k, v in pj["params"]} if isinstance(pj, dict) and "params" in pj else dict(pj)
+    params = load_params(a.params) if a.params else {}
     seeds = seed_list(cfg["seeds"][a.seeds])
     metrics, _ = evaluate(params, seeds, settings)
     print(format_metrics(metrics))

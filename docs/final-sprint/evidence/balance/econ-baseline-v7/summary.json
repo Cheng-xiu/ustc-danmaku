@@ -1,0 +1,4407 @@
+{
+ "data_source": "AI virtual players (danmaku_eval), not human data / AI 虚拟玩家对局，不是真人数据",
+ "plan": "docs/final-sprint/economy-v2-plan.md §5 P0",
+ "merge_command": ".venv/Scripts/python.exe tools/balance/runs/econ-baseline-v7/merge.py",
+ "inputs": {
+  "casual": {
+   "cells": {
+    "t0": "tools/balance/runs/econ-baseline-v7/raw/casual/t0.json",
+    "t1": "tools/balance/runs/econ-baseline-v7/raw/casual/t1.json",
+    "t2": "tools/balance/runs/econ-baseline-v7/raw/casual/t2.json",
+    "t3": "tools/balance/runs/econ-baseline-v7/raw/casual/t3.json"
+   },
+   "summary": "tools/balance/runs/econ-baseline-v7/raw/casual/summary-casual.json",
+   "run_log": "tools/balance/runs/econ-baseline-v7/raw/casual/_work/run.log",
+   "command": "tools/balance/longrun.py --proxies casual --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 1 --max-ticks 36000 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/casual/_work",
+   "wall_sec": 237.2928163999968
+  },
+  "skilled": {
+   "cells": {
+    "t0": "tools/balance/runs/econ-baseline-v7/raw/skilled/t0.json",
+    "t1": "tools/balance/runs/econ-baseline-v7/raw/skilled/t1.json",
+    "t2": "tools/balance/runs/econ-baseline-v7/raw/skilled/t2.json",
+    "t3": "tools/balance/runs/econ-baseline-v7/raw/skilled/t3.json"
+   },
+   "summary": "tools/balance/runs/econ-baseline-v7/raw/skilled/summary-skilled.json",
+   "run_log": "tools/balance/runs/econ-baseline-v7/raw/skilled/run.log",
+   "command": "tools/balance/longrun.py --proxies skilled --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 1 --max-ticks 36000 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/skilled",
+   "wall_sec": 445.25867180000205
+  },
+  "nn_b1_07630": {
+   "cells": {
+    "t0": "tools/balance/runs/econ-baseline-v7/raw/nn/raw/nn_b1_07630/t0.json",
+    "t1": "tools/balance/runs/econ-baseline-v7/raw/nn/raw/nn_b1_07630/t1.json",
+    "t2": "tools/balance/runs/econ-baseline-v7/raw/nn/raw/nn_b1_07630/t2.json",
+    "t3": "tools/balance/runs/econ-baseline-v7/raw/nn/raw/nn_b1_07630/t3.json"
+   },
+   "summary": "tools/balance/runs/econ-baseline-v7/raw/nn/summary-nn.json",
+   "run_log": "tools/balance/runs/econ-baseline-v7/raw/nn/run.log",
+   "command": "tools/balance/longrun.py --proxies nn_b1_07630 --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 1 --max-ticks 36000 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/nn",
+   "wall_sec": 243.70849070000259
+  }
+ },
+ "params": {
+  "file": "docs/final-sprint/evidence/balance/v7/patch_v7.json",
+  "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+  "version": 7,
+  "name": "教学改革第 1 版",
+  "n_params": 30,
+  "params_key": "b4d9e1cb66a1bf3b",
+  "contract_sha16_match": true,
+  "web_patch": {
+   "file": "apps/web/src/content/patch.json",
+   "version": 7,
+   "params_equal": true
+  },
+  "costs": {
+   "ring": 35,
+   "course": 54,
+   "mine": 13,
+   "shower": 82
+  }
+ },
+ "eval_exe_sha256": "6ba7f14ff7297ed0f7ed0c97b80d7b1e5de8250df6acc24ce96c363e7681e2ce",
+ "seeds": {
+  "first": 1,
+  "count": 1024,
+  "shared_by": "全部 12 格（公共随机数）"
+ },
+ "max_ticks": 36000,
+ "threshold_kills": 124,
+ "matrix": {
+  "proxies": [
+   "casual",
+   "skilled",
+   "nn_b1_07630"
+  ],
+  "tiers": [
+   "t0",
+   "t1",
+   "t2",
+   "t3"
+  ],
+  "tier_config_hash": {
+   "t0": 1658368999,
+   "t1": 3097576795,
+   "t2": 3097576795,
+   "t3": 3097576795
+  },
+  "tier_student_model_hash": {
+   "t0": 0,
+   "t1": 3885994504,
+   "t2": 3794427945,
+   "t3": 3473735154
+  },
+  "nn_boss_model": {
+   "kind": "model",
+   "preset": null,
+   "model": "apps/web/src/content/models/boss-b1_07630.udnn",
+   "model_sha256": "4e3179c75f30a4956ead2234e59dc63087b9ba94b7f270243f15c2c7d9f45d4e"
+  }
+ },
+ "definitions": {
+  "use_share": "该招 accepted 次数 / 四招 accepted 合计（主口径）",
+  "energy_share": "该招能量消耗 / 四招能量合计（辅口径）",
+  "p_gpa37": "P(死亡前累计击倒≥124)（规划 §3 的 40% 口径）。击倒单调不减、无尽模式只以 Boss 死亡结束，故 reached=kills≥124（含截断局，必然达成）、failed=Boss 已死且<124、undecided=截断且<124（删失，不算失败）",
+  "p_gpa37.bounds": "[reached/n, (reached+undecided)/n]；undecided=0 时 resolved=true，为确定值",
+  "p_gpa37.bounds.wilson95_envelope": "[Wilson(reached,n) 下限, Wilson(reached+undecided,n) 上限]",
+  "p_gpa37.decided_only": "reached/(reached+failed) 及 Wilson95；删失与结果相关，不保证无偏，仅参考",
+  "p_gpa37.dead_within_cap_and_reach": "max_ticks 内死亡且 ≥124 / n；不是 40% 口径",
+  "wilson95": "Wilson 得分区间，z=1.959964：(p + z²/2n ± z·sqrt(p(1−p)/n + z²/4n²)) / (1 + z²/n)",
+  "survival_sec.median": "逐局 ticks/60 的中位数；截断局按 max_ticks 计（删失），截断 ≥ 一半时 median_censored=true 只是下界",
+  "kills_per_min": "全部击倒 / (全部对局 tick / 3600)，按对局内时间，不按墙钟",
+  "p_kills124_any_time_in_window": "10 分钟窗口内任意时刻累计击倒 ≥124 / n（含截断局）及 Wilson95；数值上等于 p_gpa37.bounds.lower",
+  "by_tier": "同档三代理合并（3072 局）。三代理共用种子，合并后的 Wilson 区间按独立样本算，偏窄；且混合了三种玩家水平，不对应任何单一参考玩家"
+ },
+ "checks": [
+  {
+   "check": "四档齐全",
+   "ok": true,
+   "detail": "3 代理 × 4 档 = 12 格逐格存在"
+  },
+  {
+   "check": "格元数据",
+   "ok": true,
+   "detail": "每格 proxy/tier 字段与文件位置一致，max_ticks=setup.max_ticks=36000"
+  },
+  {
+   "check": "同一组种子 1..1024",
+   "ok": true,
+   "detail": "12 格的 seeds 字段与逐局 seed 序列都恰为 1..1024（递增、无重复、无缺失）"
+  },
+  {
+   "check": "每格 n=1024",
+   "ok": true,
+   "detail": "12 格各 1024 局，共 12288 局"
+  },
+  {
+   "check": "失败/异常局",
+   "ok": true,
+   "detail": "0 局异常：每局恰为 Boss 死亡（ticks≤36000）或截断（ticks=36000）之一，逐局 gpa 与击倒公式一致"
+  },
+  {
+   "check": "v7 参数与运行日志一致",
+   "ok": true,
+   "detail": "当前 docs/final-sprint/evidence/balance/v7/patch_v7.json sha256=964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761（前 16 位=CONTRACT 964672d63bb73a07），参数指纹 b4d9e1cb66a1bf3b，30 键，费用 35/54/13/82；三份 summary 与三份 run.log 记录同一 sha256 与指纹；内嵌 apps/web/src/content/patch.json params 逐项相同；三次运行都下发 patchVersion=7"
+  },
+  {
+   "check": "费用",
+   "ok": true,
+   "detail": "三份 summary 的 costs 均为 桃/课/金/淋 = 35/54/13/82"
+  },
+  {
+   "check": "运行命令",
+   "ok": true,
+   "detail": "casual: tools/balance/longrun.py --proxies casual --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 1 --max-ticks 36000 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/casual/_work; skilled: tools/balance/longrun.py --proxies skilled --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 1 --max-ticks 36000 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/skilled; nn_b1_07630: tools/balance/longrun.py --proxies nn_b1_07630 --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 1 --max-ticks 36000 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/nn"
+  },
+  {
+   "check": "danmaku_eval 可执行文件",
+   "ok": true,
+   "detail": "三次运行与当前 build/train-env/danmaku_eval.exe 的 sha256 相同：6ba7f14ff7297ed0f7ed0c97b80d7b1e5de8250df6acc24ce96c363e7681e2ce"
+  },
+  {
+   "check": "config_hash",
+   "ok": true,
+   "detail": "逐档跨代理相同且与 run.log 一致：{'t0': [1658368999], 't1': [3097576795], 't2': [3097576795], 't3': [3097576795]}"
+  },
+  {
+   "check": "学生模型",
+   "ok": true,
+   "detail": "逐档跨代理相同的 student_model_hash：{'t0': 0, 't1': 3885994504, 't2': 3794427945, 't3': 3473735154}（longrun 启动时已校验与 tiers.json 的 FNV-1a 一致）"
+  },
+  {
+   "check": "NN Boss 模型",
+   "ok": true,
+   "detail": "apps/web/src/content/models/boss-b1_07630.udnn sha256=4e3179c75f30a4956ead2234e59dc63087b9ba94b7f270243f15c2c7d9f45d4e 与运行时记录相同"
+  },
+  {
+   "check": "重算与各代理 summary 一致",
+   "ok": true,
+   "detail": "从 12 格逐局记录重算的汇总与三份 summary-*.json 的 cells 逐字段相同"
+  },
+  {
+   "check": "跨运行确定性",
+   "ok": true,
+   "detail": "casual 与 nn 的 16 种子冒烟运行（独立进程）共 8 格，逐局记录与正式运行前 16 局逐字节相同"
+  },
+  {
+   "check": "代理间公共随机数",
+   "ok": true,
+   "detail": "三个代理在同档位用同一种子；danmaku_eval.c run_game 以同一 seed 调 world_reset 与 boss_ai_init，开局世界随机状态相同，属于公共随机数（配对比较），不是重复或冲突数据（按代码设计说明，未逐 tick 比对）；Boss 行为不同，轨迹随即分叉（t0 三代理击倒数完全相同的种子 0/1024）"
+  },
+  {
+   "check": "3 分钟前缀一致性",
+   "ok": true,
+   "detail": "同参数/同可执行文件/同种子的 10800 tick 运行：10 分钟内 3 分钟前死亡的 1473 局逐局记录完全相同；3 分钟仍存活的 10815 局在 3 分钟运行中恰被截断于 10800 且击倒与各招次数不超过 10 分钟值"
+  }
+ ],
+ "anomalies": [],
+ "summary": {
+  "cells": {
+   "casual": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 1024,
+     "truncated": 0,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 38165,
+       "energy_spent": 1335775,
+       "use_share": 0.47774926456781625,
+       "energy_share": 0.5600097431277201,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 4175,
+       "energy_spent": 225450,
+       "use_share": 0.052262627527070164,
+       "energy_share": 0.09451756215541127,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 32676,
+       "energy_spent": 424788,
+       "use_share": 0.4090379921136634,
+       "energy_share": 0.1780879405317048,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 4869,
+       "energy_spent": 399258,
+       "use_share": 0.06095011579145021,
+       "energy_share": 0.16738475418516385,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 253,
+      "failed": 771,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.2470703125,
+       "upper": 0.2470703125,
+       "wilson95_envelope": [
+        0.22163095718541034,
+        0.2744002686863955
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 253,
+       "n": 1024,
+       "p": 0.2470703125,
+       "wilson95": [
+        0.22163095718541034,
+        0.2744002686863955
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 253,
+       "n": 1024,
+       "p": 0.2470703125,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 213.45,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 229.05823567708333
+     },
+     "kills": {
+      "median": 85.0,
+      "total": 96923
+     },
+     "kills_per_min": 24.79317984120043,
+     "game_seconds_total": 234555.63333333333,
+     "p_kills124_any_time_in_window": {
+      "k": 253,
+      "n": 1024,
+      "p": 0.2470703125,
+      "wilson95": [
+       0.22163095718541034,
+       0.2744002686863955
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 0,
+     "rejected_total": 0
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 898,
+     "truncated": 126,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 46664,
+       "energy_spent": 1633240,
+       "use_share": 0.34643167358332283,
+       "energy_share": 0.44994597584809104,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 5177,
+       "energy_spent": 279558,
+       "use_share": 0.038433841379668744,
+       "energy_share": 0.07701623589683122,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 73584,
+       "energy_spent": 956592,
+       "use_share": 0.5462846791735647,
+       "energy_share": 0.2635342759964715,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 9274,
+       "energy_spent": 760468,
+       "use_share": 0.06884980586344368,
+       "energy_share": 0.20950351225860625,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 8,
+      "failed": 897,
+      "undecided": 119,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0078125,
+       "upper": 0.1240234375,
+       "wilson95_envelope": [
+        0.0039639345168160835,
+        0.14562792486725146
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 8,
+       "n": 905,
+       "p": 0.008839779005524863,
+       "wilson95": [
+        0.004485927394009225,
+        0.01734566779580557
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 1,
+       "n": 1024,
+       "p": 0.0009765625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 337.39166666666665,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 362.9735514322917
+     },
+     "kills": {
+      "median": 58.0,
+      "total": 65176
+     },
+     "kills_per_min": 10.521169476207334,
+     "game_seconds_total": 371684.9166666667,
+     "p_kills124_any_time_in_window": {
+      "k": 8,
+      "n": 1024,
+      "p": 0.0078125,
+      "wilson95": [
+       0.0039639345168160835,
+       0.015340072585076319
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 126,
+     "rejected_total": 0
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 966,
+     "truncated": 58,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 35113,
+       "energy_spent": 1228955,
+       "use_share": 0.2364113785557987,
+       "energy_share": 0.3869110959713178,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 2991,
+       "energy_spent": 161514,
+       "use_share": 0.02013802390170005,
+       "energy_share": 0.05084934660318028,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 105343,
+       "energy_spent": 1369459,
+       "use_share": 0.7092610671604107,
+       "energy_share": 0.4311458780653359,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 5078,
+       "energy_spent": 416396,
+       "use_share": 0.034189530382090556,
+       "energy_share": 0.13109367936016603,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 966,
+      "undecided": 58,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.056640625,
+       "wilson95_envelope": [
+        0.0,
+        0.07252593392520605
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 966,
+       "p": 0.0,
+       "wilson95": [
+        4.336808689942018e-19,
+        0.003960914215159718
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 324.9083333333333,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 337.2767740885417
+     },
+     "kills": {
+      "median": 27.0,
+      "total": 30712
+     },
+     "kills_per_min": 5.3354733804693835,
+     "game_seconds_total": 345371.4166666667,
+     "p_kills124_any_time_in_window": {
+      "k": 0,
+      "n": 1024,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0037374040400176777
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 58,
+     "rejected_total": 0
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 1006,
+     "truncated": 18,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 35986,
+       "energy_spent": 1259510,
+       "use_share": 0.27457862489413165,
+       "energy_share": 0.45129751933451434,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 2306,
+       "energy_spent": 124524,
+       "use_share": 0.017595128911406313,
+       "energy_share": 0.04461844074093184,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 89856,
+       "energy_spent": 1168128,
+       "use_share": 0.685614875742986,
+       "energy_share": 0.4185542541664517,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 2911,
+       "energy_spent": 238702,
+       "use_share": 0.022211370451476052,
+       "energy_share": 0.08552978575810215,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 1006,
+      "undecided": 18,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.017578125,
+       "wilson95_envelope": [
+        0.0,
+        0.027614754322534085
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 1006,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.003804021697802178
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 274.60833333333335,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 289.28590494791666
+     },
+     "kills": {
+      "median": 16.0,
+      "total": 18390
+     },
+     "kills_per_min": 3.724823933934843,
+     "game_seconds_total": 296228.76666666666,
+     "p_kills124_any_time_in_window": {
+      "k": 0,
+      "n": 1024,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0037374040400176777
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 18,
+     "rejected_total": 0
+    }
+   },
+   "skilled": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 486,
+     "truncated": 538,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 90544,
+       "energy_spent": 3169040,
+       "use_share": 0.48252560672756145,
+       "energy_share": 0.5477958367004749,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 9734,
+       "energy_spent": 525636,
+       "use_share": 0.05187427389872419,
+       "energy_share": 0.09086070621383474,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 73533,
+       "energy_spent": 955929,
+       "use_share": 0.39187086322117176,
+       "energy_share": 0.1652405543575494,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 13835,
+       "energy_spent": 1134470,
+       "use_share": 0.07372925615254255,
+       "energy_share": 0.19610290272814096,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 926,
+      "failed": 98,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.904296875,
+       "upper": 0.904296875,
+       "wilson95_envelope": [
+        0.8847377735302947,
+        0.9208339349217224
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 926,
+       "n": 1024,
+       "p": 0.904296875,
+       "wilson95": [
+        0.8847377735302947,
+        0.9208339349217224
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 388,
+       "n": 1024,
+       "p": 0.37890625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 511.4365234375
+     },
+     "kills": {
+      "median": 288.0,
+      "total": 262460
+     },
+     "kills_per_min": 30.069255753650392,
+     "game_seconds_total": 523711.0,
+     "p_kills124_any_time_in_window": {
+      "k": 926,
+      "n": 1024,
+      "p": 0.904296875,
+      "wilson95": [
+       0.8847377735302947,
+       0.9208339349217224
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 538,
+     "rejected_total": 0
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 198,
+     "truncated": 826,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 77565,
+       "energy_spent": 2714775,
+       "use_share": 0.33896934788878885,
+       "energy_share": 0.4470554389748391,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 9413,
+       "energy_spent": 508302,
+       "use_share": 0.04113605971349409,
+       "energy_share": 0.08370460673234013,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 127276,
+       "energy_spent": 1654588,
+       "use_share": 0.5562130177514792,
+       "energy_share": 0.2724691971388057,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 14572,
+       "energy_spent": 1194904,
+       "use_share": 0.06368157464623775,
+       "energy_share": 0.19677075715401504,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 249,
+      "failed": 195,
+      "undecided": 580,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.2431640625,
+       "upper": 0.8095703125,
+       "wilson95_envelope": [
+        0.21788018794453826,
+        0.832444970710676
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 249,
+       "n": 444,
+       "p": 0.5608108108108109,
+       "wilson95": [
+        0.5143220069278533,
+        0.6062563784279795
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 3,
+       "n": 1024,
+       "p": 0.0029296875,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 570.0704915364583
+     },
+     "kills": {
+      "median": 116.0,
+      "total": 115140
+     },
+     "kills_per_min": 11.834473938156005,
+     "game_seconds_total": 583752.1833333333,
+     "p_kills124_any_time_in_window": {
+      "k": 249,
+      "n": 1024,
+      "p": 0.2431640625,
+      "wilson95": [
+       0.21788018794453826,
+       0.27036773639633027
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 826,
+     "rejected_total": 0
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 255,
+     "truncated": 769,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 56806,
+       "energy_spent": 1988210,
+       "use_share": 0.20573609888776614,
+       "energy_share": 0.3537103912445644,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 5700,
+       "energy_spent": 307800,
+       "use_share": 0.0206438714864674,
+       "energy_share": 0.0547588325303046,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 205661,
+       "energy_spent": 2673593,
+       "use_share": 0.7448489918909424,
+       "energy_share": 0.47564272690446613,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 7944,
+       "energy_spent": 651408,
+       "use_share": 0.028771037734824038,
+       "energy_share": 0.11588804932066492,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 255,
+      "undecided": 769,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.7509765625,
+       "wilson95_envelope": [
+        0.0,
+        0.7764925714805675
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 255,
+       "p": 0.0,
+       "wilson95": [
+        8.673617379884035e-19,
+        0.014840971914608158
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 561.4456380208334
+     },
+     "kills": {
+      "median": 54.0,
+      "total": 54194
+     },
+     "kills_per_min": 5.655809703489353,
+     "game_seconds_total": 574920.3333333334,
+     "p_kills124_any_time_in_window": {
+      "k": 0,
+      "n": 1024,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0037374040400176777
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 769,
+     "rejected_total": 0
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 407,
+     "truncated": 617,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 61240,
+       "energy_spent": 2143400,
+       "use_share": 0.22849211620115067,
+       "energy_share": 0.39910087789531545,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 4962,
+       "energy_spent": 267948,
+       "use_share": 0.01851368191688618,
+       "energy_share": 0.049891892334745724,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 196952,
+       "energy_spent": 2560376,
+       "use_share": 0.7348461670484818,
+       "energy_share": 0.4767417697779678,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 4864,
+       "energy_spent": 398848,
+       "use_share": 0.018148034833481333,
+       "energy_share": 0.07426545999197107,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 407,
+      "undecided": 617,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.6025390625,
+       "wilson95_envelope": [
+        0.0,
+        0.632075756387516
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 407,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.00935022193651268
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 531.909130859375
+     },
+     "kills": {
+      "median": 37.0,
+      "total": 36991
+     },
+     "kills_per_min": 4.074833990437783,
+     "game_seconds_total": 544674.95,
+     "p_kills124_any_time_in_window": {
+      "k": 0,
+      "n": 1024,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0037374040400176777
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 617,
+     "rejected_total": 0
+    }
+   },
+   "nn_b1_07630": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 1020,
+     "truncated": 4,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 9597,
+       "energy_spent": 518238,
+       "use_share": 0.25266566621909803,
+       "energy_share": 0.18210050283039753,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 28386,
+       "energy_spent": 2327652,
+       "use_share": 0.747334333780902,
+       "energy_share": 0.8178994971696025,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 187,
+      "failed": 837,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.1826171875,
+       "upper": 0.1826171875,
+       "wilson95_envelope": [
+        0.1601542224752173,
+        0.2074525281361221
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 187,
+       "n": 1024,
+       "p": 0.1826171875,
+       "wilson95": [
+        0.1601542224752173,
+        0.2074525281361221
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 183,
+       "n": 1024,
+       "p": 0.1787109375,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 239.29166666666669,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 256.99309895833335
+     },
+     "kills": {
+      "median": 80.0,
+      "total": 89401
+     },
+     "kills_per_min": 20.38319264206896,
+     "game_seconds_total": 263160.93333333335,
+     "p_kills124_any_time_in_window": {
+      "k": 187,
+      "n": 1024,
+      "p": 0.1826171875,
+      "wilson95": [
+       0.1601542224752173,
+       0.2074525281361221
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 4,
+     "rejected_total": 0
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 396,
+     "truncated": 628,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 75522,
+       "energy_spent": 4078188,
+       "use_share": 0.8269224452255034,
+       "energy_share": 0.7588227216551472,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 15807,
+       "energy_spent": 1296174,
+       "use_share": 0.1730775547744966,
+       "energy_share": 0.24117727834485284,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 15,
+      "failed": 394,
+      "undecided": 615,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0146484375,
+       "upper": 0.615234375,
+       "wilson95_envelope": [
+        0.008896970926209183,
+        0.6445510949443876
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 15,
+       "n": 409,
+       "p": 0.03667481662591687,
+       "wilson95": [
+        0.022349300895126007,
+        0.05962274454179363
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 2,
+       "n": 1024,
+       "p": 0.001953125,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 511.6719563802083
+     },
+     "kills": {
+      "median": 84.0,
+      "total": 80985
+     },
+     "kills_per_min": 9.273939649379516,
+     "game_seconds_total": 523952.0833333333,
+     "p_kills124_any_time_in_window": {
+      "k": 15,
+      "n": 1024,
+      "p": 0.0146484375,
+      "wilson95": [
+       0.008896970926209183,
+       0.02402781385482361
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 628,
+     "rejected_total": 0
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 506,
+     "truncated": 518,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 71972,
+       "energy_spent": 3886488,
+       "use_share": 0.8430793740043108,
+       "energy_share": 0.7796427654384388,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 13396,
+       "energy_spent": 1098472,
+       "use_share": 0.15692062599568926,
+       "energy_share": 0.22035723456156117,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 506,
+      "undecided": 518,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.505859375,
+       "wilson95_envelope": [
+        0.0,
+        0.5364025407805473
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 506,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.007534614445792111
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 481.3946126302083
+     },
+     "kills": {
+      "median": 51.0,
+      "total": 49814
+     },
+     "kills_per_min": 6.063194281615525,
+     "game_seconds_total": 492948.0833333333,
+     "p_kills124_any_time_in_window": {
+      "k": 0,
+      "n": 1024,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0037374040400176777
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 518,
+     "rejected_total": 0
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 1005,
+     "truncated": 19,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 34417,
+       "energy_spent": 1858518,
+       "use_share": 0.7978163610653932,
+       "energy_share": 0.722112955478486,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 8722,
+       "energy_spent": 715204,
+       "use_share": 0.20218363893460672,
+       "energy_share": 0.27788704452151397,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 1005,
+      "undecided": 19,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.0185546875,
+       "wilson95_envelope": [
+        0.0,
+        0.02879781865553318
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 1005,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.003807792381158361
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 234.80833333333334,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 247.84353841145833
+     },
+     "kills": {
+      "median": 21.0,
+      "total": 22889
+     },
+     "kills_per_min": 5.4112862991952655,
+     "game_seconds_total": 253791.78333333333,
+     "p_kills124_any_time_in_window": {
+      "k": 0,
+      "n": 1024,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0037374040400176777
+      ],
+      "window_sec": 600.0,
+      "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+     },
+     "truncated_count": 19,
+     "rejected_total": 0
+    }
+   }
+  },
+  "by_tier": {
+   "t0": {
+    "games": 3072,
+    "boss_dead": 2530,
+    "truncated": 542,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 128709,
+      "energy_spent": 4504815,
+      "use_share": 0.42128674954339246,
+      "energy_share": 0.40892506297069164,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 23506,
+      "energy_spent": 1269324,
+      "use_share": 0.07693919100270365,
+      "energy_share": 0.11522302172901888,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 106209,
+      "energy_spent": 1380717,
+      "use_share": 0.34764036999941084,
+      "energy_share": 0.12533473320651445,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 47090,
+      "energy_spent": 3861380,
+      "use_share": 0.15413368945449307,
+      "energy_share": 0.350517182093775,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 3072,
+     "reached": 1366,
+     "failed": 1706,
+     "undecided": 0,
+     "resolved": true,
+     "bounds": {
+      "lower": 0.4446614583333333,
+      "upper": 0.4446614583333333,
+      "wilson95_envelope": [
+       0.4271690097115364,
+       0.46229213301902583
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 1366,
+      "n": 3072,
+      "p": 0.4446614583333333,
+      "wilson95": [
+       0.4271690097115364,
+       0.46229213301902583
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 824,
+      "n": 3072,
+      "p": 0.2682291666666667,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 287.67499999999995,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 332.4959526909722
+    },
+    "kills": {
+     "median": 109.0,
+     "total": 448784
+    },
+    "kills_per_min": 26.362162994948214,
+    "game_seconds_total": 1021427.5666666667,
+    "p_kills124_any_time_in_window": {
+     "k": 1366,
+     "n": 3072,
+     "p": 0.4446614583333333,
+     "wilson95": [
+      0.4271690097115364,
+      0.46229213301902583
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 542,
+    "rejected_total": 0
+   },
+   "t1": {
+    "games": 3072,
+    "boss_dead": 1492,
+    "truncated": 1580,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 124229,
+      "energy_spent": 4348015,
+      "use_share": 0.27311840722517555,
+      "energy_share": 0.2883913146227622,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 90112,
+      "energy_spent": 4866048,
+      "use_share": 0.1981119216275992,
+      "energy_share": 0.32275095181076024,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 200860,
+      "energy_spent": 2611180,
+      "use_share": 0.4415922471826124,
+      "energy_share": 0.1731920503762439,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 39653,
+      "energy_spent": 3251546,
+      "use_share": 0.08717742396461282,
+      "energy_share": 0.2156656831902337,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 3072,
+     "reached": 272,
+     "failed": 1486,
+     "undecided": 1314,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.08854166666666667,
+      "upper": 0.5162760416666666,
+      "wilson95_envelope": [
+       0.07900298517395711,
+       0.5339163442395981
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 272,
+      "n": 1758,
+      "p": 0.1547212741751991,
+      "wilson95": [
+       0.1385708342265724,
+       0.17237738195821262
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 6,
+      "n": 3072,
+      "p": 0.001953125,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 600.0,
+     "median_censored": true,
+     "censored_at": 600.0,
+     "mean": 481.5719997829861
+    },
+    "kills": {
+     "median": 89.0,
+     "total": 261301
+    },
+    "kills_per_min": 10.597657585054444,
+    "game_seconds_total": 1479389.1833333333,
+    "p_kills124_any_time_in_window": {
+     "k": 272,
+     "n": 3072,
+     "p": 0.08854166666666667,
+     "wilson95": [
+      0.07900298517395711,
+      0.09910809959916432
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 1580,
+    "rejected_total": 0
+   },
+   "t2": {
+    "games": 3072,
+    "boss_dead": 1727,
+    "truncated": 1345,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 91919,
+      "energy_spent": 3217165,
+      "use_share": 0.18023191974964903,
+      "energy_share": 0.2334273791121145,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 80663,
+      "energy_spent": 4355802,
+      "use_share": 0.15816150461565007,
+      "energy_share": 0.316043300480798,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 311004,
+      "energy_spent": 4043052,
+      "use_share": 0.6098069819060242,
+      "energy_share": 0.29335114362303233,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 26418,
+      "energy_spent": 2166276,
+      "use_share": 0.05179959372867664,
+      "energy_share": 0.15717817678405518,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 3072,
+     "reached": 0,
+     "failed": 1727,
+     "undecided": 1345,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.0,
+      "upper": 0.4378255208333333,
+      "wilson95_envelope": [
+       1.0842021724855044e-19,
+       0.45543618120216345
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 0,
+      "n": 1727,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.002219416920664413
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 0,
+      "n": 3072,
+      "p": 0.0,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 525.9416666666666,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 460.03900824652777
+    },
+    "kills": {
+     "median": 47.0,
+     "total": 134720
+    },
+    "kills_per_min": 5.719623668499768,
+    "game_seconds_total": 1413239.8333333333,
+    "p_kills124_any_time_in_window": {
+     "k": 0,
+     "n": 3072,
+     "p": 0.0,
+     "wilson95": [
+      1.0842021724855044e-19,
+      0.0012489131420209726
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 1345,
+    "rejected_total": 0
+   },
+   "t3": {
+    "games": 3072,
+    "boss_dead": 2418,
+    "truncated": 654,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 97226,
+      "energy_spent": 3402910,
+      "use_share": 0.2198608824646779,
+      "energy_share": 0.3169874164870233,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 41685,
+      "energy_spent": 2250990,
+      "use_share": 0.0942638891401487,
+      "energy_share": 0.2096839189511696,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 286808,
+      "energy_spent": 3728504,
+      "use_share": 0.6485699296271505,
+      "energy_share": 0.3473171051604457,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 16497,
+      "energy_spent": 1352754,
+      "use_share": 0.03730529876802287,
+      "energy_share": 0.12601155940136138,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 3072,
+     "reached": 0,
+     "failed": 2418,
+     "undecided": 654,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.0,
+      "upper": 0.212890625,
+      "wilson95_envelope": [
+       1.0842021724855044e-19,
+       0.22772009153898182
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 0,
+      "n": 2418,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0015861727061872613
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 0,
+      "n": 3072,
+      "p": 0.0,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 324.83333333333337,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 356.34619140625
+    },
+    "kills": {
+     "median": 25.0,
+     "total": 78270
+    },
+    "kills_per_min": 4.289960084790702,
+    "game_seconds_total": 1094695.5,
+    "p_kills124_any_time_in_window": {
+     "k": 0,
+     "n": 3072,
+     "p": 0.0,
+     "wilson95": [
+      1.0842021724855044e-19,
+      0.0012489131420209726
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 654,
+    "rejected_total": 0
+   }
+  },
+  "by_proxy": {
+   "casual": {
+    "games": 4096,
+    "boss_dead": 3894,
+    "truncated": 202,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 155928,
+      "energy_spent": 5457480,
+      "use_share": 0.3155364167651487,
+      "energy_share": 0.4554611599743188,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 14649,
+      "energy_spent": 791046,
+      "use_share": 0.029643764873484323,
+      "energy_share": 0.06601778270429667,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 301459,
+      "energy_spent": 3918967,
+      "use_share": 0.6100334299266646,
+      "energy_share": 0.3270625372371637,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 22132,
+      "energy_spent": 1814824,
+      "use_share": 0.04478638843470237,
+      "energy_share": 0.15145852008422078,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 261,
+     "failed": 3640,
+     "undecided": 195,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.063720703125,
+      "upper": 0.111328125,
+      "wilson95_envelope": [
+       0.056641661662199916,
+       0.1213272231552226
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 261,
+      "n": 3901,
+      "p": 0.06690592155857472,
+      "wilson95": [
+       0.059483565137051206,
+       0.07518040633683908
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 254,
+      "n": 4096,
+      "p": 0.06201171875,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 282.83333333333337,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 304.64861653645835
+    },
+    "kills": {
+     "median": 39.0,
+     "total": 211201
+    },
+    "kills_per_min": 10.155190210972972,
+    "game_seconds_total": 1247840.7333333334,
+    "p_kills124_any_time_in_window": {
+     "k": 261,
+     "n": 4096,
+     "p": 0.063720703125,
+     "wilson95": [
+      0.056641661662199916,
+      0.07161731227674617
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 202,
+    "rejected_total": 0
+   },
+   "skilled": {
+    "games": 4096,
+    "boss_dead": 1346,
+    "truncated": 2750,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 286155,
+      "energy_spent": 10015425,
+      "use_share": 0.29789163242595,
+      "energy_share": 0.43832664448560993,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 29809,
+      "energy_spent": 1609686,
+      "use_share": 0.031031614582953795,
+      "energy_share": 0.07044816001871748,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 603422,
+      "energy_spent": 7844486,
+      "use_share": 0.6281713219120113,
+      "energy_share": 0.3433151589767129,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 41215,
+      "energy_spent": 3379630,
+      "use_share": 0.042905431079084864,
+      "energy_share": 0.1479100365189597,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 1175,
+     "failed": 955,
+     "undecided": 1966,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.286865234375,
+      "upper": 0.766845703125,
+      "wilson95_envelope": [
+       0.2732186125617709,
+       0.7795412478401816
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 1175,
+      "n": 2130,
+      "p": 0.5516431924882629,
+      "wilson95": [
+       0.5304487740789138,
+       0.5726516690634679
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 391,
+      "n": 4096,
+      "p": 0.095458984375,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 600.0,
+     "median_censored": true,
+     "censored_at": 600.0,
+     "mean": 543.7154459635417
+    },
+    "kills": {
+     "median": 72.0,
+     "total": 468785
+    },
+    "kills_per_min": 12.629708838357992,
+    "game_seconds_total": 2227058.466666667,
+    "p_kills124_any_time_in_window": {
+     "k": 1175,
+     "n": 4096,
+     "p": 0.286865234375,
+     "wilson95": [
+      0.2732186125617709,
+      0.3009112611084585
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 2750,
+    "rejected_total": 0
+   },
+   "nn_b1_07630": {
+    "games": 4096,
+    "boss_dead": 2927,
+    "truncated": 1169,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 191508,
+      "energy_spent": 10341432,
+      "use_share": 0.7428001815226961,
+      "energy_share": 0.6553948447975002,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 66311,
+      "energy_spent": 5437502,
+      "use_share": 0.25719981847730383,
+      "energy_share": 0.34460515520249974,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 202,
+     "failed": 2742,
+     "undecided": 1152,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.04931640625,
+      "upper": 0.33056640625,
+      "wilson95_envelope": [
+       0.04309731256717877,
+       0.3451255453337284
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 202,
+      "n": 2944,
+      "p": 0.06861413043478261,
+      "wilson95": [
+       0.06003325905819536,
+       0.0783193167224079
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 185,
+      "n": 4096,
+      "p": 0.045166015625,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 342.5333333333333,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 374.4758015950521
+    },
+    "kills": {
+     "median": 56.0,
+     "total": 243089
+    },
+    "kills_per_min": 9.508956275065623,
+    "game_seconds_total": 1533852.8833333333,
+    "p_kills124_any_time_in_window": {
+     "k": 202,
+     "n": 4096,
+     "p": 0.04931640625,
+     "wilson95": [
+      0.04309731256717877,
+      0.05638006062324904
+     ],
+     "window_sec": 600.0,
+     "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+    },
+    "truncated_count": 1169,
+    "rejected_total": 0
+   }
+  },
+  "all": {
+   "games": 12288,
+   "boss_dead": 8167,
+   "truncated": 4121,
+   "ended_other": 0,
+   "patterns": {
+    "ring": {
+     "accepted": 442083,
+     "energy_spent": 15472905,
+     "use_share": 0.25813739206394065,
+     "energy_share": 0.3057253282610767,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 0,
+      "no_target": 0
+     }
+    },
+    "course": {
+     "accepted": 235966,
+     "energy_spent": 12742164,
+     "use_share": 0.13778328471296072,
+     "energy_share": 0.2517692877747568,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 0,
+      "no_target": 0
+     }
+    },
+    "mine": {
+     "accepted": 904881,
+     "energy_spent": 11763453,
+     "use_share": 0.5283705129313063,
+     "energy_share": 0.23243117759132803,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 0,
+      "no_target": 0
+     }
+    },
+    "shower": {
+     "accepted": 129658,
+     "energy_spent": 10631956,
+     "use_share": 0.0757088102917923,
+     "energy_share": 0.21007420637283844,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 0,
+      "no_target": 0
+     }
+    }
+   },
+   "p_gpa37": {
+    "threshold_kills": 124,
+    "n": 12288,
+    "reached": 1638,
+    "failed": 7337,
+    "undecided": 3313,
+    "resolved": false,
+    "bounds": {
+     "lower": 0.13330078125,
+     "upper": 0.4029134114583333,
+     "wilson95_envelope": [
+      0.12740545627847086,
+      0.4116147053135511
+     ],
+     "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+    },
+    "decided_only": {
+     "k": 1638,
+     "n": 8975,
+     "p": 0.18250696378830084,
+     "wilson95": [
+      0.17465214202312201,
+      0.19063345454998837
+     ],
+     "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+    },
+    "dead_within_cap_and_reach": {
+     "k": 830,
+     "n": 12288,
+     "p": 0.06754557291666667,
+     "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+    }
+   },
+   "survival_sec": {
+    "median": 405.64166666666665,
+    "median_censored": false,
+    "censored_at": 600.0,
+    "mean": 407.613288031684
+   },
+   "kills": {
+    "median": 55.0,
+    "total": 923075
+   },
+   "kills_per_min": 11.057544689483118,
+   "game_seconds_total": 5008752.083333333,
+   "p_kills124_any_time_in_window": {
+    "k": 1638,
+    "n": 12288,
+    "p": 0.13330078125,
+    "wilson95": [
+     0.12740545627847086,
+     0.1394253086487046
+    ],
+    "window_sec": 600.0,
+    "def": "观测窗口（max_ticks）内任意时刻累计击倒 ≥124 的局数 / n（含截断局）；击倒单调不减，数值上等于“死亡前”删失界的下界"
+   },
+   "truncated_count": 4121,
+   "rejected_total": 0
+  }
+ },
+ "compact": {
+  "cells": {
+   "casual": {
+    "t0": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.47774926456781625,
+      "course": 0.052262627527070164,
+      "mine": 0.4090379921136634,
+      "shower": 0.06095011579145021
+     },
+     "energy_share": {
+      "ring": 0.5600097431277201,
+      "course": 0.09451756215541127,
+      "mine": 0.1780879405317048,
+      "shower": 0.16738475418516385
+     },
+     "reached_failed_undecided": [
+      253,
+      771,
+      0
+     ],
+     "p_before_death_bounds": [
+      0.2470703125,
+      0.2470703125
+     ],
+     "p_before_death_resolved": true,
+     "p_before_death_wilson95_envelope": [
+      0.22163095718541034,
+      0.2744002686863955
+     ],
+     "p_before_death_decided_only": [
+      0.2470703125,
+      0.22163095718541034,
+      0.2744002686863955,
+      1024
+     ],
+     "p_any_time_in_window": [
+      0.2470703125,
+      0.22163095718541034,
+      0.2744002686863955
+     ],
+     "truncated": 0,
+     "survival_median_sec": 213.45,
+     "survival_median_censored": false,
+     "kills_median": 85.0,
+     "kills_per_min": 24.79317984120043
+    },
+    "t1": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.34643167358332283,
+      "course": 0.038433841379668744,
+      "mine": 0.5462846791735647,
+      "shower": 0.06884980586344368
+     },
+     "energy_share": {
+      "ring": 0.44994597584809104,
+      "course": 0.07701623589683122,
+      "mine": 0.2635342759964715,
+      "shower": 0.20950351225860625
+     },
+     "reached_failed_undecided": [
+      8,
+      897,
+      119
+     ],
+     "p_before_death_bounds": [
+      0.0078125,
+      0.1240234375
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0039639345168160835,
+      0.14562792486725146
+     ],
+     "p_before_death_decided_only": [
+      0.008839779005524863,
+      0.004485927394009225,
+      0.01734566779580557,
+      905
+     ],
+     "p_any_time_in_window": [
+      0.0078125,
+      0.0039639345168160835,
+      0.015340072585076319
+     ],
+     "truncated": 126,
+     "survival_median_sec": 337.39166666666665,
+     "survival_median_censored": false,
+     "kills_median": 58.0,
+     "kills_per_min": 10.521169476207334
+    },
+    "t2": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.2364113785557987,
+      "course": 0.02013802390170005,
+      "mine": 0.7092610671604107,
+      "shower": 0.034189530382090556
+     },
+     "energy_share": {
+      "ring": 0.3869110959713178,
+      "course": 0.05084934660318028,
+      "mine": 0.4311458780653359,
+      "shower": 0.13109367936016603
+     },
+     "reached_failed_undecided": [
+      0,
+      966,
+      58
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.056640625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.07252593392520605
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      4.336808689942018e-19,
+      0.003960914215159718,
+      966
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 58,
+     "survival_median_sec": 324.9083333333333,
+     "survival_median_censored": false,
+     "kills_median": 27.0,
+     "kills_per_min": 5.3354733804693835
+    },
+    "t3": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.27457862489413165,
+      "course": 0.017595128911406313,
+      "mine": 0.685614875742986,
+      "shower": 0.022211370451476052
+     },
+     "energy_share": {
+      "ring": 0.45129751933451434,
+      "course": 0.04461844074093184,
+      "mine": 0.4185542541664517,
+      "shower": 0.08552978575810215
+     },
+     "reached_failed_undecided": [
+      0,
+      1006,
+      18
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.017578125
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.027614754322534085
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.003804021697802178,
+      1006
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 18,
+     "survival_median_sec": 274.60833333333335,
+     "survival_median_censored": false,
+     "kills_median": 16.0,
+     "kills_per_min": 3.724823933934843
+    }
+   },
+   "skilled": {
+    "t0": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.48252560672756145,
+      "course": 0.05187427389872419,
+      "mine": 0.39187086322117176,
+      "shower": 0.07372925615254255
+     },
+     "energy_share": {
+      "ring": 0.5477958367004749,
+      "course": 0.09086070621383474,
+      "mine": 0.1652405543575494,
+      "shower": 0.19610290272814096
+     },
+     "reached_failed_undecided": [
+      926,
+      98,
+      0
+     ],
+     "p_before_death_bounds": [
+      0.904296875,
+      0.904296875
+     ],
+     "p_before_death_resolved": true,
+     "p_before_death_wilson95_envelope": [
+      0.8847377735302947,
+      0.9208339349217224
+     ],
+     "p_before_death_decided_only": [
+      0.904296875,
+      0.8847377735302947,
+      0.9208339349217224,
+      1024
+     ],
+     "p_any_time_in_window": [
+      0.904296875,
+      0.8847377735302947,
+      0.9208339349217224
+     ],
+     "truncated": 538,
+     "survival_median_sec": 600.0,
+     "survival_median_censored": true,
+     "kills_median": 288.0,
+     "kills_per_min": 30.069255753650392
+    },
+    "t1": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.33896934788878885,
+      "course": 0.04113605971349409,
+      "mine": 0.5562130177514792,
+      "shower": 0.06368157464623775
+     },
+     "energy_share": {
+      "ring": 0.4470554389748391,
+      "course": 0.08370460673234013,
+      "mine": 0.2724691971388057,
+      "shower": 0.19677075715401504
+     },
+     "reached_failed_undecided": [
+      249,
+      195,
+      580
+     ],
+     "p_before_death_bounds": [
+      0.2431640625,
+      0.8095703125
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.21788018794453826,
+      0.832444970710676
+     ],
+     "p_before_death_decided_only": [
+      0.5608108108108109,
+      0.5143220069278533,
+      0.6062563784279795,
+      444
+     ],
+     "p_any_time_in_window": [
+      0.2431640625,
+      0.21788018794453826,
+      0.27036773639633027
+     ],
+     "truncated": 826,
+     "survival_median_sec": 600.0,
+     "survival_median_censored": true,
+     "kills_median": 116.0,
+     "kills_per_min": 11.834473938156005
+    },
+    "t2": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.20573609888776614,
+      "course": 0.0206438714864674,
+      "mine": 0.7448489918909424,
+      "shower": 0.028771037734824038
+     },
+     "energy_share": {
+      "ring": 0.3537103912445644,
+      "course": 0.0547588325303046,
+      "mine": 0.47564272690446613,
+      "shower": 0.11588804932066492
+     },
+     "reached_failed_undecided": [
+      0,
+      255,
+      769
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.7509765625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.7764925714805675
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      8.673617379884035e-19,
+      0.014840971914608158,
+      255
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 769,
+     "survival_median_sec": 600.0,
+     "survival_median_censored": true,
+     "kills_median": 54.0,
+     "kills_per_min": 5.655809703489353
+    },
+    "t3": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.22849211620115067,
+      "course": 0.01851368191688618,
+      "mine": 0.7348461670484818,
+      "shower": 0.018148034833481333
+     },
+     "energy_share": {
+      "ring": 0.39910087789531545,
+      "course": 0.049891892334745724,
+      "mine": 0.4767417697779678,
+      "shower": 0.07426545999197107
+     },
+     "reached_failed_undecided": [
+      0,
+      407,
+      617
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.6025390625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.632075756387516
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.00935022193651268,
+      407
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 617,
+     "survival_median_sec": 600.0,
+     "survival_median_censored": true,
+     "kills_median": 37.0,
+     "kills_per_min": 4.074833990437783
+    }
+   },
+   "nn_b1_07630": {
+    "t0": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.25266566621909803,
+      "mine": 0.0,
+      "shower": 0.747334333780902
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.18210050283039753,
+      "mine": 0.0,
+      "shower": 0.8178994971696025
+     },
+     "reached_failed_undecided": [
+      187,
+      837,
+      0
+     ],
+     "p_before_death_bounds": [
+      0.1826171875,
+      0.1826171875
+     ],
+     "p_before_death_resolved": true,
+     "p_before_death_wilson95_envelope": [
+      0.1601542224752173,
+      0.2074525281361221
+     ],
+     "p_before_death_decided_only": [
+      0.1826171875,
+      0.1601542224752173,
+      0.2074525281361221,
+      1024
+     ],
+     "p_any_time_in_window": [
+      0.1826171875,
+      0.1601542224752173,
+      0.2074525281361221
+     ],
+     "truncated": 4,
+     "survival_median_sec": 239.29166666666669,
+     "survival_median_censored": false,
+     "kills_median": 80.0,
+     "kills_per_min": 20.38319264206896
+    },
+    "t1": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8269224452255034,
+      "mine": 0.0,
+      "shower": 0.1730775547744966
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7588227216551472,
+      "mine": 0.0,
+      "shower": 0.24117727834485284
+     },
+     "reached_failed_undecided": [
+      15,
+      394,
+      615
+     ],
+     "p_before_death_bounds": [
+      0.0146484375,
+      0.615234375
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.008896970926209183,
+      0.6445510949443876
+     ],
+     "p_before_death_decided_only": [
+      0.03667481662591687,
+      0.022349300895126007,
+      0.05962274454179363,
+      409
+     ],
+     "p_any_time_in_window": [
+      0.0146484375,
+      0.008896970926209183,
+      0.02402781385482361
+     ],
+     "truncated": 628,
+     "survival_median_sec": 600.0,
+     "survival_median_censored": true,
+     "kills_median": 84.0,
+     "kills_per_min": 9.273939649379516
+    },
+    "t2": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8430793740043108,
+      "mine": 0.0,
+      "shower": 0.15692062599568926
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7796427654384388,
+      "mine": 0.0,
+      "shower": 0.22035723456156117
+     },
+     "reached_failed_undecided": [
+      0,
+      506,
+      518
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.505859375
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.5364025407805473
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.007534614445792111,
+      506
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 518,
+     "survival_median_sec": 600.0,
+     "survival_median_censored": true,
+     "kills_median": 51.0,
+     "kills_per_min": 6.063194281615525
+    },
+    "t3": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.7978163610653932,
+      "mine": 0.0,
+      "shower": 0.20218363893460672
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.722112955478486,
+      "mine": 0.0,
+      "shower": 0.27788704452151397
+     },
+     "reached_failed_undecided": [
+      0,
+      1005,
+      19
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.0185546875
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.02879781865553318
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.003807792381158361,
+      1005
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 19,
+     "survival_median_sec": 234.80833333333334,
+     "survival_median_censored": false,
+     "kills_median": 21.0,
+     "kills_per_min": 5.4112862991952655
+    }
+   }
+  },
+  "by_tier": {
+   "t0": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.42128674954339246,
+     "course": 0.07693919100270365,
+     "mine": 0.34764036999941084,
+     "shower": 0.15413368945449307
+    },
+    "energy_share": {
+     "ring": 0.40892506297069164,
+     "course": 0.11522302172901888,
+     "mine": 0.12533473320651445,
+     "shower": 0.350517182093775
+    },
+    "reached_failed_undecided": [
+     1366,
+     1706,
+     0
+    ],
+    "p_before_death_bounds": [
+     0.4446614583333333,
+     0.4446614583333333
+    ],
+    "p_before_death_resolved": true,
+    "p_before_death_wilson95_envelope": [
+     0.4271690097115364,
+     0.46229213301902583
+    ],
+    "p_before_death_decided_only": [
+     0.4446614583333333,
+     0.4271690097115364,
+     0.46229213301902583,
+     3072
+    ],
+    "p_any_time_in_window": [
+     0.4446614583333333,
+     0.4271690097115364,
+     0.46229213301902583
+    ],
+    "truncated": 542,
+    "survival_median_sec": 287.67499999999995,
+    "survival_median_censored": false,
+    "kills_median": 109.0,
+    "kills_per_min": 26.362162994948214
+   },
+   "t1": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.27311840722517555,
+     "course": 0.1981119216275992,
+     "mine": 0.4415922471826124,
+     "shower": 0.08717742396461282
+    },
+    "energy_share": {
+     "ring": 0.2883913146227622,
+     "course": 0.32275095181076024,
+     "mine": 0.1731920503762439,
+     "shower": 0.2156656831902337
+    },
+    "reached_failed_undecided": [
+     272,
+     1486,
+     1314
+    ],
+    "p_before_death_bounds": [
+     0.08854166666666667,
+     0.5162760416666666
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.07900298517395711,
+     0.5339163442395981
+    ],
+    "p_before_death_decided_only": [
+     0.1547212741751991,
+     0.1385708342265724,
+     0.17237738195821262,
+     1758
+    ],
+    "p_any_time_in_window": [
+     0.08854166666666667,
+     0.07900298517395711,
+     0.09910809959916432
+    ],
+    "truncated": 1580,
+    "survival_median_sec": 600.0,
+    "survival_median_censored": true,
+    "kills_median": 89.0,
+    "kills_per_min": 10.597657585054444
+   },
+   "t2": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.18023191974964903,
+     "course": 0.15816150461565007,
+     "mine": 0.6098069819060242,
+     "shower": 0.05179959372867664
+    },
+    "energy_share": {
+     "ring": 0.2334273791121145,
+     "course": 0.316043300480798,
+     "mine": 0.29335114362303233,
+     "shower": 0.15717817678405518
+    },
+    "reached_failed_undecided": [
+     0,
+     1727,
+     1345
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.4378255208333333
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     1.0842021724855044e-19,
+     0.45543618120216345
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.002219416920664413,
+     1727
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     1.0842021724855044e-19,
+     0.0012489131420209726
+    ],
+    "truncated": 1345,
+    "survival_median_sec": 525.9416666666666,
+    "survival_median_censored": false,
+    "kills_median": 47.0,
+    "kills_per_min": 5.719623668499768
+   },
+   "t3": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.2198608824646779,
+     "course": 0.0942638891401487,
+     "mine": 0.6485699296271505,
+     "shower": 0.03730529876802287
+    },
+    "energy_share": {
+     "ring": 0.3169874164870233,
+     "course": 0.2096839189511696,
+     "mine": 0.3473171051604457,
+     "shower": 0.12601155940136138
+    },
+    "reached_failed_undecided": [
+     0,
+     2418,
+     654
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.212890625
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     1.0842021724855044e-19,
+     0.22772009153898182
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.0015861727061872613,
+     2418
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     1.0842021724855044e-19,
+     0.0012489131420209726
+    ],
+    "truncated": 654,
+    "survival_median_sec": 324.83333333333337,
+    "survival_median_censored": false,
+    "kills_median": 25.0,
+    "kills_per_min": 4.289960084790702
+   }
+  },
+  "by_proxy": {
+   "casual": {
+    "games": 4096,
+    "use_share": {
+     "ring": 0.3155364167651487,
+     "course": 0.029643764873484323,
+     "mine": 0.6100334299266646,
+     "shower": 0.04478638843470237
+    },
+    "energy_share": {
+     "ring": 0.4554611599743188,
+     "course": 0.06601778270429667,
+     "mine": 0.3270625372371637,
+     "shower": 0.15145852008422078
+    },
+    "reached_failed_undecided": [
+     261,
+     3640,
+     195
+    ],
+    "p_before_death_bounds": [
+     0.063720703125,
+     0.111328125
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.056641661662199916,
+     0.1213272231552226
+    ],
+    "p_before_death_decided_only": [
+     0.06690592155857472,
+     0.059483565137051206,
+     0.07518040633683908,
+     3901
+    ],
+    "p_any_time_in_window": [
+     0.063720703125,
+     0.056641661662199916,
+     0.07161731227674617
+    ],
+    "truncated": 202,
+    "survival_median_sec": 282.83333333333337,
+    "survival_median_censored": false,
+    "kills_median": 39.0,
+    "kills_per_min": 10.155190210972972
+   },
+   "skilled": {
+    "games": 4096,
+    "use_share": {
+     "ring": 0.29789163242595,
+     "course": 0.031031614582953795,
+     "mine": 0.6281713219120113,
+     "shower": 0.042905431079084864
+    },
+    "energy_share": {
+     "ring": 0.43832664448560993,
+     "course": 0.07044816001871748,
+     "mine": 0.3433151589767129,
+     "shower": 0.1479100365189597
+    },
+    "reached_failed_undecided": [
+     1175,
+     955,
+     1966
+    ],
+    "p_before_death_bounds": [
+     0.286865234375,
+     0.766845703125
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.2732186125617709,
+     0.7795412478401816
+    ],
+    "p_before_death_decided_only": [
+     0.5516431924882629,
+     0.5304487740789138,
+     0.5726516690634679,
+     2130
+    ],
+    "p_any_time_in_window": [
+     0.286865234375,
+     0.2732186125617709,
+     0.3009112611084585
+    ],
+    "truncated": 2750,
+    "survival_median_sec": 600.0,
+    "survival_median_censored": true,
+    "kills_median": 72.0,
+    "kills_per_min": 12.629708838357992
+   },
+   "nn_b1_07630": {
+    "games": 4096,
+    "use_share": {
+     "ring": 0.0,
+     "course": 0.7428001815226961,
+     "mine": 0.0,
+     "shower": 0.25719981847730383
+    },
+    "energy_share": {
+     "ring": 0.0,
+     "course": 0.6553948447975002,
+     "mine": 0.0,
+     "shower": 0.34460515520249974
+    },
+    "reached_failed_undecided": [
+     202,
+     2742,
+     1152
+    ],
+    "p_before_death_bounds": [
+     0.04931640625,
+     0.33056640625
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.04309731256717877,
+     0.3451255453337284
+    ],
+    "p_before_death_decided_only": [
+     0.06861413043478261,
+     0.06003325905819536,
+     0.0783193167224079,
+     2944
+    ],
+    "p_any_time_in_window": [
+     0.04931640625,
+     0.04309731256717877,
+     0.05638006062324904
+    ],
+    "truncated": 1169,
+    "survival_median_sec": 342.5333333333333,
+    "survival_median_censored": false,
+    "kills_median": 56.0,
+    "kills_per_min": 9.508956275065623
+   }
+  },
+  "all": {
+   "games": 12288,
+   "use_share": {
+    "ring": 0.25813739206394065,
+    "course": 0.13778328471296072,
+    "mine": 0.5283705129313063,
+    "shower": 0.0757088102917923
+   },
+   "energy_share": {
+    "ring": 0.3057253282610767,
+    "course": 0.2517692877747568,
+    "mine": 0.23243117759132803,
+    "shower": 0.21007420637283844
+   },
+   "reached_failed_undecided": [
+    1638,
+    7337,
+    3313
+   ],
+   "p_before_death_bounds": [
+    0.13330078125,
+    0.4029134114583333
+   ],
+   "p_before_death_resolved": false,
+   "p_before_death_wilson95_envelope": [
+    0.12740545627847086,
+    0.4116147053135511
+   ],
+   "p_before_death_decided_only": [
+    0.18250696378830084,
+    0.17465214202312201,
+    0.19063345454998837,
+    8975
+   ],
+   "p_any_time_in_window": [
+    0.13330078125,
+    0.12740545627847086,
+    0.1394253086487046
+   ],
+   "truncated": 4121,
+   "survival_median_sec": 405.64166666666665,
+   "survival_median_censored": false,
+   "kills_median": 55.0,
+   "kills_per_min": 11.057544689483118
+  }
+ },
+ "three_min_same_seeds": {
+  "source": "tools/balance/runs/econ-baseline-v7/raw/_3min/summary.json",
+  "command": "tools/balance/longrun.py --seeds 1024 --first-seed 1 --max-ticks 10800 --threads 6 --out tools/balance/runs/econ-baseline-v7/raw/_3min",
+  "max_ticks": 10800,
+  "cells": {
+   "casual": {
+    "t0": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.47206245574036654,
+      "course": 0.05096982572499439,
+      "mine": 0.4278805464877282,
+      "shower": 0.04908717204691089
+     },
+     "energy_share": {
+      "ring": 0.5724516346784502,
+      "course": 0.09536262620943226,
+      "mine": 0.1927246156865937,
+      "shower": 0.13946112342552386
+     },
+     "reached_failed_undecided": [
+      0,
+      390,
+      634
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.619140625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.6483853928489764
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.009753820311850517,
+      390
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 634,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 66.0,
+     "kills_per_min": 23.25766211038402
+    },
+    "t1": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.32767399988746976,
+      "course": 0.03216958307545153,
+      "mine": 0.5992798064479828,
+      "shower": 0.04087661058909582
+     },
+     "energy_share": {
+      "ring": 0.47102284445630677,
+      "course": 0.07134624750211876,
+      "mine": 0.3199668162362425,
+      "shower": 0.13766409180533193
+     },
+     "reached_failed_undecided": [
+      0,
+      82,
+      942
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.919921875
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9350192282297674
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.04475062369010033,
+      82
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 942,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 27.0,
+     "kills_per_min": 9.18549798791646
+    },
+    "t2": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.2102934880844789,
+      "course": 0.013865766065737526,
+      "mine": 0.7619630880464253,
+      "shower": 0.013877657803358227
+     },
+     "energy_share": {
+      "ring": 0.38429801070799025,
+      "course": 0.039094160898015796,
+      "mine": 0.5171917075475623,
+      "shower": 0.05941612084643167
+     },
+     "reached_failed_undecided": [
+      0,
+      112,
+      912
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.890625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9083014238371369
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      3.469446951953614e-18,
+      0.033161347066943875,
+      112
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 912,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 12.0,
+     "kills_per_min": 4.193715854388283
+    },
+    "t3": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.2640126613099586,
+      "course": 0.011529096664231799,
+      "mine": 0.713391770148527,
+      "shower": 0.011066471877282689
+     },
+     "energy_share": {
+      "ring": 0.4609951046487616,
+      "course": 0.03105936372581174,
+      "mine": 0.462673857852605,
+      "shower": 0.04527167377282169
+     },
+     "reached_failed_undecided": [
+      0,
+      191,
+      833
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.8134765625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.8361473327014266
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.019715818409208725,
+      191
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 833,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 9.0,
+     "kills_per_min": 3.095759856464054
+    }
+   },
+   "skilled": {
+    "t0": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.4746849942726231,
+      "course": 0.05041523482245132,
+      "mine": 0.4406930126002291,
+      "shower": 0.03420675830469645
+     },
+     "energy_share": {
+      "ring": 0.596116243489483,
+      "course": 0.09768164458048587,
+      "mine": 0.20555920319183588,
+      "shower": 0.10064290873819527
+     },
+     "reached_failed_undecided": [
+      0,
+      34,
+      990
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.966796875
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9761435630906761
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.10151455415332376,
+      34
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 990,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 75.5,
+     "kills_per_min": 25.29859806921891
+    },
+    "t1": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.31724086760814185,
+      "course": 0.033017584646204835,
+      "mine": 0.622733905473252,
+      "shower": 0.027007642272401256
+     },
+     "energy_share": {
+      "ring": 0.4786673717835263,
+      "course": 0.07686271332095114,
+      "mine": 0.3489976607463861,
+      "shower": 0.09547225414913649
+     },
+     "reached_failed_undecided": [
+      0,
+      2,
+      1022
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.998046875
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9994642191726459
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.6576197724933469,
+      2
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 1022,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 30.0,
+     "kills_per_min": 9.960139367075113
+    },
+    "t2": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.17587201944008504,
+      "course": 0.011097048549587405,
+      "mine": 0.8058826507365969,
+      "shower": 0.007148281273730572
+     },
+     "energy_share": {
+      "ring": 0.34547815438119944,
+      "course": 0.03363233668705799,
+      "mine": 0.5879913737011538,
+      "shower": 0.032898135230588696
+     },
+     "reached_failed_undecided": [
+      0,
+      1,
+      1023
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.9990234375
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9998275919343796
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.7934506856227626,
+      1
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 1023,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 11.0,
+     "kills_per_min": 3.9234909850112776
+    },
+    "t3": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.21307589101070323,
+      "course": 0.00695053919640065,
+      "mine": 0.776795892221247,
+      "shower": 0.0031776775716490634
+     },
+     "energy_share": {
+      "ring": 0.4099437434323438,
+      "course": 0.020631659499430226,
+      "mine": 0.5551012146871508,
+      "shower": 0.014323382381075169
+     },
+     "reached_failed_undecided": [
+      0,
+      12,
+      1012
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.98828125
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9932838433964398
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      2.7755575615628914e-17,
+      0.24249400665524085,
+      12
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 1012,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 9.0,
+     "kills_per_min": 2.929317935455329
+    }
+   },
+   "nn_b1_07630": {
+    "t0": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.3022925462652409,
+      "mine": 0.0,
+      "shower": 0.6977074537347591
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.22198433369928816,
+      "mine": 0.0,
+      "shower": 0.7780156663007118
+     },
+     "reached_failed_undecided": [
+      0,
+      244,
+      780
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.76171875
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.7868041376211597
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.015499661916827669,
+      244
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 780,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 56.0,
+     "kills_per_min": 19.279206799611625
+    },
+    "t1": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8056360201511334,
+      "mine": 0.0,
+      "shower": 0.1943639798488665
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.731876534787095,
+      "mine": 0.0,
+      "shower": 0.26812346521290503
+     },
+     "reached_failed_undecided": [
+      0,
+      26,
+      998
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.974609375
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9826147280773134
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.1287289218592153,
+      26
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 998,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 25.0,
+     "kills_per_min": 8.857217845438715
+    },
+    "t2": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8250371353623464,
+      "mine": 0.0,
+      "shower": 0.17496286463765368
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7564141226064084,
+      "mine": 0.0,
+      "shower": 0.2435858773935916
+     },
+     "reached_failed_undecided": [
+      0,
+      38,
+      986
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.962890625
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.9728456000787136
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.09180986822558396,
+      38
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 986,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 19.0,
+     "kills_per_min": 6.467295497988988
+    },
+    "t3": {
+     "games": 1024,
+     "use_share": {
+      "ring": 0.0,
+      "course": 0.8105548514293761,
+      "mine": 0.0,
+      "shower": 0.18944514857062386
+     },
+     "energy_share": {
+      "ring": 0.0,
+      "course": 0.7380550958038189,
+      "mine": 0.0,
+      "shower": 0.26194490419618116
+     },
+     "reached_failed_undecided": [
+      0,
+      341,
+      683
+     ],
+     "p_before_death_bounds": [
+      0.0,
+      0.6669921875
+     ],
+     "p_before_death_resolved": false,
+     "p_before_death_wilson95_envelope": [
+      0.0,
+      0.6951867763565636
+     ],
+     "p_before_death_decided_only": [
+      0.0,
+      0.0,
+      0.011139782420104985,
+      341
+     ],
+     "p_any_time_in_window": [
+      0.0,
+      0.0,
+      0.0037374040400176777
+     ],
+     "truncated": 683,
+     "survival_median_sec": 180.0,
+     "survival_median_censored": true,
+     "kills_median": 13.0,
+     "kills_per_min": 5.224342139087887
+    }
+   }
+  },
+  "by_proxy": {
+   "casual": {
+    "games": 4096,
+    "use_share": {
+     "ring": 0.3048428126725402,
+     "course": 0.024899990176850562,
+     "mine": 0.643755017427622,
+     "shower": 0.026502179722987185
+    },
+    "energy_share": {
+     "ring": 0.47302070330942997,
+     "course": 0.05961136693741673,
+     "mine": 0.3710223948465783,
+     "shower": 0.096345534906575
+    },
+    "reached_failed_undecided": [
+     0,
+     775,
+     3321
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.810791015625
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.0,
+     0.8224925390549129
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.004932273156735627,
+     775
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     0.0,
+     0.0009369774073651883
+    ],
+    "truncated": 3321,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 18.0,
+    "kills_per_min": 9.700011807846117
+   },
+   "skilled": {
+    "games": 4096,
+    "use_share": {
+     "ring": 0.27911072862880093,
+     "course": 0.022880091795754447,
+     "mine": 0.6819621342512909,
+     "shower": 0.01604704532415376
+    },
+    "energy_share": {
+     "ring": 0.4611056092338381,
+     "course": 0.0583186353322344,
+     "mine": 0.41846529308396424,
+     "shower": 0.062110462349963265
+    },
+    "reached_failed_undecided": [
+     0,
+     49,
+     4047
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.988037109375
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.0,
+     0.9909389919457514
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     6.938893903907228e-18,
+     0.07269781922049637,
+     49
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     0.0,
+     0.0009369774073651883
+    ],
+    "truncated": 4047,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 21.0,
+    "kills_per_min": 10.510640110915565
+   },
+   "nn_b1_07630": {
+    "games": 4096,
+    "use_share": {
+     "ring": 0.0,
+     "course": 0.7031788848294465,
+     "mine": 0.0,
+     "shower": 0.2968211151705535
+    },
+    "energy_share": {
+     "ring": 0.0,
+     "course": 0.6093894357066845,
+     "mine": 0.0,
+     "shower": 0.3906105642933155
+    },
+    "reached_failed_undecided": [
+     0,
+     649,
+     3447
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.841552734375
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     0.0,
+     0.8524148628544008
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.005884213952394221,
+     649
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     0.0,
+     0.0009369774073651883
+    ],
+    "truncated": 3447,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 24.0,
+    "kills_per_min": 9.957262594729128
+   }
+  },
+  "by_tier": {
+   "t0": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.39510713352495425,
+     "course": 0.09232427488894696,
+     "mine": 0.36288868565455973,
+     "shower": 0.14967990593153907
+    },
+    "energy_share": {
+     "ring": 0.3862178797164665,
+     "course": 0.13923843246521328,
+     "mine": 0.13175473753885159,
+     "shower": 0.34278895027946865
+    },
+    "reached_failed_undecided": [
+     0,
+     668,
+     2404
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.7825520833333334
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     1.0842021724855044e-19,
+     0.7967815520616314
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.00571780554810828,
+     668
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     1.0842021724855044e-19,
+     0.0012489131420209726
+    ],
+    "truncated": 2404,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 66.0,
+    "kills_per_min": 22.643280181450223
+   },
+   "t1": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.26643551530062376,
+     "course": 0.16625480355762637,
+     "mine": 0.506003766642354,
+     "shower": 0.06130591449939581
+    },
+    "energy_share": {
+     "ring": 0.3117961920503587,
+     "course": 0.30017782710240826,
+     "mine": 0.21994178714872958,
+     "shower": 0.16808419369850344
+    },
+    "reached_failed_undecided": [
+     0,
+     110,
+     2962
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.9641927083333334
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     1.0842021724855044e-19,
+     0.9702050112693744
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.033743935298164184,
+     110
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     1.0842021724855044e-19,
+     0.0012489131420209726
+    ],
+    "truncated": 2962,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 27.0,
+    "kills_per_min": 9.33541904115516
+   },
+   "t2": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.16342343518354482,
+     "course": 0.13224831933164877,
+     "mine": 0.6697871308823392,
+     "shower": 0.03454111460246716
+    },
+    "energy_share": {
+     "ring": 0.23441085379437632,
+     "course": 0.2926707082440919,
+     "mine": 0.3568416085045081,
+     "shower": 0.11607682945702369
+    },
+    "reached_failed_undecided": [
+     0,
+     151,
+     2921
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.9508463541666666
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     1.0842021724855044e-19,
+     0.957944108938627
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.02480898106974387,
+     151
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     1.0842021724855044e-19,
+     0.0012489131420209726
+    ],
+    "truncated": 2921,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 14.0,
+    "kills_per_min": 4.864935371217436
+   },
+   "t3": {
+    "games": 3072,
+    "use_share": {
+     "ring": 0.2041655339504848,
+     "course": 0.1176069403308962,
+     "mine": 0.6467260925345657,
+     "shower": 0.03150143318405326
+    },
+    "energy_share": {
+     "ring": 0.29181839978232627,
+     "course": 0.2593515869480662,
+     "mine": 0.34334121043829047,
+     "shower": 0.10548880283131705
+    },
+    "reached_failed_undecided": [
+     0,
+     544,
+     2528
+    ],
+    "p_before_death_bounds": [
+     0.0,
+     0.8229166666666666
+    ],
+    "p_before_death_resolved": false,
+    "p_before_death_wilson95_envelope": [
+     1.0842021724855044e-19,
+     0.8360100490759078
+    ],
+    "p_before_death_decided_only": [
+     0.0,
+     0.0,
+     0.007011989981487356,
+     544
+    ],
+    "p_any_time_in_window": [
+     0.0,
+     1.0842021724855044e-19,
+     0.0012489131420209726
+    ],
+    "truncated": 2528,
+    "survival_median_sec": 180.0,
+    "survival_median_censored": true,
+    "kills_median": 10.0,
+    "kills_per_min": 3.7098874684940846
+   }
+  }
+ },
+ "headline": {
+  "share_gap_by_proxy": {
+   "casual": {
+    "ring": {
+     "use_share": 0.3155364167651487,
+     "dist_to_20_30": 0.01553641676514872,
+     "energy_share": 0.4554611599743188,
+     "energy_dist_to_20_30": 0.1554611599743188
+    },
+    "course": {
+     "use_share": 0.029643764873484323,
+     "dist_to_20_30": 0.17035623512651568,
+     "energy_share": 0.06601778270429667,
+     "energy_dist_to_20_30": 0.13398221729570334
+    },
+    "mine": {
+     "use_share": 0.6100334299266646,
+     "dist_to_20_30": 0.31003342992666466,
+     "energy_share": 0.3270625372371637,
+     "energy_dist_to_20_30": 0.02706253723716373
+    },
+    "shower": {
+     "use_share": 0.04478638843470237,
+     "dist_to_20_30": 0.15521361156529764,
+     "energy_share": 0.15145852008422078,
+     "energy_dist_to_20_30": 0.04854147991577923
+    }
+   },
+   "skilled": {
+    "ring": {
+     "use_share": 0.29789163242595,
+     "dist_to_20_30": 0.0,
+     "energy_share": 0.43832664448560993,
+     "energy_dist_to_20_30": 0.13832664448560994
+    },
+    "course": {
+     "use_share": 0.031031614582953795,
+     "dist_to_20_30": 0.16896838541704623,
+     "energy_share": 0.07044816001871748,
+     "energy_dist_to_20_30": 0.12955183998128253
+    },
+    "mine": {
+     "use_share": 0.6281713219120113,
+     "dist_to_20_30": 0.3281713219120113,
+     "energy_share": 0.3433151589767129,
+     "energy_dist_to_20_30": 0.0433151589767129
+    },
+    "shower": {
+     "use_share": 0.042905431079084864,
+     "dist_to_20_30": 0.15709456892091514,
+     "energy_share": 0.1479100365189597,
+     "energy_dist_to_20_30": 0.05208996348104031
+    }
+   },
+   "nn_b1_07630": {
+    "ring": {
+     "use_share": 0.0,
+     "dist_to_20_30": 0.2,
+     "energy_share": 0.0,
+     "energy_dist_to_20_30": 0.2
+    },
+    "course": {
+     "use_share": 0.7428001815226961,
+     "dist_to_20_30": 0.4428001815226961,
+     "energy_share": 0.6553948447975002,
+     "energy_dist_to_20_30": 0.3553948447975002
+    },
+    "mine": {
+     "use_share": 0.0,
+     "dist_to_20_30": 0.2,
+     "energy_share": 0.0,
+     "energy_dist_to_20_30": 0.2
+    },
+    "shower": {
+     "use_share": 0.25719981847730383,
+     "dist_to_20_30": 0.0,
+     "energy_share": 0.34460515520249974,
+     "energy_dist_to_20_30": 0.04460515520249975
+    }
+   }
+  },
+  "share_gap_all": {
+   "ring": {
+    "use_share": 0.25813739206394065,
+    "dist_to_20_30": 0.0,
+    "energy_share": 0.3057253282610767,
+    "energy_dist_to_20_30": 0.00572532826107669
+   },
+   "course": {
+    "use_share": 0.13778328471296072,
+    "dist_to_20_30": 0.06221671528703929,
+    "energy_share": 0.2517692877747568,
+    "energy_dist_to_20_30": 0.0
+   },
+   "mine": {
+    "use_share": 0.5283705129313063,
+    "dist_to_20_30": 0.22837051293130634,
+    "energy_share": 0.23243117759132803,
+    "energy_dist_to_20_30": 0.0
+   },
+   "shower": {
+    "use_share": 0.0757088102917923,
+    "dist_to_20_30": 0.12429118970820771,
+    "energy_share": 0.21007420637283844,
+    "energy_dist_to_20_30": 0.0
+   }
+  },
+  "p_gpa37_t0_by_proxy": {
+   "casual": [
+    0.2470703125,
+    0.2470703125
+   ],
+   "skilled": [
+    0.904296875,
+    0.904296875
+   ],
+   "nn_b1_07630": [
+    0.1826171875,
+    0.1826171875
+   ]
+  },
+  "p_gpa37_t0_abs_dist_to_0_40": {
+   "casual": 0.15292968750000002,
+   "skilled": 0.504296875,
+   "nn_b1_07630": 0.21738281250000002
+  },
+  "note": "t0 = 离线默认推荐档位（apps/web/src/ui/screens/tier-recommend.ts：无已结束局时推荐 t0）；t0 三格未决局为 0，P(死亡前≥124) 为确定值"
+ }
+}
