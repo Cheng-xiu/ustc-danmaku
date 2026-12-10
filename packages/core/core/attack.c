@@ -71,6 +71,14 @@ static void attack_push_event(World *world, DemoEventType type, DemoEntityId tar
     }
 }
 
+/* 经济系统 v2：本招被接受次数饱和 +1（只在扣能量的原子提交点调用）。 */
+static void attack_count_use(World *world, DemoPattern pattern) {
+    uint32_t *u = &world->ext.pattern_uses[(int)pattern];
+    if (*u != UINT32_MAX) {
+        (*u)++;
+    }
+}
+
 bool attack_build_aim_plan(const World *world, DemoPattern pattern, float dir_x, float dir_y,
                            AttackPlan *out_plan, DemoRejectReason *out_reason) {
     if (out_reason) *out_reason = DEMO_REJECT_NONE;
@@ -86,7 +94,7 @@ bool attack_build_aim_plan(const World *world, DemoPattern pattern, float dir_x,
     if (world->status != DEMO_STATUS_RUNNING || world->truncated || !has_students)
         reason = DEMO_REJECT_NO_TARGET;
     else if (world->attack_state != DEMO_ATTACK_IDLE) reason = DEMO_REJECT_BUSY;
-    else if (world->energy < world->cfg.patterns[(int)pattern].cost)
+    else if (world->energy < world_pattern_cost_now(world, pattern)) /* C2：有效费用 */
         reason = DEMO_REJECT_NO_ENERGY;
     if (out_reason) *out_reason = reason;
     PatternRequest request;
@@ -116,12 +124,15 @@ bool attack_try_request_aim(World *world, DemoPattern pattern, float dir_x, floa
     const bool geometry_valid = attack_build_aim_plan(world, pattern, dir_x, dir_y, &plan, &reason);
     if (out_reason) *out_reason = reason;
     if (!geometry_valid || reason != DEMO_REJECT_NONE) return false;
-    world->energy -= world->cfg.patterns[(int)pattern].cost;
+    /* C3/C4 原子提交：有效费用只算一次（与 C2 同一 world 状态），扣能量后次数 +1，事件按实付。 */
+    const int32_t cost = world_pattern_cost_now(world, pattern);
+    world->energy -= cost;
+    attack_count_use(world, pattern);
     plan.plan_id = world->next_plan_id++;
     plan.active = true;
     world->plan = plan;
     world->attack_state = DEMO_ATTACK_WINDUP;
-    attack_push_event(world, DEMO_EVENT_WINDUP_START, 0u, world->cfg.patterns[(int)pattern].cost,
+    attack_push_event(world, DEMO_EVENT_WINDUP_START, 0u, cost,
                       plan.origin_x, plan.origin_y, pattern);
     return true;
 }
@@ -146,7 +157,8 @@ bool attack_try_request(World *world, DemoPattern pattern, DemoRejectReason *out
         return false;
     }
 
-    const PatternConfig *pc = &world->cfg.patterns[(int)pattern];
+    /* C5：有效费用只算一次，供余量检查、扣费与事件共用（C6/C7）。 */
+    const int32_t cost = world_pattern_cost_now(world, pattern);
 
     /* 1) 目标: 最近存活学�? 无目标直接拒绝�?*/
     DemoEntityId target_id = 0u;
@@ -160,7 +172,7 @@ bool attack_try_request(World *world, DemoPattern pattern, DemoRejectReason *out
     }
 
     /* 2) 能量: 共享能量�? 不足则拒绝且不扣�?*/
-    if (world->energy < pc->cost) {
+    if (world->energy < cost) {
         if (out_reason != NULL) {
             *out_reason = DEMO_REJECT_NO_ENERGY;
         }
@@ -202,13 +214,14 @@ bool attack_try_request(World *world, DemoPattern pattern, DemoRejectReason *out
     }
 
     /* 原子提交: 只扣一次能�? 保存计划, 进入预警�?*/
-    world->energy -= pc->cost;
+    world->energy -= cost;
+    attack_count_use(world, pattern);
     plan.plan_id = world->next_plan_id++;
     plan.active = true;
     world->plan = plan;
     world->attack_state = DEMO_ATTACK_WINDUP;
 
-    attack_push_event(world, DEMO_EVENT_WINDUP_START, plan.target_id, pc->cost, plan.origin_x,
+    attack_push_event(world, DEMO_EVENT_WINDUP_START, plan.target_id, cost, plan.origin_x,
                       plan.origin_y, pattern);
     return true;
 }

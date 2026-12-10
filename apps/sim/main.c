@@ -225,7 +225,7 @@ static void script_fill_input(const World *world, ScriptKind kind, ScriptState *
     if (kind == SCRIPT_MIXED) {
         /* 固定顺序轮转 + 能量足够时才请求 (能量不足不算请求, 不产生 REJECTED 事件) */
         DemoPattern p = (DemoPattern)(world->tick % (int32_t)DEMO_PATTERN_COUNT);
-        int32_t cost = world->cfg.patterns[p].cost;
+        int32_t cost = world_pattern_cost_now(world, p); /* C10：有效费用 */
         if (world->energy >= cost) {
             in->attack_requested[p] = true;
         }

@@ -40,6 +40,8 @@ static int probe_patch_order(void) {
     /* Case A: only lane_spread_px at its tune maximum 148. Case B: every key at its tune maximum
      * that the pending setup accepts jointly (keys whose maximum clashes with earlier ones are skipped). */
     uint32_t index_b[128]; float value_b[128]; uint32_t n_b = 0u, skipped = 0u;
+    /* 参数表超过 128 键时下面的循环会静默截断，因此先断言（v8 起 67 键）。 */
+    CHECK(demo_param_count() <= 128u);
     demo_ext_setup_clear();
     for (uint32_t i = 0u; i < demo_param_count() && n_b < 128u; ++i) {
         const DemoParamInfo *info = demo_param_info(i);

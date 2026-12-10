@@ -83,6 +83,13 @@ export const SCENARIOS = [
   { name: 'js-driven-nn-students', seed: [42, 0], students: 3, field: [960, 720], flags: 4, patchVersion: 0,
     params: [['student.nn_mix_permille', 1000]], models: { student: 'student_a.udnn' },
     driver: { type: 'script', perks: false, reinforce: false }, maxTicks: 3600 },
+  // 经济系统 v2（规格 §11 T11）：四招递增费非零 + 封顶 0.8E，强化开，脚本 Boss。只追加在末尾，不改前 4 项下标。
+  { name: 'econ-escalation', seed: [20261210, 3], students: 3, field: [960, 720], flags: 1, patchVersion: 8,
+    params: [['ring.cost', 35], ['course.cost', 54], ['mine.cost', 13], ['shower.cost', 82],
+      ['econ.ring.escalation_permille', 30], ['econ.course.escalation_permille', 40],
+      ['econ.mine.escalation_permille', 60], ['econ.shower.escalation_permille', 20],
+      ['econ.cost_cap_margin_permille', 200]],
+    models: {}, driver: { type: 'ai', kind: 0 }, maxTicks: 14000 },
 ];
 
 /** 在核心里实际跑一局并录制；返回 {replay（经编码/解码往返）, liveState, summary, bytes}。 */

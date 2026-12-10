@@ -371,6 +371,15 @@ bool demo_config_validate(const DemoConfig *cfg, char *err, size_t err_cap) {
             FAIL("perk magnitude must be non-negative and finite");
         }
     }
+    /* 经济系统 v2：递增系数与封顶余量（比参数表硬边界宽，直写结构体的测试夹具也能表达 700..1000） */
+    for (uint32_t i = 0u; i < DEMO_PATTERN_COUNT; ++i) {
+        if (ext->cost_escalation_permille[i] < 0 || ext->cost_escalation_permille[i] > 1000) {
+            FAIL("economy settings out of range");
+        }
+    }
+    if (ext->cost_cap_margin_permille < 0 || ext->cost_cap_margin_permille > 1000) {
+        FAIL("economy settings out of range");
+    }
     /* 环弹每圈发数不得超过计划几何容量 */
     const PatternConfig *course = &cfg->patterns[DEMO_PATTERN_COURSE];
     float column_width = cfg->field_w / 3.0f;

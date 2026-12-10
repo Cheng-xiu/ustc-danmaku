@@ -67,6 +67,10 @@ typedef struct WorldExt {
     int32_t reinforce_slot;                       /* 预告占用的学生槽位 */
     Vec2 reinforce_point;                         /* 预告点 */
     DemoRunStats stats;
+    /* 经济系统 v2（economy-v2-spec.md §5）：本局每招被核心接受的次数，决定递增费。
+     * 只在 attack.c 扣能量的原子提交点饱和 +1；world_reset 的 memset 清零，清波/强化/增援不清零。
+     * 不进 v5 快照、回放与配置哈希（由输入与种子决定）。必须保持在 WorldExt 末尾。 */
+    uint32_t pattern_uses[DEMO_PATTERN_COUNT];
 } WorldExt;
 
 /* world_step_ex 的扩展输入（契约 §3.3）。作为输入进入世界，因此可回放。 */
@@ -224,6 +228,10 @@ typedef struct WorldView {
     /* 渲染只读派生量 */
     DemoEntityId marked_target; /* 最近存活学生; 无目标为 0 */
     bool pattern_available[DEMO_PATTERN_COUNT];
+
+    /* 经济系统 v2（追加字段）：当前有效费用与本局被接受次数。energy_max 字段填 world_energy_max_now。 */
+    int32_t pattern_cost_now[DEMO_PATTERN_COUNT];
+    uint32_t pattern_uses[DEMO_PATTERN_COUNT];
 } WorldView;
 
 void world_make_view(const World *world, WorldView *out);
@@ -233,6 +241,20 @@ bool world_nearest_student(const World *world, DemoEntityId *out_id, float *out_
                            float *out_y);
 /* 该招式当前是否可请求(能量/忙碌/目标检查), 不改状态。 */
 bool world_pattern_available(const World *world, DemoPattern pattern);
+
+/* ---------------------------------------------------------------- 经济系统 v2 访问器
+ * economy-v2-spec.md §2.2、§4.3。全部整数运算，原生与 Wasm 逐位一致。 */
+
+/* 当前有效能量上限。本阶段恒等于 world->cfg.energy_max（已含“扩招”），不做自动成长。
+ * world 为 NULL 时返回 0。 */
+int32_t world_energy_max_now(const World *world);
+/* 当前有效费用：
+ *   a = cfg.ext.cost_escalation_permille[p] <= 0 时直接返回 cfg.patterns[p].cost（与改动前同一读法）；
+ *   否则 min(c0 + ⌊c0·a·u/1000⌋, max(c0, world_pattern_cost_cap_now))。
+ * 不变量：c0 <= 结果 <= max(c0, 上限)。world 为 NULL 或招式越界返回 0。 */
+int32_t world_pattern_cost_now(const World *world, DemoPattern pattern);
+/* 封顶 E − ⌊E·r/1000⌋（未与基础费取大），供导出与诊断。world 为 NULL 返回 0。 */
+int32_t world_pattern_cost_cap_now(const World *world);
 /* 当前刻的 student 观测(只读, 供渲染/诊断)。 */
 const StudentObservation *world_student_observation(const World *world, uint32_t index);
 

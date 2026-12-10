@@ -77,10 +77,15 @@ C 声明在 `packages/wasm/demo_bridge.h`；Emscripten 的 `_` 前缀导出由 `
 | 15、16、17 | 增援预告未进行时全为 0 |
 | 30 | 无公开强化时为 0 |
 | 32 + 12·p + 0..7 | accepted、rejected_no_energy、rejected_busy、rejected_geometry、bullets、hits、kills、energy_spent |
-| 32 + 12·p + 8 | **偏离契约**：契约写“保留”，这里放 `rejected_no_target`（没有存活学生时的拒绝数）。否则该原因的拒绝会在三类计数里丢失。9–11 仍为 0 |
+| 32 + 12·p + 8 | **偏离契约**：契约写“保留”，这里放 `rejected_no_target`（没有存活学生时的拒绝数）。否则该原因的拒绝会在三类计数里丢失 |
+| 32 + 12·p + 9..11 | 经济系统 v2（分支 `feat/econ-v2`，契约第 10 次修订）：9 = 本局被接受次数 `pattern_uses[p]`，10 = 当前有效费用 `world_pattern_cost_now`（与 v5 快照第 32+p 字相同），11 = 强化后的基础费 `cfg.patterns[p].cost`。**所有模式都写**（含经典模式与 α=0）：次数随出招增长，基础费恒非 0；v7 及以前的核心这三字为 0，`costBase === 0` 即“旧核心未提供” |
 | 83、84 | 双精度累加值转成 f32 写出 |
 | 86、87 | 无记录时为 `0xFFFFFFFF`（解码为 -1） |
-| 88–95 | 保留，0 |
+| 88 | 经济系统 v2：当前有效能量上限 `world_energy_max_now`（本阶段等于 `cfg.energy_max`，含扩招）；旧核心为 0 |
+| 89 | 经济系统 v2：封顶 `world_pattern_cost_cap_now` = 上限 − ⌊上限×r/1000⌋（**未**与基础费取大）；旧核心为 0 |
+| 90–95 | 保留，0 |
+
+**扩展状态原始字节相对 v7 已变（经济系统 v2）**：上面 9..11、88、89 这些字在 v7 核心里恒为 0，现在即使所有递增系数为 0 也非零，所以“扩展状态缓冲逐字节不变”只在把这 14 个字抹 0 之后成立；`EXT_STATE_VERSION` 仍为 1（只在原保留字写值，未改任何已有字的语义）。快照、配置哈希与对局轨迹逐位不变。共享解码器 `decodeExtState` 已解码为每招 `uses / costNow / costBase` 与顶层 `economy.{energyMaxNow, costCapNow}`，`diffExtState` 因此自动覆盖。
 
 ## 4. 输入记录与规范化（桥接侧）
 

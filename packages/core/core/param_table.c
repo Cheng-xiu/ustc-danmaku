@@ -95,6 +95,15 @@ static const ParamEntry k_params[] = {
     PI("perk.first_wave", ext.perk_first_wave, 1, 10, 1, 3),
     PI("perk.every_waves", ext.perk_every_waves, 1, 6, 1, 4),
     PI("student.nn_mix_permille", ext.student_nn_mix_permille, 0, 1000, 0, 1000),
+    /* ---- 经济系统 v2：技能递增费（62..66，economy-v2-spec.md §3）。
+     * 用 econ. 前缀，避免被训练环境按 ring./course./mine./shower. 前缀自动纳入随机化。
+     * 尾部哈希冻结规则：ID >= 62 的键默认值必须永远为 0。 */
+    PI("econ.ring.escalation_permille", ext.cost_escalation_permille[0], 0, 1000, 0, 150),
+    PI("econ.course.escalation_permille", ext.cost_escalation_permille[1], 0, 1000, 0, 150),
+    PI("econ.mine.escalation_permille", ext.cost_escalation_permille[2], 0, 1000, 0, 150),
+    PI("econ.shower.escalation_permille", ext.cost_escalation_permille[3], 0, 1000, 0, 150),
+    /* 调参区间下界取 0（= 封顶即上限，v7 基线的取值），否则搜索表达不了基线本身（space.py 会把 0 夹到下界） */
+    PI("econ.cost_cap_margin_permille", ext.cost_cap_margin_permille, 0, 700, 0, 300),
 };
 
 #define PARAM_COUNT ((uint32_t)(sizeof(k_params) / sizeof(k_params[0])))
@@ -174,6 +183,9 @@ float demo_param_default(uint32_t index) {
 
 /* ---------------------------------------------------------------- 配置哈希 */
 
+/* v7 及以前的 62 键构成定长基础流，永不改变；ID >= 62 的键走尾部稀疏追加（economy-v2-spec.md §6）。 */
+#define DEMO_PARAM_HASH_DENSE_COUNT 62u
+
 #define FNV_OFFSET 2166136261u
 #define FNV_PRIME 16777619u
 
@@ -204,8 +216,8 @@ uint32_t demo_config_hash(const DemoConfig *cfg) {
     h = fnv_u32(h, (uint32_t)cfg->ext.reinforce_enabled);
     h = fnv_u32(h, (uint32_t)cfg->ext.perk_auto_pick_ticks);
     h = fnv_u32(h, (uint32_t)cfg->ext.reinforce_preview_ticks);
-    /* 全部参数当前值：整数参数按 int32 写入，浮点参数按位模式写入 */
-    for (uint32_t i = 0u; i < PARAM_COUNT; ++i) {
+    /* 基础流：前 62 个参数当前值，整数按 int32 写入，浮点按位模式写入（与 v7 及以前逐字节相同） */
+    for (uint32_t i = 0u; i < DEMO_PARAM_HASH_DENSE_COUNT && i < PARAM_COUNT; ++i) {
         const ParamEntry *e = &k_params[i];
         const unsigned char *base = (const unsigned char *)cfg + e->offset;
         if (e->info.is_int) {
@@ -216,6 +228,27 @@ uint32_t demo_config_hash(const DemoConfig *cfg) {
             float v;
             memcpy(&v, base, sizeof(v));
             h = fnv_f32(h, v);
+        }
+    }
+    /* 尾部：ID >= 62 的键只在取非零值时写入“键序号 + 值位模式”。默认（全 0）时字节流与 v7 相同，
+     * 任一新键非零都进入哈希；基础流定长、尾部项自带序号，因此无歧义。 */
+    for (uint32_t i = DEMO_PARAM_HASH_DENSE_COUNT; i < PARAM_COUNT; ++i) {
+        const ParamEntry *e = &k_params[i];
+        const unsigned char *base = (const unsigned char *)cfg + e->offset;
+        uint32_t bits;
+        if (e->info.is_int) {
+            int32_t v;
+            memcpy(&v, base, sizeof(v));
+            bits = (uint32_t)v;
+        } else {
+            float v;
+            memcpy(&v, base, sizeof(v));
+            if (v == 0.0f) v = 0.0f; /* -0 归一为 +0 */
+            memcpy(&bits, &v, sizeof(bits));
+        }
+        if (bits != 0u) {
+            h = fnv_u32(h, i);
+            h = fnv_u32(h, bits);
         }
     }
     return h;

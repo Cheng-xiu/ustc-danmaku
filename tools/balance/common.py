@@ -64,6 +64,20 @@ FIELD_DIRECTION = {
     "manual_entry_inset_px": 0, "manual_density_pitch_px": -1, "lane_spread_px": +1,
     "spawn_safety_radius": -1,
 }
+# 经济系统 v2（参数表 ID 62..66，docs/final-sprint/economy-v2-spec.md §3）。econ.* 不属于任何招式前缀。
+ECON_ZH = {
+    "econ.ring.escalation_permille": "桃李苑递增费系数（‰）",
+    "econ.course.escalation_permille": "课表递增费系数（‰）",
+    "econ.mine.escalation_permille": "金矿递增费系数（‰）",
+    "econ.shower.escalation_permille": "淋浴递增费系数（‰）",
+    "econ.cost_cap_margin_permille": "递增费封顶余量（‰）",
+}
+# 递增系数越大，后续出招越贵 → 削弱 Boss；封顶余量越大，封顶越低 → 涨价空间越小 → 加强 Boss。
+ECON_DIRECTION = {
+    "econ.ring.escalation_permille": -1, "econ.course.escalation_permille": -1,
+    "econ.mine.escalation_permille": -1, "econ.shower.escalation_permille": -1,
+    "econ.cost_cap_margin_permille": +1,
+}
 SHOWER_CORRIDOR_DIRECTION = -1  # 淋浴缝隙越宽越好躲
 COURSE_CORRIDOR_DIRECTION = 0   # 课表 corridor_width 手动路径只作校验
 
@@ -88,6 +102,8 @@ def key_zh(key: str) -> str:
     perk = key_perk(key)
     if perk:
         return "强化「%s」幅度" % PERK_ZH.get(perk, perk)
+    if key in ECON_ZH:
+        return ECON_ZH[key]
     return GLOBAL_ZH.get(key, key)
 
 
@@ -101,7 +117,7 @@ def key_direction(key: str) -> int:
         return FIELD_DIRECTION.get(field, 0)
     if key_perk(key):
         return +1
-    return 0
+    return ECON_DIRECTION.get(key, 0)
 
 
 def read_json(path: str) -> Any:

@@ -273,6 +273,26 @@ def used_env_params(env_args: dict) -> dict:
     return out
 
 
+def upgrade_cached_table(cached: dict, path: str) -> dict:
+    """续跑旧运行时，运行目录里的 param_table.json 可能是旧构建的（例如 62 键，不含 econ.*）。
+    参数表只追加不重排：若缓存表逐项等于当前 sim 参数表的前缀，就换成当前表并写回（新键默认 0，
+    不改变旧键语义）；若前缀不一致则报错，不静默混用两份表。当前 sim 不可用时照旧使用缓存表。"""
+    try:
+        current = load_param_table(None)
+    except Exception as exc:  # noqa: BLE001 - sim 不可用时只能用缓存
+        print("提示：无法读取当前 sim 参数表（%s），沿用缓存 %s" % (exc, path))
+        return cached
+    old_params, new_params = cached.get("params", []), current.get("params", [])
+    if len(old_params) == len(new_params) and old_params == new_params:
+        return cached
+    if len(old_params) < len(new_params) and new_params[:len(old_params)] == old_params:
+        print("提示：缓存参数表 %d 键是当前参数表 %d 键的前缀，升级并写回 %s"
+              % (len(old_params), len(new_params), path))
+        write_json(path, current)
+        return current
+    raise RuntimeError("缓存参数表 %s 与当前 sim 参数表不一致（不是前缀关系），请换新运行目录" % path)
+
+
 class RealSteps(Steps):
     def __init__(self, cfg: dict):
         self.cfg = cfg
@@ -284,7 +304,7 @@ class RealSteps(Steps):
         if self._table is None:
             p = os.path.join(ctx.out_dir, "param_table.json")
             if os.path.isfile(p):
-                self._table = read_json(p)
+                self._table = upgrade_cached_table(read_json(p), p)
             else:
                 self._table = load_param_table(None)
                 write_json(p, self._table)

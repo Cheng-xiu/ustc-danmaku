@@ -361,11 +361,32 @@ static float score_plan(const World *world, const AttackPlan *plan) {
     return score;
 }
 
+/* C8：净收益里的费用项（经济系统 v2，economy-v2-spec.md §8）。
+ * 基础费部分 MU x c0 与改动前完全相同；递增费的溢价 (有效费用 − c0) 按能量稀缺度折算：
+ *   溢价项 = MU x 溢价 x (上限 − 能量) / 上限。
+ * 能量已满时继续攒能只会溢出，多付的溢价没有机会成本，折算为 0；能量越少越接近全额。
+ * 若直接按有效费用全额计价，涨价后大量出招机会的净收益 <= 0，脚本 Boss 会在满能量、四招都付得起时
+ * 长期空转，P2 评估测到的就成了“脚本拒绝出招”而不是经济规则本身。α=0 时溢价恒为 0，
+ * 不进入分支，结果与改动前逐位相同。 */
+static float attack_cost_term(const World *world, DemoPattern p) {
+    const int32_t c0 = world->cfg.patterns[(int)p].cost;
+    float term = ATTACK_MU * (float)c0;
+    const int32_t premium = world_pattern_cost_now(world, p) - c0;
+    if (premium > 0) {
+        const int32_t emax = world_energy_max_now(world);
+        int32_t room = emax - world->energy;
+        if (room < 0) room = 0;
+        if (emax > 0 && room > 0) {
+            term += ATTACK_MU * (float)premium * ((float)room / (float)emax);
+        }
+    }
+    return term;
+}
+
 /* 返回是否决定出招；*out_pattern 为 0..3，dir 为瞄准方向。
  * bias 为 NULL = 原脚本；非 NULL 时第 p 招的净收益为 bias[p] x S - MU x 费用（任务 H2 人格旋钮）。 */
 static bool choose_attack_biased(const World *world, const float *bias, int32_t *out_pattern, float *out_dx,
                                  float *out_dy) {
-    const DemoConfig *cfg = &world->cfg;
     float cand_x[ATTACK_CAND_DIRS];
     float cand_y[ATTACK_CAND_DIRS];
     uint32_t cand_n = 0u;
@@ -425,7 +446,7 @@ static bool choose_attack_biased(const World *world, const float *bias, int32_t 
         has[p] = false;
         best_value[p] = 0.0f;
         best_dx[p] = best_dy[p] = 0.0f;
-        const float cost_term = ATTACK_MU * (float)cfg->patterns[p].cost;
+        const float cost_term = attack_cost_term(world, (DemoPattern)p); /* C8 */
         for (uint32_t c = 0u; c < cand_n; ++c) {
             AttackPlan plan;
             DemoRejectReason reason = DEMO_REJECT_NONE;
@@ -767,7 +788,7 @@ static void decide_script_tuned(const World *world, BossAiState *state, const Bo
     out->move_y = MOVE_DIRS[move][1];
     bool consider = true;
     /* 任务 H2：能量门槛（不抽随机数）。未达门槛时本次决策不评估出招，也不抽出手签。 */
-    if (t->energy_gate > 0.0f && (float)world->energy < t->energy_gate * (float)world->cfg.energy_max) {
+    if (t->energy_gate > 0.0f && (float)world->energy < t->energy_gate * (float)world_energy_max_now(world)) { /* E10 */
         consider = false;
     }
     if (consider && t->attack_rate < 1.0f) {

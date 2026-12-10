@@ -42,6 +42,9 @@ export function decodeExtState(bytes) {
       bullets: u(b + 4), hits: u(b + 5), kills: u(b + 6), energySpent: u(b + 7),
       // 契约中此字为保留；本实现把“没有存活学生”拒绝数写在这里（见 docs/final-sprint/ext-abi.md）。
       rejectedNoTarget: u(b + 8),
+      // 经济系统 v2（原保留字 9..11，economy-v2-spec.md §7）：本局被接受次数、当前有效费用、强化后的基础费。
+      // 旧核心这三字为 0；基础费硬下界 >= 5，所以 costBase === 0 即“旧核心未提供”。
+      uses: u(b + 9), costNow: u(b + 10), costBase: u(b + 11),
     });
   }
   const firstHit = u(86);
@@ -74,6 +77,8 @@ export function decodeExtState(bytes) {
       firstBossHitTick: firstHit === NONE ? -1 : firstHit,
       lastKnockdownTick: lastKnock === NONE ? -1 : lastKnock,
     },
+    // 经济系统 v2（原保留字 88、89）：当前有效能量上限、未与基础费取大的封顶。旧核心为 0。
+    economy: { energyMaxNow: u(88), costCapNow: u(89) },
   };
 }
 

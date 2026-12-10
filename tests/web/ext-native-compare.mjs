@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { Checker, SCENARIOS, loadCore, outDir, readModel, root, runScenario, setupOf } from './ext-common.mjs';
 import { EXT_STATE_BYTES, decodeExtState, diffExtState } from '../../packages/shared/extState.mjs';
-import { paramTable, resolveParam } from '../../packages/shared/coreSetup.mjs';
+import { paramTable, readExtStateBytes, resolveParam } from '../../packages/shared/coreSetup.mjs';
 import { expandBody, runReplay, RECORD_BYTES } from '../../packages/shared/replay.mjs';
 import { MODEL_SLOT_BOSS, MODEL_SLOT_STUDENT } from '../../packages/shared/coreSetup.mjs';
 
@@ -71,6 +71,33 @@ for (const sc of SCENARIOS) {
   c.eq(looseDiffs.length, 0, `${sc.name}: 扩展状态一致（浮点相对容差 1e-6） ${JSON.stringify(looseDiffs.slice(0, 4))}`);
   c.eq(nativeState.tick, replay.header.ticks, `${sc.name}: 原生 tick`);
   c.eq(diffExtState(liveState, wasm.state).length, 0, `${sc.name}: Wasm 实况与 Wasm 重放一致`);
+  // 经济系统 v2：扩展状态原保留字（每招 9..11 = 次数/有效费用/基础费，88 上限，89 封顶）按原始字节对照。
+  {
+    const wasmExt = Buffer.from(readExtStateBytes(core));
+    const nativeRaw = Buffer.from(nativeExt);
+    const words = [88, 89];
+    for (let p = 0; p < 4; p++) words.push(32 + 12 * p + 9, 32 + 12 * p + 10, 32 + 12 * p + 11);
+    const bad = words.filter((w) => wasmExt.readUInt32LE(w * 4) !== nativeRaw.readUInt32LE(w * 4));
+    c.eq(bad.length, 0, `${sc.name}: 经济字（次数/有效费用/基础费/上限/封顶）原生与 Wasm 一致 ${bad.join(',')}`);
+    for (let p = 0; p < 4; p++) {
+      c.eq(wasmExt.readUInt32LE((32 + 12 * p + 10) * 4), wasmSnapshot.readUInt32LE((32 + p) * 4),
+        `${sc.name}: 第 ${p} 招扩展状态有效费用 = 快照第 ${32 + p} 字`);
+    }
+    // 共享解码器已正式解码这些字，上面的 diffExtState 因此自动覆盖；这里再核对解码结果与原始字一致。
+    const dec = decodeExtState(new Uint8Array(wasmExt));
+    const decBad = [0, 1, 2, 3].filter((p) => dec.patterns[p].uses !== wasmExt.readUInt32LE((32 + 12 * p + 9) * 4)
+      || dec.patterns[p].costNow !== wasmExt.readUInt32LE((32 + 12 * p + 10) * 4)
+      || dec.patterns[p].costBase !== wasmExt.readUInt32LE((32 + 12 * p + 11) * 4));
+    c.ok(decBad.length === 0 && dec.economy.energyMaxNow === wasmExt.readUInt32LE(88 * 4)
+      && dec.economy.costCapNow === wasmExt.readUInt32LE(89 * 4), `${sc.name}: decodeExtState 经济字段与原始字一致`);
+    if (sc.name === 'econ-escalation') {
+      const uses = [0, 1, 2, 3].map((p) => wasmExt.readUInt32LE((32 + 12 * p + 9) * 4));
+      const costNow = [0, 1, 2, 3].map((p) => wasmExt.readUInt32LE((32 + 12 * p + 10) * 4));
+      const costBase = [0, 1, 2, 3].map((p) => wasmExt.readUInt32LE((32 + 12 * p + 11) * 4));
+      console.log(`econ-escalation: uses=${uses} costNow=${costNow} costBase=${costBase} energyMaxNow=${wasmExt.readUInt32LE(88 * 4)} capNow=${wasmExt.readUInt32LE(89 * 4)}`);
+      c.ok(uses.some((u) => u > 0) && costNow.every((v, p) => v >= costBase[p]), 'econ-escalation: 递增费生效且不低于基础费');
+    }
+  }
 
   const snapSize = out.readUInt32LE(EXT_STATE_BYTES);
   const nativeSnap = out.subarray(EXT_STATE_BYTES + 4, EXT_STATE_BYTES + 4 + snapSize);

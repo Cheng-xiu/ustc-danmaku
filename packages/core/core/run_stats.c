@@ -67,7 +67,7 @@ void run_stats_end_tick(World *world, bool boss_moving) {
         const float dy = world->boss.y - world->boss_prev_y;
         s->boss_distance += (double)sqrtf(dx * dx + dy * dy);
     }
-    if (world->energy >= world->cfg.energy_max && world->attack_state == DEMO_ATTACK_IDLE) {
+    if (world->energy >= world_energy_max_now(world) && world->attack_state == DEMO_ATTACK_IDLE) { /* E4 */
         add_u32(&s->energy_full_idle_ticks, 1u);
     }
 

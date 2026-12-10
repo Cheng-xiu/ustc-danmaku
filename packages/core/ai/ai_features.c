@@ -396,7 +396,7 @@ void ai_student_features(const World *world, uint32_t index, float *out) {
     /* 场面（3）：存活学生占比、是否处于出生预告、Boss 能量比例 */
     put(out, &n, ratio((float)alive_count(world), (float)DEMO_MAX_STUDENTS));
     put(out, &n, world->wave_phase == DEMO_STUDENT_WAVE_PREVIEW ? 1.0f : 0.0f);
-    put(out, &n, ratio((float)world->energy, (float)cfg->energy_max));
+    put(out, &n, ratio((float)world->energy, (float)world_energy_max_now(world))); /* E7/E8 */
 
     /* 配置条件块（16） */
     ai_cond_features(cfg, out + n);
@@ -426,7 +426,7 @@ void ai_boss_features(const World *world, float *out) {
     put(out, &n, 2.0f * boss->y / fh - 1.0f);
     put(out, &n, ratio((float)boss->hp, (float)boss->hp_max));
     put(out, &n, ratio((float)boss->invuln_ticks, (float)cfg->boss_hurt_invuln_ticks));
-    put(out, &n, ratio((float)world->energy, (float)cfg->energy_max));
+    put(out, &n, ratio((float)world->energy, (float)world_energy_max_now(world))); /* E7/E8 */
     put(out, &n, ratio(boss->x, WALL_NORM_PX));
     put(out, &n, ratio(fw - boss->x, WALL_NORM_PX));
     put(out, &n, ratio(boss->y, WALL_NORM_PX));

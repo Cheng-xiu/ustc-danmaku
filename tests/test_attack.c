@@ -7,6 +7,7 @@
  *   1) pattern_vtable / pattern_name: 测试内实现, 返回四招的固定计划桩,
  *      因此 **本次未链接 core/patterns.c, 未验证真实招式几何**。
  *   2) events_init / events_push: 仓库当前尚无实现(core/world.c 只调用), 测试内给出等价实现。
+ *   3) world_pattern_cost_now: 经济系统 v2 访问器在 core/world.c, 测试内给出递增系数为 0 时的等价实现。
  * 真实模块 rng.c / projectiles.c / demo_config.c 直接编译进本测试并被使用。
  */
 #include <stdio.h>
@@ -140,6 +141,19 @@ bool events_push(StepEvents *events, const StepEvent *event) {
     events->items[events->count] = *event;
     events->count++;
     return true;
+}
+
+/* world_pattern_cost_now: 真实实现在 core/world.c（本窄测试不链接 world.c）。
+ * 本测试只用默认配置（递增系数全 0），真实实现此时直接返回基础费；这里给出同一结果，
+ * 并在系数非 0 时返回 -1 让断言失败而不是静默分叉。递增费本身由 test_ext_econ 覆盖。 */
+int32_t world_pattern_cost_now(const World *world, DemoPattern pattern) {
+    if (world == NULL || (int)pattern < 0 || (int)pattern >= (int)DEMO_PATTERN_COUNT) {
+        return 0;
+    }
+    if (world->cfg.ext.cost_escalation_permille[(int)pattern] != 0) {
+        return -1;
+    }
+    return world->cfg.patterns[(int)pattern].cost;
 }
 
 /* ---------------------------------------------------------------- 测试夹具 */

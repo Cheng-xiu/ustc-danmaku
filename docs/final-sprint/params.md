@@ -7,7 +7,7 @@
 ## 1. 参数表如何使用
 
 ```c
-uint32_t demo_param_count(void);                       /* 62 */
+uint32_t demo_param_count(void);                       /* 62；经济系统 v2（分支 feat/econ-v2）起 67 */
 const DemoParamInfo *demo_param_info(uint32_t index);  /* key / is_int / 硬边界 / 调参区间 */
 int32_t demo_param_find(const char *key);              /* 找不到返回 -1 */
 float demo_param_get(const DemoConfig *cfg, uint32_t index);
@@ -17,7 +17,7 @@ bool demo_param_set_clamped(DemoConfig *cfg, uint32_t index, float value); /* �
 uint32_t demo_config_hash(const DemoConfig *cfg);
 ```
 
-- **键名稳定，只追加不重排，下标即 ID。** 当前 ID 0..61，见下表。
+- **键名稳定，只追加不重排，下标即 ID。** 当前 ID 0..66，见下表（62..66 为经济系统 v2，见“经济系统 v2”小节）。
 - `demo_param_set`：整数参数先四舍五入；不是有限数、超出硬边界、下标越界一律返回 `false` 且配置字节不变。
 - **写入后配置仍然合法。** 硬边界按默认 960x720 场地选取，使任意取值组合都通过 `demo_config_validate`；此外每次写入还会先在副本上校验一次（配置本来合法时，写入后不合法就拒绝并保持原样），作为窄场地、不同场地比例下的兜底。测试 `test_ext_params` 对默认场地与 650x1063 窄场地各做 20000 次随机写入，配置始终合法。
 - **出弹时刻表恒可排布。** 各招 `(wave_count-1) * wave_interval_sec * 60 < active_ticks` 在硬边界的最坏组合下仍成立：桃李苑 `3*0.45*60=81 < 90`，课表 `3*1.2*60=216 < 240`，金矿 `4*0.3*60=72 < 75`，淋浴 `7*0.6*60=252 < 330`。`test_ext_params` 另用“最多波次 + 最长间隔 + 最短时长”、全部取下界、全部取上界三种极端组合，对 5 个方向逐一调用手动瞄准工厂，均能成功生成计划。
@@ -29,7 +29,7 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 
 ## 2. 配置哈希
 
-`demo_config_hash`：FNV-1a 32 位，输入是规范化的小端字节流，顺序为 `version、field_w、field_h、ext.student_policy、ext.perks_enabled、ext.reinforce_enabled、ext.perk_auto_pick_ticks、ext.reinforce_preview_ticks`，随后按表序对全部 62 个参数的当前值逐个写入。浮点按 IEEE-754 位模式（`-0` 归一为 `+0`），整数参数按 int32，因此不依赖结构体填充和编译器；默认配置的哈希为 `759189668`（`test_ext_params` 以此作回归锚点，原生与 Wasm 必须一致；F1 把 `perk.course_tight.magnitude` 默认值 0.12 改为 0.20 之前为 `1770495432`）。
+`demo_config_hash`：FNV-1a 32 位，输入是规范化的小端字节流，顺序为 `version、field_w、field_h、ext.student_policy、ext.perks_enabled、ext.reinforce_enabled、ext.perk_auto_pick_ticks、ext.reinforce_preview_ticks`，随后按表序对前 62 个参数（ID 0..61，基础流，永不改变）的当前值逐个写入；ID ≥ 62 的键只在值的位模式非零时追加“键序号 + 值”（尾部稀疏追加，契约第 10 次修订），所以这些键全为 0 时哈希与 v7 逐字节相同。尾部键默认值必须为 0 且取 0 时必须与该键出现前的构建逐位同行为。32 位 FNV-1a 只防意外不一致，不防刻意碰撞。浮点按 IEEE-754 位模式（`-0` 归一为 `+0`），整数参数按 int32，因此不依赖结构体填充和编译器；默认配置的哈希为 `759189668`（`test_ext_params` 以此作回归锚点，原生与 Wasm 必须一致；F1 把 `perk.course_tight.magnitude` 默认值 0.12 改为 0.20 之前为 `1770495432`）。
 
 ## 3. 全部参数
 
@@ -125,6 +125,18 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 | 60 | `perk.every_waves` | 整 | 2 | 1..6 | 1..4 | 之后每清几波公开一次强化。 |
 | 61 | `student.nn_mix_permille` | 整 | 0 | 0..1000 | 0..1000 | 学生神经网络策略下每次决策使用 NN 的概率（千分比，其余走脚本）。0 = 全脚本；A2 之前恒走脚本。 |
 
+### 经济系统 v2 `econ.*`（技能递增费，`docs/final-sprint/economy-v2-spec.md`；默认全 0 = 关闭）
+
+| ID | 键 | 型 | 默认 | 硬边界 | 调参区间 | 影响什么 |
+|---|---|---|---|---|---|---|
+| 62 | `econ.ring.escalation_permille` | 整 | 0 | 0..1000 | 0..150 | 桃李苑递增系数 a（‰）：本局每被接受一次，后续费用 += 基础费 × a/1000（向下取整），受封顶限制。0 = 不涨价。 |
+| 63 | `econ.course.escalation_permille` | 整 | 0 | 0..1000 | 0..150 | 课表递增系数，同上。递增按调课后的基础费计算。 |
+| 64 | `econ.mine.escalation_permille` | 整 | 0 | 0..1000 | 0..150 | 金矿递增系数，同上。 |
+| 65 | `econ.shower.escalation_permille` | 整 | 0 | 0..1000 | 0..150 | 淋浴递增系数，同上。v7 下淋浴基础费 82 高于 E=100、r≥180 时的封顶，只有扩招抬高上限后才会涨。 |
+| 66 | `econ.cost_cap_margin_permille` | 整 | 0 | 0..700 | 0..300 | 封顶余量 r（‰）：有效费用不超过 `max(基础费, 上限 − ⌊上限×r/1000⌋)`。0 = 封顶即当前上限。调参区间下界取 0 以便搜索能表达 v7 基线。只在某招 a>0 时起作用。 |
+
+使用次数在封顶期间照样累计，因此扩招抬高封顶后价格会一步跳到新封顶（例：v7 淋浴 82、E=100、r=200、a=50‰，用 10 次后选扩招 m=32，价格 82 → 106）。仍满足“选扩招前付得起 ⇒ 选后付得起”，涨幅 ≤ m。
+
 
 ## 4. 扩展配置字段（`DemoConfig.ext`）
 
@@ -143,7 +155,7 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 
 ## 5. 强化（`core/perks.c`）
 
-- 公开：清波进入出生预告后，若 `waves_cleared >= first_wave` 且 `(waves_cleared - first_wave) % every_waves == 0`，用独立流 `world->ext.perk_rng`（`rng_seed(seed, 4)`）从候选池里不放回抽至多 3 个。候选池（F1）= 等级未满、且 `perks_would_change` 为真的强化：在配置副本上试应用该强化的配置效果，逐个比较参数表全部 62 个字段，至少一项改变才算；扩招的回能与评估优秀的回血取决于选择那一刻的能量/血量（最长 600 tick 之后），按潜在量 `round(m) > 0` 计；挂科返点比较 `round(m x (等级+1))` 与 `round(m x 等级)`。试应用是纯函数，不推进任何 RNG，候选池只由种子与已选历史决定，确定性不变。例如 `mine.wave_count` 已到硬上界 5 时深挖、`course.cost` 已到硬下界 10 时调课、四招预警都已是 6 tick 时提前点名不进入候选池。可选不足 3 个时只公开实际数量（`perk_offer_count` < 3，其余位为 -1，扩展状态缓冲里即 `0xFFFFFFFF`）；0 个则不公开、不阻塞出生（与关闭强化的同种子对局逐字节一致，有测试）。
+- 公开：清波进入出生预告后，若 `waves_cleared >= first_wave` 且 `(waves_cleared - first_wave) % every_waves == 0`，用独立流 `world->ext.perk_rng`（`rng_seed(seed, 4)`）从候选池里不放回抽至多 3 个。候选池（F1）= 等级未满、且 `perks_would_change` 为真的强化：在配置副本上试应用该强化的配置效果，逐个比较参数表全部字段（62 个；经济系统 v2 起 67 个，`econ.*` 不被任何强化改动），至少一项改变才算；扩招的回能与评估优秀的回血取决于选择那一刻的能量/血量（最长 600 tick 之后），按潜在量 `round(m) > 0` 计；挂科返点比较 `round(m x (等级+1))` 与 `round(m x 等级)`。试应用是纯函数，不推进任何 RNG，候选池只由种子与已选历史决定，确定性不变。例如 `mine.wave_count` 已到硬上界 5 时深挖、`course.cost` 已到硬下界 10 时调课、四招预警都已是 6 tick 时提前点名不进入候选池。可选不足 3 个时只公开实际数量（`perk_offer_count` < 3，其余位为 -1，扩展状态缓冲里即 `0xFFFFFFFF`）；0 个则不公开、不阻塞出生（与关闭强化的同种子对局逐字节一致，有测试）。
 - 阻塞：有未选强化时下一波不出生（`evaluate_outcome` 的出生检查多一个 `!perks_offer_pending`）。
 - 选择：`DemoExtInput.perk_choice` 1..3 作为输入在 tick 开头处理；无公开项或该位为空则无效。超时（`perk_auto_pick_ticks`，从公开后的第一个 tick 开始倒数，恰好该数目的 tick 之后）自动选第 1 项。
 - 出生延迟：选定时若 `tick + 1 >= wave_spawn_tick`（已过或恰到原出生时刻），改为 `wave_spawn_tick = tick + 1 + 60`，即选择后再过 60 个 tick 出生；尚未到点则保持原时刻。

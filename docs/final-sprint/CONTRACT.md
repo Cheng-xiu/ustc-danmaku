@@ -1,4 +1,4 @@
-# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1–7 次修订）
+# 最终冲刺接口契约（2026-12-08 冻结，2026-12-09 第 1–9 次修订；第 10 次修订随分支 `feat/econ-v2` 合并生效）
 
 本文件是最终冲刺期间所有代理与开发者的唯一接口依据。实现与本文不一致时，先改本文并通知母代理，不得各自发挥。
 状态标注沿用 `AGENTS.md`：**规划 / 已实现 / 已验证** 三者严格区分。原文写下时全部属于“规划”；修订中标注“第 1 波实测”的条目来自第 1 波已审查的实现与验证报告，其余新增内容（学生 AI 档位、网页内容嵌入、每日一考白名单等）在第 1 次修订时仍属“规划”。第 2 次修订中标注“第 2 次修订”的条目按当时工作区代码核对写入，均为**已实现**；是否已验证以各条注明的实测为准。第 3 次修订同样只写已落地内容。
@@ -150,14 +150,15 @@ typedef struct DemoParamInfo {
     float tune_min, tune_max; /* 自动平衡允许搜索的区间，必须落在硬边界内 */
 } DemoParamInfo;
 
-uint32_t demo_param_count(void);                          /* 第 1 波实测：62 */
+uint32_t demo_param_count(void);                          /* 第 1 波实测：62；经济系统 v2（第 10 次修订）：67 */
 const DemoParamInfo *demo_param_info(uint32_t index);     /* 越界返回 NULL */
 int32_t demo_param_find(const char *key);                 /* 找不到返回 -1 */
 float demo_param_get(const DemoConfig *cfg, uint32_t index);
 bool demo_param_set(DemoConfig *cfg, uint32_t index, float value);  /* 越界/非有限/超硬边界，或写入后 demo_config_validate 不通过，都返回 false 且不改 cfg */
 float demo_param_default(uint32_t index);                 /* 第 1 波追加：demo_config_init 的默认值 */
 bool demo_param_set_clamped(DemoConfig *cfg, uint32_t index, float value); /* 第 1 波追加：先夹到硬边界再写（强化使用） */
-/* 对“全部参数当前值 + ext 开关 + 场地尺寸 + version”做 FNV-1a 32 位哈希；
+/* 对“前 62 个参数当前值 + ext 开关 + 场地尺寸 + version”做 FNV-1a 32 位哈希，
+ * ID >= 62 的键只在非零时以“键序号 + 值位模式”追加到尾部（第 10 次修订）；
  * 用规范化的小端字节序列，原生与 Wasm 结果必须一致。 */
 uint32_t demo_config_hash(const DemoConfig *cfg);
 ```
@@ -169,7 +170,7 @@ uint32_t demo_config_hash(const DemoConfig *cfg);
 - 强化：`perk.<key>.magnitude`（12 个，键见 §3.4）、`perk.first_wave`、`perk.every_waves`。
 - AI 难度：`student.nn_mix_permille`。
 
-**第 1 波实测（已实现）**：整张表共 62 键，以 `sim --dump-params` 的输出与 `docs/final-sprint/params.md` 为准。手动路径读取的几何字段实际为 `manual_shots_per_wave`、`manual_arc_span_deg`、`manual_entry_inset_px`、`manual_density_pitch_px`，以及按招式不同的 `corridor_width`（课表、淋浴）、`lane_spread_px`（课表）、`spawn_safety_radius`（金矿）。原文示例中的 `gap_span_deg` 手动路径不读取，**未登记**。默认配置哈希为 `759189668`（F1 改调课默认值之前为 `1770495432`）。
+**第 10 次修订（经济系统 v2）**：表尾追加 ID 62..66 共 5 个 `econ.*` 键，整张表 67 键；哈希方案与冻结规则见修订记录第 10 次。**第 1 波实测（已实现）**：当时整张表共 62 键，以 `sim --dump-params` 的输出与 `docs/final-sprint/params.md` 为准。手动路径读取的几何字段实际为 `manual_shots_per_wave`、`manual_arc_span_deg`、`manual_entry_inset_px`、`manual_density_pitch_px`，以及按招式不同的 `corridor_width`（课表、淋浴）、`lane_spread_px`（课表）、`spawn_safety_radius`（金矿）。原文示例中的 `gap_span_deg` 手动路径不读取，**未登记**。默认配置哈希为 `759189668`（F1 改调课默认值之前为 `1770495432`）。
 
 任何参数组合写入后 `demo_config_validate` 必须仍然通过；硬边界要据此选取。`sim --dump-params` 以 JSON 打印整张表及默认值（供 Python、服务器与文档生成）。
 
@@ -388,8 +389,8 @@ Boss 调参（第 2 次修订）只影响 `demo_ext_step_ai` 驱动的对局；J
 | 18–29 | 12 个强化等级 |
 | 30 | 强化选择剩余 tick（无则 0） |
 | 31 | 保留 0 |
-| 32–79 | 每招 12 字 ×4（组内偏移）：0 accepted、1 rejected_no_energy、2 rejected_busy、3 rejected_geometry、4 bullets、5 hits、6 kills、7 energy_spent、**8 rejected_no_target**（第 1 次修订，原为保留）、9–11 保留 |
-| 80–95 | 全局统计 16 字：move_ticks、energy_full_idle_ticks、boss_hits_taken、boss_distance(f32，内部 double)、nearest_dist_sum(f32，内部 double)、nearest_samples、first_boss_hit_tick（无则 0xFFFFFFFF）、last_knockdown_tick（无则 0xFFFFFFFF）、保留 |
+| 32–79 | 每招 12 字 ×4（组内偏移）：0 accepted、1 rejected_no_energy、2 rejected_busy、3 rejected_geometry、4 bullets、5 hits、6 kills、7 energy_spent、**8 rejected_no_target**（第 1 次修订，原为保留）、**9 本局被接受次数、10 当前有效费用、11 强化后的基础费**（第 10 次修订，原为保留） |
+| 80–95 | 全局统计 16 字：move_ticks、energy_full_idle_ticks、boss_hits_taken、boss_distance(f32，内部 double)、nearest_dist_sum(f32，内部 double)、nearest_samples、first_boss_hit_tick（无则 0xFFFFFFFF）、last_knockdown_tick（无则 0xFFFFFFFF）；**88 当前有效能量上限、89 递增费封顶（未与基础费取大）**（第 10 次修订，原为保留）；90–95 保留 |
 
 共 96 字 = 384 字节。
 
@@ -601,3 +602,17 @@ WS   /ws
 3. **修复候选 v8b（未发布，供试玩后决定）**：只把 `course.lane_spread_px` 129→141；3 分钟口径 18 种不同结果 / 4.54 击倒/分，30 分钟 57 种 / 5.10 / 64 局全部击倒 Boss / 0 局截断，另两个种子族也无锁死。是否采纳由试玩与第 3 天数据决定，不自动发布。
 4. **归档预算调整**：为容纳僵局证据（约 1.4 MB）与 adapt-main 三轮（约 1.4 MB），`archive_evidence.py` 默认预算 5 MB → 8 MB，并对 `stalemate-matrix/matrix.json` 允许 600 KB 单文件；现归档 483 个文件、7316 KB（另有人工放入的 v7 等证据，不入 MANIFEST）。第 7 次修订第 5 条的数字以本条为准。
 5. **未做（需批准）**：`packages/core/core/world.c` 给进行中的波加“超时强制推进”属核心玩法规则变更，未实施。
+
+### 2026-12-10 第 10 次修订（经济系统 v2：技能递增费；分支 `feat/econ-v2`，合并时生效）
+
+依据 `docs/final-sprint/economy-v2-spec.md`。状态：**已实现、已在工作树验证，未提交、未合并、未部署**；默认关闭，经典模式（`?baseline=1`）与 v7 补丁对局逐位不变（check-golden 46 项、test:core 36,010 份快照、α=0 时 HEAD 与新 Wasm 7 个场景 35,259 tick 逐字节相同）。
+
+1. **§3.2 参数表 62 → 67 键**：追加 ID 62..66 `econ.ring/course/mine/shower.escalation_permille`（整，默认 0，硬 0..1000，调参 0..150）与 `econ.cost_cap_margin_permille`（整，默认 0，硬 0..700，调参 **0**..300）。有效费用 = `min(c0 + ⌊c0·a·u/1000⌋, max(c0, E − ⌊E·r/1000⌋))`，`a=0` 时直接返回基础费。
+2. **§3.2 配置哈希：尾部稀疏追加**。基础流（version、场地、5 个 ext 开关、前 62 个参数）与 v7 逐字节相同；ID ≥ 62 的键只在值的位模式非零时追加“键序号 u32 + 值 u32”。因此默认哈希 759189668、v7 网页哈希（标准 1652161092、每日 1658368999）与历史回放 `configHash` 全部不变。
+3. **冻结规则（尾部键）**：(a) ID ≥ 62 的键默认值必须为 0 且永不改默认值；更严格地，**该键取 0 时必须与它出现之前的构建逐位同行为**（哈希中性值是字面量 0，若取 0 时行为不同，两份行为不同的配置就会同哈希）。(b) 前 62 个表项（键名、类型、边界、默认值）永不改动，`test_ext_econ` 以摘要常数 1009750954 断言。(c) 现有尾部键全是整数键；以后若追加浮点尾部键，`demo_config_validate`/`demo_param_set` 必须拒绝非有限值（不同 NaN 位模式会得到不同哈希），并补对应断言。(d) 以后再追加的键一律走尾部规则。
+4. **哈希的安全边界**：32 位 FNV-1a 只防意外不一致，不防刻意构造的碰撞（复核者 2.9 秒内在 400 万组递增系数里找到 444 对同哈希）。这是旧哈希就有的性质。服务器以自己复算的 `expectedConfigHash` 为准（§5），不受影响；但客户端不得把 `configHash` 当作规则身份的唯一凭据（例如在线对决比较双方哈希、图鉴回放按哈希认规则只能作一致性提示），规则身份以补丁版本 + 服务器下发的参数为准。
+5. **§4.3 扩展状态**：每招第 9/10/11 字 = 次数/有效费用/基础费，第 88/89 字 = 当前上限/封顶，**所有模式都写**（含经典模式），所以扩展状态原始字节相对 v7 已变（抹去这 14 字后相同）；`EXT_STATE_VERSION` 仍为 1。`packages/shared/extState.mjs` 已解码为 `patterns[p].uses/costNow/costBase` 与 `economy.energyMaxNow/costCapNow`，`diffExtState` 自动覆盖。
+6. **Web ABI v5 快照第 32–35 字语义精确化**：由“配置费用”改为“当前有效费用”。α=0 时与基础费逐位相同；涨价后与第 36–39 字的可用位保持一致。网页 `client.ts` 的 `cost ≤ 第 11 字` 校验由“有效费用 ≤ 当前上限”不变量保证。
+7. **部署顺序（v8 补丁上线前提）**：任何含 `econ.*` 的补丁上线之前，服务器复算用的 Wasm（`DATA_DIR/demo-core.wasm` 优先）与参数表 JSON（`models.mjs` 读取的 dump）都必须先升级到含经济系统的构建；否则 `coreSetup.resolveParam` 抛“未知参数”，所有 v8 上传被判 setup 失败（拒绝式失败，不会误放行）。离线单文件与 VPS 必须同批发布。
+8. **固定上限**：服务器回放头 `MAX_HEADER_PARAMS` 64 → 128（形状上限，允许键集仍由 `rules.mjs` 判定）；`bridge_probe` 增加 `demo_param_count() <= 128` 断言防止静默截断。训练环境 `DMK_MAX_RAND_KEYS`/`DMK_MAX_OVERRIDES` 仍为 64（改它会改 `DmkEnvConfig` 布局与 ctypes 适配），超过 64 键的全表覆盖会被拒绝报错，登记为已知限制。
+9. **脚本 Boss 费用项（§3.7）**：`choose_attack_biased` 的净收益费用项改为“基础费全额 + 溢价按能量稀缺度折算”：`MU × (c0 + (有效费用 − c0) × (上限 − 能量)/上限)`；满能量时溢价不计。α=0 时溢价恒 0，与改动前逐位相同。原因：按有效费用全额计价时，脚本 Boss 会在满能量、四招都付得起时长期空转，评估测到的是脚本拒绝出招而不是经济规则本身。

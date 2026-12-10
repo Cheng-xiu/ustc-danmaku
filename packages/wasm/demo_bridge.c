@@ -392,7 +392,7 @@ const uint8_t *demo_snapshot(void) {
     put_u32(3u, (uint32_t)g_world.tick); put_u32(4u, (uint32_t)g_world.status);
     put_u32(5u, g_world.cfg.version); put_u32(6u, g_world.student_count);
     put_u32(7u, bullets); put_u32(8u, g_ray_count); put_u32(9u, g_world.events.count);
-    put_u32(10u, (uint32_t)g_world.energy); put_u32(11u, (uint32_t)g_world.cfg.energy_max);
+    put_u32(10u, (uint32_t)g_world.energy); put_u32(11u, (uint32_t)world_energy_max_now(&g_world)); /* E3 */
     put_u32(12u, (uint32_t)g_world.attack_state);
     put_u32(13u, (uint32_t)g_world.plan.pattern); put_u32(14u, g_world.plan.target_id);
     put_u32(15u, (uint32_t)g_world.plan.start_tick);
@@ -406,7 +406,8 @@ const uint8_t *demo_snapshot(void) {
     put_f32(29u, g_world.cfg.field_w); put_f32(30u, g_world.cfg.field_h);
     put_u32(31u, view.marked_target);
     for (uint32_t p = 0u; p < DEMO_PATTERN_COUNT; ++p) {
-        put_u32(32u + p, (uint32_t)g_world.cfg.patterns[p].cost);
+        /* C9：v5 第 32+p 字语义精确化为“当前有效费用”（α=0 时与基础费逐位相同） */
+        put_u32(32u + p, (uint32_t)world_pattern_cost_now(&g_world, (DemoPattern)p));
         put_u32(36u + p, view.pattern_available[p] ? 1u : 0u);
     }
     put_u32(44u, g_world.events.dropped);
@@ -669,6 +670,10 @@ const uint8_t *demo_ext_state(void) {
         ext_put_u32(base + 4u, s->bullets); ext_put_u32(base + 5u, s->hits);
         ext_put_u32(base + 6u, s->kills); ext_put_u32(base + 7u, s->energy_spent);
         ext_put_u32(base + 8u, s->rejected_no_target); /* contract word 8 is reserved; see ext-abi.md */
+        /* 经济系统 v2（原保留字 9..11）：被接受次数、当前有效费用、强化后的基础费 */
+        ext_put_u32(base + 9u, e->pattern_uses[p]);
+        ext_put_u32(base + 10u, (uint32_t)world_pattern_cost_now(&g_world, (DemoPattern)p));
+        ext_put_u32(base + 11u, (uint32_t)g_world.cfg.patterns[p].cost);
     }
     const DemoRunStats *r = &e->stats;
     ext_put_u32(80u, r->move_ticks); ext_put_u32(81u, r->energy_full_idle_ticks);
@@ -676,6 +681,9 @@ const uint8_t *demo_ext_state(void) {
     ext_put_f32(83u, (float)r->boss_distance); ext_put_f32(84u, (float)r->nearest_dist_sum);
     ext_put_u32(85u, r->nearest_samples);
     ext_put_u32(86u, (uint32_t)r->first_boss_hit_tick); ext_put_u32(87u, (uint32_t)r->last_knockdown_tick);
+    /* 经济系统 v2（原保留字 88、89）：当前有效上限与未与基础费取大的封顶 */
+    ext_put_u32(88u, (uint32_t)world_energy_max_now(&g_world));
+    ext_put_u32(89u, (uint32_t)world_pattern_cost_cap_now(&g_world));
     return g_ext_state;
 }
 

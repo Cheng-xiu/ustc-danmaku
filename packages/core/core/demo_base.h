@@ -150,6 +150,10 @@ typedef struct DemoExtConfig {
     int32_t reinforce_enabled;       /* 0/1：是否处理对决增援 */
     int32_t reinforce_preview_ticks; /* 增援公开预告；默认 120 */
     float perk_magnitude[DEMO_PERK_COUNT];
+    /* 经济系统 v2：技能递增费（economy-v2-spec.md §2、§3）。只追加；demo_config_init 整体清零即默认 0。
+     * 参数表 ID 62..66 指向这里；尾部哈希冻结规则要求它们的默认值永远为 0。 */
+    int32_t cost_escalation_permille[DEMO_PATTERN_COUNT]; /* 0..1000：每被接受一次，后续费用 += 基础费 × 值/1000；0 = 关闭 */
+    int32_t cost_cap_margin_permille;                     /* 0..700（校验放宽到 0..1000）：封顶 = 上限 − ⌊上限×值/1000⌋，再与基础费取大 */
 } DemoExtConfig;
 
 typedef enum DemoOutcomeRule {

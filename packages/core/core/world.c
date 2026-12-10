@@ -291,13 +291,48 @@ bool world_pattern_available(const World *world, DemoPattern pattern) {
     if (world->attack_state != DEMO_ATTACK_IDLE) {
         return false;
     }
-    if (world->energy < world->cfg.patterns[(int)pattern].cost) {
+    if (world->energy < world_pattern_cost_now(world, pattern)) { /* C1：有效费用 */
         return false;
     }
     DemoEntityId id = 0u;
     float x = 0.0f;
     float y = 0.0f;
     return world_nearest_student(world, &id, &x, &y);
+}
+
+/* ---------------------------------------------------------------- 经济系统 v2 访问器 */
+
+int32_t world_energy_max_now(const World *world) {
+    if (world == NULL) {
+        return 0;
+    }
+    return world->cfg.energy_max; /* 本阶段不做自动成长 */
+}
+
+int32_t world_pattern_cost_cap_now(const World *world) {
+    if (world == NULL) {
+        return 0;
+    }
+    const int32_t e = world_energy_max_now(world);
+    return e - (int32_t)(((int64_t)e * (int64_t)world->cfg.ext.cost_cap_margin_permille) / 1000);
+}
+
+int32_t world_pattern_cost_now(const World *world, DemoPattern pattern) {
+    if (world == NULL || (int)pattern < 0 || (int)pattern >= (int)DEMO_PATTERN_COUNT) {
+        return 0;
+    }
+    const int32_t c0 = world->cfg.patterns[(int)pattern].cost; /* 与改动前完全相同的读法 */
+    const int32_t a = world->cfg.ext.cost_escalation_permille[(int)pattern];
+    if (a <= 0) {
+        return c0; /* α=0：不读次数与上限，逐位等同改动前 */
+    }
+    const int64_t u = (int64_t)world->ext.pattern_uses[(int)pattern];
+    const int64_t raw = (int64_t)c0 + ((int64_t)c0 * (int64_t)a * u) / 1000; /* 非负整除 = 向下取整 */
+    int32_t cap = world_pattern_cost_cap_now(world);
+    if (cap < c0) {
+        cap = c0; /* 基础费已高于封顶：不降价，也不再涨 */
+    }
+    return raw < (int64_t)cap ? (int32_t)raw : cap;
 }
 
 const StudentObservation *world_student_observation(const World *world, uint32_t index) {
@@ -863,7 +898,7 @@ void world_step_ex(World *world, const BossInput *input, const DemoExtInput *ext
     world->energy_regen_accum += world->cfg.energy_regen_per_sec / (float)DEMO_TICKS_PER_SECOND;
     while (world->energy_regen_accum >= 1.0f) {
         world->energy_regen_accum -= 1.0f;
-        if (world->energy < world->cfg.energy_max) {
+        if (world->energy < world_energy_max_now(world)) { /* E1 */
             world->energy++;
         }
     }
@@ -917,7 +952,7 @@ void world_make_view(const World *world, WorldView *out) {
     out->projectile_live = world->pool.live_count;
 
     out->energy = world->energy;
-    out->energy_max = world->cfg.energy_max;
+    out->energy_max = world_energy_max_now(world); /* E2 */
 
     out->attack_state = world->attack_state;
     out->plan_active = world->plan.active;
@@ -948,5 +983,7 @@ void world_make_view(const World *world, WorldView *out) {
     }
     for (int p = 0; p < (int)DEMO_PATTERN_COUNT; ++p) {
         out->pattern_available[p] = world_pattern_available(world, (DemoPattern)p);
+        out->pattern_cost_now[p] = world_pattern_cost_now(world, (DemoPattern)p);
+        out->pattern_uses[p] = world->ext.pattern_uses[p];
     }
 }

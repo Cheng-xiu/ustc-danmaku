@@ -14,7 +14,7 @@ static float unit(uint32_t *state) { return (float)(lcg(state) & 0xFFFFu) / 6553
 
 static void test_table_shape(void) {
     const uint32_t count = demo_param_count();
-    CHECK(count == 62u);
+    CHECK(count == 67u); /* 经济系统 v2 追加 ID 62..66 */
     CHECK(demo_param_info(count) == NULL);
     CHECK(demo_param_find("no.such.key") == -1);
     CHECK(demo_param_find(NULL) == -1);

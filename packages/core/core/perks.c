@@ -145,7 +145,8 @@ bool perks_apply(World *world, uint32_t id) {
     apply_config_effect(cfg, id);
     if (id == DEMO_PERK_ENERGY_MAX) {
         world->energy += round_i32(m);
-        if (world->energy > cfg->energy_max) world->energy = cfg->energy_max;
+        const int32_t emax = world_energy_max_now(world); /* E5 */
+        if (world->energy > emax) world->energy = emax;
     } else if (id == DEMO_PERK_BOSS_HEAL) {
         world->boss.hp_max += cfg->boss_hp - hp_before;
         if (world->boss.alive) {
@@ -189,7 +190,8 @@ void perks_on_knockdown(World *world) {
     if (level <= 0) return;
     const int32_t refund = round_i32(world->cfg.ext.perk_magnitude[DEMO_PERK_KILL_REFUND] * (float)level);
     world->energy += refund;
-    if (world->energy > world->cfg.energy_max) world->energy = world->cfg.energy_max;
+    const int32_t emax = world_energy_max_now(world); /* E6 */
+    if (world->energy > emax) world->energy = emax;
 }
 
 /* ---------------------------------------------------------------- 公开与选择 */

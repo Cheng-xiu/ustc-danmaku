@@ -78,7 +78,8 @@ export function validateHeader(h, limits) {
   return out;
 }
 
-export const MAX_HEADER_PARAMS = 64;
+// 形状上限，不是允许键集（允许哪些键由 rules.mjs 按模式判定）。参数表 v8 起 67 键，留到 128 以容纳全表回放头。
+export const MAX_HEADER_PARAMS = 128;
 
 /** botMeta.simulatedAt 的允许范围：2000-01-01 .. 2100-01-01（毫秒）。 */
 export const SIMULATED_AT_RANGE = Object.freeze([946684800000, 4102444800000]);
