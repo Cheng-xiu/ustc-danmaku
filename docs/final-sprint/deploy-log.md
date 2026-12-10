@@ -400,7 +400,7 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 
 ## 15. 上传 Boss 阶段一模型（任务 BFS，2026-12-09）
 
-`POST /api/admin/models?role=boss&gen=7630&name=boss-b1_07630`（管理令牌只读取使用），请求体为 `boss-b1_07630.udnn`：HTTP 201，`{"id":5,"role":"boss","hash":3073173865,"size":200892,"duplicate":false}`。`GET /api/models/5` 返回 200、200,892 字节，sha256 `4e3179c7…45d4e` 与本机文件一致。`/api/meta` 的 `models.boss` 现有该条（gen 7630），学生模型四条不变。契约没有要求对决 AI 的 Boss 模型在 meta 里额外声明（回放头 `bossModelHash` 由服务器按库取字节复算）。**没有部署网页**，线上首页仍是旧版（2,225,801 字节），由集成代理重新部署。
+`POST /api/admin/models?role=boss&gen=7630&name=boss-b1_07630`（管理令牌只读取使用），请求体为 `boss-b1_07630.udnn`：HTTP 201，`{"id":5,"role":"boss","hash":3073173865,"size":200892,"duplicate":false}`。`GET /api/models/5` 返回 200、200,892 字节，sha256 `4e3179c7…45d4e` 与本机文件一致。`/api/meta` 的 `models.boss` 现有该条（gen 7630），学生模型四条不变。契约没有要求对决 AI 的 Boss 模型在 meta 里额外声明（回放头 `bossModelHash` 由服务器按库取字节复算）。**没有部署网页**，线上首页仍是旧版（2,225,801 字节），由集成代理重新部署。（后续：第 4 波 B 已部署，线上为 2,503,891 字节 / `b84bb56…`；本句是当时状态。）
 
 ## 补丁 v7「教学改革第 1 版」推送与内嵌（任务 BAL7S，2026-12-09）
 
@@ -410,8 +410,8 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 - **服务器复算（已验证）**：`run-bots.mjs --personas control --games-per-bot 1 --tier t2 --no-quit --name-tag B7`，账号 `AI·控场B701`（isBot）：HTTP 200、`verified=true`、击倒数 16/16 一致，runId 98；`GET /api/runs/98` 的回放头 `patchVersion=7`、`configHash=3097576795`（flags 5 含 t2 配方参数）。服务器按自己的 v7 补丁与配方复算并比对 expectedConfigHash，通过才入库。结果文件 `tools/insight/runs/bal7s/recheck-v7.ndjson`。
 - **内嵌**：`python -m tools.balance.embed --patch …/patch_v7.json` 写入 `apps/web/src/content/patch.json`（v7，30 个参数）。构建与浏览器验收结果见下一小节。
 - **默认路径**：`bash .sprint-logs/check-golden.sh` 46/0（补丁不进默认路径）。
-- **线上网页仍是旧版**（没有 v7 内嵌），联网时以服务器补丁为准；单文件部署由集成代理负责。
-- **构建与浏览器验收未运行（等待超时）**：按构建协调规则等待 90 分钟，“第 4 波 A”提交已存在，但 `apps/web/src/content/{index.ts,embedded.json,boss-b1_07630.udnn}`、`apps/web/src/duel/*`、`gallery/*`、`ui/screens/duel-lobby.ts`、`gallery-screen.ts`、`tests/web/{tier-models,boss-model}.mjs` 仍有别的工作流未提交的改动（Boss 模型接入），所以没有运行 `npm run build` 和 `tests/web/patch-v7.mjs`。`patch.json` 已是 v7，下一次构建会自动带上；构建后运行 `node tests/web/patch-v7.mjs`（已写好，**尚未运行**，不能写“通过”）。
+- **线上网页仍是旧版**（没有 v7 内嵌），联网时以服务器补丁为准；单文件部署由集成代理负责。（后续：第 4 波 B 已部署含 v7 的首页。）
+- **构建与浏览器验收未运行（等待超时）**：按构建协调规则等待 90 分钟，“第 4 波 A”提交已存在，但 `apps/web/src/content/{index.ts,embedded.json,boss-b1_07630.udnn}`、`apps/web/src/duel/*`、`gallery/*`、`ui/screens/duel-lobby.ts`、`gallery-screen.ts`、`tests/web/{tier-models,boss-model}.mjs` 仍有别的工作流未提交的改动（Boss 模型接入），所以没有运行 `npm run build` 和 `tests/web/patch-v7.mjs`。`patch.json` 已是 v7，下一次构建会自动带上；构建后运行 `node tests/web/patch-v7.mjs`（已写好，**当时尚未运行**，不能写“通过”）。（后续：见下“补丁 v7 构建与浏览器验收补记”，已构建并通过 9 项。）
 
 ### 补丁 v7 构建与浏览器验收补记（任务 BAL7S 续，2026-12-09）
 
@@ -488,7 +488,7 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 
 核对结果：此前网页联网注册界面没有任何数据告知。已在昵称登记表单下增加一句（只是显示，不改协议与规则；「我的学籍」与「每日一考」共用同一表单）：“联网后会记录你的对局回放与操作统计，用于排行榜复算、平衡与难度推荐；不收集真实身份，昵称请不要用真名。”`tests/web/w2-online.mjs` 新增断言（`[data-ui="net-data-notice"]` 含“回放”“操作统计”“不收集真实身份”）。
 验证：`npm.cmd run check` 通过；`npm.cmd run build` 通过（单文件 2,503,891 字节）；`node tests/web/w2-online.mjs` passed（含新断言）；`bash .sprint-logs/check-golden.sh` PASS=46 FAIL=0。
-**线上首页仍是旧文件，试玩前需要集成代理/用户批准重新打包部署，同学才会在线上看到这句告知**（`?baseline=1` 经典模式不受影响，界面只多一行文字）。
+**线上首页仍是旧文件，试玩前需要集成代理/用户批准重新打包部署，同学才会在线上看到这句告知**（后续：2026-12-09 09:56 UTC 的发布已带上，2026-12-10 预检在线上首页中确认）（`?baseline=1` 经典模式不受影响，界面只多一行文字）。
 
 ### 真人数据脚本
 
@@ -511,7 +511,7 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 - 观察：实测期间 `apps/server/src/static.mjs` 有其他任务的未提交改动，一度出现正则语法错误导致服务起不来，等其修复后才通过；本任务未触碰该文件。
 - 局限：局域网访问只用本机自己的 IP 验证，**没有同学设备从另一台机器验证**；Windows 防火墙入站规则未配置（由用户本人操作），因此外部设备能否连入未验证。`human_report.py` 已有 `--server`/`--out`，无需修改。
 
-## 试玩网络加固（2026-12-09，服务器侧代码，**尚未部署**）
+## 试玩网络加固（2026-12-09，服务器侧代码，**当时尚未部署**；已由下一节部署）
 
 背景：第 6 波压测显示瓶颈是按 IP 限流（同出口 IP 最多 6 条 WS、注册每分钟 1 个、上传稳态每 5 秒 1 局），同学在校园网同一 NAT 下试玩会大面积 429；首页 2,503,891 字节、gzip 1,381,841 字节，慢链路首开约 37 秒。
 
@@ -521,7 +521,7 @@ curl -s "http://82.47.146.198/api/leaderboard?mode=daily&scope=all"; curl -s "ht
 2. **首页预压缩**：`make-release.mjs` 在发布包生成 `web/index.html.br`（brotli 11）与 `index.html.gz`（gzip 9）；`static.mjs` 按 `Accept-Encoding` 优先 br、其次 gzip、否则原文件，带 `Content-Encoding`、`Vary: Accept-Encoding`、按编码区分的 ETag 与 `Content-Length`，HEAD 与 304 同样正确。本机实测当前首页：br 1,312,753 B、gzip 1,381,078 B、原文件 2,503,891 B（br 仅比 gzip 小约 5%，因为体积主要是内嵌 Wasm 的 base64）。
 3. **工具**：`tools/playtest/measure-static.mjs`（三种编码的传输字节与耗时 + 带 `If-None-Match` 的 304 耗时，部署前后各测一次）；`tools/playtest/ipload.mjs`（同一 IP 并发注册 + 对决房间 + 上传，不连 VPS）。
 
-验证（本机，非 VPS）：`apps/server` 单元测试 86 项全过（新增 `test/net.test.mjs`：默认值、环境变量覆盖、上下界、30 个注册不 429、br/gzip/identity/HEAD/304）；用发布包起本机服务后，`node tools/playtest/ipload.mjs --accounts 20 --rooms 10 --uploads 10`：20 个注册全 201，10 个对决房间（20 条 WS）同时开 10/10 成功，10 局上传 10/10 复算通过，无 429。**线上仍是旧限流与旧首页，需要集成代理重新打包部署（`--require-clean` 前须先提交）后，再用 `measure-static.mjs --label after` 复测。**
+验证（本机，非 VPS）：`apps/server` 单元测试 86 项全过（新增 `test/net.test.mjs`：默认值、环境变量覆盖、上下界、30 个注册不 429、br/gzip/identity/HEAD/304）；用发布包起本机服务后，`node tools/playtest/ipload.mjs --accounts 20 --rooms 10 --uploads 10`：20 个注册全 201，10 个对决房间（20 条 WS）同时开 10/10 成功，10 局上传 10/10 复算通过，无 429。**线上仍是旧限流与旧首页，需要集成代理重新打包部署（`--require-clean` 前须先提交）后，再用 `measure-static.mjs --label after` 复测。**（后续：同日 09:56 UTC 部署完成，`measure-static.mjs --label after` 与外网压测均已跑，见下一节。）
 
 ## 试玩网络加固部署与外网复测（2026-12-09 09:56–10:02 UTC，任务 INT9；全部为 AI 虚拟玩家数据）
 

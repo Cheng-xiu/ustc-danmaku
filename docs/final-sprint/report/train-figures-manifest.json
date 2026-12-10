@@ -127,10 +127,26 @@
     {
      "round": 1,
      "patch_in_version": 7,
-     "state": "converge_only",
+     "state": "summary",
      "imbalance_nn": 0.7153,
      "imbalance_pool": 0.1518,
      "boss_source": "reused:tools/train/runs/boss-b2"
+    },
+    {
+     "round": 2,
+     "patch_in_version": 8,
+     "state": "summary",
+     "imbalance_nn": 0.8127,
+     "imbalance_pool": 0.1691,
+     "boss_source": "trained:boss-adapt-main-r02"
+    },
+    {
+     "round": 3,
+     "patch_in_version": 9,
+     "state": "summary",
+     "imbalance_nn": 0.6227,
+     "imbalance_pool": 0.1096,
+     "boss_source": "trained:boss-adapt-main-r03"
     }
    ],
    "adapt_main_note": "adapt-main 仍在运行时只读其 round-*/summary.json 与 converge.json；重跑本脚本即追加新轮次。",
@@ -186,6 +202,9 @@
    "human_players": 0,
    "bot_runs": 0,
    "note": "n=0：三张占位图；第 3 天拿到真人导出后重跑本脚本。"
+  },
+  "register_figures": {
+   "note": "补登：这些图没有写入清单的生成脚本；源文件与重跑命令见每项 note。"
   }
  },
  "figures": {
@@ -391,7 +410,7 @@
   },
   "balance-imbalance-by-version.png": {
    "path": "docs/final-sprint/figures/balance-imbalance-by-version.png",
-   "png_sha256": "2ff59d584b0c8da75d9cdde150b5866b4e97043e1199422cb958bbab1f57ef90",
+   "png_sha256": "9370b890783b1637bc6b0697c40fa31438e4931d0fc9265f6575834418abd4ba",
    "script": "tools/report/balance_figures.py",
    "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
    "sources": [
@@ -401,14 +420,19 @@
      "bytes": 39377
     },
     {
-     "path": "tools/balance/runs/adapt-main/round-01/converge.json",
-     "sha256": "5949b335606293a3547c11d7b69ae8fe69a0ba75f6ed81a4a80a7a431ca45690",
-     "bytes": 2999
+     "path": "tools/balance/runs/adapt-main/round-01/summary.json",
+     "sha256": "ae53ba30fbe21b7707e3845b96186b06f47e13b730d3f1fad07c6cccbd641b0f",
+     "bytes": 11835
     },
     {
-     "path": "tools/balance/runs/adapt-main/round-01/patch_in.json",
-     "sha256": "ce3f0f66047e71945c91ad96167669f4b6f3821adbaf210cef9df2400c65d7bc",
-     "bytes": 5894
+     "path": "tools/balance/runs/adapt-main/round-02/summary.json",
+     "sha256": "65b24d5208c592984b8b99eaf1fb4dfae7d7da4978c0ca672a07ed013c6fb08c",
+     "bytes": 11841
+    },
+    {
+     "path": "tools/balance/runs/adapt-main/round-03/summary.json",
+     "sha256": "a4832d1a8797390bef9822b044643ba6fde395c03d9dc1a9491f56349b4fa89b",
+     "bytes": 9472
     }
    ]
   },
@@ -529,8 +553,64 @@
    "human_players": 0,
    "bot_runs": 0,
    "placeholder": true
+  },
+  "balance-v7-shares.png": {
+   "path": "docs/final-sprint/figures/balance-v7-shares.png",
+   "png_sha256": "41f3538f5f67beee6113e2545cf315088ea91ff888a3fdbc2c39f6b7adb0c382",
+   "script": "tools/balance/plot.py（shares；输出名 balance_shares_v7.png，提交时改名）",
+   "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/balance/runs/bal7/patch/evidence_v7.json",
+     "sha256": "24b9915f54831bd857221e208a7ef09a822628527a94d5b5032282b5df3333d8",
+     "bytes": 39377
+    }
+   ],
+   "note": "复现：.venv/Scripts/python.exe -m tools.balance.plot shares --evidence tools/balance/runs/bal7/patch/evidence_v7.json；与提交文件逐字节一致，仅文件名不同。"
+  },
+  "balance-v7-search.png": {
+   "path": "docs/final-sprint/figures/balance-v7-search.png",
+   "png_sha256": "ff6bf1d80bd8f6692b88b1d4963b96240ab95a9da244323d7a3063edffd9e2f8",
+   "script": "tools/balance/plot.py（search；输出名 balance_search.png，提交时改名）",
+   "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/balance/runs/bal7/log.csv",
+     "sha256": "a07fe49bac762450d6faf1f286246243e3ec30e039432e37c588c76a3ddf012c",
+     "bytes": 120480
+    }
+   ],
+   "note": "复现：.venv/Scripts/python.exe -m tools.balance.plot search --run tools/balance/runs/bal7；与提交文件逐字节一致，仅文件名不同。"
+  },
+  "balance-v7-objective.png": {
+   "path": "docs/final-sprint/figures/balance-v7-objective.png",
+   "png_sha256": "e6aef9967b9b45aded6a9737c4f53f876dcc5abb2c7468e590e882395fa24fb8",
+   "script": "无（bal7 证据的一次性绘制，绘图脚本未入库）",
+   "data_kind": "AI 虚拟玩家对局（danmaku_eval / 训练环境），不是真人数据",
+   "sources": [
+    {
+     "path": "tools/balance/runs/bal7/patch/evidence_v7.json",
+     "sha256": "24b9915f54831bd857221e208a7ef09a822628527a94d5b5032282b5df3333d8",
+     "bytes": 39377
+    }
+   ],
+   "note": "三格分别为目标函数总值、四招占比惩罚、单位能量收益离散度（v6→v7），数值 = evidence_v7.json 的 objective_before/after（0.620/0.342/0.556 → 0.357/0.136/0.166）；被 balance-imbalance-by-version.png 取代后仅存档。"
+  },
+  "three-loops.png": {
+   "path": "docs/final-sprint/figures/three-loops.png",
+   "png_sha256": "956b44b4d137ca835b0f0331b158436147f5a88b1326195470f22a348842c337",
+   "script": "tools/report/three_loops.py",
+   "data_kind": "示意图（数据来自仓库内证据文件，非真人数据）",
+   "sources": [
+    {
+     "path": "docs/final-sprint/report/report-draft.md",
+     "sha256": "e8bd9338f2d17671f2602b83992544d2a2383a510304f8c80c714df768060232",
+     "bytes": 29581
+    }
+   ],
+   "note": "复现：.venv/Scripts/python.exe tools/report/three_loops.py --out-dir docs/final-sprint/figures；该脚本不写清单，因此由本脚本补登。"
   }
  },
  "note": "所有图都由 tools/report/ 下的脚本从真实日志生成；每张图记录生成脚本、PNG 自身 sha256、源文件路径与 sha256。数据口径见每张图的 data_kind：AI 虚拟玩家对局，或“真人数据，n=…”。",
- "generated_at": "2026-12-09T16:58:54+08:00"
+ "generated_at": "2026-12-10T01:25:41+08:00"
 }

@@ -13,7 +13,7 @@
 
 ## 1. 一句话
 
-玩家扮演 Boss 教授，用四招“绩点弹幕”围剿会躲、会反击的学生。学生 AI 与 Boss AI 都已用强化学习训练完（对手是脚本 Boss、脚本学生与历史检查点，**不是**双方同时自博弈）；游戏据此打出第一版平衡补丁 v7 并已上线；自适应迭代闭环已实现，第 2 轮仍在运行、尚未收敛；第三环（隐式行为识别）只在 AI 虚拟玩家上演练。我们把这三件事合称“三重自迭代”。
+玩家扮演 Boss 教授，用四招“绩点弹幕”围剿会躲、会反击的学生。学生 AI 与 Boss AI 都已用强化学习训练完（对手是脚本 Boss、脚本学生与历史检查点，**不是**双方同时自博弈）；游戏据此打出第一版平衡补丁 v7 并已上线；自适应迭代闭环已实现并跑满 3 轮，因振荡自行停止（v9 未发布，不据此宣称有效）；第三环（隐式行为识别）只在 AI 虚拟玩家上演练。我们把这三件事合称“三重自迭代”。
 
 ## 2. 亮点（9 条，每条数字带证据）
 
@@ -37,7 +37,7 @@
 - **肉鸽强化（已实现）**：波间三选一，共 12 个强化〔`docs/final-sprint/CONTRACT.md` §3.1、§3.4〕。
 - **模式（已实现）**：经典（`?baseline=1`，原规则）、标准、每日一考、内卷对决、AI 图鉴、30 秒新手引导〔`CONTRACT.md` §6〕。
 - **学生档位**：第0届·旁听生（脚本学生）、大一新生、普通班、学霸班、卷王班〔`CONTRACT.md` §6.1〕。t1–t4 训练模型已挂入并内嵌（`286645c`）〔`apps/web/src/content/tiers.json`〕。
-- **一份纯 C 核心，三处运行**：`packages/core` 是唯一规则实现，`sources.txt` 列 16 个 C/AI 源文件〔`packages/core/sources.txt`〕。同一份源码编成原生无界面训练环境、浏览器 Wasm（PixiJS + TypeScript 只负责显示与输入）、服务器回放复算。
+- **一份纯 C 核心，三处运行**：`packages/core` 是唯一规则实现，`sources.txt` 列 23 个 C/AI 源文件（核心 19 + AI 4）〔`packages/core/sources.txt`〕。同一份源码编成原生无界面训练环境、浏览器 Wasm（PixiJS + TypeScript 只负责显示与输入）、服务器回放复算。
 - **成绩不信客户端**：客户端只上传“种子 + 逐 tick 输入”，服务器用同一份 Wasm 重算排行榜与行为统计；服务器还自己核对配置哈希〔`CONTRACT.md` §0、第 1 次修订第 9 条；`docs/final-sprint/ext-abi.md` §5〕。本机实测（AI 虚拟玩家回放）：一局 36,000 tick 从上传到复算响应平均 245 ms〔`apps/server/README.md`〕。
 - **默认路径逐位不变**：新能力以“默认关闭的新字段 + 新函数 + 新导出”加入〔`CONTRACT.md` §1〕。
 - **模型格式**：自定义 UDNN1 二进制，Python 导出、C 前向。对导出的 `student_00080.udnn`，随机输入下 numpy 前向与 C 同序参考前向的最大差 7.6e-6〔`docs/final-sprint/training-log.md` TR1 §7〕。
@@ -62,7 +62,7 @@
 - **Boss 在 v7 下的续训与探索诊断（结论：inconclusive）**：b2（从 b1 续训 2,289 次更新）内置评估 Boss 死亡率 0.125 → 0.016，击倒 35.9 → 38.8，淋浴 11.55 → 12.30，课表 5.70 → 4.83，桃李苑与金矿始终 0〔`evidence/train/boss-b2/summary.json`〕。v7-fresh 从零训练在第 41 次更新左右放弃桃李苑与金矿（口径：此后每次更新都 < 0.2 次/局；“10 次更新滑动均值 < 0.1”则为第 50 次更新）；v7-explore（熵 0.03 → 0.005）自第 2 次更新起即为 0〔`figures/train-boss-v7-fresh-abandon.png`、`train-boss-v7-skill-counts.png`〕。判 inconclusive 的原因：(a) NN 用课表 + 淋浴、脚本用桃李苑 + 金矿，瞄准与时机混淆，没有“NN 使用这两招”的对照臂；(b) explore 是热启动锁死，fresh 是唯一独立证据且只有一个种子，放弃时策略仍很差；(c) 对 t0，脚本学生下 NN Boss 比脚本 Boss 低 6–9 击倒 / 分（三 NN 均值−script −7.65，区间 [−8.29, −7.02]）；(d) 部署口径有效不同局仅 15–25〔`evidence/train/boss-v7-diag/paired.md`；`training-log.md` DIAG §5〕。能确认的只有：都停在课表 + 淋浴，且在 t2 / t4 的 rand 0.25 口径下击倒效率显著高于脚本 Boss（如 rand 0.25、t2 +7.08 [+6.68, +7.49]）；但同时 Boss 死亡率也更高〔同上 paired.md〕。**不能据此写“课表是最优套路”。**
 - **人格 Boss（已实现，NN 版未完成）**：8 个脚本人格预设（莽夫、控场、精算、养生、桃李控、金矿控、乱按、均衡）〔`docs/final-sprint/ai-features.md` §7.2〕，用作第三环的“已知答案”虚拟玩家。按规划的 NN 人格 Boss（不同奖励训练）【待补：是否完成】。
 
-### 4.2 第二环：AI 驱动的自动平衡（v7 已上线；自适应闭环运行中）
+### 4.2 第二环：AI 驱动的自动平衡（v7 已上线；自适应闭环 3 轮后停止，v9 未发布）
 
 - **方法（已实现，有单元测试）**：搜索空间 37 维（四招 25 个键 + 12 个强化幅度）。目标函数五项：四招占比偏离 [15%, 40%] 的惩罚、单位能量击倒的变异系数、难度偏差、L1 正则、人类项（只接受可确认来自真人的数据）〔`docs/final-sprint/balance.md` §3、§5、§6、§10〕。CMA-ES 搜索，前 3 名在留出种子上做种子成对自助法（1000 次）给出 95% 区间后再定稿。候选数超过时做 Bonferroni 校正。
 - **演练教训（写入正式流程）**：只看“能量占比”时，搜索把过热的金矿降价（20 → 10），能量占比从 95% 掉到 37%，但按次数金矿仍占 72%，“降价”骗过了指标〔`balance.md` §8.1〕。改为能量占比与次数占比各占一半后，四招次数占比从 3 / 0 / 96 / 0% 变为 31 / 26 / 30 / 14%〔同上 §8.2〕。
@@ -87,14 +87,14 @@
 ## 5. 联网与对决（已上线）
 
 - **排行榜与每日一考**：上传回放 → 服务器复算 → 入榜；篡改回放、错误哈希被拒；每日一考全服同一种子、同一版规则〔`apps/server/README.md`；`CONTRACT.md` §7〕。
-- **部署**：荷兰 VPS（Node 24，`/opt/danmaku`，systemd 资源上限 MemoryMax 512M、CPUQuota 60%、Nice 10、沙箱）。预检 7/7 通过；外网复测 `index.html` 未压缩 2,503,891 字节、br 1,312,753 字节、gzip 1,381,078 字节，304 约 0.65–0.7 秒〔`deploy-log.md` §13–14〕。回滚演练通过。`pmrec` 服务与 `/opt/pmrec` 未改动〔`deploy-log.md`〕。
-- **服务器资源**：danmaku 进程内存峰值 70.3 MiB，CPU 窗口最高 41% 配额（灌数期间）；试玩瓶颈是单 IP 限流而非 CPU，第 7 波已放宽限流并以环境变量配置〔`deploy-log.md` 第 7 波记录〕。
-- **内卷对决**：两人同种子各打各的场，实时看到对方进度，自己清一波就给对面加学生。对手可以是真人，也可以是本地第二个核心实例跑的 AI Boss，界面标“AI 虚拟玩家 · 不是真人”〔`CONTRACT.md` §6、§7〕。**目前 AI 对手仍是脚本 Boss**；训练出的 NN Boss（`boss_07630`）已内嵌于 `apps/web/src/duel/aiOpponent.ts` 的 NN 分支，失败时回退脚本 Boss〔代码路径待定稿前复核〕。
+- **部署**：荷兰 VPS（Node 24，`/opt/danmaku`，systemd 资源上限 MemoryMax 512M、CPUQuota 60%、Nice 10、沙箱）。预检 7/7 通过（2026-12-10 复跑）；外网复测 `index.html` 未压缩 2,503,891 字节、br 1,312,753 字节、gzip 1,381,078 字节，304 约 0.65–0.7 秒〔`deploy-log.md` 的“试玩预检与压测”“试玩网络加固部署与外网复测”两节〕。回滚演练通过。`pmrec` 服务与 `/opt/pmrec` 未改动〔`deploy-log.md`〕。
+- **服务器资源**：danmaku 进程内存峰值 70.3 MiB，CPU 窗口最高 41% 配额（灌数期间）；试玩瓶颈是单 IP 限流而非 CPU；2026-12-09 09:56 UTC 的发布已放宽（每 IP 注册突发 40 后每 6 秒 1 个、上传突发 60 后每秒 1 局、对决连接 40 条），并改为环境变量可调〔`deploy-log.md`“试玩网络加固部署与外网复测”；`apps/server/src/config.mjs`〕。
+- **内卷对决**：两人同种子各打各的场，实时看到对方进度，自己清一波就给对面加学生。对手可以是真人，也可以是本地第二个核心实例跑的 AI Boss，界面标“AI 虚拟玩家 · 不是真人”〔`CONTRACT.md` §6、§7〕。**AI 对手默认用 NN Boss**：`boss-b1_07630`（200,892 字节）内嵌于 `apps/web/src/content/models/embedded.json`，由 `apps/web/src/duel/aiOpponent.ts` 的 NN 分支装入 `MODEL_SLOT_BOSS`（`kind=1`），装不上或运行时被拒才回退脚本 Boss；AI 图鉴入口在 `apps/web/src/gallery/aiMatch.ts`。`tests/web/boss-model.mjs` 断言 `kind=1` 且哈希一致（该检查手动运行，未并入 `npm test`）〔`apps/web/src/duel/aiOpponent.ts`；`docs/final-sprint/training-log.md`〕。
 - **实时非对称**（一人当 Boss、一人控学生）：【待补：是否启动。按计划只有主线全部验收后才做〔`HANDOFF.md` §6 第 3 波 X〕】。
 
 ## 6. 工程质量
 
-- **黄金轨迹守门**：改动前录下 10 份原生快照轨迹（共 36,010 份快照）和 12 份 `sim` 输出；任何核心改动后新生成的轨迹必须与之逐字节相同〔`CONTRACT.md` §1；`HANDOFF.md` §3.3〕。`check-golden.sh` 结果 PASS = 46、FAIL = 0（2026-12-09 23:44 由母代理复跑确认，CTest 23/23）。
+- **黄金轨迹守门**：改动前录下 10 份原生快照轨迹（共 36,010 份快照）和 12 份 `sim` 输出；任何核心改动后新生成的轨迹必须与之逐字节相同〔`CONTRACT.md` §1；`HANDOFF.md` §3.3〕。本地守门脚本 `scripts/check-golden.sh`（快照共约 100 MB，放在被忽略的 `.sprint-logs/golden*`，未入库）结果 PASS = 46、FAIL = 0（2026-12-09 23:44 由母代理复跑确认，CTest 23/23）；可复核的机制是 `tests/web/compare-core.mjs` 与 `apps/sim` 的 12 组场景。
 - **数字核对**：`check_report_numbers.py` 119 条断言对 evidence / runs 文件逐条核对，不一致 0 条（2026-12-09 母代理重跑）。
 - **原生 / Wasm 对照、浏览器回归、服务器与平衡与训练测试（2026-12-09 23:44–23:55 本轮全部实测复核）**：`npm run build` 重跑 22 秒，单文件仍为 sha256 `b84bb56…`、2,503,891 字节（可复现，嵌入 Wasm 101,056 字节）；test:core 对照 36,010 tick、maxFloatDelta 0（容差 0.002）；原生 CTest 23/23；test:input 54 例 / 431 断言；test:browser 282 项；test:endless 单局 18 项检查（920 tick、3 次手动出招、0 拒绝）；test:mobile 18 + 326 项（另 mobile-input 35 例 / 585 断言，8 套设备配置、0 外链请求）；server 86 项；balance 165 项；train 133 项；test:monorepo 73 项全过（打包 752 文件、12 个许可证、zip 15,279,096 字节）。全部 exit 0。
 - **已知红灯如实记录**：test:monorepo 曾在交付物未同步时失败于“packaged standalone preserves the verified game bytes”；本次把 `demo/ustc-danmaku.html` 同步为构建产物（同为 `b84bb56…`、2,503,891 字节）后 73/73 通过。另：本机 shell 若设置 `NoDefaultCurrentDirectoryInExePath=1`，`cmd.exe` 的启动器检查会假失败，去掉该变量即通过，属环境而非仓库缺陷。
@@ -113,15 +113,15 @@
 
 - **附录 A 玩法与架构**：§2、§3 的完整版；档位模型哈希见 `CONTRACT.md` §6.1 与 `tiers.json`（t1 `s1_00080`、t2 `s1_00960`、t3 `s2_00400`、t4 `s2_02289`，提交 `286645c`）。
 - **附录 B 第一环**：B.1 学生两阶段（§4.1）；B.2 Boss 终评（§2 第 3 条与 `boss-final/tables.md`）；B.3 b2 / fresh / explore（§4.1 末条）；B.4 人格 Boss【待补】。
-- **附录 C 第二环**：C.1 方法（§4.2）；C.2 v7 全文（30 参数、sha256 `964672d6…`、局限四条）；C.3 自适应迭代（§4.2 运行中）；C.4 演练口径教训。
+- **附录 C 第二环**：C.1 方法（§4.2）；C.2 v7 全文（30 参数、sha256 `964672d6…`、局限四条）；C.3 自适应迭代（§4.2；3 轮后因振荡停止，v9 未发布）；C.4 演练口径教训。
 - **附录 D 工程质量**：§6 全文。
 - **附录 E AI 使用与纠错**：§7 全文。
 - **附录 F 第三环与真人数据**：F.1 方法与 AI 虚拟玩家结果（§4.3）；F.2 **真人对局 0 局**。图位 `human-*.png` 为占位，标明“AI 虚拟玩家 / n = 0”，**样本不足（< 30 局）不建模**〔`insight.md` §2.3 第 5 条〕。
-- **附录 G 图表清单与重跑命令**：19 张图（`docs/final-sprint/figures/`），`train-figures-manifest.json` 记录每张图源文件 sha256。重跑命令：`.venv/Scripts/python.exe tools/report/training_curves.py`、`balance_figures.py`、`insight_figures.py`、`human_placeholder.py`、`check_report_numbers.py`；证据归档 `archive_evidence.py`。
+- **附录 G 图表清单与重跑命令**：`docs/final-sprint/figures/` 共 23 张 PNG，`train-figures-manifest.json` 已登记全部 23 张的 sha256 与源文件。23 张中 19 张由四个脚本生成（`training_curves.py`、`balance_figures.py`、`insight_figures.py`、`human_placeholder.py`）；`balance-v7-shares.png`、`balance-v7-search.png` 由 `tools/balance/plot.py` 生成后改名（已复现，与提交文件逐字节一致）；`three-loops.png` 由 `three_loops.py` 生成；`balance-v7-objective.png` 是 bal7 证据的一次性历史图，绘图脚本未入库，数值可由 `evidence_v7.json` 的 `objective_before/after` 复核。这四张由 `register_figures.py` 补登。核对与归档：`.venv/Scripts/python.exe tools/report/check_report_numbers.py`（119 条）、`archive_evidence.py`。
 
 ## 9. 真人数据（单独一节）
 
-截至 2026-12-09：**真人对局 0 局**。试玩安排见 `docs/final-sprint/playtest-1210.md`（2026-12-10 晚，学生连接方式待用户确认：VPS 或本机局域网备用服务器）。
+截至 2026-12-09：**真人对局 0 局**。试玩安排见 `docs/final-sprint/playtest-1210.md`（2026-12-10 晚；已定走 VPS 线上 `http://82.47.146.198/`，本机服务器只作故障备用，已实测 6/6）。
 
 【待补：试玩组织时间、人数、局数；真人选招占比；真人画像分布；真人与 AI 虚拟玩家对比。真人局数少于 30 时不建真人模型，如实写“样本不足，不建模”。】
 
@@ -140,9 +140,9 @@
 ## 定稿前待办（定稿时删除本节）
 
 1. 拿到教师对报告和视频的要求后，调整篇幅与结构。
-2. adapt-main 三轮与僵局证据已入库（`9b28bd6` 及后续提交）：重跑 `balance_figures.py` 复核图，并核对 §2 第 6–7 条与 §4.2 的数字与 evidence 路径。
-3. 第 7–8 波与僵局证据均已入库（`eaec261`、`9b28bd6`）；定稿前跑一次 `archive_evidence.py` 确认 `MANIFEST.json` 与文件一致，adapt-main 三轮另需归档。
+2. adapt-main 三轮与僵局证据已入库；`balance_figures.py` 已按三轮重跑并同步图与清单（2026-12-10），§2 第 6–7 条与 §4.2 的数字经 `check_report_numbers.py` 119 条核对（0 不一致）。
+3. `archive_evidence.py` 已于 2026-12-10 重跑：483 个文件、7316 KB，清单与磁盘双向一致（10 个历史手工归档文件不在此清单，见 `evidence/README.md`）。
 4. `check-golden.sh`（46 / 0）与全部测试已于 2026-12-09 23:44–23:55 复跑并写入 §6；交付物已同步（`e558d06`），只剩 Pages 发布待用户批准。
 5. 第 3 天真人导出后，`human_placeholder.py --export` 重跑并改写附录 F.2。
-6. 确认 `apps/web/src/duel/aiOpponent.ts` 的 NN 分支路径与内嵌状态（§5）。
+6. 已核对（2026-12-10）：NN 分支可达、内嵌 `boss-b1_07630`、`kind=1`；报告 §5 已按代码改写。
 7. 三位同学的贡献表与“人工做的部分”。

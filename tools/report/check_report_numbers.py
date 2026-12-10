@@ -1,7 +1,7 @@
 """核对 report-draft.md 抽查的数字与证据文件是否一致。
 
 每条断言 = (标签, 证据文件, 从证据算出的值, 报告里写的值)。证据优先取 docs/final-sprint/evidence/ 下的入库路径；
-只存在于 runs/ 的（adapt-main、诊断日志全量 log.csv）取 runs/ 路径并标“待归档”。
+已归档的（adapt-main）优先取 evidence/ 路径；只存在于 runs/ 的（诊断日志全量 log.csv）取 runs/ 路径并标“待归档”。
 另外把“报告里写的值”（字符串）在 report-draft.md 全文里搜一遍，没找到只提示（不算证据不一致）。
 
 用法：.venv/Scripts/python.exe tools/report/check_report_numbers.py [--draft PATH] [--json OUT]
@@ -185,17 +185,23 @@ def main() -> None:
     add("Boss 模型 sha256 前 8 位", p, sha256_file(p)[:8], "4e3179c7")
     add("Boss 模型字节数", p, p.stat().st_size, 200892)
 
-    # 13 自适应迭代（运行目录，待归档；只读）
-    p = RUNS_BAL / "adapt-main/round-01/converge.json"
+    # 13 自适应迭代（已归档到 evidence/balance/adapt-main；未归档时退回运行目录并标“待归档”）
+    p = EV / "balance/adapt-main/round-01/converge.json"
+    pend = not p.exists()
+    if pend:
+        p = RUNS_BAL / "adapt-main/round-01/converge.json"
     if p.exists():
         c = J(p)
-        add("adapt-main 第 1 轮 NN 失衡指数", p, f"{c['imbalance_nn']:.4f}", "0.7153", pending=True)
-        add("adapt-main 第 1 轮 混合池失衡指数", p, f"{c['imbalance_pool']:.4f}", "0.1518", pending=True)
-    p = RUNS_BAL / "adapt-main/round-01/eval.json"
+        add("adapt-main 第 1 轮 NN 失衡指数", p, f"{c['imbalance_nn']:.4f}", "0.7153", pending=pend)
+        add("adapt-main 第 1 轮 混合池失衡指数", p, f"{c['imbalance_pool']:.4f}", "0.1518", pending=pend)
+    p = EV / "balance/adapt-main/round-01/eval.json"
+    pend = not p.exists()
+    if pend:
+        p = RUNS_BAL / "adapt-main/round-01/eval.json"
     if p.exists():
         pat = J(p)["nn"]["overall"]["patterns"]
-        add("b2 NN（v7）课表 每百能量击倒", p, f"{pat['course']['kills_per_100_energy']:.2f}", "1.06", pending=True)
-        add("b2 NN（v7）淋浴 每百能量击倒", p, f"{pat['shower']['kills_per_100_energy']:.2f}", "1.60", pending=True)
+        add("b2 NN（v7）课表 每百能量击倒", p, f"{pat['course']['kills_per_100_energy']:.2f}", "1.06", pending=pend)
+        add("b2 NN（v7）淋浴 每百能量击倒", p, f"{pat['shower']['kills_per_100_energy']:.2f}", "1.60", pending=pend)
 
     # 15 僵局诊断与修复（已归档：docs/final-sprint/evidence/train/stalemate-*）
     p = EV / "train/stalemate-matrix/matrix.json"
