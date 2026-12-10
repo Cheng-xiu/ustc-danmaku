@@ -1,0 +1,18 @@
+== b1_07630 econ=False boss_kind=model boss_model_hash=3073173865 model=apps/web/src/content/models/boss-b1_07630.udnn seeds=16 max_ticks=36000 feature_version=1
+  t0 hash=1658368999 games=16 dead=16 med_kills=87.5 P(>=124)=3/16 use%=0.0/23.0/0.0/77.0 energy%=0.0/16.4/0.0/83.6 paid/use=-/54.0/-/82.0 idle_full=0.003
+  t2 hash=3097576795 games=16 dead=6 med_kills=44.5 P(>=124)=0/16 use%=0.0/85.2/0.0/14.8 energy%=0.0/79.1/0.0/20.9 paid/use=-/54.0/-/82.0 idle_full=0.006
+== smoke_warm econ=False boss_kind=model boss_model_hash=2743676859 model=tools/train/runs/boss-p3-smoke/models/boss_last.udnn seeds=16 max_ticks=36000 feature_version=1
+  t0 hash=1658368999 games=16 dead=16 med_kills=71 P(>=124)=1/16 use%=0.0/24.0/0.0/76.0 energy%=0.0/17.2/0.0/82.8 paid/use=-/54.0/-/82.0 idle_full=0.002
+  t2 hash=3097576795 games=16 dead=10 med_kills=45 P(>=124)=0/16 use%=0.0/78.8/0.0/21.2 energy%=0.0/71.0/0.0/29.0 paid/use=-/54.0/-/82.0 idle_full=0.007
+== smoke_cold econ=False boss_kind=model boss_model_hash=2818772563 model=tools/train/runs/boss-p3-smoke-cold/models/boss_last.udnn seeds=16 max_ticks=36000 feature_version=1
+  t0 hash=1658368999 games=16 dead=13 med_kills=2 P(>=124)=0/16 use%=98.7/0.0/1.3/0.0 energy%=99.5/0.0/0.5/0.0 paid/use=35.0/-/13.0/- idle_full=0.000
+  t2 hash=3097576795 games=16 dead=16 med_kills=0 P(>=124)=0/16 use%=59.2/0.0/40.8/0.0 energy%=79.6/0.0/20.4/0.0 paid/use=35.0/-/13.0/- idle_full=0.000
+== b1_07630 econ=True boss_kind=model boss_model_hash=3073173865 model=apps/web/src/content/models/boss-b1_07630.udnn seeds=16 max_ticks=36000 feature_version=1
+  t0 hash=432822035 games=16 dead=16 med_kills=64.5 P(>=124)=3/16 use%=0.0/29.7/0.0/70.3 energy%=0.0/24.3/0.0/75.7 paid/use=-/66.7/-/87.8 idle_full=0.002
+  t2 hash=2714364079 games=16 dead=14 med_kills=16 P(>=124)=0/16 use%=0.0/87.7/0.0/12.3 energy%=0.0/86.8/0.0/13.2 paid/use=-/78.7/-/85.2 idle_full=0.000
+== smoke_warm econ=True boss_kind=model boss_model_hash=2743676859 model=tools/train/runs/boss-p3-smoke/models/boss_last.udnn seeds=16 max_ticks=36000 feature_version=1
+  t0 hash=432822035 games=16 dead=16 med_kills=68 P(>=124)=1/16 use%=0.0/31.0/0.0/69.0 energy%=0.0/25.3/0.0/74.7 paid/use=-/65.3/-/86.6 idle_full=0.000
+  t2 hash=2714364079 games=16 dead=14 med_kills=15.5 P(>=124)=0/16 use%=0.0/75.7/0.0/24.3 energy%=0.0/73.7/0.0/26.3 paid/use=-/76.1/-/84.7 idle_full=0.000
+== smoke_cold econ=True boss_kind=model boss_model_hash=2818772563 model=tools/train/runs/boss-p3-smoke-cold/models/boss_last.udnn seeds=16 max_ticks=36000 feature_version=1
+  t0 hash=432822035 games=16 dead=16 med_kills=2.5 P(>=124)=0/16 use%=77.3/12.7/10.1/0.0 energy%=80.2/16.6/3.2/0.0 paid/use=46.4/58.7/14.1/- idle_full=0.000
+  t2 hash=2714364079 games=16 dead=16 med_kills=0 P(>=124)=0/16 use%=33.3/0.0/66.7/0.0 energy%=53.6/0.0/46.4/0.0 paid/use=41.6/-/18.0/- idle_full=0.000

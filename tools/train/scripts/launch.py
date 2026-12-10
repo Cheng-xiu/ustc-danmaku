@@ -26,7 +26,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe") if os.name == "nt" else sys.executable
+_VENV_PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
+# 仓库根有 .venv 时行为不变；git 工作树（如经济 v2 的 D:/ustc-danmaku-econ）没有 .venv，可用 DMK_TRAIN_PYTHON 指定解释器，
+# 否则回退到运行本脚本的解释器（原来会直接因找不到 .venv 而失败）。
+PY = os.environ.get("DMK_TRAIN_PYTHON") or (
+    _VENV_PY if os.name == "nt" and os.path.exists(_VENV_PY) else sys.executable)
 LIB_NAME = "danmaku_env.dll" if os.name == "nt" else "libdanmaku_env.so"
 
 DETACHED_PROCESS = 0x00000008

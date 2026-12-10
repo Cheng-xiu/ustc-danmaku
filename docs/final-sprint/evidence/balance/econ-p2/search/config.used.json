@@ -1,0 +1,115 @@
+{
+ "data_source": "AI virtual players (danmaku_eval: casual/skilled script Boss x t0 script / t1 model students), not human data",
+ "plan": "docs/final-sprint/economy-v2-plan.md §5 P2；docs/final-sprint/economy-v2-spec.md §10",
+ "base": {
+  "file": "docs/final-sprint/evidence/balance/v7/patch_v7.json",
+  "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+  "version": 7,
+  "name": "教学改革第 1 版",
+  "n_params": 30,
+  "params_key": "b4d9e1cb66a1bf3b",
+  "contract_sha16_match": true,
+  "web_patch": {
+   "file": "apps/web/src/content/patch.json",
+   "version": 7,
+   "params_equal": true
+  },
+  "costs": {
+   "ring": 35,
+   "course": 54,
+   "mine": 13,
+   "shower": 82
+  }
+ },
+ "base_params": {
+  "ring.cost": 35,
+  "ring.windup_ticks": 40,
+  "ring.bullet_speed": 390.0,
+  "ring.wave_count": 3,
+  "ring.manual_shots_per_wave": 27,
+  "course.cost": 54,
+  "course.windup_ticks": 90,
+  "course.bullet_speed": 200.0,
+  "course.manual_shots_per_wave": 21,
+  "course.lane_spread_px": 133.0,
+  "mine.cost": 13,
+  "mine.windup_ticks": 12,
+  "mine.bullet_speed": 400.0,
+  "mine.wave_count": 4,
+  "mine.manual_shots_per_wave": 12,
+  "mine.manual_arc_span_deg": 57.0,
+  "mine.spawn_safety_radius": 150.0,
+  "shower.cost": 82,
+  "shower.windup_ticks": 120,
+  "shower.wave_count": 4,
+  "shower.corridor_width": 155.0,
+  "perk.energy_regen.magnitude": 0.17,
+  "perk.energy_max.magnitude": 32.0,
+  "perk.boss_heal.magnitude": 2.0,
+  "perk.quick_windup.magnitude": 0.2,
+  "perk.course_tight.magnitude": 0.12,
+  "perk.shower_wave.magnitude": 2.0,
+  "perk.bullet_speed.magnitude": 0.07,
+  "perk.boss_invuln.magnitude": 0.14,
+  "perk.kill_refund.magnitude": 1.0
+ },
+ "patch_version": 7,
+ "seeds": 192,
+ "first_seed": 1,
+ "max_ticks": 36000,
+ "proxies": [
+  "casual",
+  "skilled"
+ ],
+ "tiers": [
+  "t0",
+  "t1"
+ ],
+ "search_costs": false,
+ "search_keys": [
+  "econ.ring.escalation_permille",
+  "econ.course.escalation_permille",
+  "econ.mine.escalation_permille",
+  "econ.shower.escalation_permille",
+  "econ.cost_cap_margin_permille",
+  "perk.energy_regen.magnitude",
+  "perk.energy_max.magnitude"
+ ],
+ "search_keys_note": "规划 P2 键集：4 个 α + 封顶余量 + 加课/扩招幅度；四招基础费冻结在 v7",
+ "eval_exe": "build/econ-p2-bin/danmaku_eval.exe",
+ "eval_exe_sha256": "24ee778169bb29e11a6e7f41c252374c14d03e0519bad34fc4c94aa751e09e83",
+ "objective": {
+  "version": 2,
+  "share_band": [
+   0.2,
+   0.3
+  ],
+  "energy_share_factor": 0.3,
+  "kills_per_game_tolerance": 0.05,
+  "pooled_kills_tolerance": 0.05,
+  "p37_tolerance": 0.05,
+  "noise_z": 2.0,
+  "sat_patterns_median_max": 2,
+  "idle_tolerance": 0.05,
+  "no_energy_tolerance": 0.05,
+  "casts_per_min_drop_tolerance": 0.5,
+  "energy_per_min_drop_tolerance": 0.15,
+  "weights": {
+   "share": 1.0,
+   "guard": 10.0,
+   "violation": 10.0
+  },
+  "infeasible_offset": 200.0
+ },
+ "search": {
+  "popsize": 12,
+  "sigma0": 0.25,
+  "seed": 1
+ },
+ "smoke": false,
+ "_cma_version": "4.6.0",
+ "threads_last_run": {
+  "threads": 16,
+  "per_job_threads": 4
+ }
+}

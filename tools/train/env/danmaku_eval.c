@@ -260,6 +260,13 @@ typedef struct GameResult {
     uint32_t perk_picks;
     uint32_t deployed;
     DemoRunStats stats;
+    /* 经济系统 v2 只读诊断（economy-v2-spec §10）：不参与对局，只在每 tick 结束后读核心访问器 */
+    uint32_t uses[DEMO_PATTERN_COUNT];          /* 局末 world->ext.pattern_uses */
+    uint32_t saturated[DEMO_PATTERN_COUNT];     /* 被接受时已顶格的出招次数：a>0 且 c0+⌊c0·a·u/1000⌋ ≥ max(c0, 封顶) */
+    int32_t first_saturated_tick[DEMO_PATTERN_COUNT]; /* 首次顶格出招那一 tick 结束后的 w->tick；-1 = 本局未顶格 */
+    int32_t final_cost_now[DEMO_PATTERN_COUNT]; /* 局末 world_pattern_cost_now */
+    int32_t final_cost_base[DEMO_PATTERN_COUNT];/* 局末强化后基础费 cfg.patterns[p].cost */
+    int32_t energy_max_end;                     /* 局末 world_energy_max_now */
 } GameResult;
 
 static int cmp_double(const void *a, const void *b) {
@@ -384,6 +391,11 @@ static void run_game(const DemoConfig *cfg, uint64_t seed, int32_t boss_kind, co
     }
     BossAiState st;
     boss_ai_init(&st, seed); /* 与桥接 demo_reset_sized 相同 */
+    uint32_t prev_uses[DEMO_PATTERN_COUNT];
+    for (int p = 0; p < DEMO_PATTERN_COUNT; ++p) {
+        prev_uses[p] = w->ext.pattern_uses[p];
+        r->first_saturated_tick[p] = -1;
+    }
     while (w->status == DEMO_STATUS_RUNNING && !w->truncated) {
         BossInput in;
         DemoExtInput ext;
@@ -396,7 +408,30 @@ static void run_game(const DemoConfig *cfg, uint64_t seed, int32_t boss_kind, co
         if (ext.perk_choice > DEMO_PERK_OFFER_SIZE) ext.perk_choice = 0u;
         ext.reinforce_add = 0u;
         world_step_ex(w, &in, &ext, NULL);
+        /* 只读诊断：本 tick 新接受的出招是否已顶格。强化选择在同 tick 出招之前生效（world.c 步骤 0），
+         * 之后本 tick 不再改基础费与上限，所以 tick 结束后的 c0 与封顶就是出招时的值；
+         * 实付按“+1 之前”的次数 u 计价（spec §2.4）。 */
+        for (int p = 0; p < DEMO_PATTERN_COUNT; ++p) {
+            const uint32_t now = w->ext.pattern_uses[p];
+            for (uint32_t u = prev_uses[p]; u < now; ++u) {
+                const int64_t a = w->cfg.ext.cost_escalation_permille[p];
+                const int64_t c0 = w->cfg.patterns[p].cost;
+                int64_t cap = world_pattern_cost_cap_now(w);
+                if (cap < c0) cap = c0;
+                if (a > 0 && c0 + (c0 * a * (int64_t)u) / 1000 >= cap) {
+                    r->saturated[p]++;
+                    if (r->first_saturated_tick[p] < 0) r->first_saturated_tick[p] = w->tick;
+                }
+            }
+            prev_uses[p] = now;
+        }
     }
+    for (int p = 0; p < DEMO_PATTERN_COUNT; ++p) {
+        r->uses[p] = w->ext.pattern_uses[p];
+        r->final_cost_now[p] = world_pattern_cost_now(w, (DemoPattern)p);
+        r->final_cost_base[p] = w->cfg.patterns[p].cost;
+    }
+    r->energy_max_end = world_energy_max_now(w);
     r->ticks = w->tick;
     r->kills = w->students_defeated;
     r->boss_dead = w->status == DEMO_STATUS_BOSS_LOSE;
@@ -708,7 +743,10 @@ int main(int argc, char **argv) {
                        "\"deployed\": %u, \"accepted\": [%u, %u, %u, %u], "
                        "\"energy\": [%u, %u, %u, %u], "
                        "\"rejected\": {\"no_energy\": [%u, %u, %u, %u], \"busy\": [%u, %u, %u, %u], "
-                       "\"geometry\": [%u, %u, %u, %u], \"no_target\": [%u, %u, %u, %u]}}%s\n",
+                       "\"geometry\": [%u, %u, %u, %u], \"no_target\": [%u, %u, %u, %u]}, "
+                       "\"uses\": [%u, %u, %u, %u], \"saturated\": [%u, %u, %u, %u], "
+                       "\"first_saturated_tick\": [%d, %d, %d, %d], \"final_cost_now\": [%d, %d, %d, %d], "
+                       "\"final_cost_base\": [%d, %d, %d, %d], \"energy_max_end\": %d}%s\n",
                     (unsigned long long)g->seed, g->ticks, g->kills, g->boss_dead ? "true" : "false",
                     g->truncated ? "true" : "false", g->gpa_hundredths / 100.0, g->boss_hits, g->perk_picks,
                     g->deployed, g->stats.pattern[0].accepted, g->stats.pattern[1].accepted,
@@ -723,6 +761,13 @@ int main(int argc, char **argv) {
                     g->stats.pattern[2].rejected_geometry, g->stats.pattern[3].rejected_geometry,
                     g->stats.pattern[0].rejected_no_target, g->stats.pattern[1].rejected_no_target,
                     g->stats.pattern[2].rejected_no_target, g->stats.pattern[3].rejected_no_target,
+                    g->uses[0], g->uses[1], g->uses[2], g->uses[3],
+                    g->saturated[0], g->saturated[1], g->saturated[2], g->saturated[3],
+                    g->first_saturated_tick[0], g->first_saturated_tick[1], g->first_saturated_tick[2],
+                    g->first_saturated_tick[3],
+                    g->final_cost_now[0], g->final_cost_now[1], g->final_cost_now[2], g->final_cost_now[3],
+                    g->final_cost_base[0], g->final_cost_base[1], g->final_cost_base[2], g->final_cost_base[3],
+                    g->energy_max_end,
                     s + 1 < n_seeds ? "," : "");
         }
         fprintf(o, "      ]\n    }%s\n", t + 1 < n_tiers ? "," : "");

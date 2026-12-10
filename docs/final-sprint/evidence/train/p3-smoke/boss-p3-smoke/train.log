@@ -1,0 +1,15 @@
+[eval @0] return=50.6648 length=1163.6 kills=33.062 ticks=6980.844 boss_dead=0.219 truncated=0.781 boss_hits=4.219 student_hits=102.344 gpa=2.579 deployed=37.031 perk_picks=2.969 use_ring=0.000 use_course=5.375 use_mine=0.000 use_shower=10.875 energy_ring=0.000 energy_course=0.276 energy_mine=0.000 energy_shower=0.724 kills_per_100_energy=2.588 reject_rate=0.000 boss_preset=0.000
+[upd 1/12] steps=131072 ret=nan len=nan ent=3.295 kl=0.0038  sps=37161
+[upd 2/12] steps=262144 ret=nan len=nan ent=2.996 kl=0.0032  sps=40579
+[upd 3/12] steps=393216 ret=-3.8000 len=288.0 ent=2.974 kl=0.0034  sps=41684
+[upd 4/12] steps=524288 ret=6.5887 len=465.7 ent=2.945 kl=0.0031  sps=40690
+[upd 5/12] steps=655360 ret=5.2173 len=591.9 ent=2.873 kl=0.0030  sps=40228
+[upd 6/12] steps=786432 ret=5.2447 len=695.6 ent=2.789 kl=0.0032 eval=51.5499 sps=39939
+[upd 7/12] steps=917504 ret=13.7867 len=831.9 ent=2.638 kl=0.0026  sps=37831
+[upd 8/12] steps=1048576 ret=19.4733 len=921.3 ent=2.449 kl=0.0025  sps=38378
+[upd 9/12] steps=1179648 ret=28.8170 len=1085.2 ent=2.357 kl=0.0022  sps=38479
+[upd 10/12] steps=1310720 ret=28.1421 len=1199.9 ent=3.187 kl=0.0017  sps=38163
+[upd 11/12] steps=1441792 ret=4.7980 len=697.5 ent=3.409 kl=0.0012  sps=38559
+[upd 12/12] steps=1572864 ret=nan len=nan ent=3.330 kl=0.0009 eval=52.9958 sps=38809
+评估回报 前 50.6648 -> 后 52.9958；存活时间/指标：{'return': 50.6648, 'length': 1163.5625, 'episodes': 32.0, 'kills': 33.0625, 'ticks': 6980.8438, 'boss_dead': 0.2188, 'truncated': 0.7812, 'boss_hits': 4.2188, 'student_hits': 102.3438, 'gpa': 2.5794, 'deployed': 37.0312, 'perk_picks': 2.9688, 'use_ring': 0.0, 'use_course': 5.375, 'use_mine': 0.0, 'use_shower': 10.875, 'energy_ring': 0.0, 'energy_course': 0.2764, 'energy_mine': 0.0, 'energy_shower': 0.7236, 'kills_per_100_energy': 2.5882, 'reject_rate': 0.0, 'boss_preset': 0.0} -> {'return': 52.9958, 'length': 1163.9688, 'episodes': 32.0, 'kills': 34.4062, 'ticks': 6983.4375, 'boss_dead': 0.1562, 'truncated': 0.8438, 'boss_hits': 4.3125, 'student_hits': 106.4062, 'gpa': 2.6047, 'deployed': 37.4688, 'perk_picks': 3.0, 'use_ring': 0.0, 'use_course': 4.625, 'use_mine': 0.0, 'use_shower': 11.625, 'energy_ring': 0.0, 'energy_course': 0.2361, 'energy_mine': 0.0, 'energy_shower': 0.7639, 'kills_per_100_energy': 2.6741, 'reject_rate': 0.0, 'boss_preset': 0.0}
+产物目录：tools/train/runs/boss-p3-smoke

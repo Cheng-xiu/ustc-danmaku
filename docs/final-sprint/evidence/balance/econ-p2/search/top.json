@@ -1,0 +1,4170 @@
+{
+ "data_source": "AI virtual players (danmaku_eval: casual/skilled script Boss x t0 script / t1 model students), not human data",
+ "seeds": {
+  "first": 1,
+  "count": 192
+ },
+ "max_ticks": 36000,
+ "generations_done": 28,
+ "search_keys": [
+  "econ.ring.escalation_permille",
+  "econ.course.escalation_permille",
+  "econ.mine.escalation_permille",
+  "econ.shower.escalation_permille",
+  "econ.cost_cap_margin_permille",
+  "perk.energy_regen.magnitude",
+  "perk.energy_max.magnitude"
+ ],
+ "search_costs": false,
+ "baseline_total": 0.45327432883364477,
+ "baseline_terms": {
+  "share": 0.45327432883364477,
+  "guard": 0.0,
+  "violation": 0.0
+ },
+ "objective_config": {
+  "version": 2,
+  "share_band": [
+   0.2,
+   0.3
+  ],
+  "energy_share_factor": 0.3,
+  "kills_per_game_tolerance": 0.05,
+  "pooled_kills_tolerance": 0.05,
+  "p37_tolerance": 0.05,
+  "noise_z": 2.0,
+  "sat_patterns_median_max": 2,
+  "idle_tolerance": 0.05,
+  "no_energy_tolerance": 0.05,
+  "casts_per_min_drop_tolerance": 0.5,
+  "energy_per_min_drop_tolerance": 0.15,
+  "weights": {
+   "share": 1.0,
+   "guard": 10.0,
+   "violation": 10.0
+  },
+  "infeasible_offset": 200.0
+ },
+ "unique_candidates": 336,
+ "feasible_candidates": 145,
+ "feasible_better_than_v7": 23,
+ "share_floor_note": "脚本 Boss 下金矿次数占比在全部搜索区间（含 --search-costs 角点）实测 0.35–0.46（64 种子角点探针），四招全部进 [20%,30%] 不可达，share 有正的下限；可行域（Boss 强度钉在 v7）内的可达下限以本次搜索结果为准。",
+ "note": "搜索期口径（max_ticks 36000）；须用 10 分钟（max_ticks 36000）与另一组种子复评：python tools/balance/longrun.py --params <top-k.patch.json> --no-cost-check --proxies casual skilled --tiers t0 t1 --max-ticks 36000 --first-seed <留出起点>。feasible=false 的候选违反 Boss 强度或顶格约束，不能作为候选补丁。",
+ "candidates": [
+  {
+   "rank": 1,
+   "params_key": "40a84a8e3ec0a709",
+   "gen": 26,
+   "idx": 10,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 88.0,
+    "econ.course.escalation_permille": 3.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 0.0,
+    "perk.energy_max.magnitude": 41.0,
+    "perk.energy_regen.magnitude": 0.29
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 88,
+    "econ.course.escalation_permille": 3,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 41.0,
+    "perk.energy_regen.magnitude": 0.29,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.00020475712749523645,
+      "energy_per_min_drop": -0.00032497356346006256,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.01989429999999999,
+      "kills_per_game_delta": -0.007442989864864913,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.003969879940338372,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.036458333333333315,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10865683684957224,
+      "share_energy": 0.07910325365517289,
+      "share_use": 0.08492586075302037,
+      "survival_mean_delta": -0.0034869527081353713,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": 0.003473948606599664,
+      "energy_per_min_drop": -0.002257475115792662,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0072517,
+      "kills_per_game_delta": 0.01637733377006212,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": 0.0006730174753959428,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11659187627969993,
+      "share_energy": 0.03664902919511169,
+      "share_use": 0.10559716752116642,
+      "survival_mean_delta": 0.01706183415800866,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.004530072408599706,
+      "energy_per_min_drop": -0.0016594304295702855,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.023875599999999997,
+      "kills_per_game_delta": 0.051923116204015685,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.0063046243392475,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.05208333333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.10016746565510133,
+      "share_energy": 0.07262304254308938,
+      "share_use": 0.07838055289217452,
+      "survival_mean_delta": 0.045332686307311576,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": 0.003670345897265337,
+      "energy_per_min_drop": -0.0025524412239301686,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.010460500000000005,
+      "kills_per_game_delta": -0.002048247610377807,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": -0.006650855611666673,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.057291666666666685,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12142643498209252,
+      "share_energy": 0.0356523962954139,
+      "share_use": 0.11073071609346835,
+      "survival_mean_delta": -0.00864162899534715,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.014702303124708771,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.44684261376646606,
+     "violation": 0.0
+    },
+    "total": 0.44684261376646606,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.44684261376646606,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7314,
+      738,
+      6443,
+      989
+     ],
+     "avg_paid": [
+      35.0,
+      54.05691056910569,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.443480464553872,
+     "config_hash": 3939589919,
+     "energy": [
+      255990,
+      39894,
+      83759,
+      81098
+     ],
+     "energy_per_min": 608.3150111546769,
+     "energy_share": [
+      0.5556049928267726,
+      0.08658660722618565,
+      0.18179193950614336,
+      0.17601646044089847
+     ],
+     "games": 192,
+     "idle_ratio": 0.095964,
+     "kills_median": 89.5,
+     "kills_per_game": 97.93229166666667,
+     "kills_per_min": 24.825546575497707,
+     "kills_sd": 51.36218006063992,
+     "kills_total": 18803,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.25,
+     "p_gpa37_upper": 0.25,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 236.68914930555556,
+     "survival_median_sec": 217.88333333333333,
+     "truncated": 0,
+     "use_share": [
+      0.472358563678636,
+      0.04766210281580987,
+      0.41610694910875745,
+      0.0638723843967967
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      8750,
+      964,
+      13878,
+      1805
+     ],
+     "avg_paid": [
+      35.0,
+      54.155601659751035,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 173,
+     "casts_per_min": 21.648281369979067,
+     "config_hash": 347558363,
+     "energy": [
+      306250,
+      52206,
+      180414,
+      148010
+     ],
+     "energy_per_min": 585.4932278383754,
+     "energy_share": [
+      0.4458566270673189,
+      0.07600454227812718,
+      0.2626572327044025,
+      0.2154815979501514
+     ],
+     "games": 192,
+     "idle_ratio": 0.0741885,
+     "kills_median": 60.0,
+     "kills_per_game": 64.64583333333333,
+     "kills_per_min": 10.579929454824592,
+     "kills_sd": 26.788321136375,
+     "kills_total": 12412,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.005208333333333333,
+     "p_gpa37_upper": 0.09895833333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 366.61397569444443,
+     "survival_median_sec": 351.39166666666665,
+     "truncated": 19,
+     "use_share": [
+      0.3445288813639406,
+      0.03795723904398157,
+      0.5464424932078592,
+      0.0710713863842186
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17545,
+      1861,
+      14234,
+      2809
+     ],
+     "avg_paid": [
+      35.0,
+      54.394411606663084,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 81,
+     "casts_per_min": 21.373307716803236,
+     "config_hash": 3939589919,
+     "energy": [
+      614075,
+      101228,
+      185042,
+      230338
+     ],
+     "energy_per_min": 663.0205407324819,
+     "energy_share": [
+      0.5431009398743945,
+      0.08952818782983382,
+      0.16365506512435404,
+      0.20371580717141763
+     ],
+     "games": 192,
+     "idle_ratio": 0.109008,
+     "kills_median": 289.5,
+     "kills_per_game": 268.2239583333333,
+     "kills_per_min": 30.198468383430267,
+     "kills_sd": 64.5279077944698,
+     "kills_total": 51499,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.953125,
+     "p_gpa37_upper": 0.953125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 532.9223090277777,
+     "survival_median_sec": 600.0,
+     "truncated": 111,
+     "use_share": [
+      0.48135751323767456,
+      0.05105764218497078,
+      0.3905182583884331,
+      0.07706658618892151
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14534,
+      1671,
+      23824,
+      2841
+     ],
+     "avg_paid": [
+      35.0,
+      54.34230999401556,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 34,
+     "casts_per_min": 23.415349971726858,
+     "config_hash": 347558363,
+     "energy": [
+      508690,
+      90806,
+      309712,
+      232962
+     ],
+     "energy_per_min": 623.8467524424368,
+     "energy_share": [
+      0.44537152963219134,
+      0.07950305120953974,
+      0.27116103557263804,
+      0.20396438358563085
+     ],
+     "games": 192,
+     "idle_ratio": 0.0450619,
+     "kills_median": 119.0,
+     "kills_per_game": 114.19270833333333,
+     "kills_per_min": 11.975310196643605,
+     "kills_sd": 19.171086871421693,
+     "kills_total": 21925,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2916666666666667,
+     "p_gpa37_upper": 0.828125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 572.1407118055555,
+     "survival_median_sec": 600.0,
+     "truncated": 158,
+     "use_share": [
+      0.339024959178913,
+      0.03897830650804759,
+      0.5557266153487287,
+      0.0662701189643107
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-1.patch.json"
+  },
+  {
+   "rank": 2,
+   "params_key": "0b86250f946408b0",
+   "gen": 26,
+   "idx": 1,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 1.0,
+    "econ.course.escalation_permille": 1.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 14.0,
+    "perk.energy_max.magnitude": 32.0,
+    "perk.energy_regen.magnitude": 0.28
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 1,
+    "econ.course.escalation_permille": 1,
+    "econ.shower.escalation_permille": 14,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 32.0,
+    "perk.energy_regen.magnitude": 0.28,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": 0.000374295644450684,
+      "energy_per_min_drop": -0.0075016192450914065,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0148403,
+      "kills_per_game_delta": 0.0027977195945945166,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.000665364614427455,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.01041666666666663,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10817317369252807,
+      "share_energy": 0.07725802952994135,
+      "share_use": 0.08499576483354568,
+      "survival_mean_delta": 0.0034653899568746205,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": -0.005076488663194434,
+      "energy_per_min_drop": -0.011896863316134043,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.006894499999999998,
+      "kills_per_game_delta": 0.01645922043891268,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.004502080479589665,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.010416666666666668,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11851763007684751,
+      "share_energy": 0.03715081246037623,
+      "share_use": 0.10737238633873464,
+      "survival_mean_delta": 0.011903549222729293,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.008077923973308754,
+      "energy_per_min_drop": -0.02303871390841672,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.018165600000000004,
+      "kills_per_game_delta": 0.015850644443082818,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -5.0157602946132585e-05,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.02083333333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.0993148145603607,
+      "share_energy": 0.06882683453930397,
+      "share_use": 0.07866676419856952,
+      "survival_mean_delta": 0.01579969436534001,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": -0.002144120334783395,
+      "energy_per_min_drop": -0.01804826300732043,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0099432,
+      "kills_per_game_delta": -0.009512972234865691,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": 0.003992961927018701,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12108043763053264,
+      "share_energy": 0.03052161141110707,
+      "share_use": 0.11192395420720051,
+      "survival_mean_delta": -0.00554213986130736,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.006398653060431081,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.44708605596026896,
+     "violation": 0.0
+    },
+    "total": 0.44708605596026896,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.44708605596026896,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7379,
+      760,
+      6465,
+      979
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      85.7344228804903
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.43164503391143,
+     "config_hash": 3353454634,
+     "energy": [
+      258265,
+      41040,
+      84045,
+      83934
+     ],
+     "energy_per_min": 612.6792541889411,
+     "energy_share": [
+      0.5526938649729073,
+      0.08782667499850198,
+      0.17985850146805796,
+      0.17962095856053278
+     ],
+     "games": 192,
+     "idle_ratio": 0.09091,
+     "kills_median": 89.0,
+     "kills_per_game": 98.94270833333333,
+     "kills_per_min": 24.907909947328204,
+     "kills_sd": 51.868943913144506,
+     "kills_total": 18997,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2760416666666667,
+     "p_gpa37_upper": 0.2760416666666667,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 238.3404513888889,
+     "survival_median_sec": 217.88333333333333,
+     "truncated": 0,
+     "use_share": [
+      0.4735288455368029,
+      0.048771096707950976,
+      0.41487518449592503,
+      0.06282487325932105
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      8902,
+      1034,
+      13933,
+      1616
+     ],
+     "avg_paid": [
+      35.0,
+      54.004835589941976,
+      13.0,
+      87.51794554455445
+     ],
+     "boss_dead": 180,
+     "casts_per_min": 21.83402891927197,
+     "config_hash": 4063026538,
+     "energy": [
+      311570,
+      55841,
+      181129,
+      141429
+     ],
+     "energy_per_min": 591.1243123170948,
+     "energy_share": [
+      0.4515710126107115,
+      0.08093262161053613,
+      0.26251759137004704,
+      0.20497877440870532
+     ],
+     "games": 192,
+     "idle_ratio": 0.0738313,
+     "kills_median": 61.0,
+     "kills_per_game": 64.65104166666667,
+     "kills_per_min": 10.634718500095074,
+     "kills_sd": 26.86129687390882,
+     "kills_total": 12413,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.015625,
+     "p_gpa37_upper": 0.06770833333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0011771630370806356,
+     "saturated": [
+      0,
+      0,
+      0,
+      30
+     ],
+     "survival_mean_sec": 364.75460069444443,
+     "survival_median_sec": 364.025,
+     "truncated": 12,
+     "use_share": [
+      0.3493035118697273,
+      0.04057288601137924,
+      0.5467137531881499,
+      0.06340984893074357
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17119,
+      1849,
+      13623,
+      2702
+     ],
+     "avg_paid": [
+      35.0,
+      54.00054083288264,
+      13.0,
+      91.07290895632865
+     ],
+     "boss_dead": 92,
+     "casts_per_min": 21.297133318035065,
+     "config_hash": 3353454634,
+     "energy": [
+      599165,
+      99847,
+      177099,
+      246079
+     ],
+     "energy_per_min": 677.1719615268119,
+     "energy_share": [
+      0.5339247364528289,
+      0.08897512898885215,
+      0.157815521435764,
+      0.219284613122555
+     ],
+     "games": 192,
+     "idle_ratio": 0.103298,
+     "kills_median": 286.0,
+     "kills_per_game": 259.0260416666667,
+     "kills_per_min": 30.01077639491791,
+     "kills_sd": 71.91042133676868,
+     "kills_total": 49733,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.921875,
+     "p_gpa37_upper": 0.921875,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0007933584563511178,
+     "saturated": [
+      0,
+      0,
+      0,
+      28
+     ],
+     "survival_mean_sec": 517.8660590277779,
+     "survival_median_sec": 600.0,
+     "truncated": 100,
+     "use_share": [
+      0.48505369336695664,
+      0.05238999234975774,
+      0.38599722324540275,
+      0.07655909103788287
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14513,
+      1962,
+      24185,
+      2595
+     ],
+     "avg_paid": [
+      35.0,
+      54.00917431192661,
+      13.0,
+      90.60655105973025
+     ],
+     "boss_dead": 37,
+     "casts_per_min": 23.551999283690595,
+     "config_hash": 4063026538,
+     "energy": [
+      507955,
+      105966,
+      314405,
+      235124
+     ],
+     "energy_per_min": 633.4891588627863,
+     "energy_share": [
+      0.4365937513429885,
+      0.09107911814001461,
+      0.2702350767115046,
+      0.20209205380549228
+     ],
+     "games": 192,
+     "idle_ratio": 0.0445446,
+     "kills_median": 115.0,
+     "kills_per_game": 113.33854166666667,
+     "kills_per_min": 11.848689317128448,
+     "kills_sd": 18.031366592873574,
+     "kills_total": 21761,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.234375,
+     "p_gpa37_upper": 0.8072916666666666,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.004554386776095249,
+     "saturated": [
+      0,
+      0,
+      0,
+      197
+     ],
+     "survival_mean_sec": 573.9295138888889,
+     "survival_median_sec": 600.0,
+     "truncated": 155,
+     "use_share": [
+      0.335521904982083,
+      0.045358918044156746,
+      0.55912611258814,
+      0.05999306438562016
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-2.patch.json"
+  },
+  {
+   "rank": 3,
+   "params_key": "4d4a44657a886720",
+   "gen": 24,
+   "idx": 8,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 36.0,
+    "econ.course.escalation_permille": 3.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 1.0,
+    "perk.energy_max.magnitude": 37.0,
+    "perk.energy_regen.magnitude": 0.3
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 36,
+    "econ.course.escalation_permille": 3,
+    "econ.shower.escalation_permille": 1,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 37.0,
+    "perk.energy_regen.magnitude": 0.3,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.00047200129073776687,
+      "energy_per_min_drop": 0.0004895604490471328,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.02053229999999999,
+      "kills_per_game_delta": -0.0024282094594595405,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.0044566263544503215,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.015625,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10856886115067574,
+      "share_energy": 0.078822172924603,
+      "share_use": 0.08492220927329484,
+      "survival_mean_delta": 0.0020374972589722873,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": -0.001047074320591701,
+      "energy_per_min_drop": -0.0038826454489009343,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.008951299999999995,
+      "kills_per_game_delta": 0.03562070094988545,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.0016871949570063105,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.005208333333333333,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11796115035661094,
+      "share_energy": 0.039508662429652605,
+      "share_use": 0.10610855162771515,
+      "survival_mean_delta": 0.033876349986020626,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.002506653559228189,
+      "energy_per_min_drop": -0.002001262291080552,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.023427600000000007,
+      "kills_per_game_delta": 0.024327471046019955,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.0016002968954793584,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.05208333333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.100607596790598,
+      "share_energy": 0.07286451212591126,
+      "share_use": 0.07874824315282462,
+      "survival_mean_delta": 0.022690862034471015,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": 0.007853320597966396,
+      "energy_per_min_drop": -0.002010982672411954,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0113351,
+      "kills_per_game_delta": -0.00632680928538909,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": -0.003628388980157826,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.005208333333333343,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.1200604534275922,
+      "share_energy": 0.03431749884701809,
+      "share_use": 0.10976520377348677,
+      "survival_mean_delta": -0.00991920752228137,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.012798288312764194,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4471980617254769,
+     "violation": 0.0
+    },
+    "total": 0.4471980617254769,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4471980617254769,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7342,
+      742,
+      6498,
+      992
+     ],
+     "avg_paid": [
+      35.0,
+      54.0633423180593,
+      13.0,
+      82.01512096774194
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.448942746943132,
+     "config_hash": 3458646696,
+     "energy": [
+      256970,
+      40115,
+      84474,
+      81359
+     ],
+     "energy_per_min": 607.8196788576744,
+     "energy_share": [
+      0.5551091121969766,
+      0.0866568161099806,
+      0.18248156260936063,
+      0.1757525090836822
+     ],
+     "games": 192,
+     "idle_ratio": 0.096602,
+     "kills_median": 90.5,
+     "kills_per_game": 98.42708333333333,
+     "kills_per_min": 24.81341466750554,
+     "kills_sd": 51.00107122887769,
+     "kills_total": 18898,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2708333333333333,
+     "p_gpa37_upper": 0.2708333333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 238.00130208333334,
+     "survival_median_sec": 220.97500000000002,
+     "truncated": 0,
+     "use_share": [
+      0.4714267368691409,
+      0.04764350841145499,
+      0.4172338512906126,
+      0.06369590342879157
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      9068,
+      957,
+      14124,
+      1785
+     ],
+     "avg_paid": [
+      35.0,
+      54.15047021943574,
+      13.0,
+      82.103081232493
+     ],
+     "boss_dead": 170,
+     "casts_per_min": 21.746494935265307,
+     "config_hash": 810709904,
+     "energy": [
+      317380,
+      51822,
+      183612,
+      146554
+     ],
+     "energy_per_min": 586.4426108539611,
+     "energy_share": [
+      0.4538097253520321,
+      0.07409832877683852,
+      0.2625398931606822,
+      0.20955205271044713
+     ],
+     "games": 192,
+     "idle_ratio": 0.0758881,
+     "kills_median": 63.5,
+     "kills_per_game": 65.86979166666667,
+     "kills_per_min": 10.60491715301536,
+     "kills_sd": 28.694670018255955,
+     "kills_total": 12647,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.010416666666666666,
+     "p_gpa37_upper": 0.11458333333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 372.675,
+     "survival_median_sec": 356.8416666666667,
+     "truncated": 22,
+     "use_share": [
+      0.3496568211614097,
+      0.03690136500347035,
+      0.5446132490167348,
+      0.06882856481838513
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17187,
+      1817,
+      14002,
+      2726
+     ],
+     "avg_paid": [
+      35.0,
+      54.37754540451294,
+      13.0,
+      82.24321349963316
+     ],
+     "boss_dead": 95,
+     "casts_per_min": 21.416751674786212,
+     "config_hash": 3458646696,
+     "energy": [
+      601545,
+      98804,
+      182026,
+      224195
+     ],
+     "energy_per_min": 663.2468068053336,
+     "energy_share": [
+      0.5436122432381142,
+      0.08928852219019132,
+      0.16449569390097327,
+      0.20260354067072123
+     ],
+     "games": 192,
+     "idle_ratio": 0.10856,
+     "kills_median": 287.5,
+     "kills_per_game": 261.1875,
+     "kills_per_min": 30.05729494534812,
+     "kills_sd": 66.14146967233694,
+     "kills_total": 50148,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.953125,
+     "p_gpa37_upper": 0.953125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 521.3792534722222,
+     "survival_median_sec": 600.0,
+     "truncated": 97,
+     "use_share": [
+      0.4809974252770626,
+      0.050850778014105,
+      0.3918616366282324,
+      0.07629016008060002
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14398,
+      1700,
+      23668,
+      2869
+     ],
+     "avg_paid": [
+      35.0,
+      54.35235294117647,
+      13.0,
+      82.28267689090275
+     ],
+     "boss_dead": 36,
+     "casts_per_min": 23.31704333582932,
+     "config_hash": 810709904,
+     "energy": [
+      503930,
+      92399,
+      307684,
+      236069
+     ],
+     "energy_per_min": 623.5098252702935,
+     "energy_share": [
+      0.4420120657987759,
+      0.08104592476681502,
+      0.26987883327690465,
+      0.20706317615750447
+     ],
+     "games": 192,
+     "idle_ratio": 0.0459365,
+     "kills_median": 118.0,
+     "kills_per_game": 113.703125,
+     "kills_per_min": 11.939354358261754,
+     "kills_sd": 18.484802051984264,
+     "kills_total": 21831,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.23958333333333334,
+     "p_gpa37_upper": 0.8125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 571.4033854166667,
+     "survival_median_sec": 600.0,
+     "truncated": 156,
+     "use_share": [
+      0.33770376451272427,
+      0.039873343497126776,
+      0.5551307611117626,
+      0.0672921308783863
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-3.patch.json"
+  },
+  {
+   "rank": 4,
+   "params_key": "84bb513aed198fd7",
+   "gen": 26,
+   "idx": 6,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 52.0,
+    "econ.course.escalation_permille": 2.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 1.0,
+    "perk.energy_max.magnitude": 31.0,
+    "perk.energy_regen.magnitude": 0.3
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 52,
+    "econ.course.escalation_permille": 2,
+    "econ.shower.escalation_permille": 1,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 31.0,
+    "perk.energy_regen.magnitude": 0.3,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": 0.0009595090304650444,
+      "energy_per_min_drop": 0.0002164083437917741,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0198672,
+      "kills_per_game_delta": -0.004961993243243312,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.0018689616394647057,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.020833333333333315,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10875035019642529,
+      "share_energy": 0.07932708242147757,
+      "share_use": 0.08495222546998202,
+      "survival_mean_delta": -0.0030988231854397474,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": 0.003794955862661542,
+      "energy_per_min_drop": -0.003577330201340434,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.00829959999999999,
+      "kills_per_game_delta": 0.04995086799868975,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.007411493187646556,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11669620515445626,
+      "share_energy": 0.038375393655956824,
+      "share_use": 0.10518358705766921,
+      "survival_mean_delta": 0.042226414031112824,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.004931211372226296,
+      "energy_per_min_drop": -0.0027751075757804777,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.02383160000000001,
+      "kills_per_game_delta": 0.02998549747737811,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.0017690930388201132,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.05208333333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.10070197096761667,
+      "share_energy": 0.07337240068419174,
+      "share_use": 0.07869025076235915,
+      "survival_mean_delta": 0.02816657514653853,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": 0.004263830881083064,
+      "energy_per_min_drop": -0.0005200287615605426,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0116174,
+      "kills_per_game_delta": -0.0044606281292670635,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": -0.0032682243914659015,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.036458333333333315,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.1214645625129468,
+      "share_energy": 0.032599206671836405,
+      "share_use": 0.11168480051139587,
+      "survival_mean_delta": -0.007703675181600644,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.01762843602588937,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.447613088831445,
+     "violation": 0.0
+    },
+    "total": 0.447613088831445,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.447613088831445,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7318,
+      738,
+      6427,
+      989
+     ],
+     "avg_paid": [
+      35.0,
+      54.00948509485095,
+      13.0,
+      82.03336703741152
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.419683684658363,
+     "config_hash": 1750307216,
+     "energy": [
+      256130,
+      39859,
+      83551,
+      81131
+     ],
+     "energy_per_min": 607.9857874027439,
+     "energy_share": [
+      0.5559933227835049,
+      0.08652378812645033,
+      0.18136804791271863,
+      0.17611484117732612
+     ],
+     "games": 192,
+     "idle_ratio": 0.0959369,
+     "kills_median": 89.5,
+     "kills_per_game": 98.17708333333333,
+     "kills_per_min": 24.87791090071162,
+     "kills_sd": 52.497915591888564,
+     "kills_total": 18850,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.265625,
+     "p_gpa37_upper": 0.265625,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 236.78133680555553,
+     "survival_median_sec": 217.88333333333333,
+     "truncated": 0,
+     "use_share": [
+      0.47298345398138575,
+      0.04769906928645295,
+      0.41539555325749744,
+      0.06392192347466391
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      9043,
+      951,
+      14162,
+      1861
+     ],
+     "avg_paid": [
+      35.0,
+      54.02944269190326,
+      13.0,
+      82.11123052122515
+     ],
+     "boss_dead": 168,
+     "casts_per_min": 21.641307889063725,
+     "config_hash": 2670995432,
+     "energy": [
+      316505,
+      51382,
+      184106,
+      152809
+     ],
+     "energy_per_min": 586.2642534814887,
+     "energy_share": [
+      0.4490693840255845,
+      0.0729027443168436,
+      0.26121662537847506,
+      0.21681124627909681
+     ],
+     "games": 192,
+     "idle_ratio": 0.0752364,
+     "kills_median": 63.5,
+     "kills_per_game": 66.78125,
+     "kills_per_min": 10.665520611660648,
+     "kills_sd": 28.67479407256775,
+     "kills_total": 12822,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.005208333333333333,
+     "p_gpa37_upper": 0.125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 375.6848958333333,
+     "survival_median_sec": 356.475,
+     "truncated": 24,
+     "use_share": [
+      0.3475804281815736,
+      0.03655302302340777,
+      0.5443363954337549,
+      0.0715301533612638
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17314,
+      1832,
+      13929,
+      2761
+     ],
+     "avg_paid": [
+      35.0,
+      54.15065502183406,
+      13.0,
+      82.24664976457805
+     ],
+     "boss_dead": 92,
+     "casts_per_min": 21.364695034220713,
+     "config_hash": 1750307216,
+     "energy": [
+      605990,
+      99204,
+      181077,
+      227083
+     ],
+     "energy_per_min": 663.7590321221611,
+     "energy_share": [
+      0.5442922915802162,
+      0.08910373520012503,
+      0.16264099289174871,
+      0.20396298032791008
+     ],
+     "games": 192,
+     "idle_ratio": 0.108964,
+     "kills_median": 288.0,
+     "kills_per_game": 262.6302083333333,
+     "kills_per_min": 30.062360394591455,
+     "kills_sd": 66.73887020162935,
+     "kills_total": 50425,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.953125,
+     "p_gpa37_upper": 0.953125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 524.1708333333333,
+     "survival_median_sec": 600.0,
+     "truncated": 100,
+     "use_share": [
+      0.4831454403393236,
+      0.0511217769840384,
+      0.38868735349927447,
+      0.07704542917736354
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14280,
+      1762,
+      24003,
+      2840
+     ],
+     "avg_paid": [
+      35.0,
+      54.163450624290576,
+      13.0,
+      82.27394366197183
+     ],
+     "boss_dead": 30,
+     "casts_per_min": 23.40140211968629,
+     "config_hash": 2670995432,
+     "energy": [
+      499800,
+      95436,
+      312039,
+      233658
+     ],
+     "energy_per_min": 622.582066564534,
+     "energy_share": [
+      0.4380625330321763,
+      0.08364733073721244,
+      0.27349458732458437,
+      0.20479554890602691
+     ],
+     "games": 192,
+     "idle_ratio": 0.0462188,
+     "kills_median": 117.0,
+     "kills_per_game": 113.91666666666667,
+     "kills_per_min": 11.935069771756524,
+     "kills_sd": 18.481221700838816,
+     "kills_total": 21872,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2708333333333333,
+     "p_gpa37_upper": 0.84375,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 572.68203125,
+     "survival_median_sec": 600.0,
+     "truncated": 162,
+     "use_share": [
+      0.3329835606855544,
+      0.041086627025766584,
+      0.5597061909758657,
+      0.06622362131281334
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-4.patch.json"
+  },
+  {
+   "rank": 5,
+   "params_key": "041b6c29c9c1159a",
+   "gen": 26,
+   "idx": 11,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 35.0,
+    "econ.course.escalation_permille": 0.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 2.0,
+    "perk.energy_max.magnitude": 34.0,
+    "perk.energy_regen.magnitude": 0.22
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 35,
+    "econ.shower.escalation_permille": 2,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 34.0,
+    "perk.energy_regen.magnitude": 0.22,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": 0.000400630268206692,
+      "energy_per_min_drop": -0.0012720972036188716,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.009351100000000001,
+      "kills_per_game_delta": -0.005859375,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.004784213145624827,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.020833333333333315,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10801516063719305,
+      "share_energy": 0.07842496957977112,
+      "share_use": 0.08448766976326172,
+      "survival_mean_delta": -0.00108033038520583,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": 0.0014332458685313298,
+      "energy_per_min_drop": -0.005940337519256822,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0029257999999999923,
+      "kills_per_game_delta": 0.008598100229282757,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": 0.000980598288503609,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11575717095570134,
+      "share_energy": 0.03859252906235497,
+      "share_use": 0.10417941223699485,
+      "survival_mean_delta": 0.009588100592817339,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": -0.00022250984228833204,
+      "energy_per_min_drop": -0.0031886023855802748,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.013121099999999997,
+      "kills_per_game_delta": 0.04081132422329792,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.006531141195932566,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.05729166666666674,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.10327053950057725,
+      "share_energy": 0.0757108361456609,
+      "share_use": 0.08055728865687899,
+      "survival_mean_delta": 0.03405774707242015,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": 0.0048080285583642635,
+      "energy_per_min_drop": -0.0008841280625719872,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.004946900000000004,
+      "kills_per_game_delta": -0.00933090578060991,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": 0.0017665095989217727,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.010416666666666657,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12107042920725575,
+      "share_energy": 0.03190784852318046,
+      "share_use": 0.1114980746503016,
+      "survival_mean_delta": -0.007577782407048983,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.008554785917992691,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4481133003007274,
+     "violation": 0.0
+    },
+    "total": 0.4481133003007274,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4481133003007274,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7328,
+      752,
+      6441,
+      991
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.20988900100909
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.43110677275794,
+     "config_hash": 1313165266,
+     "energy": [
+      256480,
+      40608,
+      83733,
+      81470
+     ],
+     "energy_per_min": 608.890973509866,
+     "energy_share": [
+      0.554802061904731,
+      0.08784077561535916,
+      0.18112617377366205,
+      0.1762309887062478
+     ],
+     "games": 192,
+     "idle_ratio": 0.0854208,
+     "kills_median": 89.0,
+     "kills_per_game": 98.08854166666667,
+     "kills_per_min": 24.805249732552234,
+     "kills_sd": 50.93661782424569,
+     "kills_total": 18833,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.265625,
+     "p_gpa37_upper": 0.265625,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 237.26076388888887,
+     "survival_median_sec": 217.01666666666665,
+     "truncated": 0,
+     "use_share": [
+      0.4724084579680248,
+      0.04847859721505931,
+      0.4152269210933471,
+      0.06388602372356884
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      8861,
+      976,
+      13683,
+      1742
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.44546498277842
+     ],
+     "boss_dead": 173,
+     "casts_per_min": 21.692613083138415,
+     "config_hash": 1419038730,
+     "energy": [
+      310135,
+      52704,
+      177879,
+      143620
+     ],
+     "energy_per_min": 587.6446620255235,
+     "energy_share": [
+      0.45318979802378356,
+      0.07701457466924239,
+      0.25992857330734226,
+      0.20986705399963176
+     ],
+     "games": 192,
+     "idle_ratio": 0.0698626,
+     "kills_median": 60.0,
+     "kills_per_game": 64.15104166666667,
+     "kills_per_min": 10.57667307992304,
+     "kills_sd": 27.272412399375256,
+     "kills_total": 12317,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.005208333333333333,
+     "p_gpa37_upper": 0.09895833333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 363.91996527777775,
+     "survival_median_sec": 349.51666666666665,
+     "truncated": 19,
+     "use_share": [
+      0.3507639933496952,
+      0.03863510410893833,
+      0.541643575330536,
+      0.06895732721083049
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17537,
+      1785,
+      14183,
+      2723
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.8611825192802
+     ],
+     "boss_dead": 82,
+     "casts_per_min": 21.475348371254167,
+     "config_hash": 1313165266,
+     "energy": [
+      613795,
+      96390,
+      184379,
+      225631
+     ],
+     "energy_per_min": 664.0327334861726,
+     "energy_share": [
+      0.5479358504546084,
+      0.08604751851240186,
+      0.16459544989934788,
+      0.2014211811336419
+     ],
+     "games": 192,
+     "idle_ratio": 0.0982535,
+     "kills_median": 288.5,
+     "kills_per_game": 265.390625,
+     "kills_per_min": 30.20526598921431,
+     "kills_sd": 67.44541400601459,
+     "kills_total": 50955,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.9583333333333334,
+     "p_gpa37_upper": 0.9583333333333334,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 527.17421875,
+     "survival_median_sec": 600.0,
+     "truncated": 110,
+     "use_share": [
+      0.48407309263553056,
+      0.04927128188141769,
+      0.39149276802473226,
+      0.07516285745831953
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14254,
+      1806,
+      23994,
+      2813
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.88553146107358
+     ],
+     "boss_dead": 35,
+     "casts_per_min": 23.388612598652895,
+     "config_hash": 1419038730,
+     "energy": [
+      498890,
+      97524,
+      311922,
+      233157
+     ],
+     "energy_per_min": 622.8086304400608,
+     "energy_share": [
+      0.4370504243127203,
+      0.08543547792233505,
+      0.27325791748175415,
+      0.20425618028319054
+     ],
+     "games": 192,
+     "idle_ratio": 0.0395483,
+     "kills_median": 117.0,
+     "kills_per_game": 113.359375,
+     "kills_per_min": 11.87517561783377,
+     "kills_sd": 18.267714451349455,
+     "kills_total": 21765,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.22395833333333334,
+     "p_gpa37_upper": 0.8177083333333334,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 572.7546874999999,
+     "survival_median_sec": 600.0,
+     "truncated": 157,
+     "use_share": [
+      0.3325168544568083,
+      0.0421303100286934,
+      0.5597312618097837,
+      0.06562157370471458
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-5.patch.json"
+  },
+  {
+   "rank": 6,
+   "params_key": "41722b1d2c4f2946",
+   "gen": 25,
+   "idx": 0,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 48.0,
+    "econ.course.escalation_permille": 6.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 2.0,
+    "perk.energy_max.magnitude": 37.0,
+    "perk.energy_regen.magnitude": 0.3
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 48,
+    "econ.course.escalation_permille": 6,
+    "econ.shower.escalation_permille": 2,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 37.0,
+    "perk.energy_regen.magnitude": 0.3,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.0017466963240211353,
+      "energy_per_min_drop": 0.00010917510792363139,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.020453799999999994,
+      "kills_per_game_delta": -0.009976773648648685,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.0060721869728835864,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.03125,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10850318246430271,
+      "share_energy": 0.07833468051583904,
+      "share_use": 0.085002778309551,
+      "survival_mean_delta": -0.003928440903442798,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": -0.00015047937611356588,
+      "energy_per_min_drop": -0.006251619847812417,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.00885219999999999,
+      "kills_per_game_delta": 0.033409760890927176,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.009828770585437185,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.1171320616775753,
+      "share_energy": 0.03906681890602305,
+      "share_use": 0.10541201600576838,
+      "survival_mean_delta": 0.023351474024471353,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.003249723465362009,
+      "energy_per_min_drop": -0.0042895623705070385,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.023080600000000007,
+      "kills_per_game_delta": 0.019997140347651987,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.0019789970841630478,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.04166666666666674,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.10068602268625423,
+      "share_energy": 0.07240909955180372,
+      "share_use": 0.07896329282071311,
+      "survival_mean_delta": 0.017982555837920078,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": 0.004249738596275643,
+      "energy_per_min_drop": -0.0023499782425298044,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.011743900000000002,
+      "kills_per_game_delta": -0.0060537096040054195,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": 0.004313189787431337,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.010416666666666657,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12182257818659625,
+      "share_energy": 0.03211845731017908,
+      "share_use": 0.11218704099354253,
+      "survival_mean_delta": -0.001748059529082746,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.009344104496481265,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4481438450147285,
+     "violation": 0.0
+    },
+    "total": 0.4481438450147285,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4481438450147285,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7291,
+      738,
+      6490,
+      982
+     ],
+     "avg_paid": [
+      35.0,
+      54.30623306233063,
+      13.0,
+      82.18329938900203
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.474996615239093,
+     "config_hash": 871679962,
+     "energy": [
+      255185,
+      40078,
+      84370,
+      80704
+     ],
+     "energy_per_min": 608.0509977981626,
+     "energy_share": [
+      0.5543438828510417,
+      0.08706230435528754,
+      0.1832787718562705,
+      0.17531504093740022
+     ],
+     "games": 192,
+     "idle_ratio": 0.0965235,
+     "kills_median": 90.5,
+     "kills_per_game": 97.68229166666667,
+     "kills_per_min": 24.773147636849828,
+     "kills_sd": 50.04776987787032,
+     "kills_total": 18755,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2552083333333333,
+     "p_gpa37_upper": 0.2552083333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 236.58428819444444,
+     "survival_median_sec": 220.97500000000002,
+     "truncated": 0,
+     "use_share": [
+      0.4703567511773434,
+      0.04760983162376621,
+      0.4186826656344752,
+      0.0633507515644152
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      8981,
+      953,
+      13938,
+      1775
+     ],
+     "avg_paid": [
+      35.0,
+      54.520461699895066,
+      13.0,
+      82.47605633802817
+     ],
+     "boss_dead": 170,
+     "casts_per_min": 21.727017532134877,
+     "config_hash": 2988959138,
+     "energy": [
+      314335,
+      51958,
+      181194,
+      146395
+     ],
+     "energy_per_min": 587.8265052143647,
+     "energy_share": [
+      0.45300930129330347,
+      0.07488016694481195,
+      0.2611308551021643,
+      0.21097967665972023
+     ],
+     "games": 192,
+     "idle_ratio": 0.075789,
+     "kills_median": 60.5,
+     "kills_per_game": 65.72916666666667,
+     "kills_per_min": 10.691112459763017,
+     "kills_sd": 29.298385609203034,
+     "kills_total": 12620,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.005208333333333333,
+     "p_gpa37_upper": 0.11458333333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 368.88116319444447,
+     "survival_median_sec": 356.68333333333334,
+     "truncated": 22,
+     "use_share": [
+      0.35017740866378133,
+      0.03715834210628923,
+      0.5434553748976488,
+      0.06920887433228058
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17134,
+      1818,
+      13891,
+      2698
+     ],
+     "avg_paid": [
+      35.0,
+      55.11001100110011,
+      13.0,
+      82.84951816160118
+     ],
+     "boss_dead": 98,
+     "casts_per_min": 21.40079753963989,
+     "config_hash": 871679962,
+     "energy": [
+      599690,
+      100190,
+      180583,
+      223528
+     ],
+     "energy_per_min": 664.7614832611514,
+     "energy_share": [
+      0.5432018920444098,
+      0.09075255142478517,
+      0.16357289144567302,
+      0.20247266508513204
+     ],
+     "games": 192,
+     "idle_ratio": 0.108213,
+     "kills_median": 285.0,
+     "kills_per_game": 260.0833333333333,
+     "kills_per_min": 30.068659462014505,
+     "kills_sd": 67.49284941549158,
+     "kills_total": 49936,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.9427083333333334,
+     "p_gpa37_upper": 0.9427083333333334,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 518.97890625,
+     "survival_median_sec": 592.05,
+     "truncated": 94,
+     "use_share": [
+      0.4820911060465378,
+      0.05115219042795644,
+      0.3908443769168003,
+      0.07591232660870544
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14357,
+      1762,
+      24178,
+      2846
+     ],
+     "avg_paid": [
+      35.0,
+      55.11691259931896,
+      13.0,
+      82.90758959943781
+     ],
+     "boss_dead": 37,
+     "casts_per_min": 23.40173331105383,
+     "config_hash": 2988959138,
+     "energy": [
+      502495,
+      97116,
+      314314,
+      235955
+     ],
+     "energy_per_min": 623.7207681365362,
+     "energy_share": [
+      0.4369977736807319,
+      0.08445750860959404,
+      0.27334504470031656,
+      0.20519967300935749
+     ],
+     "games": 192,
+     "idle_ratio": 0.0463453,
+     "kills_median": 116.0,
+     "kills_per_game": 113.734375,
+     "kills_per_min": 11.844879825544876,
+     "kills_sd": 17.01614630361533,
+     "kills_total": 21837,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.24479166666666666,
+     "p_gpa37_upper": 0.8177083333333334,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 576.1191840277778,
+     "survival_median_sec": 600.0,
+     "truncated": 155,
+     "use_share": [
+      0.33277704378462325,
+      0.040840924367800104,
+      0.5604153628630368,
+      0.06596666898453979
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-6.patch.json"
+  },
+  {
+   "rank": 7,
+   "params_key": "ee6d4004821ec99e",
+   "gen": 27,
+   "idx": 3,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 75.0,
+    "econ.course.escalation_permille": 8.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 9.0,
+    "perk.energy_max.magnitude": 41.0,
+    "perk.energy_regen.magnitude": 0.27
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 75,
+    "econ.course.escalation_permille": 8,
+    "econ.shower.escalation_permille": 9,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 41.0,
+    "perk.energy_regen.magnitude": 0.27,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.00509351189388374,
+      "energy_per_min_drop": -0.0040727572835486114,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.014746899999999993,
+      "kills_per_game_delta": -0.025179476351351315,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.006074693227160699,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.03125,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10980052081408524,
+      "share_energy": 0.07881237445505945,
+      "share_use": 0.0861568084775674,
+      "survival_mean_delta": -0.019221548132446475,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": -0.0018505917155429152,
+      "energy_per_min_drop": -0.01172861026811689,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0063852999999999965,
+      "kills_per_game_delta": 0.06624631509990175,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.0067112066468200116,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.005208333333333333,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11712631031304997,
+      "share_energy": 0.038214772452020235,
+      "share_use": 0.1056618785774439,
+      "survival_mean_delta": 0.05913821964035049,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.0071718538911951235,
+      "energy_per_min_drop": -0.018656566286754606,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.017930600000000005,
+      "kills_per_game_delta": 0.022162305696836082,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.0039116356541981645,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.02083333333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.0992516328674298,
+      "share_energy": 0.0690641593335332,
+      "share_use": 0.07853238506736984,
+      "survival_mean_delta": 0.01817955823447015,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": -0.0030902351536818973,
+      "energy_per_min_drop": -0.015387141944838145,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.007314600000000004,
+      "kills_per_game_delta": -0.019936276741010506,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": 0.004754570606905761,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12213076120214268,
+      "share_energy": 0.03256033248911565,
+      "share_use": 0.11236266145540799,
+      "survival_mean_delta": -0.015254233464164546,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.010823216926094004,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4483092251967077,
+     "violation": 0.0
+    },
+    "total": 0.4483092251967077,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4483092251967077,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7215,
+      716,
+      6431,
+      952
+     ],
+     "avg_paid": [
+      35.0,
+      54.56983240223464,
+      13.0,
+      83.9968487394958
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.543403167230956,
+     "config_hash": 3752855104,
+     "energy": [
+      252525,
+      39072,
+      83603,
+      79965
+     ],
+     "energy_per_min": 610.5941036053728,
+     "energy_share": [
+      0.554798809223029,
+      0.08584139817428844,
+      0.18367624927224194,
+      0.17568354333044062
+     ],
+     "games": 192,
+     "idle_ratio": 0.0908166,
+     "kills_median": 89.5,
+     "kills_per_game": 96.18229166666667,
+     "kills_per_min": 24.773085169730578,
+     "kills_sd": 49.442865795598834,
+     "kills_total": 18467,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2552083333333333,
+     "p_gpa37_upper": 0.2552083333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 232.9519097222222,
+     "survival_median_sec": 217.88333333333333,
+     "truncated": 0,
+     "use_share": [
+      0.47113752122241087,
+      0.04675460363066475,
+      0.4199425362413478,
+      0.06216533890557659
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      9364,
+      1042,
+      14437,
+      1746
+     ],
+     "avg_paid": [
+      35.0,
+      55.061420345489445,
+      13.0,
+      85.48739977090493
+     ],
+     "boss_dead": 165,
+     "casts_per_min": 21.763950345113603,
+     "config_hash": 3008963080,
+     "energy": [
+      327740,
+      57374,
+      187681,
+      149261
+     ],
+     "energy_per_min": 591.0260231821937,
+     "energy_share": [
+      0.4538983125962529,
+      0.07945921091992865,
+      0.25992582292786154,
+      0.2067166535559569
+     ],
+     "games": 192,
+     "idle_ratio": 0.0733221,
+     "kills_median": 65.5,
+     "kills_per_game": 67.81770833333333,
+     "kills_per_min": 10.658106639727867,
+     "kills_sd": 27.407478810504696,
+     "kills_total": 13021,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.010416666666666666,
+     "p_gpa37_upper": 0.140625,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.002030915040054158,
+     "saturated": [
+      0,
+      0,
+      0,
+      54
+     ],
+     "survival_mean_sec": 381.78098958333334,
+     "survival_median_sec": 366.95000000000005,
+     "truncated": 27,
+     "use_share": [
+      0.35217571176050244,
+      0.03918913836548949,
+      0.5429688969122569,
+      0.0656662529617511
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17133,
+      1819,
+      13713,
+      2743
+     ],
+     "avg_paid": [
+      35.0,
+      55.74876305662452,
+      13.0,
+      87.7397010572366
+     ],
+     "boss_dead": 85,
+     "casts_per_min": 21.316587160025914,
+     "config_hash": 3752855104,
+     "energy": [
+      599655,
+      101407,
+      178269,
+      240670
+     ],
+     "energy_per_min": 674.2713210521968,
+     "energy_share": [
+      0.5354057719591322,
+      0.09054188344474692,
+      0.15916860788517154,
+      0.21488373671094937
+     ],
+     "games": 192,
+     "idle_ratio": 0.103063,
+     "kills_median": 289.0,
+     "kills_per_game": 260.6354166666667,
+     "kills_per_min": 30.126656536997764,
+     "kills_sd": 71.98142407820498,
+     "kills_total": 50042,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.921875,
+     "p_gpa37_upper": 0.921875,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0011296882060551287,
+     "saturated": [
+      0,
+      0,
+      0,
+      40
+     ],
+     "survival_mean_sec": 519.0793402777778,
+     "survival_median_sec": 600.0,
+     "truncated": 107,
+     "use_share": [
+      0.483873700858563,
+      0.051372571170356984,
+      0.3872853592408495,
+      0.07746836873023046
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14487,
+      1807,
+      23944,
+      2635
+     ],
+     "avg_paid": [
+      35.0,
+      55.78638627559491,
+      13.0,
+      87.26869070208728
+     ],
+     "boss_dead": 41,
+     "casts_per_min": 23.574234504239055,
+     "config_hash": 3008963080,
+     "energy": [
+      507045,
+      100806,
+      311272,
+      229953
+     ],
+     "energy_per_min": 631.8332537306229,
+     "energy_share": [
+      0.44126324107369747,
+      0.08772787874779388,
+      0.270888957736477,
+      0.2001199224420317
+     ],
+     "games": 192,
+     "idle_ratio": 0.041916,
+     "kills_median": 115.0,
+     "kills_per_game": 112.14583333333333,
+     "kills_per_min": 11.839629075298562,
+     "kills_sd": 18.54020359396184,
+     "kills_total": 21532,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.234375,
+     "p_gpa37_upper": 0.7916666666666666,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0056679028759359035,
+     "saturated": [
+      0,
+      0,
+      0,
+      243
+     ],
+     "survival_mean_sec": 568.3243923611111,
+     "survival_median_sec": 600.0,
+     "truncated": 151,
+     "use_share": [
+      0.3379049751591911,
+      0.04214773867002542,
+      0.5584866932568283,
+      0.06146059291395517
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-7.patch.json"
+  },
+  {
+   "rank": 8,
+   "params_key": "7b0eac8ce7af58ae",
+   "gen": 18,
+   "idx": 6,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 0.0,
+    "econ.course.escalation_permille": 0.0,
+    "econ.mine.escalation_permille": 0.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 0.0,
+    "perk.energy_max.magnitude": 33.0,
+    "perk.energy_regen.magnitude": 0.2
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 33.0,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.0005139954300743543,
+      "energy_per_min_drop": -0.0008120485166351887,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0054328999999999905,
+      "kills_per_game_delta": -0.006281672297297369,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": -0.0010596267563143247,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.03125,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10912585685210219,
+      "share_energy": 0.07991059393149114,
+      "share_use": 0.08515267867265484,
+      "survival_mean_delta": -0.007333528250858867,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": 0.0031626403321211027,
+      "energy_per_min_drop": -0.0026215254331301008,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.002664899999999998,
+      "kills_per_game_delta": 0.045365214543072296,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": 0.000347730306474725,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.005208333333333333,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11609147194895686,
+      "share_energy": 0.037088860824178345,
+      "share_use": 0.10496481370170335,
+      "survival_mean_delta": 0.045728846155235425,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.0026828455547311947,
+      "energy_per_min_drop": -0.0009605937440793078,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.009122000000000005,
+      "kills_per_game_delta": 0.03067998447617315,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.0037572546568589438,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.03645833333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.10236687273228351,
+      "share_energy": 0.07521333033023908,
+      "share_use": 0.07980287363321178,
+      "survival_mean_delta": 0.02682195291182987,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": 0.0019696703671641114,
+      "energy_per_min_drop": 8.528415801301037e-05,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0033413000000000054,
+      "kills_per_game_delta": -0.00304961310878471,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": -0.001586584166505034,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.06770833333333331,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12141326049860633,
+      "share_energy": 0.03348417224337297,
+      "share_use": 0.11136800882559444,
+      "survival_mean_delta": -0.004628853210077666,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.016678478403290842,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4489974620319489,
+     "violation": 0.0
+    },
+    "total": 0.4489974620319489,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4489974620319489,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7313,
+      746,
+      6397,
+      973
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.449801077560974,
+     "config_hash": 2391435695,
+     "energy": [
+      255955,
+      40284,
+      83161,
+      79786
+     ],
+     "energy_per_min": 608.6112099034879,
+     "energy_share": [
+      0.5574102868989909,
+      0.08772915550561211,
+      0.18110526017779288,
+      0.1737552974176042
+     ],
+     "games": 192,
+     "idle_ratio": 0.0815026,
+     "kills_median": 88.0,
+     "kills_per_game": 98.046875,
+     "kills_per_min": 24.950904484093936,
+     "kills_sd": 53.84819413005146,
+     "kills_total": 18825,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2552083333333333,
+     "p_gpa37_upper": 0.2552083333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 235.77552083333333,
+     "survival_median_sec": 215.72500000000002,
+     "truncated": 0,
+     "use_share": [
+      0.47397757469699914,
+      0.04835050878216346,
+      0.4146088534577743,
+      0.06306306306306306
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      9049,
+      1009,
+      14230,
+      1833
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 160,
+     "casts_per_min": 21.655044152657243,
+     "config_hash": 1707686963,
+     "energy": [
+      316715,
+      54486,
+      184990,
+      150306
+     ],
+     "energy_per_min": 585.7058967390178,
+     "energy_share": [
+      0.44828923548153776,
+      0.07712134658745896,
+      0.2618411684692221,
+      0.21274824946178114
+     ],
+     "games": 192,
+     "idle_ratio": 0.0696017,
+     "kills_median": 62.5,
+     "kills_per_game": 66.48958333333333,
+     "kills_per_min": 10.58337328788417,
+     "kills_sd": 29.441677796841937,
+     "kills_total": 12766,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.0,
+     "p_gpa37_upper": 0.16666666666666666,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 376.9473958333333,
+     "survival_median_sec": 362.2583333333333,
+     "truncated": 32,
+     "use_share": [
+      0.34642624708089276,
+      0.03862792389265342,
+      0.5447724053443589,
+      0.07017342368209487
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17363,
+      1801,
+      13985,
+      2721
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 79,
+     "casts_per_min": 21.41296873204455,
+     "config_hash": 2391435695,
+     "energy": [
+      607705,
+      97254,
+      181805,
+      223122
+     ],
+     "energy_per_min": 662.557965267187,
+     "energy_share": [
+      0.5475382156365609,
+      0.08762521556267941,
+      0.1638051115159575,
+      0.20103145728480223
+     ],
+     "games": 192,
+     "idle_ratio": 0.0942544,
+     "kills_median": 288.0,
+     "kills_per_game": 262.8072916666667,
+     "kills_per_min": 30.122023675780206,
+     "kills_sd": 72.27976138010509,
+     "kills_total": 50459,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.9375,
+     "p_gpa37_upper": 0.9375,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 523.4853298611112,
+     "survival_median_sec": 600.0,
+     "truncated": 113,
+     "use_share": [
+      0.4840535266239197,
+      0.050209088374686364,
+      0.3898801226651798,
+      0.0758572623362141
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14474,
+      1816,
+      24068,
+      2759
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      82.0
+     ],
+     "boss_dead": 32,
+     "casts_per_min": 23.455318583081233,
+     "config_hash": 1707686963,
+     "energy": [
+      506590,
+      98064,
+      312884,
+      226238
+     ],
+     "energy_per_min": 622.2054054707498,
+     "energy_share": [
+      0.44291015023920766,
+      0.08573706739781216,
+      0.27355356293539995,
+      0.19779921942758022
+     ],
+     "games": 192,
+     "idle_ratio": 0.0379427,
+     "kills_median": 117.0,
+     "kills_per_game": 114.078125,
+     "kills_per_min": 11.915064659536336,
+     "kills_sd": 17.737646541120057,
+     "kills_total": 21903,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.3020833333333333,
+     "p_gpa37_upper": 0.8333333333333334,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 574.4565972222223,
+     "survival_median_sec": 600.0,
+     "truncated": 160,
+     "use_share": [
+      0.3356912586682747,
+      0.04211795811396897,
+      0.5582021012593641,
+      0.06398868195839229
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-8.patch.json"
+  },
+  {
+   "rank": 9,
+   "params_key": "e586ce7a5143b0da",
+   "gen": 25,
+   "idx": 8,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 22.0,
+    "econ.course.escalation_permille": 0.0,
+    "econ.mine.escalation_permille": 1.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 10.0,
+    "perk.energy_max.magnitude": 33.0,
+    "perk.energy_regen.magnitude": 0.29
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 22,
+    "econ.mine.escalation_permille": 1,
+    "econ.shower.escalation_permille": 10,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 33.0,
+    "perk.energy_regen.magnitude": 0.29,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.0011584249487182063,
+      "energy_per_min_drop": -0.004747639983160967,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.017291,
+      "kills_per_game_delta": -0.0023754222972972583,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.00031884557840278216,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.015625,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10896012845611448,
+      "share_energy": 0.07851558259771302,
+      "share_use": 0.08540545367680058,
+      "survival_mean_delta": -0.002057232658431496,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": -0.002195148408759451,
+      "energy_per_min_drop": -0.011461737741206512,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.006119199999999991,
+      "kills_per_game_delta": 0.0634621683589911,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.012155379573578928,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.010416666666666668,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11757268326037282,
+      "share_energy": 0.036456568272034105,
+      "share_use": 0.10663571277876259,
+      "survival_mean_delta": 0.05069062499774235,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.005245803245957137,
+      "energy_per_min_drop": -0.01879456708741256,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.021488599999999997,
+      "kills_per_game_delta": 0.03668525440692871,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": -0.005021811660910647,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.046875,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.09938423159612184,
+      "share_energy": 0.06942167932184101,
+      "share_use": 0.07855772779956953,
+      "survival_mean_delta": 0.03150522941754885,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": -0.005399901611063296,
+      "energy_per_min_drop": -0.020091190954317995,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.008924300000000003,
+      "kills_per_game_delta": -0.009922621756941252,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": -0.0011209285730913177,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.015625,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12329866375827063,
+      "share_energy": 0.031965470701848256,
+      "share_use": 0.11370902254771616,
+      "survival_mean_delta": -0.011031185159392609,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.021962344677920326,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4492157070708798,
+     "violation": 0.0
+    },
+    "total": 0.4492157070708798,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4492157070708798,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7345,
+      747,
+      6457,
+      972
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.0,
+      84.45267489711934
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.462972762839712,
+     "config_hash": 157642919,
+     "energy": [
+      257075,
+      40338,
+      83941,
+      82088
+     ],
+     "energy_per_min": 611.0045115105961,
+     "energy_share": [
+      0.5547080325046069,
+      0.08704001795262406,
+      0.1811251461887356,
+      0.17712680335403352
+     ],
+     "games": 192,
+     "idle_ratio": 0.0933607,
+     "kills_median": 91.0,
+     "kills_per_game": 98.43229166666667,
+     "kills_per_min": 24.916546758901344,
+     "kills_sd": 50.9993423053827,
+     "kills_total": 18899,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.2708333333333333,
+     "p_gpa37_upper": 0.2708333333333333,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 237.02873263888887,
+     "survival_median_sec": 218.59166666666667,
+     "truncated": 0,
+     "use_share": [
+      0.4732298176663875,
+      0.0481283422459893,
+      0.4160170092133239,
+      0.06262483087429933
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      9188,
+      1070,
+      14414,
+      1714
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.121132232551686,
+      86.12602100350058
+     ],
+     "boss_dead": 171,
+     "casts_per_min": 21.77143540808033,
+     "config_hash": 2060803491,
+     "energy": [
+      321580,
+      57780,
+      189128,
+      147620
+     ],
+     "energy_per_min": 590.8701230656253,
+     "energy_share": [
+      0.4490663419484212,
+      0.08068615348522848,
+      0.2641054142671217,
+      0.20614209029922861
+     ],
+     "games": 192,
+     "idle_ratio": 0.073056,
+     "kills_median": 66.0,
+     "kills_per_game": 67.640625,
+     "kills_per_min": 10.715744396450361,
+     "kills_sd": 27.97526838613066,
+     "kills_total": 12987,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.015625,
+     "p_gpa37_upper": 0.109375,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0007958766012279239,
+     "saturated": [
+      0,
+      0,
+      0,
+      21
+     ],
+     "survival_mean_sec": 378.73593750000003,
+     "survival_median_sec": 374.175,
+     "truncated": 21,
+     "use_share": [
+      0.3482149624801031,
+      0.04055180777685136,
+      0.5462745395285379,
+      0.06495869021450769
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17347,
+      1836,
+      13984,
+      2774
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.08516876430206,
+      88.51514059120404
+     ],
+     "boss_dead": 85,
+     "casts_per_min": 21.357940567072998,
+     "config_hash": 157642919,
+     "energy": [
+      607145,
+      99144,
+      182983,
+      245541
+     ],
+     "energy_per_min": 674.3626668356977,
+     "energy_share": [
+      0.5350176637031828,
+      0.08736593606171238,
+      0.16124506857076892,
+      0.2163713316643359
+     ],
+     "games": 192,
+     "idle_ratio": 0.106621,
+     "kills_median": 289.0,
+     "kills_per_game": 264.3385416666667,
+     "kills_per_min": 30.159972109864942,
+     "kills_sd": 69.91471720036202,
+     "kills_total": 50753,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.9479166666666666,
+     "p_gpa37_upper": 0.9479166666666666,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0002782337720152472,
+     "saturated": [
+      0,
+      0,
+      0,
+      10
+     ],
+     "survival_mean_sec": 525.8729166666667,
+     "survival_median_sec": 600.0,
+     "truncated": 107,
+     "use_share": [
+      0.48265212431484933,
+      0.05108372054199939,
+      0.3890821067861217,
+      0.07718204835702958
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14519,
+      1864,
+      24205,
+      2568
+     ],
+     "avg_paid": [
+      35.0,
+      54.0,
+      13.39909109688081,
+      88.08566978193146
+     ],
+     "boss_dead": 29,
+     "casts_per_min": 23.628515382254523,
+     "config_hash": 2060803491,
+     "energy": [
+      508165,
+      100656,
+      324325,
+      226204
+     ],
+     "energy_per_min": 634.7603880901098,
+     "energy_share": [
+      0.4383188855824384,
+      0.08682106352697633,
+      0.2797472721783758,
+      0.19511277871220942
+     ],
+     "games": 192,
+     "idle_ratio": 0.0435257,
+     "kills_median": 117.0,
+     "kills_per_game": 113.29166666666667,
+     "kills_per_min": 11.909525131958484,
+     "kills_sd": 19.89630235049272,
+     "kills_total": 21752,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.25,
+     "p_gpa37_upper": 0.8489583333333334,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.001992770414310872,
+     "saturated": [
+      0,
+      0,
+      0,
+      86
+     ],
+     "survival_mean_sec": 570.7616319444445,
+     "survival_median_sec": 600.0,
+     "truncated": 163,
+     "use_share": [
+      0.33643062378348315,
+      0.04319214014273797,
+      0.5608721846324961,
+      0.05950505144128279
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-9.patch.json"
+  },
+  {
+   "rank": 10,
+   "params_key": "e611f1a77741e20d",
+   "gen": 26,
+   "idx": 4,
+   "feasible": true,
+   "search_values": {
+    "econ.cost_cap_margin_permille": 50.0,
+    "econ.course.escalation_permille": 8.0,
+    "econ.mine.escalation_permille": 1.0,
+    "econ.ring.escalation_permille": 0.0,
+    "econ.shower.escalation_permille": 4.0,
+    "perk.energy_max.magnitude": 41.0,
+    "perk.energy_regen.magnitude": 0.3
+   },
+   "params": {
+    "course.bullet_speed": 200.0,
+    "course.cost": 54,
+    "course.lane_spread_px": 133.0,
+    "course.manual_shots_per_wave": 21,
+    "course.windup_ticks": 90,
+    "econ.cost_cap_margin_permille": 50,
+    "econ.course.escalation_permille": 8,
+    "econ.mine.escalation_permille": 1,
+    "econ.shower.escalation_permille": 4,
+    "mine.bullet_speed": 400.0,
+    "mine.cost": 13,
+    "mine.manual_arc_span_deg": 57.0,
+    "mine.manual_shots_per_wave": 12,
+    "mine.spawn_safety_radius": 150.0,
+    "mine.wave_count": 4,
+    "mine.windup_ticks": 12,
+    "perk.boss_heal.magnitude": 2.0,
+    "perk.boss_invuln.magnitude": 0.14,
+    "perk.bullet_speed.magnitude": 0.07,
+    "perk.course_tight.magnitude": 0.12,
+    "perk.energy_max.magnitude": 41.0,
+    "perk.energy_regen.magnitude": 0.3,
+    "perk.kill_refund.magnitude": 1.0,
+    "perk.quick_windup.magnitude": 0.2,
+    "perk.shower_wave.magnitude": 2.0,
+    "ring.bullet_speed": 390.0,
+    "ring.cost": 35,
+    "ring.manual_shots_per_wave": 27,
+    "ring.wave_count": 3,
+    "ring.windup_ticks": 40,
+    "shower.corridor_width": 155.0,
+    "shower.cost": 82,
+    "shower.wave_count": 4,
+    "shower.windup_ticks": 120
+   },
+   "objective": {
+    "by_cell": {
+     "casual/t0": {
+      "casts_per_min_drop": -0.0024650545427298276,
+      "energy_per_min_drop": -0.002462067895493858,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0193768,
+      "kills_per_game_delta": -0.01214104729729737,
+      "kills_per_game_tol": 0.11035205594502315,
+      "kpm_drop": 0.0062516300150534665,
+      "no_energy_delta": 0.0,
+      "p37_delta": -0.036458333333333315,
+      "p37_tol": 0.09228577820128946,
+      "sat_patterns_median": 0.0,
+      "share": 0.10906112721112252,
+      "share_energy": 0.07874625118247233,
+      "share_use": 0.08543725185638082,
+      "survival_mean_delta": -0.00592646736349689,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "casual/t1": {
+      "casts_per_min_drop": 0.003776209017966159,
+      "energy_per_min_drop": -0.009309989142390895,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.0077171999999999935,
+      "kills_per_game_delta": 0.023010153946937395,
+      "kills_per_game_tol": 0.0941125210512398,
+      "kpm_drop": -0.0025039991195898725,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.010416666666666668,
+      "p37_tol": 0.05,
+      "sat_patterns_median": 0.0,
+      "share": 0.11567270767204446,
+      "share_energy": 0.03845625265411729,
+      "share_use": 0.10413583187580927,
+      "survival_mean_delta": 0.020454935686397446,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t0": {
+      "casts_per_min_drop": 0.003799407842614122,
+      "energy_per_min_drop": -0.008858539789607933,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.022349599999999997,
+      "kills_per_game_delta": 0.013685479093898723,
+      "kills_per_game_tol": 0.059425889180201044,
+      "kpm_drop": 0.0008909378096085829,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.03645833333333337,
+      "p37_tol": 0.060952707622803165,
+      "sat_patterns_median": 0.0,
+      "share": 0.1003492374745015,
+      "share_energy": 0.07103449058166562,
+      "share_use": 0.07903889030000182,
+      "survival_mean_delta": 0.01458941516509804,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     },
+     "skilled/t1": {
+      "casts_per_min_drop": -0.0016560547583355234,
+      "energy_per_min_drop": -0.013587326845873715,
+      "guard": 0.0,
+      "guard_casts": 0.0,
+      "guard_energy": 0.0,
+      "guard_idle": 0.0,
+      "guard_no_energy": 0.0,
+      "idle_delta": 0.009833000000000001,
+      "kills_per_game_delta": -0.007009558488848433,
+      "kills_per_game_tol": 0.05,
+      "kpm_drop": 0.0005524367660048046,
+      "no_energy_delta": 0.0,
+      "p37_delta": 0.0,
+      "p37_tol": 0.08646852977022912,
+      "sat_patterns_median": 0.0,
+      "share": 0.12417046837251845,
+      "share_energy": 0.033347378434720576,
+      "share_use": 0.11416625484210229,
+      "survival_mean_delta": -0.006460690846000872,
+      "viol_kills": 0.0,
+      "viol_p37": 0.0,
+      "viol_sat": 0.0,
+      "violation": 0.0
+     }
+    },
+    "constraints": {
+     "pooled_kills_delta": 0.004386256813672579,
+     "pooled_kills_tol": 0.05,
+     "viol_pooled_kills": 0.0
+    },
+    "feasible": true,
+    "terms": {
+     "guard": 0.0,
+     "share": 0.4492535407301869,
+     "violation": 0.0
+    },
+    "total": 0.4492535407301869,
+    "violation": 0.0,
+    "weighted": {
+     "guard": 0.0,
+     "share": 0.4492535407301869,
+     "violation": 0.0
+    }
+   },
+   "cells": {
+    "casual/t0": {
+     "accepted": [
+      7298,
+      721,
+      6474,
+      988
+     ],
+     "avg_paid": [
+      35.0,
+      54.568654646324546,
+      13.0,
+      82.65080971659918
+     ],
+     "boss_dead": 192,
+     "casts_per_min": 20.489679351055006,
+     "config_hash": 1519147921,
+     "energy": [
+      255430,
+      39344,
+      84162,
+      81659
+     ],
+     "energy_per_min": 609.6146153800904,
+     "energy_share": [
+      0.5545652905480954,
+      0.08541994593949132,
+      0.18272451937168227,
+      0.17729024414073102
+     ],
+     "games": 192,
+     "idle_ratio": 0.0954465,
+     "kills_median": 90.0,
+     "kills_per_game": 97.46875,
+     "kills_per_min": 24.768675109853586,
+     "kills_sd": 50.494420715931575,
+     "kills_total": 18714,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.25,
+     "p_gpa37_upper": 0.25,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 236.10972222222222,
+     "survival_median_sec": 217.88333333333333,
+     "truncated": 0,
+     "use_share": [
+      0.47141657515664365,
+      0.04657321878431626,
+      0.4181900394031393,
+      0.06382016665590078
+     ],
+     "uses_equal_accepted": true
+    },
+    "casual/t1": {
+     "accepted": [
+      8979,
+      973,
+      13774,
+      1748
+     ],
+     "avg_paid": [
+      35.0,
+      54.997944501541625,
+      13.107303615507478,
+      83.35411899313502
+     ],
+     "boss_dead": 168,
+     "casts_per_min": 21.641715140804106,
+     "config_hash": 220438185,
+     "energy": [
+      314265,
+      53513,
+      180540,
+      145703
+     ],
+     "energy_per_min": 589.6131264715399,
+     "energy_share": [
+      0.452817710126927,
+      0.07710573599357945,
+      0.26013622066191083,
+      0.20994033321758276
+     ],
+     "games": 192,
+     "idle_ratio": 0.074654,
+     "kills_median": 59.5,
+     "kills_per_game": 65.06770833333333,
+     "kills_per_min": 10.613564703386421,
+     "kills_sd": 28.44293627449407,
+     "kills_total": 12493,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.015625,
+     "p_gpa37_upper": 0.125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 367.8370659722222,
+     "survival_median_sec": 343.20833333333337,
+     "truncated": 24,
+     "use_share": [
+      0.35247703540865194,
+      0.03819580748998979,
+      0.5407081730391772,
+      0.06861898406218105
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t0": {
+     "accepted": [
+      17070,
+      1805,
+      13839,
+      2689
+     ],
+     "avg_paid": [
+      35.0,
+      55.75346260387812,
+      13.08100296264181,
+      84.12197843064337
+     ],
+     "boss_dead": 98,
+     "casts_per_min": 21.38899550221365,
+     "config_hash": 1519147921,
+     "energy": [
+      597450,
+      100635,
+      181028,
+      226204
+     ],
+     "energy_per_min": 667.7857905126765,
+     "energy_share": [
+      0.5405236687755639,
+      0.09104627903126433,
+      0.1637792597055867,
+      0.204650792487585
+     ],
+     "games": 192,
+     "idle_ratio": 0.107482,
+     "kills_median": 284.0,
+     "kills_per_game": 258.4739583333333,
+     "kills_per_min": 29.982534807455778,
+     "kills_sd": 67.72977364865665,
+     "kills_total": 49627,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.9375,
+     "p_gpa37_upper": 0.9375,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 517.2490451388888,
+     "survival_median_sec": 592.05,
+     "truncated": 94,
+     "use_share": [
+      0.4821625285992712,
+      0.05098437985481456,
+      0.3908990763494619,
+      0.07595401519645228
+     ],
+     "uses_equal_accepted": true
+    },
+    "skilled/t1": {
+     "accepted": [
+      14522,
+      1700,
+      24247,
+      2725
+     ],
+     "avg_paid": [
+      35.0,
+      55.69,
+      13.398812224192683,
+      84.20477064220184
+     ],
+     "boss_dead": 34,
+     "casts_per_min": 23.540528957343668,
+     "config_hash": 220438185,
+     "energy": [
+      508270,
+      94673,
+      324881,
+      229458
+     ],
+     "energy_per_min": 630.7133035331897,
+     "energy_share": [
+      0.4391928674255713,
+      0.08180633588010527,
+      0.2807276013970666,
+      0.19827319529725684
+     ],
+     "games": 192,
+     "idle_ratio": 0.0444344,
+     "kills_median": 117.0,
+     "kills_per_game": 113.625,
+     "kills_per_min": 11.889618459355685,
+     "kills_sd": 17.987987890070787,
+     "kills_total": 21816,
+     "no_energy_rate": 0.0,
+     "p_gpa37_lower": 0.234375,
+     "p_gpa37_upper": 0.828125,
+     "reject_rate": 0.0,
+     "sat_patterns_median": 0.0,
+     "sat_share": 0.0,
+     "saturated": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "survival_mean_sec": 573.3993923611112,
+     "survival_median_sec": 600.0,
+     "truncated": 158,
+     "use_share": [
+      0.3362041024216326,
+      0.0393573181460388,
+      0.5613511135805899,
+      0.06308746585173866
+     ],
+     "uses_equal_accepted": true
+    }
+   },
+   "patch_file": "tools/balance/runs/econ-p2-search/top-10.patch.json"
+  }
+ ]
+}

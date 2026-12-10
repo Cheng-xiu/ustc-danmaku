@@ -19,7 +19,10 @@
     perk_pick     Boss 角色的强化选择："boss_ai"（脚本偏好，默认）或 "first"（自动选第 1 项）
     student_mix   Boss 角色：装了学生对手模型时每名学生每次决策用 NN 的千分比（默认 1000）
     randomize     参数随机化强度 0..1（True = 1.0，False/0 = 默认配置）
-    rand_keys     随机化的参数键名列表（默认：四招全部键 + boss/student 移速 + 学生弹速 + 回能）
+    rand_keys     随机化的参数键名列表（默认：四招全部键 + boss/student 移速 + 学生弹速 + 回能）。
+                  列表里可写 "@default"，原位展开为上述默认键集（default_rand_key_names，与 C 端
+                  default_rand_keys 同规则同顺序），例如 ["@default", "econ.ring.escalation_permille"]。
+                  注意 econ.* 不在默认键集里（前缀是 econ. 而非 ring./course./…），要随机化须显式列出
     params        固定参数覆盖：{键: 值} 或 [[键, 值], …]（960x720 参考值，先于随机化写入）
     patch         平衡补丁：补丁 JSON 路径（相对路径以仓库根为准）或已读入的字典 {version, params:[[键,值]…]}。
                   其 params 与 params 合并后按契约 §3.2 顺序写入（默认 -> 补丁/覆盖参数 -> 随机化 -> 缩放场地）；
@@ -102,6 +105,11 @@ EXTRA_REWARD_FIELDS = ("s_approach",)  # 不在 C 结构体里的奖励权重（
 # 脚本 Boss 强度预设（与 packages/core/ai/boss_ai.h 的 BOSS_AI_PRESET_* 同序）
 BOSS_PRESETS = ("script", "skilled", "casual", "novice")
 DEFAULT_BOSS_MIX = {"novice": 0.3, "casual": 0.3, "skilled": 0.2, "script": 0.2}
+
+# rand_keys 里的占位符：原位展开为 C 端默认随机化键集（经济 v2 P3）
+DEFAULT_RAND_TOKEN = "@default"
+_DEFAULT_RAND_PREFIXES = ("ring.", "course.", "mine.", "shower.")
+_DEFAULT_RAND_EXACT = ("boss.speed", "student.speed", "student.bullet_speed", "energy.regen_per_sec")
 
 _LIB = None
 
@@ -221,6 +229,32 @@ def param_table(lib=None) -> Dict[str, Dict[str, float]]:
     return out
 
 
+def default_rand_key_names(lib=None) -> list:
+    """C 端 default_rand_keys（danmaku_env.c）的 Python 复写：按参数表顺序，键名以 ring./course./mine./shower.
+    开头或为 boss.speed/student.speed/student.bullet_speed/energy.regen_per_sec，至多 MAX_RAND_KEYS 个。
+    econ.* 不匹配（前缀是 econ.），因此默认不随机化。与 C 端一致性由 tests/test_econ_train.py 逐位对照。"""
+    lib = lib or load_lib()
+    out = []
+    for i in range(lib.dmk_param_count()):
+        k = lib.dmk_param_key(i).decode("utf-8")
+        if k.startswith(_DEFAULT_RAND_PREFIXES) or k in _DEFAULT_RAND_EXACT:
+            out.append(k)
+            if len(out) >= MAX_RAND_KEYS:
+                break
+    return out
+
+
+def expand_rand_keys(rand_keys, lib=None) -> list:
+    """把 rand_keys 里的 "@default" 原位展开；其余元素原样保留。"""
+    out = []
+    for k in rand_keys:
+        if isinstance(k, str) and k == DEFAULT_RAND_TOKEN:
+            out.extend(default_rand_key_names(lib))
+        else:
+            out.append(k)
+    return out
+
+
 def preset_index(key) -> int:
     """预设名或 id -> id"""
     if isinstance(key, (int, np.integer)) and 0 <= int(key) < len(BOSS_PRESETS):
@@ -329,7 +363,7 @@ class DanmakuVecEnv:
         if rand_keys is None:
             cfg.rand_key_count = -1
         else:
-            keys = [param_index(k, lib) for k in rand_keys]
+            keys = [param_index(k, lib) for k in expand_rand_keys(rand_keys, lib)]
             if len(keys) > MAX_RAND_KEYS:
                 raise ValueError("rand_keys 至多 %d 个" % MAX_RAND_KEYS)
             cfg.rand_key_count = len(keys)

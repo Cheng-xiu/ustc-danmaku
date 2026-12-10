@@ -207,12 +207,16 @@ build/train-env/danmaku_eval.exe input.json -o output.json     # 输入可用 - 
      "games": [{"seed": 1, "ticks": …, "kills": …, "boss_dead": …, "truncated": …, "gpa": …,
                 "boss_hits_taken": …, "perk_picks": …, "deployed": …, "accepted": [环, 课, 矿, 淋],
                 "energy": [环, 课, 矿, 淋],
-                "rejected": {"no_energy": [4], "busy": [4], "geometry": [4], "no_target": [4]}}, …]}
+                "rejected": {"no_energy": [4], "busy": [4], "geometry": [4], "no_target": [4]},
+                "uses": [4], "saturated": [4], "first_saturated_tick": [4], "final_cost_now": [4],
+                "final_cost_base": [4], "energy_max_end": …}, …]}
   ]
 }
 ```
 
 逐局 `energy`（四招能量消耗）与 `rejected`（四招按原因的拒绝次数）为 2026-12-10 经济系统 v2 P0 追加的只读输出字段（来自同一 `DemoRunStats`，不改对局逻辑）；逐局求和等于该档位 `metrics.patterns` 的合计。使用方：`tools/balance/longrun.py`。
+
+逐局经济诊断字段（2026-12-10 经济系统 v2 P2 追加，只读，`economy-v2-spec.md` §10）：`uses` = 局末 `world->ext.pattern_uses`（未丢事件时等于 `accepted`）；`saturated` = 被接受时已顶格的出招次数（该招 α>0 且 `c0 + ⌊c0·α·u/1000⌋ ≥ max(c0, 封顶)`，`u` 为本次之前的次数，`c0`/封顶取该 tick 结束后的值——强化在同 tick 出招前生效）；`first_saturated_tick` = 首次顶格出招那一 tick 结束后的 tick（−1 = 未顶格）；`final_cost_now`/`final_cost_base`/`energy_max_end` = 局末有效费用、强化后基础费、当前上限。对局循环每 tick 只读核心访问器，不改对局；旧字段与追加前逐字节相同（α=0 与 α=60‰ 各 2 格 × 16 种子 × 21600 tick 已对照）。使用方：`tools/balance/econ_search.py`。
 
 指标块：
 

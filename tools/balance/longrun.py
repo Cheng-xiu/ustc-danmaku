@@ -43,6 +43,8 @@ TICKS_PER_SEC = 60
 TEN_MIN_TICKS = 36000
 GPA_KILLS = 124  # GPA = floor(430n/(n+20))/100：n=124 → 3.70，n=123 → 3.69
 REJECT_REASONS = ("no_energy", "busy", "geometry", "no_target")
+# 经济系统 v2 逐局只读诊断（danmaku_eval 2026-12-10 追加；旧可执行文件没有这些字段时不写入记录）
+ECON_GAME_FIELDS = ("uses", "saturated", "first_saturated_tick", "final_cost_now", "final_cost_base")
 Z95 = 1.959963984540054
 
 DEFAULT_PATCH = "docs/final-sprint/evidence/balance/v7/patch_v7.json"
@@ -151,7 +153,7 @@ def game_record(g: dict, proxy: str, tier: str) -> dict:
     if "energy" not in g or "rejected" not in g:
         raise SystemExit("danmaku_eval 输出缺逐局 energy/rejected 字段：请按 tools/train/env/README.md 用 "
                          "bash tools/train/env/build.sh 重建 build/train-env/danmaku_eval.exe")
-    return {
+    rec = {
         "seed": int(g["seed"]), "tier": tier, "proxy": proxy, "ticks": int(g["ticks"]), "kills": int(g["kills"]),
         "boss_dead": bool(g["boss_dead"]), "truncated": bool(g["truncated"]), "gpa": float(g["gpa"]),
         "boss_hits_taken": int(g["boss_hits_taken"]), "perk_picks": int(g["perk_picks"]),
@@ -159,6 +161,11 @@ def game_record(g: dict, proxy: str, tier: str) -> dict:
         "accepted": [int(v) for v in g["accepted"]], "energy": [int(v) for v in g["energy"]],
         "rejected": {r: [int(v) for v in g["rejected"][r]] for r in REJECT_REASONS},
     }
+    if all(k in g for k in ECON_GAME_FIELDS) and "energy_max_end" in g:
+        for k in ECON_GAME_FIELDS:
+            rec[k] = [int(v) for v in g[k]]
+        rec["energy_max_end"] = int(g["energy_max_end"])
+    return rec
 
 
 def check_against_eval_metrics(games: list[dict], metrics: dict, where: str) -> None:
@@ -194,6 +201,8 @@ def run_cell(params: dict, patch_version: int | None, proxy: str, tier: TierSpec
         "config_hash": tr.get("config_hash"), "student_model_hash": tr.get("student_model_hash"),
         "setup": res.get("setup", {}), "seeds": [int(s) for s in seeds], "max_ticks": max_ticks,
         "threads": threads, "wall_sec": wall, "games": games,
+        # 满能量空转 tick / 全部对局 tick（danmaku_eval 档位合计，来自 DemoRunStats.energy_full_idle_ticks）
+        "energy_full_idle_ratio": float(tr["metrics"].get("energy_full_idle_ratio", float("nan"))),
     }
 
 
