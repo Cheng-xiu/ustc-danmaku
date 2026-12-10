@@ -5,7 +5,7 @@
 原始运行目录 `tools/train/runs/`、`tools/balance/runs/`、`tools/insight/runs/` 在 `.gitignore` 里不入库。本目录是由 `tools/report/archive_evidence.py` 复制出来的小型证据，供 `docs/final-sprint/report/report-draft.md`、`training-log.md`、`balance.md`、`insight.md` 引用的数字核对。
 
 - 清单：`MANIFEST.json`（原路径、新路径、sha256、字节数、原文件 sha256 与字节数、是否抽样、复制时间；末尾 `skipped_summary` 聚合列出未归档的文件）。
-- **没有归档**：模型检查点（`*.pt`、`*.udnn`）、`danmaku_env.dll`/`danmaku_eval.exe`、`state.pkl`、图片（图在 `docs/final-sprint/figures/`）、insight 的 `export.ndjson`（1 MB 以上原始导出）。总大小限制 8 MB（2026-12-10 重跑：483 个文件、7316 KB）。
+- **没有归档**：模型检查点（`*.pt`、`*.udnn`）、`danmaku_env.dll`/`danmaku_eval.exe`、`state.pkl`、图片（图在 `docs/final-sprint/figures/`）、insight 的 `export.ndjson`（1 MB 以上原始导出）。总大小限制 8 MB（2026-12-10 晚间重算：497 个文件、7898 KB）。
 - **抽样**：`log.csv` 保留首行、末行、全部含 `eval_*` 值的行，另每 N 行取 1 行（N 由脚本按目标 400 行计算，写在 MANIFEST 对应条目的 `sampled`）；`balance/**/candidates.jsonl` 每 N 行取 1 行加末行。其余文件原样复制，sha256 与原文件一致（抽样文件另记 `origin_sha256`）。
 - **清单之外的历史文件**：`README.md`、`train/boss-final/README.md`、`balance/v7/` 下 8 个文件（`changelog_v7.md`、`config.used.json`、`diff_v7.md`、`ess_baseline.json`、`ess_v7.json`、`evidence_v7.json`、`holdout.json`、`patch_v7.json`）是脚本出现前手工放的，共 10 个；`archive_evidence.py` 不生成也不清理它们，核对时以“清单内 483 个 + 清单外这 10 个”为准。
 - **重跑**：`.venv/Scripts/python.exe tools/report/archive_evidence.py`。第二次运行覆盖更新，MANIFEST 除 `generated_at`/`copied_at` 外内容不变（除非源文件变了）。Boss 阶段一已结束，`train/boss-b1/` 的归档已包含 `summary.json` 与终评结果。
@@ -30,6 +30,7 @@
 | `train/boss-final/` | Boss 终评表与 `README.md` | `tools/train/scripts/boss_final_tables.py` 等 |
 | `balance/bal7/` | 正式补丁 v7：`patch/`（`patch_v7.json`、`evidence_v7.json`、`changelog_v7.md`、`diff_v7.md`）、`holdout.json`、抽样 `candidates.jsonl`、`log.csv` | `tools/balance/` 的 search → holdout → make_patch |
 | `balance/adapt-main/` | 自适应迭代 3 轮：`round-0N/`（`converge.json`、`eval.json`、`summary.json`、`search*`、`holdout.json`、`patch_*.json`）、`iterations.csv`、`final.json` | `tools/balance/iterate.py`（配置 `configs/adapt-main.json`） |
+| `balance/econ-baseline-v7/` | 经济 v2 P0 的 v7 长局基线（3 个 Boss 代理 × t0–t3 × 种子 1..1024，10 分钟上限）：`summary.json`、`README.md`、`merge.py`；逐局原始记录（约 7 MB）超出预算未归档，可按 README 的命令确定性重跑 | `tools/balance/longrun.py` |
 | `train/stalemate-matrix/`、`train/stalemate-fix/`、`balance/stalemate-fix/` | 僵局诊断矩阵（288 格）与 v8b 修复回放、闸门回归 | `tools/train/scripts/eval_matrix.py`、`tools/balance/iterate.py`（见 `balance-adaptive.md` §15） |
 
 ## 注意

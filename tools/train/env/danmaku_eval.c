@@ -702,13 +702,28 @@ int main(int argc, char **argv) {
         fprintf(o, "\n      },\n      \"games\": [\n");
         for (int s = 0; s < n_seeds; ++s) {
             const GameResult *g = &results[t * n_seeds + s];
+            /* 逐局四招明细（经济系统 v2 P0 评估器需要逐局能量与按原因拒绝；只是输出追加，不改对局逻辑） */
             fprintf(o, "        {\"seed\": %llu, \"ticks\": %d, \"kills\": %u, \"boss_dead\": %s, "
                        "\"truncated\": %s, \"gpa\": %.2f, \"boss_hits_taken\": %u, \"perk_picks\": %u, "
-                       "\"deployed\": %u, \"accepted\": [%u, %u, %u, %u]}%s\n",
+                       "\"deployed\": %u, \"accepted\": [%u, %u, %u, %u], "
+                       "\"energy\": [%u, %u, %u, %u], "
+                       "\"rejected\": {\"no_energy\": [%u, %u, %u, %u], \"busy\": [%u, %u, %u, %u], "
+                       "\"geometry\": [%u, %u, %u, %u], \"no_target\": [%u, %u, %u, %u]}}%s\n",
                     (unsigned long long)g->seed, g->ticks, g->kills, g->boss_dead ? "true" : "false",
                     g->truncated ? "true" : "false", g->gpa_hundredths / 100.0, g->boss_hits, g->perk_picks,
                     g->deployed, g->stats.pattern[0].accepted, g->stats.pattern[1].accepted,
-                    g->stats.pattern[2].accepted, g->stats.pattern[3].accepted, s + 1 < n_seeds ? "," : "");
+                    g->stats.pattern[2].accepted, g->stats.pattern[3].accepted,
+                    g->stats.pattern[0].energy_spent, g->stats.pattern[1].energy_spent,
+                    g->stats.pattern[2].energy_spent, g->stats.pattern[3].energy_spent,
+                    g->stats.pattern[0].rejected_no_energy, g->stats.pattern[1].rejected_no_energy,
+                    g->stats.pattern[2].rejected_no_energy, g->stats.pattern[3].rejected_no_energy,
+                    g->stats.pattern[0].rejected_busy, g->stats.pattern[1].rejected_busy,
+                    g->stats.pattern[2].rejected_busy, g->stats.pattern[3].rejected_busy,
+                    g->stats.pattern[0].rejected_geometry, g->stats.pattern[1].rejected_geometry,
+                    g->stats.pattern[2].rejected_geometry, g->stats.pattern[3].rejected_geometry,
+                    g->stats.pattern[0].rejected_no_target, g->stats.pattern[1].rejected_no_target,
+                    g->stats.pattern[2].rejected_no_target, g->stats.pattern[3].rejected_no_target,
+                    s + 1 < n_seeds ? "," : "");
         }
         fprintf(o, "      ]\n    }%s\n", t + 1 < n_tiers ? "," : "");
     }

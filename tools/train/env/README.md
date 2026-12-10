@@ -205,10 +205,14 @@ build/train-env/danmaku_eval.exe input.json -o output.json     # 输入可用 - 
     {"name": "t0", "student_policy": "script", "student_model_hash": 0, "mix_permille": 0,
      "config_hash": …, "student_model": "", "metrics": { 指标块 },
      "games": [{"seed": 1, "ticks": …, "kills": …, "boss_dead": …, "truncated": …, "gpa": …,
-                "boss_hits_taken": …, "perk_picks": …, "deployed": …, "accepted": [环, 课, 矿, 淋]}, …]}
+                "boss_hits_taken": …, "perk_picks": …, "deployed": …, "accepted": [环, 课, 矿, 淋],
+                "energy": [环, 课, 矿, 淋],
+                "rejected": {"no_energy": [4], "busy": [4], "geometry": [4], "no_target": [4]}}, …]}
   ]
 }
 ```
+
+逐局 `energy`（四招能量消耗）与 `rejected`（四招按原因的拒绝次数）为 2026-12-10 经济系统 v2 P0 追加的只读输出字段（来自同一 `DemoRunStats`，不改对局逻辑）；逐局求和等于该档位 `metrics.patterns` 的合计。使用方：`tools/balance/longrun.py`。
 
 指标块：
 
