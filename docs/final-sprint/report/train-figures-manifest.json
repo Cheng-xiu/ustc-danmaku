@@ -598,7 +598,7 @@
   },
   "three-loops.png": {
    "path": "docs/final-sprint/figures/three-loops.png",
-   "png_sha256": "956b44b4d137ca835b0f0331b158436147f5a88b1326195470f22a348842c337",
+   "png_sha256": "b757201c9d2e59c196360d31cb985475cb23d61ccf34d08b91a57242b63b65a9",
    "script": "tools/report/three_loops.py",
    "data_kind": "示意图（数据来自仓库内证据文件，非真人数据）",
    "sources": [
@@ -608,7 +608,8 @@
      "bytes": 29581
     }
    ],
-   "note": "复现：.venv/Scripts/python.exe tools/report/three_loops.py --out-dir docs/final-sprint/figures；该脚本不写清单，因此由本脚本补登。"
+   "note": "复现：.venv/Scripts/python.exe tools/report/three_loops.py --out-dir docs/final-sprint/figures；该脚本不写清单，因此由本脚本补登。",
+   "note_1211": "12-11 更新状态标签（STATUS_DATE 2026-12-11）后重新生成"
   }
  },
  "note": "所有图都由 tools/report/ 下的脚本从真实日志生成；每张图记录生成脚本、PNG 自身 sha256、源文件路径与 sha256。数据口径见每张图的 data_kind：AI 虚拟玩家对局，或“真人数据，n=…”。",

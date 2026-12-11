@@ -17,10 +17,10 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 # 进度说明：只写已核对的事实（证据路径见 docs/final-sprint/report/report-draft.md）
-STATUS_DATE = "2026-12-09"
+STATUS_DATE = "2026-12-11"
 STATUS = {
-    1: "状态：学生阶段一、二训练已完成；Boss 阶段一训练中",
-    2: "状态：工具已实现，仅做过演练；正式补丁 v7/v8 未运行",
+    1: "状态：学生 t1–t4 与 Boss b1 训练完成，已内嵌网页",
+    2: "状态：补丁 v7 已上线；自适应闭环 3 轮后停止",
     3: "状态：管线已实现，仅 AI 虚拟玩家演练；真人数据 0 局",
 }
 
