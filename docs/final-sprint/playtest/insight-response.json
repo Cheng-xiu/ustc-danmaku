@@ -1,7 +1,7 @@
 {
   "players": 0,
   "humanRuns": 0,
-  "botRuns": 165,
+  "botRuns": 180,
   "humanAbandons": 0,
   "patternShare": {
     "skills": {
@@ -19,29 +19,29 @@
     "runsUsed": 0
   },
   "personaShare": {},
-  "updatedAt": 1796807899882,
+  "updatedAt": 1796955164285,
   "bots": {
     "players": 44,
-    "runs": 165,
-    "abandons": 136,
+    "runs": 180,
+    "abandons": 147,
     "patternShare": {
       "skills": {
-        "ring": 0.405,
-        "course": 0.027,
-        "mine": 0.565,
+        "ring": 0.424,
+        "course": 0.026,
+        "mine": 0.547,
         "shower": 0.003
       },
       "perks": {
-        "attack": 0.42,
-        "survive": 0.138,
-        "economy": 0.098
+        "attack": 0.454,
+        "survive": 0.152,
+        "economy": 0.092
       },
       "rejectRate": 0,
-      "runsUsed": 29
+      "runsUsed": 33
     },
     "personaShare": {
-      "新玩家": 0.727,
-      "桃李专精型": 0.136,
+      "新玩家": 0.705,
+      "桃李专精型": 0.159,
       "金矿专精型": 0.136
     }
   },
