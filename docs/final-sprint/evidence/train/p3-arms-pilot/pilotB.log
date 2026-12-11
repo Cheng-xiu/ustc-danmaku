@@ -1,0 +1,10 @@
+已后台启动 p3pilot-par-econ40：pid=39228，日志 tools/train/runs/p3pilot-par-econ40\train.log
+01:55:12 started par-econ40 pid=39228 cfg=tools/train/configs/boss-p3-econ40.json max_ticks=36000 cold
+已后台启动 p3pilot-par-econ80：pid=39156，日志 tools/train/runs/p3pilot-par-econ80\train.log
+01:55:12 started par-econ80 pid=39156 cfg=tools/train/configs/boss-p3-econ80.json max_ticks=36000 cold
+已后台启动 p3pilot-par-ctrl：pid=37992，日志 tools/train/runs/p3pilot-par-ctrl\train.log
+01:55:13 started par-ctrl pid=37992 cfg=tools/train/configs/boss-p3-ctrl.json max_ticks=36000 cold
+01:58:23 killed 39228
+01:58:24 killed 39156
+01:58:24 killed 37992
+done

@@ -1,0 +1,1025 @@
+{
+ "econ40": {
+  "num_updates": 1526,
+  "last_update": 1526,
+  "last_env_steps": 200015872,
+  "time_h": 6.280138888888889,
+  "final_model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ40_final_u01526.udnn",
+  "final_sha256": "df08b21a0e2f2f65569774754dd0e23edcad8c58b944c60274c10431f6ac8dd3",
+  "final_equals_last_numbered": true,
+  "best_model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ40_best_u01526.udnn",
+  "best_sha256": "df08b21a0e2f2f65569774754dd0e23edcad8c58b944c60274c10431f6ac8dd3",
+  "best_update": 1526,
+  "best_eval_return": 297.564,
+  "best_eval": {
+   "eval_return": 297.564,
+   "eval_length": 4400.38,
+   "eval_kills": 189.953,
+   "eval_ticks": 26400.7,
+   "eval_boss_dead": 0.65625,
+   "eval_truncated": 0.34375,
+   "eval_boss_hits": 9.125,
+   "eval_student_hits": 573.859,
+   "eval_gpa": 3.70031,
+   "eval_deployed": 194.141,
+   "eval_perk_picks": 12.8281,
+   "eval_use_ring": 25.6875,
+   "eval_use_course": 0.265625,
+   "eval_use_mine": 0.0,
+   "eval_use_shower": 42.3281,
+   "eval_energy_ring": 0.261551,
+   "eval_energy_course": 0.00368402,
+   "eval_energy_mine": 0.0,
+   "eval_energy_shower": 0.734765,
+   "eval_kills_per_100_energy": 3.32766,
+   "eval_reject_rate": 0.0,
+   "eval_boss_preset": 0.0
+  },
+  "best_rule": "max eval_return over eval rows with exported model; tie -> earlier update",
+  "n_eval_candidates": 39,
+  "curve": [
+   {
+    "pct": 10,
+    "update": 153,
+    "env_steps": 20054016,
+    "return_ma20": 45.822755,
+    "entropy_ma20": 4.3031285,
+    "use_ma20": [
+     2.153629,
+     5.391401,
+     0.14267897499999999,
+     22.539735
+    ],
+    "share_ma20": [
+     0.07124747305068821,
+     0.17836112786972752,
+     0.004720179950312851,
+     0.7456712191292715
+    ],
+    "eval_update": 120,
+    "eval_return": 152.152,
+    "eval_kills": 99.125,
+    "eval_ticks": 16234.6,
+    "eval_boss_dead": 0.90625,
+    "eval_use": [
+     1.75,
+     1.73438,
+     0.0,
+     33.3906
+    ]
+   },
+   {
+    "pct": 20,
+    "update": 305,
+    "env_steps": 39976960,
+    "return_ma20": 59.079134999999994,
+    "entropy_ma20": 4.2126220000000005,
+    "use_ma20": [
+     2.1278255,
+     10.746824499999999,
+     0.08093899,
+     26.43138
+    ],
+    "share_ma20": [
+     0.054023590912523275,
+     0.27285228530097155,
+     0.0020549687390403076,
+     0.6710691550474649
+    ],
+    "eval_update": 280,
+    "eval_return": 138.983,
+    "eval_kills": 90.875,
+    "eval_ticks": 15595.0,
+    "eval_boss_dead": 0.921875,
+    "eval_use": [
+     1.71875,
+     3.65625,
+     0.0,
+     30.2656
+    ]
+   },
+   {
+    "pct": 30,
+    "update": 458,
+    "env_steps": 60030976,
+    "return_ma20": 76.99888999999999,
+    "entropy_ma20": 4.0574829999999995,
+    "use_ma20": [
+     2.821648,
+     10.31658,
+     0.1913696,
+     26.993315000000003
+    ],
+    "share_ma20": [
+     0.06997629432155653,
+     0.2558490777275846,
+     0.004745927009250815,
+     0.6694287009416081
+    ],
+    "eval_update": 440,
+    "eval_return": 149.568,
+    "eval_kills": 97.6719,
+    "eval_ticks": 15579.6,
+    "eval_boss_dead": 0.96875,
+    "eval_use": [
+     3.45312,
+     2.53125,
+     0.015625,
+     30.2969
+    ]
+   },
+   {
+    "pct": 40,
+    "update": 610,
+    "env_steps": 79953920,
+    "return_ma20": 87.647855,
+    "entropy_ma20": 4.0099365,
+    "use_ma20": [
+     3.5508505,
+     12.795085,
+     0.0168577,
+     31.177315
+    ],
+    "share_ma20": [
+     0.07469167897266166,
+     0.269142950751635,
+     0.0003545995294979156,
+     0.6558107707462054
+    ],
+    "eval_update": 600,
+    "eval_return": 210.504,
+    "eval_kills": 135.484,
+    "eval_ticks": 21426.6,
+    "eval_boss_dead": 0.78125,
+    "eval_use": [
+     7.64062,
+     3.84375,
+     0.0,
+     40.4688
+    ]
+   },
+   {
+    "pct": 50,
+    "update": 763,
+    "env_steps": 100007936,
+    "return_ma20": 95.87722,
+    "entropy_ma20": 3.8982370000000004,
+    "use_ma20": [
+     5.6411685,
+     12.91268,
+     0.013201689999999999,
+     31.099975
+    ],
+    "share_ma20": [
+     0.11357975393975875,
+     0.2599849689125301,
+     0.0002658039201964936,
+     0.6261694732275146
+    ],
+    "eval_update": 760,
+    "eval_return": 237.52,
+    "eval_kills": 152.641,
+    "eval_ticks": 22728.1,
+    "eval_boss_dead": 0.796875,
+    "eval_use": [
+     14.5469,
+     3.90625,
+     0.0,
+     39.5156
+    ]
+   },
+   {
+    "pct": 60,
+    "update": 916,
+    "env_steps": 120061952,
+    "return_ma20": 107.84383,
+    "entropy_ma20": 3.7420955,
+    "use_ma20": [
+     11.5657535,
+     10.224037,
+     0.0,
+     30.420530000000003
+    ],
+    "share_ma20": [
+     0.22152236165644681,
+     0.19582406126007212,
+     0.0,
+     0.5826535770834811
+    ],
+    "eval_update": 880,
+    "eval_return": 236.967,
+    "eval_kills": 151.953,
+    "eval_ticks": 22460.2,
+    "eval_boss_dead": 0.765625,
+    "eval_use": [
+     21.3594,
+     1.40625,
+     0.0,
+     36.9062
+    ]
+   },
+   {
+    "pct": 70,
+    "update": 1068,
+    "env_steps": 139984896,
+    "return_ma20": 96.99127,
+    "entropy_ma20": 3.6658180000000002,
+    "use_ma20": [
+     17.044310000000003,
+     8.3209455,
+     0.0,
+     25.827785
+    ],
+    "share_ma20": [
+     0.3329419357305023,
+     0.16254056056701693,
+     0.0,
+     0.5045175037024807
+    ],
+    "eval_update": 1040,
+    "eval_return": 246.925,
+    "eval_kills": 158.422,
+    "eval_ticks": 22762.5,
+    "eval_boss_dead": 0.84375,
+    "eval_use": [
+     25.2188,
+     0.53125,
+     0.0,
+     34.7188
+    ]
+   },
+   {
+    "pct": 80,
+    "update": 1221,
+    "env_steps": 160038912,
+    "return_ma20": 97.637425,
+    "entropy_ma20": 3.5424765000000003,
+    "use_ma20": [
+     18.18228,
+     7.8456969999999995,
+     0.0,
+     26.015655
+    ],
+    "share_ma20": [
+     0.3493660857489731,
+     0.15075229568912485,
+     0.0,
+     0.4998816185619021
+    ],
+    "eval_update": 1200,
+    "eval_return": 244.157,
+    "eval_kills": 156.969,
+    "eval_ticks": 22388.8,
+    "eval_boss_dead": 0.90625,
+    "eval_use": [
+     22.7656,
+     0.359375,
+     0.0,
+     34.9688
+    ]
+   },
+   {
+    "pct": 90,
+    "update": 1373,
+    "env_steps": 179961856,
+    "return_ma20": 123.29315,
+    "entropy_ma20": 3.4097020000000002,
+    "use_ma20": [
+     20.085034999999998,
+     6.552420499999999,
+     0.0,
+     30.732195
+    ],
+    "share_ma20": [
+     0.3500986118086949,
+     0.11421405643738407,
+     0.0,
+     0.535687331753921
+    ],
+    "eval_update": 1360,
+    "eval_return": 283.522,
+    "eval_kills": 181.188,
+    "eval_ticks": 25504.7,
+    "eval_boss_dead": 0.734375,
+    "eval_use": [
+     25.125,
+     0.140625,
+     0.0,
+     40.0938
+    ]
+   },
+   {
+    "pct": 100,
+    "update": 1526,
+    "env_steps": 200015872,
+    "return_ma20": 129.6224,
+    "entropy_ma20": 3.3975299999999997,
+    "use_ma20": [
+     21.131275,
+     7.527187499999999,
+     0.0,
+     31.937395
+    ],
+    "share_ma20": [
+     0.3487247457468524,
+     0.12421950625915311,
+     0.0,
+     0.5270557479939945
+    ],
+    "eval_update": 1526,
+    "eval_return": 297.564,
+    "eval_kills": 189.953,
+    "eval_ticks": 26400.7,
+    "eval_boss_dead": 0.65625,
+    "eval_use": [
+     25.6875,
+     0.265625,
+     0.0,
+     42.3281
+    ]
+   }
+  ]
+ },
+ "econ80": {
+  "num_updates": 1526,
+  "last_update": 1526,
+  "last_env_steps": 200015872,
+  "time_h": 5.383333333333334,
+  "final_model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ80_final_u01526.udnn",
+  "final_sha256": "04ab4087ede3ebaa08a3299b232f9e900a728b5589f779906a0f0320e82ffd16",
+  "final_equals_last_numbered": true,
+  "best_model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ80_best_u01160.udnn",
+  "best_sha256": "68442c7f3bf119605818180644d694a63bc782ca8a2ac6399cb5e6bbefb285e5",
+  "best_update": 1160,
+  "best_eval_return": 251.951,
+  "best_eval": {
+   "eval_return": 251.951,
+   "eval_length": 4209.66,
+   "eval_kills": 161.031,
+   "eval_ticks": 25256.7,
+   "eval_boss_dead": 0.609375,
+   "eval_truncated": 0.390625,
+   "eval_boss_hits": 8.1875,
+   "eval_student_hits": 487.188,
+   "eval_gpa": 3.64828,
+   "eval_deployed": 165.375,
+   "eval_perk_picks": 11.0312,
+   "eval_use_ring": 8.32812,
+   "eval_use_course": 1.54688,
+   "eval_use_mine": 0.015625,
+   "eval_use_shower": 50.25,
+   "eval_energy_ring": 0.107319,
+   "eval_energy_course": 0.0272376,
+   "eval_energy_mine": 0.000124813,
+   "eval_energy_shower": 0.865319,
+   "eval_kills_per_100_energy": 3.04305,
+   "eval_reject_rate": 0.000755821,
+   "eval_boss_preset": 0.0
+  },
+  "best_rule": "max eval_return over eval rows with exported model; tie -> earlier update",
+  "n_eval_candidates": 39,
+  "curve": [
+   {
+    "pct": 10,
+    "update": 153,
+    "env_steps": 20054016,
+    "return_ma20": 47.796665000000004,
+    "entropy_ma20": 4.279073,
+    "use_ma20": [
+     2.0708860000000002,
+     8.0153915,
+     0.20981847,
+     20.54056
+    ],
+    "share_ma20": [
+     0.06715663339159406,
+     0.259930632809145,
+     0.006804190123732149,
+     0.6661085436755287
+    ],
+    "eval_update": 120,
+    "eval_return": 102.476,
+    "eval_kills": 67.9062,
+    "eval_ticks": 12137.9,
+    "eval_boss_dead": 0.953125,
+    "eval_use": [
+     1.23438,
+     3.0625,
+     0.0,
+     23.25
+    ]
+   },
+   {
+    "pct": 20,
+    "update": 305,
+    "env_steps": 39976960,
+    "return_ma20": 59.460945,
+    "entropy_ma20": 4.240951,
+    "use_ma20": [
+     2.2374955,
+     9.6199035,
+     0.12103412,
+     25.811439999999997
+    ],
+    "share_ma20": [
+     0.059208865107721755,
+     0.2545630007661693,
+     0.0032028189037751394,
+     0.6830253152223338
+    ],
+    "eval_update": 280,
+    "eval_return": 168.843,
+    "eval_kills": 109.656,
+    "eval_ticks": 19059.2,
+    "eval_boss_dead": 0.9375,
+    "eval_use": [
+     1.96875,
+     1.70312,
+     0.0,
+     38.1719
+    ]
+   },
+   {
+    "pct": 30,
+    "update": 458,
+    "env_steps": 60030976,
+    "return_ma20": 81.87041,
+    "entropy_ma20": 4.0055415000000005,
+    "use_ma20": [
+     4.018015,
+     9.078464499999999,
+     0.24540918499999997,
+     29.387430000000002
+    ],
+    "share_ma20": [
+     0.09403414619410985,
+     0.21246452738753746,
+     0.005743344208438084,
+     0.6877579822099146
+    ],
+    "eval_update": 440,
+    "eval_return": 181.61,
+    "eval_kills": 117.5,
+    "eval_ticks": 19134.0,
+    "eval_boss_dead": 0.859375,
+    "eval_use": [
+     6.01562,
+     1.90625,
+     0.0,
+     36.8594
+    ]
+   },
+   {
+    "pct": 40,
+    "update": 610,
+    "env_steps": 79953920,
+    "return_ma20": 73.44397000000001,
+    "entropy_ma20": 4.0582635,
+    "use_ma20": [
+     3.4186925,
+     9.3477985,
+     0.146352865,
+     28.551799999999997
+    ],
+    "share_ma20": [
+     0.0824483748402743,
+     0.22544022156404936,
+     0.0035295821055763457,
+     0.6885818214900999
+    ],
+    "eval_update": 600,
+    "eval_return": 194.68,
+    "eval_kills": 125.516,
+    "eval_ticks": 20747.3,
+    "eval_boss_dead": 0.828125,
+    "eval_use": [
+     6.03125,
+     2.4375,
+     0.21875,
+     39.8125
+    ]
+   },
+   {
+    "pct": 50,
+    "update": 763,
+    "env_steps": 100007936,
+    "return_ma20": 85.492995,
+    "entropy_ma20": 3.8872704999999996,
+    "use_ma20": [
+     3.4596115,
+     9.174554500000001,
+     0.153338555,
+     29.976679999999998
+    ],
+    "share_ma20": [
+     0.08089974206220428,
+     0.21453827766084013,
+     0.0035856770471745522,
+     0.700976303229781
+    ],
+    "eval_update": 760,
+    "eval_return": 184.987,
+    "eval_kills": 119.531,
+    "eval_ticks": 18789.4,
+    "eval_boss_dead": 0.84375,
+    "eval_use": [
+     6.8125,
+     2.04688,
+     0.3125,
+     36.3906
+    ]
+   },
+   {
+    "pct": 60,
+    "update": 916,
+    "env_steps": 120061952,
+    "return_ma20": 99.71057499999999,
+    "entropy_ma20": 3.6817645,
+    "use_ma20": [
+     4.4299345,
+     9.399179499999999,
+     0.25095326,
+     33.12647
+    ],
+    "share_ma20": [
+     0.09384154731793179,
+     0.19910758224506128,
+     0.005316070073469312,
+     0.7017348003635376
+    ],
+    "eval_update": 880,
+    "eval_return": 228.91,
+    "eval_kills": 146.781,
+    "eval_ticks": 23334.4,
+    "eval_boss_dead": 0.71875,
+    "eval_use": [
+     8.01562,
+     2.125,
+     0.203125,
+     45.6875
+    ]
+   },
+   {
+    "pct": 70,
+    "update": 1068,
+    "env_steps": 139984896,
+    "return_ma20": 93.40901,
+    "entropy_ma20": 3.7602995,
+    "use_ma20": [
+     4.597112,
+     10.3209075,
+     0.11574396499999999,
+     34.141890000000004
+    ],
+    "share_ma20": [
+     0.0934834959188071,
+     0.20987840064689214,
+     0.0023536843304457346,
+     0.6942844191038551
+    ],
+    "eval_update": 1040,
+    "eval_return": 207.76,
+    "eval_kills": 133.469,
+    "eval_ticks": 21666.2,
+    "eval_boss_dead": 0.796875,
+    "eval_use": [
+     7.78125,
+     3.0,
+     0.0,
+     40.8594
+    ]
+   },
+   {
+    "pct": 80,
+    "update": 1221,
+    "env_steps": 160038912,
+    "return_ma20": 99.94739,
+    "entropy_ma20": 3.7333415000000003,
+    "use_ma20": [
+     4.2596625,
+     11.289879,
+     0.055069345000000006,
+     37.13418
+    ],
+    "share_ma20": [
+     0.08076905882274024,
+     0.21407163150897984,
+     0.00104419051172124,
+     0.7041151191565587
+    ],
+    "eval_update": 1200,
+    "eval_return": 212.541,
+    "eval_kills": 136.578,
+    "eval_ticks": 21547.5,
+    "eval_boss_dead": 0.78125,
+    "eval_use": [
+     7.42188,
+     1.64062,
+     0.0,
+     42.0156
+    ]
+   },
+   {
+    "pct": 90,
+    "update": 1373,
+    "env_steps": 179961856,
+    "return_ma20": 110.561855,
+    "entropy_ma20": 3.6881195,
+    "use_ma20": [
+     4.798838,
+     11.723130000000001,
+     0.0162282,
+     37.80802
+    ],
+    "share_ma20": [
+     0.08830123485211469,
+     0.21571198180306803,
+     0.00029860772533415124,
+     0.6956881756194832
+    ],
+    "eval_update": 1360,
+    "eval_return": 224.836,
+    "eval_kills": 144.312,
+    "eval_ticks": 22905.5,
+    "eval_boss_dead": 0.734375,
+    "eval_use": [
+     8.125,
+     2.45312,
+     0.0,
+     44.375
+    ]
+   },
+   {
+    "pct": 100,
+    "update": 1526,
+    "env_steps": 200015872,
+    "return_ma20": 108.584215,
+    "entropy_ma20": 3.6787045,
+    "use_ma20": [
+     4.6642975,
+     11.5234255,
+     0.013754575,
+     36.67659
+    ],
+    "share_ma20": [
+     0.08820854683058074,
+     0.21792448227529618,
+     0.0002601187152025005,
+     0.6936068521789206
+    ],
+    "eval_update": 1526,
+    "eval_return": 247.664,
+    "eval_kills": 158.5,
+    "eval_ticks": 24558.8,
+    "eval_boss_dead": 0.671875,
+    "eval_use": [
+     8.17188,
+     2.28125,
+     0.0,
+     48.2969
+    ]
+   }
+  ]
+ },
+ "ctrl": {
+  "num_updates": 1526,
+  "last_update": 1526,
+  "last_env_steps": 200015872,
+  "time_h": 3.2535000000000003,
+  "final_model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-ctrl_final_u01526.udnn",
+  "final_sha256": "e5ffdc28f0bf2886818d24ac0ff694904e97a8dba78ed38e7d2c562b0f0f5f30",
+  "final_equals_last_numbered": true,
+  "best_model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-ctrl_best_u01520.udnn",
+  "best_sha256": "6c500a27886513de2fd668af1f79fc075c6715caf0fd8b19c92e10b0df7dfb76",
+  "best_update": 1520,
+  "best_eval_return": 308.363,
+  "best_eval": {
+   "eval_return": 308.363,
+   "eval_length": 4655.98,
+   "eval_kills": 196.062,
+   "eval_ticks": 27934.9,
+   "eval_boss_dead": 0.453125,
+   "eval_truncated": 0.546875,
+   "eval_boss_hits": 7.28125,
+   "eval_student_hits": 592.172,
+   "eval_gpa": 3.73516,
+   "eval_deployed": 199.375,
+   "eval_perk_picks": 13.25,
+   "eval_use_ring": 5.79688,
+   "eval_use_course": 1.8125,
+   "eval_use_mine": 0.0,
+   "eval_use_shower": 62.0469,
+   "eval_energy_ring": 0.0557964,
+   "eval_energy_course": 0.0238956,
+   "eval_energy_mine": 0.0,
+   "eval_energy_shower": 0.920308,
+   "eval_kills_per_100_energy": 3.53925,
+   "eval_reject_rate": 0.000694444,
+   "eval_boss_preset": 0.0
+  },
+  "best_rule": "max eval_return over eval rows with exported model; tie -> earlier update",
+  "n_eval_candidates": 39,
+  "curve": [
+   {
+    "pct": 10,
+    "update": 153,
+    "env_steps": 20054016,
+    "return_ma20": 41.697905000000006,
+    "entropy_ma20": 4.282408,
+    "use_ma20": [
+     9.9551135,
+     19.64668,
+     0.045464145,
+     10.792561000000001
+    ],
+    "share_ma20": [
+     0.24617107181886075,
+     0.4858251262813001,
+     0.0011242420595182665,
+     0.26687955984032086
+    ],
+    "eval_update": 120,
+    "eval_return": 125.638,
+    "eval_kills": 82.7656,
+    "eval_ticks": 17090.7,
+    "eval_boss_dead": 0.953125,
+    "eval_use": [
+     14.4688,
+     19.0625,
+     0.0,
+     19.1094
+    ]
+   },
+   {
+    "pct": 20,
+    "update": 305,
+    "env_steps": 39976960,
+    "return_ma20": 59.420719999999996,
+    "entropy_ma20": 4.15515,
+    "use_ma20": [
+     7.3856494999999995,
+     25.185045,
+     0.02010109,
+     15.439571
+    ],
+    "share_ma20": [
+     0.15377041701650687,
+     0.5243567098911872,
+     0.0004185079446007201,
+     0.3214543651477052
+    ],
+    "eval_update": 280,
+    "eval_return": 184.802,
+    "eval_kills": 119.797,
+    "eval_ticks": 21399.3,
+    "eval_boss_dead": 0.875,
+    "eval_use": [
+     12.625,
+     16.6562,
+     0.0,
+     31.3906
+    ]
+   },
+   {
+    "pct": 30,
+    "update": 458,
+    "env_steps": 60030976,
+    "return_ma20": 74.61,
+    "entropy_ma20": 4.0995545,
+    "use_ma20": [
+     6.1559045,
+     20.890135,
+     0.004910599999999999,
+     19.34811
+    ],
+    "share_ma20": [
+     0.1326730430903707,
+     0.4502275467429135,
+     0.00010583404037531354,
+     0.4169935761263405
+    ],
+    "eval_update": 440,
+    "eval_return": 203.945,
+    "eval_kills": 131.703,
+    "eval_ticks": 23002.8,
+    "eval_boss_dead": 0.84375,
+    "eval_use": [
+     7.40625,
+     15.125,
+     0.0,
+     38.3594
+    ]
+   },
+   {
+    "pct": 40,
+    "update": 610,
+    "env_steps": 79953920,
+    "return_ma20": 101.39343,
+    "entropy_ma20": 4.0294289999999995,
+    "use_ma20": [
+     3.148791,
+     22.73607,
+     0.0,
+     30.667205000000003
+    ],
+    "share_ma20": [
+     0.05567950426426507,
+     0.40203783182739955,
+     0.0,
+     0.5422826639083353
+    ],
+    "eval_update": 600,
+    "eval_return": 226.608,
+    "eval_kills": 145.781,
+    "eval_ticks": 22942.6,
+    "eval_boss_dead": 0.765625,
+    "eval_use": [
+     4.85938,
+     5.71875,
+     0.0,
+     46.9688
+    ]
+   },
+   {
+    "pct": 50,
+    "update": 763,
+    "env_steps": 100007936,
+    "return_ma20": 117.67881,
+    "entropy_ma20": 3.8206885,
+    "use_ma20": [
+     2.6394625,
+     20.716945000000003,
+     0.0,
+     33.706765000000004
+    ],
+    "share_ma20": [
+     0.04625509561355005,
+     0.36305280783328336,
+     0.0,
+     0.5906920965531666
+    ],
+    "eval_update": 760,
+    "eval_return": 193.7,
+    "eval_kills": 125.156,
+    "eval_ticks": 19459.6,
+    "eval_boss_dead": 0.875,
+    "eval_use": [
+     3.96875,
+     2.76562,
+     0.0,
+     41.5156
+    ]
+   },
+   {
+    "pct": 60,
+    "update": 916,
+    "env_steps": 120061952,
+    "return_ma20": 112.261195,
+    "entropy_ma20": 3.7153765,
+    "use_ma20": [
+     3.262041,
+     18.350015,
+     0.0,
+     32.96277
+    ],
+    "share_ma20": [
+     0.05977189922694394,
+     0.33623588648729724,
+     0.0,
+     0.6039922142857588
+    ],
+    "eval_update": 880,
+    "eval_return": 229.46,
+    "eval_kills": 147.422,
+    "eval_ticks": 22384.9,
+    "eval_boss_dead": 0.75,
+    "eval_use": [
+     5.26562,
+     3.125,
+     0.0,
+     47.7031
+    ]
+   },
+   {
+    "pct": 70,
+    "update": 1068,
+    "env_steps": 139984896,
+    "return_ma20": 119.710085,
+    "entropy_ma20": 3.7013775000000004,
+    "use_ma20": [
+     2.873789,
+     17.90824,
+     0.0,
+     38.189035000000004
+    ],
+    "share_ma20": [
+     0.048732188383102594,
+     0.3036784277794275,
+     0.0,
+     0.6475893838374699
+    ],
+    "eval_update": 1040,
+    "eval_return": 253.889,
+    "eval_kills": 162.438,
+    "eval_ticks": 24092.2,
+    "eval_boss_dead": 0.65625,
+    "eval_use": [
+     5.17188,
+     2.59375,
+     0.0,
+     52.2188
+    ]
+   },
+   {
+    "pct": 80,
+    "update": 1221,
+    "env_steps": 160038912,
+    "return_ma20": 131.5616,
+    "entropy_ma20": 3.633446,
+    "use_ma20": [
+     3.2224429999999997,
+     23.524075,
+     0.0,
+     39.72632
+    ],
+    "share_ma20": [
+     0.0484775902000754,
+     0.353890035505931,
+     0.0,
+     0.5976323742939936
+    ],
+    "eval_update": 1200,
+    "eval_return": 280.791,
+    "eval_kills": 179.266,
+    "eval_ticks": 27175.2,
+    "eval_boss_dead": 0.609375,
+    "eval_use": [
+     7.40625,
+     4.26562,
+     0.0,
+     56.7656
+    ]
+   },
+   {
+    "pct": 90,
+    "update": 1373,
+    "env_steps": 179961856,
+    "return_ma20": 157.2908,
+    "entropy_ma20": 3.5807195,
+    "use_ma20": [
+     3.825502,
+     20.726585,
+     0.0,
+     46.15226
+    ],
+    "share_ma20": [
+     0.05410561248801294,
+     0.29314442293060144,
+     0.0,
+     0.6527499645813857
+    ],
+    "eval_update": 1360,
+    "eval_return": 299.418,
+    "eval_kills": 190.828,
+    "eval_ticks": 27935.2,
+    "eval_boss_dead": 0.53125,
+    "eval_use": [
+     7.15625,
+     2.25,
+     0.0,
+     60.6562
+    ]
+   },
+   {
+    "pct": 100,
+    "update": 1526,
+    "env_steps": 200015872,
+    "return_ma20": 155.8536,
+    "entropy_ma20": 3.5772625,
+    "use_ma20": [
+     3.279264,
+     22.78387,
+     0.0,
+     44.09783
+    ],
+    "share_ma20": [
+     0.04673915255782403,
+     0.32473712875438826,
+     0.0,
+     0.6285237186877877
+    ],
+    "eval_update": 1526,
+    "eval_return": 287.654,
+    "eval_kills": 183.25,
+    "eval_ticks": 26717.6,
+    "eval_boss_dead": 0.484375,
+    "eval_use": [
+     5.40625,
+     1.4375,
+     0.0,
+     59.4375
+    ]
+   }
+  ]
+ }
+}

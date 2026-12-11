@@ -1,0 +1,16 @@
+已后台启动 p3pilot-c7200：pid=26920，日志 tools/train/runs/p3pilot-c7200\train.log
+01:41:16 started c7200 pid=26920 cfg=tools/train/configs/boss-p3-econ40.json max_ticks=7200 cold
+01:43:36 killed 26920
+done
+已后台启动 p3pilot-c36000：pid=33384，日志 tools/train/runs/p3pilot-c36000\train.log
+01:43:40 started c36000 pid=33384 cfg=tools/train/configs/boss-p3-econ40.json max_ticks=36000 cold
+01:46:01 killed 33384
+done
+已后台启动 p3pilot-w7200：pid=11380，日志 tools/train/runs/p3pilot-w7200\train.log
+01:46:04 started w7200 pid=11380 cfg=tools/train/configs/boss-p3-econ40.json max_ticks=7200 warm
+01:48:25 killed 11380
+done
+已后台启动 p3pilot-w36000：pid=38648，日志 tools/train/runs/p3pilot-w36000\train.log
+01:48:28 started w36000 pid=38648 cfg=tools/train/configs/boss-p3-econ40.json max_ticks=36000 warm
+01:50:49 killed 38648
+done

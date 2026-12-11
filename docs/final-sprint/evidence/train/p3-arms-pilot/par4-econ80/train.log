@@ -1,0 +1,18 @@
+[eval @0] return=-3.9875 length=112.9 kills=0.953 ticks=675.344 boss_dead=1.000 truncated=0.000 boss_hits=6.000 student_hits=5.297 gpa=0.188 deployed=3.000 perk_picks=0.000 use_ring=4.422 use_course=0.000 use_mine=0.000 use_shower=0.000 energy_ring=1.000 energy_course=0.000 energy_mine=0.000 energy_shower=0.000 kills_per_100_energy=0.600 reject_rate=0.000 boss_preset=0.000
+[upd 1/76294] steps=131072 ret=-5.4427 len=96.1 ent=5.037 kl=0.0074  sps=19135
+[upd 2/76294] steps=262144 ret=-5.1861 len=129.6 ent=5.003 kl=0.0101  sps=19488
+[upd 3/76294] steps=393216 ret=-5.2646 len=152.2 ent=4.941 kl=0.0123  sps=19624
+[upd 4/76294] steps=524288 ret=-5.0541 len=173.1 ent=4.879 kl=0.0087  sps=19778
+[upd 5/76294] steps=655360 ret=-5.1002 len=175.5 ent=4.860 kl=0.0078  sps=19920
+[upd 6/76294] steps=786432 ret=-5.0085 len=203.5 ent=4.842 kl=0.0085  sps=20113
+[upd 7/76294] steps=917504 ret=-4.7997 len=227.7 ent=4.828 kl=0.0067  sps=20261
+[upd 8/76294] steps=1048576 ret=-4.7245 len=204.8 ent=4.839 kl=0.0055  sps=20368
+[upd 9/76294] steps=1179648 ret=-4.5001 len=203.1 ent=4.861 kl=0.0058  sps=20430
+[upd 10/76294] steps=1310720 ret=-4.3901 len=212.3 ent=4.872 kl=0.0062 eval=-3.0408 sps=20479
+[upd 11/76294] steps=1441792 ret=-4.1471 len=242.6 ent=4.872 kl=0.0073  sps=19506
+[upd 12/76294] steps=1572864 ret=-4.0591 len=259.7 ent=4.851 kl=0.0072  sps=19649
+[upd 13/76294] steps=1703936 ret=-4.0175 len=280.2 ent=4.837 kl=0.0075  sps=19792
+[upd 14/76294] steps=1835008 ret=-3.5281 len=317.6 ent=4.824 kl=0.0070  sps=19888
+[upd 15/76294] steps=1966080 ret=-3.4035 len=342.5 ent=4.802 kl=0.0062  sps=19983
+[upd 16/76294] steps=2097152 ret=-3.2115 len=406.8 ent=4.785 kl=0.0053  sps=20099
+[upd 17/76294] steps=2228224 ret=-3.2285 len=486.1 ent=4.761 kl=0.0058  sps=20190

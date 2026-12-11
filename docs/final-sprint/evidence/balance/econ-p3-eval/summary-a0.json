@@ -1,0 +1,3679 @@
+{
+ "data_source": "AI virtual players (danmaku_eval), not human data",
+ "plan": "docs/final-sprint/economy-v2-plan.md §5 P0",
+ "command": "tools/balance/longrun.py --params docs/final-sprint/evidence/balance/v7/patch_v7.json --boss-model e40=docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ40_final_u01526.udnn --boss-model e80f=docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ80_final_u01526.udnn --boss-model e80b=docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ80_best_u01160.udnn --boss-model ctrlf=docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-ctrl_final_u01526.udnn --boss-model ctrlb=docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-ctrl_best_u01520.udnn --proxies nn_b1_07630 e40 e80f e80b ctrlf ctrlb --tiers t0 t1 t2 t3 --seeds 1024 --first-seed 200001 --max-ticks 36000 --threads 16 --eval-exe build/econ-p2-bin/danmaku_eval.exe --out tools/balance/runs/econ-p3-eval/a0",
+ "params": {
+  "file": "docs/final-sprint/evidence/balance/v7/patch_v7.json",
+  "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761",
+  "version": 7,
+  "name": "教学改革第 1 版",
+  "n_params": 30,
+  "params_key": "b4d9e1cb66a1bf3b",
+  "contract_sha16_match": true,
+  "web_patch": {
+   "file": "apps/web/src/content/patch.json",
+   "version": 7,
+   "params_equal": true
+  },
+  "costs": {
+   "ring": 35,
+   "course": 54,
+   "mine": 13,
+   "shower": 82
+  }
+ },
+ "patch_version_sent": 7,
+ "seeds": {
+  "first": 200001,
+  "count": 1024,
+  "rule": "first..first+count-1 逐一递增，所有格子共用"
+ },
+ "max_ticks": 36000,
+ "threads": 16,
+ "eval_exe": "build/econ-p2-bin/danmaku_eval.exe",
+ "eval_exe_sha256": "24ee778169bb29e11a6e7f41c252374c14d03e0519bad34fc4c94aa751e09e83",
+ "proxies": {
+  "nn_b1_07630": {
+   "kind": "model",
+   "preset": null,
+   "model": "apps/web/src/content/models/boss-b1_07630.udnn",
+   "model_sha256": "4e3179c75f30a4956ead2234e59dc63087b9ba94b7f270243f15c2c7d9f45d4e",
+   "builtin": true
+  },
+  "e40": {
+   "kind": "model",
+   "preset": null,
+   "model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ40_final_u01526.udnn",
+   "model_sha256": "df08b21a0e2f2f65569774754dd0e23edcad8c58b944c60274c10431f6ac8dd3",
+   "builtin": false
+  },
+  "e80f": {
+   "kind": "model",
+   "preset": null,
+   "model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ80_final_u01526.udnn",
+   "model_sha256": "04ab4087ede3ebaa08a3299b232f9e900a728b5589f779906a0f0320e82ffd16",
+   "builtin": false
+  },
+  "e80b": {
+   "kind": "model",
+   "preset": null,
+   "model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-econ80_best_u01160.udnn",
+   "model_sha256": "68442c7f3bf119605818180644d694a63bc782ca8a2ac6399cb5e6bbefb285e5",
+   "builtin": false
+  },
+  "ctrlf": {
+   "kind": "model",
+   "preset": null,
+   "model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-ctrl_final_u01526.udnn",
+   "model_sha256": "e5ffdc28f0bf2886818d24ac0ff694904e97a8dba78ed38e7d2c562b0f0f5f30",
+   "builtin": false
+  },
+  "ctrlb": {
+   "kind": "model",
+   "preset": null,
+   "model": "docs/final-sprint/evidence/train/p3-arms-run/models/boss-p3-ctrl_best_u01520.udnn",
+   "model_sha256": "6c500a27886513de2fd668af1f79fc075c6715caf0fd8b19c92e10b0df7dfb76",
+   "builtin": false
+  }
+ },
+ "tiers": {
+  "t0": {
+   "model": null,
+   "mix": 0,
+   "config_hash": 1658368999,
+   "student_model_hash": 0
+  },
+  "t1": {
+   "model": "apps/web/src/content/models/t1-s1_00080.udnn",
+   "mix": 1000,
+   "config_hash": 3097576795,
+   "student_model_hash": 3885994504
+  },
+  "t2": {
+   "model": "apps/web/src/content/models/t2-s1_00960.udnn",
+   "mix": 1000,
+   "config_hash": 3097576795,
+   "student_model_hash": 3794427945
+  },
+  "t3": {
+   "model": "apps/web/src/content/models/t3-s2_00400.udnn",
+   "mix": 1000,
+   "config_hash": 3097576795,
+   "student_model_hash": 3473735154
+  }
+ },
+ "definitions": {
+  "use_share": "该招 accepted 次数 / 四招 accepted 合计（主口径）",
+  "energy_share": "该招能量消耗 / 四招能量合计（辅口径）",
+  "p_gpa37": "P(死亡前累计击倒≥124)（规划 §3 的 40% 口径）。击倒单调不减、无尽模式只以 Boss 死亡结束，故 reached=kills≥124（含截断局，必然达成）、failed=Boss 已死且<124、undecided=截断且<124（删失，不算失败）",
+  "p_gpa37.bounds": "[reached/n, (reached+undecided)/n]；undecided=0 时 resolved=true，为确定值",
+  "p_gpa37.bounds.wilson95_envelope": "[Wilson(reached,n) 下限, Wilson(reached+undecided,n) 上限]",
+  "p_gpa37.decided_only": "reached/(reached+failed) 及 Wilson95；删失与结果相关，不保证无偏，仅参考",
+  "p_gpa37.dead_within_cap_and_reach": "max_ticks 内死亡且 ≥124 / n；不是 40% 口径",
+  "wilson95": "Wilson 得分区间，z=1.959964：(p + z²/2n ± z·sqrt(p(1−p)/n + z²/4n²)) / (1 + z²/n)",
+  "survival_sec.median": "逐局 ticks/60 的中位数；截断局按 max_ticks 计（删失），截断 ≥ 一半时 median_censored=true 只是下界",
+  "kills_per_min": "全部击倒 / (全部对局 tick / 3600)，按对局内时间，不按墙钟"
+ },
+ "throughput": {
+  "games": 24576,
+  "wall_sec": 654.4663640000072,
+  "games_per_sec": 37.5512040829645,
+  "sim_ticks_per_sec": 972834.1806730239
+ },
+ "summary": {
+  "cells": {
+   "nn_b1_07630": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 1022,
+     "truncated": 2,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 9647,
+       "energy_spent": 520938,
+       "use_share": 0.26002695417789756,
+       "energy_share": 0.18792287679594125,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 27453,
+       "energy_spent": 2251146,
+       "use_share": 0.7399730458221024,
+       "energy_share": 0.8120771232040588,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 150,
+      "failed": 874,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.146484375,
+       "upper": 0.146484375,
+       "wilson95_envelope": [
+        0.1261487140947991,
+        0.16946249735536967
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 150,
+       "n": 1024,
+       "p": 0.146484375,
+       "wilson95": [
+        0.1261487140947991,
+        0.16946249735536967
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 148,
+       "n": 1024,
+       "p": 0.14453125,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 240.45833333333334,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 250.60914713541666
+     },
+     "kills": {
+      "median": 79.0,
+      "total": 87333
+     },
+     "kills_per_min": 20.41891937002977,
+     "game_seconds_total": 256623.76666666666
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 399,
+     "truncated": 625,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 75276,
+       "energy_spent": 4064904,
+       "use_share": 0.8263733368462653,
+       "energy_share": 0.7581207561020371,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 15816,
+       "energy_spent": 1296912,
+       "use_share": 0.17362666315373468,
+       "energy_share": 0.24187924389796292,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 17,
+      "failed": 399,
+      "undecided": 608,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0166015625,
+       "upper": 0.6103515625,
+       "wilson95_envelope": [
+        0.010390694646358972,
+        0.6397553879386855
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 17,
+       "n": 416,
+       "p": 0.040865384615384616,
+       "wilson95": [
+        0.02566848705436897,
+        0.06446424763788412
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 510.55133463541665
+     },
+     "kills": {
+      "median": 83.0,
+      "total": 80226
+     },
+     "kills_per_min": 9.207188128999384,
+     "game_seconds_total": 522804.56666666665
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 512,
+     "truncated": 512,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 70672,
+       "energy_spent": 3816288,
+       "use_share": 0.8442379137747728,
+       "energy_share": 0.7811480782055256,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 13039,
+       "energy_spent": 1069198,
+       "use_share": 0.15576208622522728,
+       "energy_share": 0.2188519217944745,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 512,
+      "undecided": 512,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.5,
+       "wilson95_envelope": [
+        0.0,
+        0.5305671557395257
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 512,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.007446975722882739
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 599.8666666666667,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 472.1091796875
+     },
+     "kills": {
+      "median": 48.0,
+      "total": 48917
+     },
+     "kills_per_min": 6.071117851695289,
+     "game_seconds_total": 483439.8
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 1005,
+     "truncated": 19,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 35402,
+       "energy_spent": 1911708,
+       "use_share": 0.7957293773881772,
+       "energy_share": 0.719519263629671,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 9088,
+       "energy_spent": 745216,
+       "use_share": 0.20427062261182288,
+       "energy_share": 0.280480736370329,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 1005,
+      "undecided": 19,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.0185546875,
+       "wilson95_envelope": [
+        0.0,
+        0.02879781865553318
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 1005,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.003807792381158361
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 239.33333333333331,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 255.89041341145833
+     },
+     "kills": {
+      "median": 21.0,
+      "total": 23472
+     },
+     "kills_per_min": 5.374615178680297,
+     "game_seconds_total": 262031.78333333333
+    }
+   },
+   "e40": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 573,
+     "truncated": 451,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 29072,
+       "energy_spent": 1017520,
+       "use_share": 0.3542255580465932,
+       "energy_share": 0.18991547201139583,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 2,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 206,
+       "energy_spent": 11124,
+       "use_share": 0.0025099912272151283,
+       "energy_share": 0.0020762439172249854,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 52794,
+       "energy_spent": 4329108,
+       "use_share": 0.6432644507261916,
+       "energy_share": 0.8080082840713791,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 839,
+      "failed": 185,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.8193359375,
+       "upper": 0.8193359375,
+       "wilson95_envelope": [
+        0.7945913992059122,
+        0.8416935009482172
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 839,
+       "n": 1024,
+       "p": 0.8193359375,
+       "wilson95": [
+        0.7945913992059122,
+        0.8416935009482172
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 388,
+       "n": 1024,
+       "p": 0.37890625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 568.4333333333334,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 477.98194986979166
+     },
+     "kills": {
+      "median": 245.0,
+      "total": 217915
+     },
+     "kills_per_min": 26.713261943737184,
+     "game_seconds_total": 489453.51666666666
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 483,
+     "truncated": 541,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 28561,
+       "energy_spent": 999635,
+       "use_share": 0.33092716612981715,
+       "energy_share": 0.19522683583650188,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 21941,
+       "energy_spent": 1184814,
+       "use_share": 0.25422334484276876,
+       "energy_share": 0.2313919463352015,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 35804,
+       "energy_spent": 2935928,
+       "use_share": 0.4148494890274141,
+       "energy_share": 0.5733812178282967,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 510,
+      "failed": 442,
+      "undecided": 72,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.498046875,
+       "upper": 0.568359375,
+       "wilson95_envelope": [
+        0.46748725121591794,
+        0.5983850934380827
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 510,
+       "n": 952,
+       "p": 0.5357142857142857,
+       "wilson95": [
+        0.5039538799721291,
+        0.5671876251095792
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 41,
+       "n": 1024,
+       "p": 0.0400390625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 478.57628580729164
+     },
+     "kills": {
+      "median": 123.0,
+      "total": 108067
+     },
+     "kills_per_min": 13.23101659867812,
+     "game_seconds_total": 490062.11666666664
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 288,
+     "truncated": 736,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 34886,
+       "energy_spent": 1221010,
+       "use_share": 0.3776890014832137,
+       "energy_share": 0.20817548384632853,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 1,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 2470,
+       "energy_spent": 133380,
+       "use_share": 0.026741152143081405,
+       "energy_share": 0.022740555798415493,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 55011,
+       "energy_spent": 4510902,
+       "use_share": 0.5955698463737049,
+       "energy_share": 0.769083960355256,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 404,
+      "failed": 275,
+      "undecided": 345,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.39453125,
+       "upper": 0.7314453125,
+       "wilson95_envelope": [
+        0.36504344837571995,
+        0.7576893095405265
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 404,
+       "n": 679,
+       "p": 0.5949926362297496,
+       "wilson95": [
+        0.5576350688682923,
+        0.6312814041044974
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 13,
+       "n": 1024,
+       "p": 0.0126953125,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 540.6534016927084
+     },
+     "kills": {
+      "median": 121.0,
+      "total": 114224
+     },
+     "kills_per_min": 12.379118450093467,
+     "game_seconds_total": 553629.0833333334
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 1007,
+     "truncated": 17,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 15187,
+       "energy_spent": 531545,
+       "use_share": 0.34183397857207165,
+       "energy_share": 0.1904027922901099,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 4915,
+       "energy_spent": 265410,
+       "use_share": 0.11062843252003242,
+       "energy_share": 0.09507154634455797,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 24326,
+       "energy_spent": 1994732,
+       "use_share": 0.547537588907896,
+       "energy_share": 0.7145256613653321,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 1007,
+      "undecided": 17,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.0166015625,
+       "wilson95_envelope": [
+        0.0,
+        0.0264257409001425
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 1007,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.0038002584749301763
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 266.18333333333334,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 266.68328450520835
+     },
+     "kills": {
+      "median": 20.0,
+      "total": 20917
+     },
+     "kills_per_min": 4.595734115934303,
+     "game_seconds_total": 273083.68333333335
+    }
+   },
+   "e80f": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 501,
+     "truncated": 523,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 7129,
+       "energy_spent": 249515,
+       "use_share": 0.09658975435934261,
+       "energy_share": 0.044073744808398485,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 5,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 1993,
+       "energy_spent": 107622,
+       "use_share": 0.02700285880743019,
+       "energy_share": 0.019010097844896948,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 1,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 64685,
+       "energy_spent": 5304170,
+       "use_share": 0.8764073868332272,
+       "energy_share": 0.9369161573467045,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 789,
+      "failed": 235,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.7705078125,
+       "upper": 0.7705078125,
+       "wilson95_envelope": [
+        0.7437695820709297,
+        0.7952240489464827
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 789,
+       "n": 1024,
+       "p": 0.7705078125,
+       "wilson95": [
+        0.7437695820709297,
+        0.7952240489464827
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 266,
+       "n": 1024,
+       "p": 0.259765625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 489.154736328125
+     },
+     "kills": {
+      "median": 207.0,
+      "total": 184952
+     },
+     "kills_per_min": 22.154607622424244,
+     "game_seconds_total": 500894.45
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 747,
+     "truncated": 277,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1621,
+       "energy_spent": 56735,
+       "use_share": 0.024658117707905505,
+       "energy_share": 0.011940231287131047,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 20101,
+       "energy_spent": 1085454,
+       "use_share": 0.3057697865802644,
+       "energy_share": 0.22844050077626762,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 44017,
+       "energy_spent": 3609394,
+       "use_share": 0.6695720957118301,
+       "energy_share": 0.7596192679366014,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 8,
+      "failed": 746,
+      "undecided": 270,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0078125,
+       "upper": 0.271484375,
+       "wilson95_envelope": [
+        0.0039639345168160835,
+        0.2995398172788662
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 8,
+       "n": 754,
+       "p": 0.010610079575596816,
+       "wilson95": [
+        0.005385893753351473,
+        0.02079564935141634
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 1,
+       "n": 1024,
+       "p": 0.0009765625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 440.9,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 442.13987630208334
+     },
+     "kills": {
+      "median": 81.0,
+      "total": 79609
+     },
+     "kills_per_min": 10.550032000649068,
+     "game_seconds_total": 452751.23333333334
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 549,
+     "truncated": 475,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1200,
+       "energy_spent": 42000,
+       "use_share": 0.016710299114354146,
+       "energy_share": 0.00787499606250197,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 17816,
+       "energy_spent": 962064,
+       "use_share": 0.24809224085111123,
+       "energy_share": 0.1803869098065451,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 52796,
+       "energy_spent": 4329272,
+       "use_share": 0.7351974600345346,
+       "energy_share": 0.8117380941309529,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 549,
+      "undecided": 475,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.4638671875,
+       "wilson95_envelope": [
+        0.0,
+        0.4944897650214097
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 549,
+       "p": 0.0,
+       "wilson95": [
+        4.336808689942018e-19,
+        0.006948572252320978
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 570.6083333333333,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 499.0667317708333
+     },
+     "kills": {
+      "median": 78.0,
+      "total": 73268
+     },
+     "kills_per_min": 8.602149976551285,
+     "game_seconds_total": 511044.3333333333
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 981,
+     "truncated": 43,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 6660,
+       "energy_spent": 233100,
+       "use_share": 0.1522633744855967,
+       "energy_share": 0.07664163018161206,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 8294,
+       "energy_spent": 447876,
+       "use_share": 0.18962048468221307,
+       "energy_share": 0.14725845885551128,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 152,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 28786,
+       "energy_spent": 2360452,
+       "use_share": 0.6581161408321902,
+       "energy_share": 0.7760999109628767,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 981,
+      "undecided": 43,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.0419921875,
+       "wilson95_envelope": [
+        0.0,
+        0.056084641028163185
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 981,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.003900586014417091
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 307.21666666666664,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 289.9187825520833
+     },
+     "kills": {
+      "median": 17.0,
+      "total": 16041
+     },
+     "kills_per_min": 3.2419505058495077,
+     "game_seconds_total": 296876.8333333333
+    }
+   },
+   "e80b": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 606,
+     "truncated": 418,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 7273,
+       "energy_spent": 254555,
+       "use_share": 0.10412013972398786,
+       "energy_share": 0.04768044930190862,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 11,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 1683,
+       "energy_spent": 90882,
+       "use_share": 0.024093798316440474,
+       "energy_share": 0.01702301896822321,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 2,
+       "energy_spent": 26,
+       "use_share": 2.8631964725419458e-05,
+       "energy_share": 4.8700346952510234e-06,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 24,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 60894,
+       "energy_spent": 4993308,
+       "use_share": 0.8717574299948463,
+       "energy_share": 0.9352916616951729,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 746,
+      "failed": 278,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.728515625,
+       "upper": 0.728515625,
+       "wilson95_envelope": [
+        0.7004601827211339,
+        0.7548629568387017
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 746,
+       "n": 1024,
+       "p": 0.728515625,
+       "wilson95": [
+        0.7004601827211339,
+        0.7548629568387017
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 328,
+       "n": 1024,
+       "p": 0.3203125,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 532.7583333333333,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 463.55763346354166
+     },
+     "kills": {
+      "median": 191.0,
+      "total": 174240
+     },
+     "kills_per_min": 22.023960480855628,
+     "game_seconds_total": 474683.01666666666
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 902,
+     "truncated": 122,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1341,
+       "energy_spent": 46935,
+       "use_share": 0.023750487053239348,
+       "energy_share": 0.011345726165151808,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 15337,
+       "energy_spent": 828198,
+       "use_share": 0.27163401934044135,
+       "energy_share": 0.2002025720363566,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 9,
+       "energy_spent": 117,
+       "use_share": 0.0001593992419680493,
+       "energy_share": 2.828273061303423e-05,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 39775,
+       "energy_spent": 3261550,
+       "use_share": 0.7044560943643512,
+       "energy_share": 0.7884234190678786,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 4,
+      "failed": 902,
+      "undecided": 118,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.00390625,
+       "upper": 0.119140625,
+       "wilson95_envelope": [
+        0.0015200811655754903,
+        0.14041983678334508
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 4,
+       "n": 906,
+       "p": 0.004415011037527594,
+       "wilson95": [
+        0.001718210761576926,
+        0.011296648811916929
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 370.8333333333333,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 384.9455240885417
+     },
+     "kills": {
+      "median": 67.0,
+      "total": 71574
+     },
+     "kills_per_min": 10.894500130712995,
+     "game_seconds_total": 394184.2166666667
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 576,
+     "truncated": 448,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1121,
+       "energy_spent": 39235,
+       "use_share": 0.016014743278379383,
+       "energy_share": 0.007413780202155183,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 14094,
+       "energy_spent": 761076,
+       "use_share": 0.20134860996028459,
+       "energy_share": 0.14381165238015695,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 5,
+       "energy_spent": 65,
+       "use_share": 7.143061230320866e-05,
+       "energy_share": 1.2282291656431423e-05,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 6,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 54778,
+       "energy_spent": 4491796,
+       "use_share": 0.7825652161490328,
+       "energy_share": 0.8487622851260315,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 1,
+      "failed": 576,
+      "undecided": 447,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0009765625,
+       "upper": 0.4375,
+       "wilson95_envelope": [
+        0.0001724080656205127,
+        0.468061896948881
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 1,
+       "n": 577,
+       "p": 0.0017331022530329288,
+       "wilson95": [
+        0.00030600064249895666,
+        0.009750889636225765
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 560.6166666666667,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 491.29376627604165
+     },
+     "kills": {
+      "median": 81.0,
+      "total": 74807
+     },
+     "kills_per_min": 8.921795791292846,
+     "game_seconds_total": 503084.81666666665
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 983,
+     "truncated": 41,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 6848,
+       "energy_spent": 239680,
+       "use_share": 0.12808618883734849,
+       "energy_share": 0.06420531986936061,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 11756,
+       "energy_spent": 634824,
+       "use_share": 0.2198862786173874,
+       "energy_share": 0.17005623323075342,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 2259,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 34860,
+       "energy_spent": 2858520,
+       "use_share": 0.6520275325452641,
+       "energy_share": 0.765738446899886,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 983,
+      "undecided": 41,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.0400390625,
+       "wilson95_envelope": [
+        0.0,
+        0.053866210126508274
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 983,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.0038926808215828173
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 338.1666666666667,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 356.9850260416667
+     },
+     "kills": {
+      "median": 20.0,
+      "total": 23622
+     },
+     "kills_per_min": 3.877197813721324,
+     "game_seconds_total": 365552.6666666667
+    }
+   },
+   "ctrlf": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 596,
+     "truncated": 428,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 6000,
+       "energy_spent": 210000,
+       "use_share": 0.09222965183306434,
+       "energy_share": 0.04191799164115325,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 1,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 1526,
+       "energy_spent": 82404,
+       "use_share": 0.02345707478287603,
+       "energy_share": 0.016448619919988534,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 57529,
+       "energy_spent": 4717378,
+       "use_share": 0.8843132733840596,
+       "energy_share": 0.9416333884388582,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 660,
+      "failed": 364,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.64453125,
+       "upper": 0.64453125,
+       "wilson95_envelope": [
+        0.6147238422441063,
+        0.6732583144005763
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 660,
+       "n": 1024,
+       "p": 0.64453125,
+       "wilson95": [
+        0.6147238422441063,
+        0.6732583144005763
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 232,
+       "n": 1024,
+       "p": 0.2265625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 494.0416666666667,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 432.09656575520836
+     },
+     "kills": {
+      "median": 184.0,
+      "total": 166803
+     },
+     "kills_per_min": 22.619048740107218,
+     "game_seconds_total": 442466.88333333336
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 174,
+     "truncated": 850,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1082,
+       "energy_spent": 37870,
+       "use_share": 0.011747589681229914,
+       "energy_share": 0.006227841989436185,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 50747,
+       "energy_spent": 2740338,
+       "use_share": 0.5509749847997916,
+       "energy_share": 0.4506573029217739,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 40275,
+       "energy_spent": 3302550,
+       "use_share": 0.4372774255189785,
+       "energy_share": 0.5431148550887899,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 215,
+      "failed": 171,
+      "undecided": 638,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.2099609375,
+       "upper": 0.8330078125,
+       "wilson95_envelope": [
+        0.18612253731669515,
+        0.8545983664285862
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 215,
+       "n": 386,
+       "p": 0.5569948186528497,
+       "wilson95": [
+        0.5071201062207071,
+        0.6057462885775886
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 3,
+       "n": 1024,
+       "p": 0.0029296875,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 565.2178059895833
+     },
+     "kills": {
+      "median": 115.5,
+      "total": 113503
+     },
+     "kills_per_min": 11.766378086065757,
+     "game_seconds_total": 578783.0333333333
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 149,
+     "truncated": 875,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1093,
+       "energy_spent": 38255,
+       "use_share": 0.012027907386213576,
+       "energy_share": 0.006175630707776839,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 43058,
+       "energy_spent": 2325132,
+       "use_share": 0.4738313231798574,
+       "energy_share": 0.3753537205289394,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 46721,
+       "energy_spent": 3831122,
+       "use_share": 0.5141407694339291,
+       "energy_share": 0.6184706487632837,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 3,
+      "failed": 149,
+      "undecided": 872,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0029296875,
+       "upper": 0.8544921875,
+       "wilson95_envelope": [
+        0.0009968475014902932,
+        0.8747646799514277
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 3,
+       "n": 152,
+       "p": 0.019736842105263157,
+       "wilson95": [
+        0.006734651887011962,
+        0.05641580175457883
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 579.5630045572917
+     },
+     "kills": {
+      "median": 90.0,
+      "total": 90843
+     },
+     "kills_per_min": 9.184216365425065,
+     "game_seconds_total": 593472.5166666667
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 1020,
+     "truncated": 4,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 3031,
+       "energy_spent": 106085,
+       "use_share": 0.0938390092879257,
+       "energy_share": 0.04785581498789,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 10335,
+       "energy_spent": 558090,
+       "use_share": 0.319969040247678,
+       "energy_share": 0.2517589837073246,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 18934,
+       "energy_spent": 1552588,
+       "use_share": 0.5861919504643963,
+       "energy_share": 0.7003852013047854,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 1020,
+      "undecided": 4,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.00390625,
+       "wilson95_envelope": [
+        0.0,
+        0.01000062440537955
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 1020,
+       "p": 0.0,
+       "wilson95": [
+        2.168404344971009e-19,
+        0.0037520055352309014
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 181.0,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 211.15743815104167
+     },
+     "kills": {
+      "median": 13.0,
+      "total": 15262
+     },
+     "kills_per_min": 4.235028708107048,
+     "game_seconds_total": 216225.21666666667
+    }
+   },
+   "ctrlb": {
+    "t0": {
+     "games": 1024,
+     "boss_dead": 578,
+     "truncated": 446,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 6608,
+       "energy_spent": 231280,
+       "use_share": 0.09906303875271719,
+       "energy_share": 0.045299651869589966,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 1,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 1917,
+       "energy_spent": 103518,
+       "use_share": 0.028738475376658423,
+       "energy_share": 0.020275550684175952,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 58180,
+       "energy_spent": 4770760,
+       "use_share": 0.8721984858706244,
+       "energy_share": 0.9344247974462341,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 680,
+      "failed": 344,
+      "undecided": 0,
+      "resolved": true,
+      "bounds": {
+       "lower": 0.6640625,
+       "upper": 0.6640625,
+       "wilson95_envelope": [
+        0.6345680383009888,
+        0.6923306259983804
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 680,
+       "n": 1024,
+       "p": 0.6640625,
+       "wilson95": [
+        0.6345680383009888,
+        0.6923306259983804
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 234,
+       "n": 1024,
+       "p": 0.228515625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 514.4,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 439.6955240885417
+     },
+     "kills": {
+      "median": 190.5,
+      "total": 170248
+     },
+     "kills_per_min": 22.687219231258847,
+     "game_seconds_total": 450248.2166666667
+    },
+    "t1": {
+     "games": 1024,
+     "boss_dead": 236,
+     "truncated": 788,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1216,
+       "energy_spent": 42560,
+       "use_share": 0.013765310511897484,
+       "energy_share": 0.007337182135892337,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 49499,
+       "energy_spent": 2672946,
+       "use_share": 0.5603364350562612,
+       "energy_share": 0.4608057246570695,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 37623,
+       "energy_spent": 3085086,
+       "use_share": 0.4258982544318413,
+       "energy_share": 0.5318570932070382,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 207,
+      "failed": 232,
+      "undecided": 585,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.2021484375,
+       "upper": 0.7734375,
+       "wilson95_envelope": [
+        0.17868472252617265,
+        0.7980272093479667
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 207,
+       "n": 439,
+       "p": 0.4715261958997722,
+       "wilson95": [
+        0.42527942760019904,
+        0.518266960159935
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 4,
+       "n": 1024,
+       "p": 0.00390625,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 539.0985188802083
+     },
+     "kills": {
+      "median": 115.0,
+      "total": 108284
+     },
+     "kills_per_min": 11.769213609006137,
+     "game_seconds_total": 552036.8833333333
+    },
+    "t2": {
+     "games": 1024,
+     "boss_dead": 193,
+     "truncated": 831,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 1294,
+       "energy_spent": 45290,
+       "use_share": 0.014698532418556046,
+       "energy_share": 0.007524143212903848,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 40673,
+       "energy_spent": 2196342,
+       "use_share": 0.4620041801081376,
+       "energy_share": 0.36488389826707135,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 46069,
+       "energy_spent": 3777658,
+       "use_share": 0.5232972874733064,
+       "energy_share": 0.6275919585200248,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 2,
+      "failed": 193,
+      "undecided": 829,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.001953125,
+       "upper": 0.8115234375,
+       "wilson95_envelope": [
+        0.0005357808273540998,
+        0.8342966354989975
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 2,
+       "n": 195,
+       "p": 0.010256410256410256,
+       "wilson95": [
+        0.00281719866017395,
+        0.03661853505049644
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 600.0,
+      "median_censored": true,
+      "censored_at": 600.0,
+      "mean": 563.3517903645833
+     },
+     "kills": {
+      "median": 88.0,
+      "total": 86998
+     },
+     "kills_per_min": 9.048589442133547,
+     "game_seconds_total": 576872.2333333333
+    },
+    "t3": {
+     "games": 1024,
+     "boss_dead": 971,
+     "truncated": 53,
+     "ended_other": 0,
+     "patterns": {
+      "ring": {
+       "accepted": 2932,
+       "energy_spent": 102620,
+       "use_share": 0.054458663793904044,
+       "energy_share": 0.026916114154539726,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "course": {
+       "accepted": 16586,
+       "energy_spent": 895644,
+       "use_share": 0.3080666431397314,
+       "energy_share": 0.23491771726591873,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "mine": {
+       "accepted": 0,
+       "energy_spent": 0,
+       "use_share": 0.0,
+       "energy_share": 0.0,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      },
+      "shower": {
+       "accepted": 34321,
+       "energy_spent": 2814322,
+       "use_share": 0.6374746930663645,
+       "energy_share": 0.7381661685795415,
+       "rejected": {
+        "no_energy": 0,
+        "busy": 0,
+        "geometry": 0,
+        "no_target": 0
+       }
+      }
+     },
+     "p_gpa37": {
+      "threshold_kills": 124,
+      "n": 1024,
+      "reached": 0,
+      "failed": 971,
+      "undecided": 53,
+      "resolved": false,
+      "bounds": {
+       "lower": 0.0,
+       "upper": 0.0517578125,
+       "wilson95_envelope": [
+        0.0,
+        0.0670798448655754
+       ],
+       "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+      },
+      "decided_only": {
+       "k": 0,
+       "n": 971,
+       "p": 0.0,
+       "wilson95": [
+        0.0,
+        0.003940598531110172
+       ],
+       "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+      },
+      "dead_within_cap_and_reach": {
+       "k": 0,
+       "n": 1024,
+       "p": 0.0,
+       "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+      }
+     },
+     "survival_sec": {
+      "median": 345.5,
+      "median_censored": false,
+      "censored_at": 600.0,
+      "mean": 362.4504720052083
+     },
+     "kills": {
+      "median": 33.0,
+      "total": 32378
+     },
+     "kills_per_min": 5.234228078126875,
+     "game_seconds_total": 371149.2833333333
+    }
+   }
+  },
+  "by_proxy": {
+   "nn_b1_07630": {
+    "games": 4096,
+    "boss_dead": 2938,
+    "truncated": 1158,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 190997,
+      "energy_spent": 10313838,
+      "use_share": 0.7449384343566322,
+      "energy_share": 0.6579251112028277,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 65396,
+      "energy_spent": 5362472,
+      "use_share": 0.2550615656433678,
+      "energy_share": 0.3420748887971723,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 167,
+     "failed": 2790,
+     "undecided": 1139,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.040771484375,
+      "upper": 0.31884765625,
+      "wilson95_envelope": [
+       0.03513303518779802,
+       0.3332836160220752
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 167,
+      "n": 2957,
+      "p": 0.05647615826851539,
+      "wilson95": [
+       0.04871695092522248,
+       0.06538624018425919
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 148,
+      "n": 4096,
+      "p": 0.0361328125,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 336.32500000000005,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 372.29001871744794
+    },
+    "kills": {
+     "median": 55.0,
+     "total": 239948
+    },
+    "kills_per_min": 9.441196659955661,
+    "game_seconds_total": 1524899.9166666667
+   },
+   "e40": {
+    "games": 4096,
+    "boss_dead": 2351,
+    "truncated": 1745,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 107706,
+      "energy_spent": 3769710,
+      "use_share": 0.35293423730146506,
+      "energy_share": 0.1970048980125955,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 3,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 29532,
+      "energy_spent": 1594728,
+      "use_share": 0.09677133953527998,
+      "energy_share": 0.08334042326805785,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 167935,
+      "energy_spent": 13770670,
+      "use_share": 0.5502944231632549,
+      "energy_share": 0.7196546787193466,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 1753,
+     "failed": 1909,
+     "undecided": 434,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.427978515625,
+      "upper": 0.533935546875,
+      "wilson95_envelope": [
+       0.41290041409759215,
+       0.549173534567832
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 1753,
+      "n": 3662,
+      "p": 0.4787001638448935,
+      "wilson95": [
+       0.46255147028090093,
+       0.4948934978792373
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 442,
+      "n": 4096,
+      "p": 0.10791015625,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 515.7583333333333,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 440.97373046875
+    },
+    "kills": {
+     "median": 119.0,
+     "total": 461123
+    },
+    "kills_per_min": 15.317763799971257,
+    "game_seconds_total": 1806228.4
+   },
+   "e80f": {
+    "games": 4096,
+    "boss_dead": 2778,
+    "truncated": 1318,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 16610,
+      "energy_spent": 581350,
+      "use_share": 0.06511223137774502,
+      "energy_share": 0.030943192800974514,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 5,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 48204,
+      "energy_spent": 2603016,
+      "use_share": 0.188962673168743,
+      "energy_share": 0.1385492834815885,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 153,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 190284,
+      "energy_spent": 15603288,
+      "use_share": 0.7459250954535119,
+      "energy_share": 0.830507523717437,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 797,
+     "failed": 2511,
+     "undecided": 788,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.194580078125,
+      "upper": 0.386962890625,
+      "wilson95_envelope": [
+       0.18274503900506167,
+       0.4019779770417534
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 797,
+      "n": 3308,
+      "p": 0.2409310761789601,
+      "wilson95": [
+       0.22666381526090348,
+       0.2557993336211284
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 267,
+      "n": 4096,
+      "p": 0.065185546875,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 430.48333333333335,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 430.0700317382813
+    },
+    "kills": {
+     "median": 75.0,
+     "total": 353870
+    },
+    "kills_per_min": 12.053019730701676,
+    "game_seconds_total": 1761566.85
+   },
+   "e80b": {
+    "games": 4096,
+    "boss_dead": 3067,
+    "truncated": 1029,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 16583,
+      "energy_spent": 580405,
+      "use_share": 0.06639148677214785,
+      "energy_share": 0.03137194257946171,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 11,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 42870,
+      "energy_spent": 2314980,
+      "use_share": 0.17163378387034783,
+      "energy_share": 0.12512886627889536,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 16,
+      "energy_spent": 208,
+      "use_share": 6.405739542630197e-05,
+      "energy_share": 1.1242777123780867e-05,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 2289,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 190307,
+      "energy_spent": 15605174,
+      "use_share": 0.7619106719620781,
+      "energy_share": 0.8434879483645191,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 751,
+     "failed": 2739,
+     "undecided": 606,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.183349609375,
+      "upper": 0.331298828125,
+      "wilson95_envelope": [
+       0.17179792715111547,
+       0.34586532820071186
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 751,
+      "n": 3490,
+      "p": 0.2151862464183381,
+      "wilson95": [
+       0.20186921405686217,
+       0.2291295809854789
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 328,
+      "n": 4096,
+      "p": 0.080078125,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 417.475,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 424.1954874674479
+    },
+    "kills": {
+     "median": 72.0,
+     "total": 344243
+    },
+    "kills_per_min": 11.887495787421507,
+    "game_seconds_total": 1737504.7166666666
+   },
+   "ctrlf": {
+    "games": 4096,
+    "boss_dead": 1939,
+    "truncated": 2157,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 11206,
+      "energy_spent": 392210,
+      "use_share": 0.03997417338788789,
+      "energy_share": 0.020111464514169248,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 1,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 105666,
+      "energy_spent": 5705964,
+      "use_share": 0.3769329827953384,
+      "energy_share": 0.2925863504375901,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 163459,
+      "energy_spent": 13403638,
+      "use_share": 0.5830928438167737,
+      "energy_share": 0.6873021850482407,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 878,
+     "failed": 1704,
+     "undecided": 1514,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.21435546875,
+      "upper": 0.583984375,
+      "wilson95_envelope": [
+       0.2020586623372211,
+       0.5989934829447942
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 878,
+      "n": 2582,
+      "p": 0.3400464756003098,
+      "wilson95": [
+       0.32202372164469145,
+       0.35854447514773385
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 235,
+      "n": 4096,
+      "p": 0.057373046875,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 600.0,
+     "median_censored": true,
+     "censored_at": 600.0,
+     "mean": 447.0087036132812
+    },
+    "kills": {
+     "median": 93.0,
+     "total": 386411
+    },
+    "kills_per_min": 12.662655865666066,
+    "game_seconds_total": 1830947.65
+   },
+   "ctrlb": {
+    "games": 4096,
+    "boss_dead": 1978,
+    "truncated": 2118,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 12050,
+      "energy_spent": 421750,
+      "use_share": 0.04058359547080339,
+      "energy_share": 0.020337036900233415,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 1,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 108675,
+      "energy_spent": 5868450,
+      "use_share": 0.3660101442149011,
+      "energy_share": 0.28298016407154664,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 176193,
+      "energy_spent": 14447826,
+      "use_share": 0.5934062603142956,
+      "energy_share": 0.69668279902822,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 4096,
+     "reached": 889,
+     "failed": 1740,
+     "undecided": 1467,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.217041015625,
+      "upper": 0.5751953125,
+      "wilson95_envelope": [
+       0.20468493701023247,
+       0.5902559940122265
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 889,
+      "n": 2629,
+      "p": 0.3381513883605934,
+      "wilson95": [
+       0.32031547114372705,
+       0.35645959742375855
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 238,
+      "n": 4096,
+      "p": 0.05810546875,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 600.0,
+     "median_censored": true,
+     "censored_at": 600.0,
+     "mean": 476.1490763346354
+    },
+    "kills": {
+     "median": 91.0,
+     "total": 397908
+    },
+    "kills_per_min": 12.241398247832775,
+    "game_seconds_total": 1950306.6166666667
+   }
+  },
+  "by_tier": {
+   "t0": {
+    "games": 6144,
+    "boss_dead": 3876,
+    "truncated": 2268,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 56082,
+      "energy_spent": 1962870,
+      "use_share": 0.14212691115610848,
+      "energy_share": 0.06711755692051777,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 20,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 16972,
+      "energy_spent": 916488,
+      "use_share": 0.04301162469493729,
+      "energy_share": 0.031338007869584586,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 2,
+      "energy_spent": 26,
+      "use_share": 5.068539322995203e-06,
+      "energy_share": 8.890331402148191e-07,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 25,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 321535,
+      "energy_spent": 26365870,
+      "use_share": 0.8148563956096312,
+      "energy_share": 0.9015435461767575,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 6144,
+     "reached": 3864,
+     "failed": 2280,
+     "undecided": 0,
+     "resolved": true,
+     "bounds": {
+      "lower": 0.62890625,
+      "upper": 0.62890625,
+      "wilson95_envelope": [
+       0.6167494783171787,
+       0.6409019283773345
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 3864,
+      "n": 6144,
+      "p": 0.62890625,
+      "wilson95": [
+       0.6167494783171787,
+       0.6409019283773345
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 1596,
+      "n": 6144,
+      "p": 0.259765625,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 465.14166666666665,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 425.51592610677085
+    },
+    "kills": {
+     "median": 173.0,
+     "total": 1001491
+    },
+    "kills_per_min": 22.98429963916544,
+    "game_seconds_total": 2614369.85
+   },
+   "t1": {
+    "games": 6144,
+    "boss_dead": 2941,
+    "truncated": 3203,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 33821,
+      "energy_spent": 1183735,
+      "use_share": 0.07045439868677884,
+      "energy_share": 0.037877185553299976,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 232901,
+      "energy_spent": 12576654,
+      "use_share": 0.48516897515003926,
+      "energy_share": 0.4024281255497661,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 9,
+      "energy_spent": 117,
+      "use_share": 1.8748398574288446e-05,
+      "energy_share": 3.7437692640127203e-06,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 213310,
+      "energy_spent": 17491420,
+      "use_share": 0.4443578777646076,
+      "energy_share": 0.5596909451276699,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 6144,
+     "reached": 961,
+     "failed": 2892,
+     "undecided": 2291,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.15641276041666666,
+      "upper": 0.529296875,
+      "wilson95_envelope": [
+       0.14754487017706258,
+       0.541755576396437
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 961,
+      "n": 3853,
+      "p": 0.2494160394497794,
+      "wilson95": [
+       0.2360082702294452,
+       0.2633229777315634
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 49,
+      "n": 6144,
+      "p": 0.007975260416666666,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 600.0,
+     "median_censored": true,
+     "censored_at": 600.0,
+     "mean": 486.7548909505208
+    },
+    "kills": {
+     "median": 97.0,
+     "total": 561263
+    },
+    "kills_per_min": 11.26046001031792,
+    "game_seconds_total": 2990622.05
+   },
+   "t2": {
+    "games": 6144,
+    "boss_dead": 2267,
+    "truncated": 3877,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 39594,
+      "energy_spent": 1385790,
+      "use_share": 0.07969870932938268,
+      "energy_share": 0.04125592418119811,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 1,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 188783,
+      "energy_spent": 10194282,
+      "use_share": 0.3800010467073004,
+      "energy_share": 0.3034908068854247,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 5,
+      "energy_spent": 65,
+      "use_share": 1.0064493272892697e-05,
+      "energy_share": 1.9350948352765405e-06,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 6,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 268414,
+      "energy_spent": 22009948,
+      "use_share": 0.5402901794700441,
+      "energy_share": 0.655251333838542,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 6144,
+     "reached": 410,
+     "failed": 2254,
+     "undecided": 3480,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.06673177083333333,
+      "upper": 0.6331380208333334,
+      "wilson95_envelope": [
+       0.060758467921947786,
+       0.6451023502274332
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 410,
+      "n": 2664,
+      "p": 0.1539039039039039,
+      "wilson95": [
+       0.1407000561567179,
+       0.16810444798531946
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 13,
+      "n": 6144,
+      "p": 0.0021158854166666665,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 600.0,
+     "median_censored": true,
+     "censored_at": 600.0,
+     "mean": 524.3396457248264
+    },
+    "kills": {
+     "median": 83.0,
+     "total": 489057
+    },
+    "kills_per_min": 9.108499241980681,
+    "game_seconds_total": 3221542.783333333
+   },
+   "t3": {
+    "games": 6144,
+    "boss_dead": 5967,
+    "truncated": 177,
+    "ended_other": 0,
+    "patterns": {
+     "ring": {
+      "accepted": 34658,
+      "energy_spent": 1213030,
+      "use_share": 0.1272969687175174,
+      "energy_share": 0.06645861379854892,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "course": {
+      "accepted": 87288,
+      "energy_spent": 4713552,
+      "use_share": 0.320604126187739,
+      "energy_share": 0.2582426914316859,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     },
+     "mine": {
+      "accepted": 0,
+      "energy_spent": 0,
+      "use_share": 0.0,
+      "energy_share": 0.0,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 2411,
+       "no_target": 0
+      }
+     },
+     "shower": {
+      "accepted": 150315,
+      "energy_spent": 12325830,
+      "use_share": 0.5520989050947437,
+      "energy_share": 0.6752986947697652,
+      "rejected": {
+       "no_energy": 0,
+       "busy": 0,
+       "geometry": 0,
+       "no_target": 0
+      }
+     }
+    },
+    "p_gpa37": {
+     "threshold_kills": 124,
+     "n": 6144,
+     "reached": 0,
+     "failed": 5967,
+     "undecided": 177,
+     "resolved": false,
+     "bounds": {
+      "lower": 0.0,
+      "upper": 0.02880859375,
+      "wilson95_envelope": [
+       5.421010862427522e-20,
+       0.03329456228543592
+      ],
+      "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+     },
+     "decided_only": {
+      "k": 0,
+      "n": 5967,
+      "p": 0.0,
+      "wilson95": [
+       0.0,
+       0.0006433697573763505
+      ],
+      "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+     },
+     "dead_within_cap_and_reach": {
+      "k": 0,
+      "n": 6144,
+      "p": 0.0,
+      "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+     }
+    },
+    "survival_sec": {
+     "median": 290.4166666666667,
+     "median_censored": false,
+     "censored_at": 600.0,
+     "mean": 290.5142361111111
+    },
+    "kills": {
+     "median": 20.0,
+     "total": 131692
+    },
+    "kills_per_min": 4.4268215723794375,
+    "game_seconds_total": 1784919.4666666666
+   }
+  },
+  "all": {
+   "games": 24576,
+   "boss_dead": 15051,
+   "truncated": 9525,
+   "ended_other": 0,
+   "patterns": {
+    "ring": {
+     "accepted": 164155,
+     "energy_spent": 5745425,
+     "use_share": 0.09986986589312212,
+     "energy_share": 0.05114332846087852,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 21,
+      "no_target": 0
+     }
+    },
+    "course": {
+     "accepted": 525944,
+     "energy_spent": 28400976,
+     "use_share": 0.319977806020482,
+     "energy_share": 0.2528134026947576,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 0,
+      "no_target": 0
+     }
+    },
+    "mine": {
+     "accepted": 16,
+     "energy_spent": 208,
+     "use_share": 9.734201542992622e-06,
+     "energy_share": 1.8515274883690471e-06,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 2442,
+      "no_target": 0
+     }
+    },
+    "shower": {
+     "accepted": 953574,
+     "energy_spent": 78193068,
+     "use_share": 0.5801425938848529,
+     "energy_share": 0.6960414173168755,
+     "rejected": {
+      "no_energy": 0,
+      "busy": 0,
+      "geometry": 0,
+      "no_target": 0
+     }
+    }
+   },
+   "p_gpa37": {
+    "threshold_kills": 124,
+    "n": 24576,
+    "reached": 5235,
+    "failed": 13393,
+    "undecided": 5948,
+    "resolved": false,
+    "bounds": {
+     "lower": 0.2130126953125,
+     "upper": 0.4550374348958333,
+     "wilson95_envelope": [
+      0.20793882170037814,
+      0.4612698398808354
+     ],
+     "def": "P(死亡前累计击倒≥124) 的删失界：[已定达成/n, (已定达成+未决)/n]；未决=0 时为确定值"
+    },
+    "decided_only": {
+     "k": 5235,
+     "n": 18628,
+     "p": 0.28102855915825636,
+     "wilson95": [
+      0.2746192169278993,
+      0.28752819517677813
+     ],
+     "def": "只用已定局：已定达成/(已定达成+已定失败)；未决局是存活更久的局，删失与结果相关，此值不保证无偏，仅作参考"
+    },
+    "dead_within_cap_and_reach": {
+     "k": 1658,
+     "n": 24576,
+     "p": 0.06746419270833333,
+     "def": "max_ticks 内 Boss 死亡且累计击倒 ≥124 的局数 / 总局数；不是 40% 目标口径（会漏掉截断时已 ≥124 的局）"
+    }
+   },
+   "survival_sec": {
+    "median": 459.425,
+    "median_censored": false,
+    "censored_at": 600.0,
+    "mean": 431.7811747233073
+   },
+   "kills": {
+    "median": 81.0,
+    "total": 2183503
+   },
+   "kills_per_min": 12.346109981542915,
+   "game_seconds_total": 10611454.15
+  }
+ },
+ "table_md": "| 格 | 局 | 次数占比 桃/课/金/淋 % | 能量占比 桃/课/金/淋 % | 死亡前≥124 达成/失败/未决 | P(死亡前≥124) [下界, 上界] | 界的 Wilson95 外包 | 仅已定局 p [Wilson95] (已定局数) | 截断 | 中位存活 s | 中位击倒 | 每分钟击倒 |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| nn_b1_07630×t0 | 1024 | 0/26/0/74 | 0/19/0/81 | 150/874/0 | 0.146（确定） | [0.126, 0.169] | 0.146 [0.126, 0.169] (1024) | 2 | 240 | 79.0 | 20.42 |\n| nn_b1_07630×t1 | 1024 | 0/83/0/17 | 0/76/0/24 | 17/399/608 | [0.017, 0.610] | [0.010, 0.640] | 0.041 [0.026, 0.064] (416) | 625 | ≥600 | 83.0 | 9.21 |\n| nn_b1_07630×t2 | 1024 | 0/84/0/16 | 0/78/0/22 | 0/512/512 | [0.000, 0.500] | [0.000, 0.531] | 0.000 [0.000, 0.007] (512) | 512 | ≥600 | 48.0 | 6.07 |\n| nn_b1_07630×t3 | 1024 | 0/80/0/20 | 0/72/0/28 | 0/1005/19 | [0.000, 0.019] | [0.000, 0.029] | 0.000 [0.000, 0.004] (1005) | 19 | 239 | 21.0 | 5.37 |\n| e40×t0 | 1024 | 35/0/0/64 | 19/0/0/81 | 839/185/0 | 0.819（确定） | [0.795, 0.842] | 0.819 [0.795, 0.842] (1024) | 451 | 568 | 245.0 | 26.71 |\n| e40×t1 | 1024 | 33/25/0/41 | 20/23/0/57 | 510/442/72 | [0.498, 0.568] | [0.467, 0.598] | 0.536 [0.504, 0.567] (952) | 541 | ≥600 | 123.0 | 13.23 |\n| e40×t2 | 1024 | 38/3/0/60 | 21/2/0/77 | 404/275/345 | [0.395, 0.731] | [0.365, 0.758] | 0.595 [0.558, 0.631] (679) | 736 | ≥600 | 121.0 | 12.38 |\n| e40×t3 | 1024 | 34/11/0/55 | 19/10/0/71 | 0/1007/17 | [0.000, 0.017] | [0.000, 0.026] | 0.000 [0.000, 0.004] (1007) | 17 | 266 | 20.0 | 4.60 |\n| e80f×t0 | 1024 | 10/3/0/88 | 4/2/0/94 | 789/235/0 | 0.771（确定） | [0.744, 0.795] | 0.771 [0.744, 0.795] (1024) | 523 | ≥600 | 207.0 | 22.15 |\n| e80f×t1 | 1024 | 2/31/0/67 | 1/23/0/76 | 8/746/270 | [0.008, 0.271] | [0.004, 0.300] | 0.011 [0.005, 0.021] (754) | 277 | 441 | 81.0 | 10.55 |\n| e80f×t2 | 1024 | 2/25/0/74 | 1/18/0/81 | 0/549/475 | [0.000, 0.464] | [0.000, 0.494] | 0.000 [0.000, 0.007] (549) | 475 | 571 | 78.0 | 8.60 |\n| e80f×t3 | 1024 | 15/19/0/66 | 8/15/0/78 | 0/981/43 | [0.000, 0.042] | [0.000, 0.056] | 0.000 [0.000, 0.004] (981) | 43 | 307 | 17.0 | 3.24 |\n| e80b×t0 | 1024 | 10/2/0/87 | 5/2/0/94 | 746/278/0 | 0.729（确定） | [0.700, 0.755] | 0.729 [0.700, 0.755] (1024) | 418 | 533 | 191.0 | 22.02 |\n| e80b×t1 | 1024 | 2/27/0/70 | 1/20/0/79 | 4/902/118 | [0.004, 0.119] | [0.002, 0.140] | 0.004 [0.002, 0.011] (906) | 122 | 371 | 67.0 | 10.89 |\n| e80b×t2 | 1024 | 2/20/0/78 | 1/14/0/85 | 1/576/447 | [0.001, 0.438] | [0.000, 0.468] | 0.002 [0.000, 0.010] (577) | 448 | 561 | 81.0 | 8.92 |\n| e80b×t3 | 1024 | 13/22/0/65 | 6/17/0/77 | 0/983/41 | [0.000, 0.040] | [0.000, 0.054] | 0.000 [0.000, 0.004] (983) | 41 | 338 | 20.0 | 3.88 |\n| ctrlf×t0 | 1024 | 9/2/0/88 | 4/2/0/94 | 660/364/0 | 0.645（确定） | [0.615, 0.673] | 0.645 [0.615, 0.673] (1024) | 428 | 494 | 184.0 | 22.62 |\n| ctrlf×t1 | 1024 | 1/55/0/44 | 1/45/0/54 | 215/171/638 | [0.210, 0.833] | [0.186, 0.855] | 0.557 [0.507, 0.606] (386) | 850 | ≥600 | 115.5 | 11.77 |\n| ctrlf×t2 | 1024 | 1/47/0/51 | 1/38/0/62 | 3/149/872 | [0.003, 0.854] | [0.001, 0.875] | 0.020 [0.007, 0.056] (152) | 875 | ≥600 | 90.0 | 9.18 |\n| ctrlf×t3 | 1024 | 9/32/0/59 | 5/25/0/70 | 0/1020/4 | [0.000, 0.004] | [0.000, 0.010] | 0.000 [0.000, 0.004] (1020) | 4 | 181 | 13.0 | 4.24 |\n| ctrlb×t0 | 1024 | 10/3/0/87 | 5/2/0/93 | 680/344/0 | 0.664（确定） | [0.635, 0.692] | 0.664 [0.635, 0.692] (1024) | 446 | 514 | 190.5 | 22.69 |\n| ctrlb×t1 | 1024 | 1/56/0/43 | 1/46/0/53 | 207/232/585 | [0.202, 0.773] | [0.179, 0.798] | 0.472 [0.425, 0.518] (439) | 788 | ≥600 | 115.0 | 11.77 |\n| ctrlb×t2 | 1024 | 1/46/0/52 | 1/36/0/63 | 2/193/829 | [0.002, 0.812] | [0.001, 0.834] | 0.010 [0.003, 0.037] (195) | 831 | ≥600 | 88.0 | 9.05 |\n| ctrlb×t3 | 1024 | 5/31/0/64 | 3/23/0/74 | 0/971/53 | [0.000, 0.052] | [0.000, 0.067] | 0.000 [0.000, 0.004] (971) | 53 | 346 | 33.0 | 5.23 |\n| nn_b1_07630 合并 | 4096 | 0/74/0/26 | 0/66/0/34 | 167/2790/1139 | [0.041, 0.319] | [0.035, 0.333] | 0.056 [0.049, 0.065] (2957) | 1158 | 336 | 55.0 | 9.44 |\n| e40 合并 | 4096 | 35/10/0/55 | 20/8/0/72 | 1753/1909/434 | [0.428, 0.534] | [0.413, 0.549] | 0.479 [0.463, 0.495] (3662) | 1745 | 516 | 119.0 | 15.32 |\n| e80f 合并 | 4096 | 7/19/0/75 | 3/14/0/83 | 797/2511/788 | [0.195, 0.387] | [0.183, 0.402] | 0.241 [0.227, 0.256] (3308) | 1318 | 430 | 75.0 | 12.05 |\n| e80b 合并 | 4096 | 7/17/0/76 | 3/13/0/84 | 751/2739/606 | [0.183, 0.331] | [0.172, 0.346] | 0.215 [0.202, 0.229] (3490) | 1029 | 417 | 72.0 | 11.89 |\n| ctrlf 合并 | 4096 | 4/38/0/58 | 2/29/0/69 | 878/1704/1514 | [0.214, 0.584] | [0.202, 0.599] | 0.340 [0.322, 0.359] (2582) | 2157 | ≥600 | 93.0 | 12.66 |\n| ctrlb 合并 | 4096 | 4/37/0/59 | 2/28/0/70 | 889/1740/1467 | [0.217, 0.575] | [0.205, 0.590] | 0.338 [0.320, 0.356] (2629) | 2118 | ≥600 | 91.0 | 12.24 |\n| t0 合并 | 6144 | 14/4/0/81 | 7/3/0/90 | 3864/2280/0 | 0.629（确定） | [0.617, 0.641] | 0.629 [0.617, 0.641] (6144) | 2268 | 465 | 173.0 | 22.98 |\n| t1 合并 | 6144 | 7/49/0/44 | 4/40/0/56 | 961/2892/2291 | [0.156, 0.529] | [0.148, 0.542] | 0.249 [0.236, 0.263] (3853) | 3203 | ≥600 | 97.0 | 11.26 |\n| t2 合并 | 6144 | 8/38/0/54 | 4/30/0/66 | 410/2254/3480 | [0.067, 0.633] | [0.061, 0.645] | 0.154 [0.141, 0.168] (2664) | 3877 | ≥600 | 83.0 | 9.11 |\n| t3 合并 | 6144 | 13/32/0/55 | 7/26/0/68 | 0/5967/177 | [0.000, 0.029] | [0.000, 0.033] | 0.000 [0.000, 0.001] (5967) | 177 | 290 | 20.0 | 4.43 |\n| 全部合并 | 24576 | 10/32/0/58 | 5/25/0/70 | 5235/13393/5948 | [0.213, 0.455] | [0.208, 0.461] | 0.281 [0.275, 0.288] (18628) | 9525 | 459 | 81.0 | 12.35 |\n\n口径：P(死亡前累计击倒≥124)。达成 = kills≥124（含截断局，击倒只增不减、无尽模式只以 Boss 死亡结束，故必然达成）；失败 = Boss 已死且 <124；未决 = 截断且 <124（删失，不算失败）。[下界, 上界] = [达成/局, (达成+未决)/局]，未决为 0 时标“确定”。仅已定局 = 达成/(达成+失败)，未决局存活更久、删失与结果相关，此值不保证无偏，仅参考。数据：AI 虚拟玩家对局，不是真人数据。"
+}

@@ -20,6 +20,9 @@
     .venv/Scripts/python.exe tools/balance/longrun.py --quick            # 16 种子 × 全部档位与代理
     .venv/Scripts/python.exe tools/balance/longrun.py --selftest         # 1 线程 vs 4 线程逐位一致
     .venv/Scripts/python.exe tools/balance/longrun.py --selftest --seeds 64 --threads 8   # 64 种子，1 vs 8 线程
+    # 评估任意 Boss 模型（UDNN1，kind=model，与 nn_b1_07630 同一装载路径）；可重复，名字进矩阵与输出目录
+    .venv/Scripts/python.exe tools/balance/longrun.py --boss-model p3c=tools/train/runs/x/models/boss_last.udnn \\
+        --proxies nn_b1_07630 p3c --params P --no-cost-check
 """
 from __future__ import annotations
 
@@ -27,6 +30,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 from typing import Sequence
@@ -63,6 +67,8 @@ PROXIES = {
     "nn_b1_07630": BossSpec(name="nn_b1_07630", kind="model", model=NN_BOSS_MODEL),
 }
 ALL_PROXIES = tuple(PROXIES)
+UDNN_MAGIC = b"UDNN"
+_PROXY_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 DEFAULT_OUT = "tools/balance/runs/econ-baseline-v7"
 
 
@@ -98,6 +104,50 @@ def median(values: Sequence[float]) -> float:
 
 def gpa_for_kills(n: int) -> float:
     return math.floor(430 * n / (n + 20)) / 100.0
+
+
+# ---------------------------------------------------------------- Boss 代理表
+
+def parse_boss_model(arg: str) -> BossSpec:
+    """--boss-model NAME=PATH → BossSpec(kind=model)。
+
+    名字只许字母数字与 _.-（会用作 raw/<名字>/ 目录名），不得与内置三代理重名；文件须存在且以 UDNN 魔数开头。
+    装载与 nn_b1_07630 完全同一路径（BossSpec.to_eval → danmaku_eval boss.kind=model），所以对同一 .udnn
+    结果逐位相同（tests/test_longrun.py 的 CustomBossModel）。"""
+    if "=" not in arg:
+        raise SystemExit("--boss-model 需要 NAME=PATH，收到 %r" % arg)
+    name, path = arg.split("=", 1)
+    name, path = name.strip(), path.strip()
+    if not _PROXY_NAME_RE.match(name):
+        raise SystemExit("--boss-model 名字 %r 不合法（只许字母数字与 _.-，首字符为字母数字，≤64 字符）" % name)
+    if name in PROXIES:
+        raise SystemExit("--boss-model 名字 %r 与内置代理重名（内置：%s）" % (name, ", ".join(PROXIES)))
+    full = resolve(path)
+    if not os.path.isfile(full):
+        raise SystemExit("--boss-model %s：找不到文件 %s" % (name, path))
+    with open(full, "rb") as f:
+        head = f.read(len(UDNN_MAGIC))
+    if head != UDNN_MAGIC:
+        raise SystemExit("--boss-model %s：%s 不是 UDNN1 模型（文件头 %r）" % (name, path, head))
+    return BossSpec(name=name, kind="model", model=path)
+
+
+def proxy_table(extra: Sequence[BossSpec] = ()) -> dict:
+    """内置三代理（不变）+ --boss-model 追加的模型代理；名字重复则退出。"""
+    table = dict(PROXIES)
+    for sp in extra:
+        if sp.name in table:
+            raise SystemExit("Boss 代理名重复：%s" % sp.name)
+        table[sp.name] = sp
+    return table
+
+
+def model_identity(path: str) -> dict:
+    """模型文件的 sha256 与 FNV-1a 32（后者与 danmaku_eval setup.boss_model_hash 同算法）。"""
+    full = resolve(path)
+    with open(full, "rb") as f:
+        data = f.read()
+    return {"model": rel(full), "model_sha256": file_sha256(full), "model_fnv1a32": fnv1a32(data)}
 
 
 # ---------------------------------------------------------------- 参数与档位
@@ -181,10 +231,12 @@ def check_against_eval_metrics(games: list[dict], metrics: dict, where: str) -> 
 
 
 def run_cell(params: dict, patch_version: int | None, proxy: str, tier: TierSpec, seeds: Sequence[int],
-             max_ticks: int, threads: int, eval_exe: str) -> dict:
-    settings = EvalSettings(bosses=[PROXIES[proxy]], tiers=[tier], max_ticks=max_ticks, threads=threads,
+             max_ticks: int, threads: int, eval_exe: str, spec: BossSpec | None = None) -> dict:
+    """一个格子（代理 × 档位）。spec 缺省时取内置 PROXIES[proxy]（原行为）；--boss-model 的代理传入自己的 spec。"""
+    spec = spec if spec is not None else PROXIES[proxy]
+    settings = EvalSettings(bosses=[spec], tiers=[tier], max_ticks=max_ticks, threads=threads,
                             eval_exe=eval_exe, patch_version=patch_version)
-    inp = build_eval_input(params, PROXIES[proxy], seeds, settings, threads)
+    inp = build_eval_input(params, spec, seeds, settings, threads)
     t0 = time.perf_counter()
     res = call_danmaku_eval(inp, eval_exe)
     wall = time.perf_counter() - t0
@@ -196,7 +248,7 @@ def run_cell(params: dict, patch_version: int | None, proxy: str, tier: TierSpec
     return {
         "data_source": "AI virtual players (danmaku_eval), not human data",
         "proxy": proxy, "tier": tier.name,
-        "boss": PROXIES[proxy].to_eval() | ({"model": rel(resolve(PROXIES[proxy].model))} if PROXIES[proxy].model else {}),
+        "boss": spec.to_eval() | ({"model": rel(resolve(spec.model))} if spec.model else {}),
         "student_model": rel(resolve(tier.model)) if tier.model else None, "mix_permille": tier.mix if tier.model else 0,
         "config_hash": tr.get("config_hash"), "student_model_hash": tr.get("student_model_hash"),
         "setup": res.get("setup", {}), "seeds": [int(s) for s in seeds], "max_ticks": max_ticks,
@@ -335,12 +387,13 @@ def markdown_table(summary: dict, tiers: Sequence[str], proxies: Sequence[str]) 
 # ---------------------------------------------------------------- 自测
 
 def selftest(params: dict, patch_version: int | None, eval_exe: str, proxy: str = "nn_b1_07630", tier: str = "t1",
-             n_seeds: int = 8, max_ticks: int = TEN_MIN_TICKS, threads: int = 4) -> bool:
+             n_seeds: int = 8, max_ticks: int = TEN_MIN_TICKS, threads: int = 4, table: dict | None = None) -> bool:
     """同一格 n 个种子，1 线程与 threads 线程的逐局记录必须逐位相同（JSON 序列化后字节比较）。"""
+    spec = (table or PROXIES)[proxy]
     ts = tier_specs([tier])[0]
     seeds = list(range(1, n_seeds + 1))
-    a = run_cell(params, patch_version, proxy, ts, seeds, max_ticks, 1, eval_exe)
-    b = run_cell(params, patch_version, proxy, ts, seeds, max_ticks, threads, eval_exe)
+    a = run_cell(params, patch_version, proxy, ts, seeds, max_ticks, 1, eval_exe, spec=spec)
+    b = run_cell(params, patch_version, proxy, ts, seeds, max_ticks, threads, eval_exe, spec=spec)
     ja = json.dumps(a["games"], sort_keys=True).encode("utf-8")
     jb = json.dumps(b["games"], sort_keys=True).encode("utf-8")
     same = ja == jb and a["config_hash"] == b["config_hash"]
@@ -355,8 +408,11 @@ def selftest(params: dict, patch_version: int | None, eval_exe: str, proxy: str 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="经济系统 v2 P0 只读长局评估（AI 虚拟玩家对局，不是真人数据）")
     ap.add_argument("--tiers", nargs="+", default=list(ALL_TIERS), help="学生档位（默认 t0 t1 t2 t3）")
-    ap.add_argument("--proxies", nargs="+", default=list(ALL_PROXIES), choices=list(ALL_PROXIES),
-                    help="Boss 代理（默认 casual skilled nn_b1_07630）")
+    ap.add_argument("--proxies", nargs="+", default=None,
+                    help="Boss 代理（默认 casual skilled nn_b1_07630，外加全部 --boss-model 名字）")
+    ap.add_argument("--boss-model", action="append", default=[], metavar="NAME=PATH",
+                    help="追加一个 NN Boss 代理（UDNN1 .udnn，kind=model，与 nn_b1_07630 同一装载路径），可重复；"
+                         "NAME 不得与内置代理重名")
     ap.add_argument("--seeds", type=int, default=None, help="种子数 N：使用 first..first+N-1（默认 1024；--quick 为 16）")
     ap.add_argument("--first-seed", type=int, default=1, help="首个种子（默认 1）")
     ap.add_argument("--max-ticks", type=int, default=TEN_MIN_TICKS, help="每局 tick 上限（默认 36000 = 10 分钟）")
@@ -371,6 +427,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                          "--seeds 个种子（默认 8），1 线程 vs --threads 线程")
     a = ap.parse_args(argv)
     utf8_stdout()
+    ptab = proxy_table([parse_boss_model(s) for s in a.boss_model])
+    extra_names = [n for n in ptab if n not in PROXIES]
+    proxies_given = a.proxies is not None
+    if not proxies_given:
+        a.proxies = list(ALL_PROXIES) + extra_names
+    unknown = [p for p in a.proxies if p not in ptab]
+    if unknown:
+        raise SystemExit("未知 Boss 代理 %s（可用：%s；自定义模型用 --boss-model NAME=PATH）" % (
+            unknown, ", ".join(ptab)))
+    if len(set(a.proxies)) != len(a.proxies):
+        raise SystemExit("--proxies 有重复：%s" % a.proxies)
+    for n in extra_names:
+        mi = model_identity(ptab[n].model)
+        print("自定义 Boss 代理 %s：%s sha256 %s FNV-1a %d" % (n, mi["model"], mi["model_sha256"], mi["model_fnv1a32"]))
 
     if not os.path.isfile(resolve(a.eval_exe)):
         raise SystemExit("找不到 %s：先 bash tools/train/env/build.sh" % a.eval_exe)
@@ -388,9 +458,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if a.selftest:
         ok = selftest(params, patch_version, a.eval_exe,
-                      proxy=a.proxies[0] if a.proxies != list(ALL_PROXIES) else "nn_b1_07630",
+                      proxy=a.proxies[0] if (proxies_given or extra_names) else "nn_b1_07630",
                       tier=a.tiers[0] if a.tiers != list(ALL_TIERS) else "t1",
-                      n_seeds=a.seeds if a.seeds is not None else 8, max_ticks=a.max_ticks, threads=a.threads)
+                      n_seeds=a.seeds if a.seeds is not None else 8, max_ticks=a.max_ticks, threads=a.threads,
+                      table=ptab)
         return 0 if ok else 1
 
     n = a.seeds if a.seeds is not None else (16 if a.quick else 1024)
@@ -407,7 +478,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sim_ticks = 0
     for px in proxies:
         for ts in tiers:
-            c = run_cell(params, patch_version, px, ts, seeds, a.max_ticks, a.threads, a.eval_exe)
+            c = run_cell(params, patch_version, px, ts, seeds, a.max_ticks, a.threads, a.eval_exe, spec=ptab[px])
             cells[px][ts.name] = c
             write_json(os.path.join(out_dir, "raw", px, ts.name + ".json"), c)
             ticks = sum(g["ticks"] for g in c["games"])
@@ -427,9 +498,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "seeds": {"first": seeds[0], "count": n, "rule": "first..first+count-1 逐一递增，所有格子共用"},
         "max_ticks": a.max_ticks, "threads": a.threads,
         "eval_exe": rel(resolve(a.eval_exe)), "eval_exe_sha256": file_sha256(resolve(a.eval_exe)),
-        "proxies": {px: {"kind": PROXIES[px].kind, "preset": PROXIES[px].preset,
-                         "model": rel(resolve(PROXIES[px].model)) if PROXIES[px].model else None,
-                         "model_sha256": file_sha256(resolve(PROXIES[px].model)) if PROXIES[px].model else None}
+        "proxies": {px: {"kind": ptab[px].kind, "preset": ptab[px].preset,
+                         "model": rel(resolve(ptab[px].model)) if ptab[px].model else None,
+                         "model_sha256": file_sha256(resolve(ptab[px].model)) if ptab[px].model else None,
+                         "builtin": px in PROXIES}
                     for px in proxies},
         "tiers": {t.name: {"model": rel(resolve(t.model)) if t.model else None, "mix": t.mix if t.model else 0,
                            "config_hash": cells[proxies[0]][t.name]["config_hash"],

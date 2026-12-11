@@ -1,0 +1,96 @@
+{
+ "name": "p3pilot-w7200",
+ "description": "经济 v2 P3 三臂之 econ40（docs/final-sprint/economy-v2-p3-train.md §9）：四招 α=40‰、r=150‰ 为基值，econ 5 键与默认 40 键一起做 0.5 强度局部随机化（α∈[20,95]，r∈[75,225]；区间按 danmaku_env.c build_episode_config 与 param_table.c 调参区间推算）。冷启动（不热启动 b1_07630，避免继承“不用桃李苑/金矿”的锁死）；观测不变（AI_FEATURE_VERSION 1、Boss 232 维）；奖励不变（不传 reward，b_use 全 0，无均匀使用奖励、无动作掩码课程、不强制选招）；对手 = t0 核心脚本学生 + 网页 t1–t3 内嵌模型各 0.25；v7 补丁 + randomize 0.5 + 强化 + 960x720。三臂（econ40/econ80/ctrl）只在 econ 基值与是否随机化 econ 上不同，seed/步数/对手池/补丁/超参逐项相同。全部为 AI 虚拟玩家对局，不是真人数据。",
+ "out_dir": "tools/train/runs/boss-p3-econ40",
+ "ppo": {
+  "env": "danmaku",
+  "role": "boss",
+  "seed": 52,
+  "device": "cuda",
+  "torch_threads": 2,
+  "num_envs": 1024,
+  "horizon": 128,
+  "total_steps": 10000000000,
+  "hidden": [
+   128,
+   128
+  ],
+  "lr": 0.0006,
+  "lr_final_frac": 0.1,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "ent_coef": 0.01,
+  "ent_coef_final": 0.003,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "epochs": 4,
+  "minibatches": 16,
+  "target_kl": 0.05,
+  "eval_every": 10,
+  "eval_envs": 64,
+  "eval_episodes": 1,
+  "ckpt_every": 20,
+  "print_every": 1,
+  "league_dir": "tools/train/runs/p3pilot-w7200/league",
+  "script_prob": 0.25,
+  "recency": 0.0,
+  "opp_refresh": 5,
+  "opp_groups": 16,
+  "init_udnn": "apps/web/src/content/models/boss-b1_07630.udnn"
+ },
+ "env_args": {
+  "randomize": 0.5,
+  "rand_keys": [
+   "@default",
+   "econ.ring.escalation_permille",
+   "econ.course.escalation_permille",
+   "econ.mine.escalation_permille",
+   "econ.shower.escalation_permille",
+   "econ.cost_cap_margin_permille"
+  ],
+  "perks": true,
+  "field": [
+   960,
+   720
+  ],
+  "max_ticks": 7200,
+  "frame_skip": 6,
+  "threads": 6,
+  "student_mix": 1000,
+  "patch": "docs/final-sprint/evidence/balance/v7/patch_v7.json",
+  "params": {
+   "econ.ring.escalation_permille": 40,
+   "econ.course.escalation_permille": 40,
+   "econ.mine.escalation_permille": 40,
+   "econ.shower.escalation_permille": 40,
+   "econ.cost_cap_margin_permille": 150
+  }
+ },
+ "league": {
+  "dir": "tools/train/runs/boss-p3-econ40/league",
+  "members": {
+   "t1-s1_00080.udnn": "12ea1bb29763c5d2e20c54f03701eea185378a0b9db9251749b8c3a1b5d25a27",
+   "t2-s1_00960.udnn": "951b93ad16b8e2498ebe02a3e38c3e257cafe1742dcbccffd31d2a001d84b420",
+   "t3-s2_00400.udnn": "8307804bbd79f75f852ed2857d5018e20102eb328159281817c7c7615e65c113"
+  },
+  "note": "复制自 apps/web/src/content/models/（网页内嵌 t1–t3）。script_prob 0.25 给核心脚本学生（t0），其余 0.75 在 3 个模型间均匀（recency 0）→ 四档各 0.25；OpponentPool 按内容去重，不能靠复制文件加权，要非均匀权重须改 league.py（见方案文档 §4）。"
+ },
+ "patch": {
+  "file": "docs/final-sprint/evidence/balance/v7/patch_v7.json",
+  "sha256": "964672d63bb73a078bd0fd8e053225f0bad75ddf4bf421552da4d8797d792761"
+ },
+ "reward_note": "不传 reward：用 danmaku_env 默认 Boss 权重（b_kill 1 / b_hit_student 0.2 / b_hit_taken -0.5 / b_death -3 / b_energy_waste -0.002 / b_use [0,0,0,0] / b_reject -0.01）。不加均匀使用奖励，不强制选招。",
+ "seeds": {
+  "train_reset_seed": 52,
+  "league_rng_seed": 53,
+  "ppo_eval_reset_seed": 1000000007
+ },
+ "arm": {
+  "id": "econ40",
+  "alpha_permille": 40,
+  "cap_margin_permille": 150,
+  "econ_randomized": true,
+  "note": "三臂共同：冷启动、seed 52（训练 reset 种子 52，联赛抽签 RandomState(53)，内置评估种子 1000000007）、lr 6e-4→10%、熵 0.01→0.003、1024 环境 × 128 步、env 6 线程 + torch 2 线程、max_ticks 36000、total_steps 300000000。ctrl 不随机化 econ：每个随机化键都从同一条逐局随机流抽一次，所以 ctrl 与 econ 臂的学生 mix 等后续抽签不是逐位对齐的，只是同分布（方案文档 §2.4）。"
+ }
+}

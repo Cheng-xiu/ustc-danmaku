@@ -1,0 +1,13 @@
+{"max_ticks": 36000, "steps": 7680, "num_envs": 1024, "threads": 6, "all": {"blocks": 60, "env_sps_mean_harmonic": 66498.42544996575, "mean_age_ticks": 10339.035489654541}, "age_le_7200": {"blocks": 10, "env_sps_mean_harmonic": 74046.3226871082, "mean_age_ticks": 3691.987060546875}, "age_gt_7200": {"blocks": 50, "env_sps_mean_harmonic": 65169.811092785865, "mean_age_ticks": 11668.445175476074}, "note": "env-only：只计 env.step 耗时；Boss = b1_07630 argmax（numpy 前向），对手 1/4 脚本 + t1/t2/t3 各 1/4"}
+block   0  env_sps   74353  wall_sps   60326  mean_age    387 tick
+block   5  env_sps   68209  wall_sps   57207  mean_age   4162 tick
+block  10  env_sps   61873  wall_sps   52750  mean_age   7246 tick
+block  15  env_sps   59404  wall_sps   51105  mean_age   9155 tick
+block  20  env_sps   59213  wall_sps   50976  mean_age  10615 tick
+block  25  env_sps   78950  wall_sps   67235  mean_age  11641 tick
+block  30  env_sps   76574  wall_sps   65691  mean_age  12782 tick
+block  35  env_sps   74696  wall_sps   64413  mean_age  13701 tick
+block  40  env_sps   66190  wall_sps   56503  mean_age  14663 tick
+block  45  env_sps   67660  wall_sps   58155  mean_age  15454 tick
+block  50  env_sps   68557  wall_sps   58576  mean_age   9782 tick
+block  55  env_sps   62833  wall_sps   53708  mean_age  11096 tick

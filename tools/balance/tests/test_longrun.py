@@ -101,5 +101,99 @@ class Determinism(unittest.TestCase):
                             "%s×%s 1 线程与 4 线程不一致" % (proxy, tier))
 
 
+class BossModelArg(unittest.TestCase):
+    """--boss-model NAME=PATH 的解析与校验（不需要构建产物）。"""
+
+    def test_parse_ok_and_builtin_unchanged(self):
+        sp = lr.parse_boss_model("p3c=" + lr.NN_BOSS_MODEL)
+        self.assertEqual((sp.name, sp.kind, sp.model), ("p3c", "model", lr.NN_BOSS_MODEL))
+        table = lr.proxy_table([sp])
+        self.assertEqual(list(table), ["casual", "skilled", "nn_b1_07630", "p3c"])
+        self.assertEqual(lr.ALL_PROXIES, ("casual", "skilled", "nn_b1_07630"))  # 内置三代理不变
+        self.assertEqual(sp.to_eval(), lr.PROXIES["nn_b1_07630"].to_eval())     # 同一文件 → 同一 danmaku_eval 输入
+        mi = lr.model_identity(lr.NN_BOSS_MODEL)
+        self.assertEqual(mi["model_fnv1a32"], 3073173865)  # 与 training-log / danmaku_eval boss_model_hash 一致
+
+    def test_parse_rejects(self):
+        for bad in ("noequals", "nn_b1_07630=" + lr.NN_BOSS_MODEL, "casual=" + lr.NN_BOSS_MODEL,
+                    "bad/name=" + lr.NN_BOSS_MODEL, "=" + lr.NN_BOSS_MODEL, "x=does/not/exist.udnn",
+                    "x=" + lr.TIERS_JSON):  # 最后一个：文件存在但不是 UDNN
+            with self.assertRaises(SystemExit, msg=bad):
+                lr.parse_boss_model(bad)
+        sp = lr.parse_boss_model("dup=" + lr.NN_BOSS_MODEL)
+        with self.assertRaises(SystemExit):
+            lr.proxy_table([sp, sp])
+
+    def test_main_rejects_unknown_proxy(self):
+        with self.assertRaises(SystemExit):
+            lr.main(["--proxies", "nope", "--seeds", "1"])
+
+
+@unittest.skipUnless(os.path.isfile(EVAL_EXE), "需要 build/train-env/danmaku_eval.exe")
+class CustomBossModel(unittest.TestCase):
+    """同一 .udnn 复制到别处、经 --boss-model 装入，与内置 nn_b1_07630 逐局记录逐位相同。"""
+
+    SEEDS = [1, 2, 3, 4]
+
+    def _copy(self, d):
+        import shutil
+        dst = os.path.join(d, "copy_of_b1.udnn")
+        shutil.copyfile(lr.resolve(lr.NN_BOSS_MODEL), dst)
+        return dst
+
+    def test_run_cell_bitwise(self):
+        import json
+        import tempfile
+        params, info = lr.load_v7()
+        with tempfile.TemporaryDirectory() as d:
+            spec = lr.parse_boss_model("b1copy=" + self._copy(d))
+            for tier in ("t0", "t2"):
+                ts = lr.tier_specs([tier])[0]
+                a = lr.run_cell(params, info["version"], "nn_b1_07630", ts, self.SEEDS, lr.TEN_MIN_TICKS, 4,
+                                lr.DEFAULT_EVAL_EXE)
+                b = lr.run_cell(params, info["version"], "b1copy", ts, self.SEEDS, lr.TEN_MIN_TICKS, 4,
+                                lr.DEFAULT_EVAL_EXE, spec=spec)
+                ga = json.dumps([dict(g, proxy="") for g in a["games"]], sort_keys=True).encode("utf-8")
+                gb = json.dumps([dict(g, proxy="") for g in b["games"]], sort_keys=True).encode("utf-8")
+                self.assertEqual(ga, gb, tier)
+                self.assertEqual(a["config_hash"], b["config_hash"])
+                self.assertEqual(b["setup"]["boss_kind"], "model")
+                self.assertEqual(a["setup"]["boss_model_hash"], b["setup"]["boss_model_hash"])
+                self.assertEqual(b["setup"]["boss_model_hash"], 3073173865)
+                sa = {k: v for k, v in a["setup"].items() if k != "boss_model"}
+                sb = {k: v for k, v in b["setup"].items() if k != "boss_model"}
+                self.assertEqual(sa, sb)
+                self.assertEqual(lr.summarize(a["games"], lr.TEN_MIN_TICKS),
+                                 lr.summarize(b["games"], lr.TEN_MIN_TICKS))
+
+    def test_cli_end_to_end_bitwise(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "out")
+            rc = lr.main(["--boss-model", "b1copy=" + self._copy(d), "--proxies", "nn_b1_07630", "b1copy",
+                          "--tiers", "t1", "--seeds", str(len(self.SEEDS)), "--threads", "4", "--out", out])
+            self.assertEqual(rc, 0)
+            with open(os.path.join(out, "raw", "nn_b1_07630", "t1.json"), encoding="utf-8") as f:
+                a = json.load(f)
+            with open(os.path.join(out, "raw", "b1copy", "t1.json"), encoding="utf-8") as f:
+                b = json.load(f)
+            self.assertEqual([dict(g, proxy="") for g in a["games"]], [dict(g, proxy="") for g in b["games"]])
+            with open(os.path.join(out, "summary.json"), encoding="utf-8") as f:
+                s = json.load(f)
+            self.assertFalse(s["proxies"]["b1copy"]["builtin"])
+            self.assertEqual(s["proxies"]["b1copy"]["model_sha256"], s["proxies"]["nn_b1_07630"]["model_sha256"])
+            ca, cb = s["summary"]["cells"]["nn_b1_07630"]["t1"], s["summary"]["cells"]["b1copy"]["t1"]
+            self.assertEqual(ca, cb)
+
+    def test_selftest_custom(self):
+        import tempfile
+        params, info = lr.load_v7()
+        with tempfile.TemporaryDirectory() as d:
+            table = lr.proxy_table([lr.parse_boss_model("b1copy=" + self._copy(d))])
+            self.assertTrue(lr.selftest(params, info["version"], lr.DEFAULT_EVAL_EXE, proxy="b1copy", tier="t1",
+                                        n_seeds=4, table=table))
+
+
 if __name__ == "__main__":
     unittest.main()
